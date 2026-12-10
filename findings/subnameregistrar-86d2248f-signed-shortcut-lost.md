@@ -2,7 +2,7 @@
 id: subnameregistrar-86d2248f-signed-shortcut-lost
 format: 2
 title: Subname owners lose signed subname actions if their account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The relayed create and delete need the owner's signature; the direct calls stay.
 category: migration-notice
@@ -46,7 +46,7 @@ checks:
   lines: [182, 187]
   has: "function createSubname("
   says: createSubname registers for the caller as parent owner by direct call, no signature
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 - id: consume-src
   source: "0x3d87365b23a2bc01cd9134d4202c762b6f506f30"
   file: project/contracts/simplex/SubnameRegistrar.sol
@@ -60,7 +60,13 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: createSubnameWithSig relays on the parent owner's EIP-712 signature (withsig-src, consume-src); createSubname registers for the caller directly (direct-src)"
+  claims: "3dd670b2c982c84c33246a8c1daba0e4eea4aaa02e693a75808d58d73ae6f2e1"
 related: []
 ---
 

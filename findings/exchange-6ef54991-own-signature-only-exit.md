@@ -2,7 +2,7 @@
 id: exchange-6ef54991-own-signature-only-exit
 format: 2
 title: Exchange users open and close positions only by their own signature
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Position management needs a signature recovering to the user; deposits and withdrawals stay direct.
 category: migration-notice
@@ -60,14 +60,20 @@ checks:
   lines: [319, 321]
   has: "function zenithWithdraw(uint256 usd18, address to) external nonReentrant {"
   says: free-margin withdrawal is a direct call, so only open positions lose their voluntary exit
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-16
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: opening and closing reach _open and _close only through signed intents (open-src, close-src, signer-src); free-margin withdrawal stays direct (withdraw-src)"
+  claims: "60c1e1064db3920ce408bc1ac9ac80a8fddcce2a0d91e55097f65f2926b24686"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: zenithstaking-37465c1a-signed-shortcut-lost
 format: 2
 title: ZenithStaking stakers lose signed stake actions if their account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The relayed stake, unstake and claim need the user's signature; the direct calls stay.
 category: migration-notice
@@ -53,14 +53,20 @@ checks:
   lines: [120, 130]
   has: "function zenithStake(uint256 amount) external nonReentrant {"
   says: stake, unstake and claim act for the caller directly, no signature
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the BySig paths check the user's signature through _verify with ecrecover (bysig-src, verify-src); direct stake, unstake and claim stay (direct-src)"
+  claims: "6bb4aa155c28628bb617c6fe937f615aa4d9a7e8509f25ef62d1f1b76dda365c"
 related: []
 ---
 

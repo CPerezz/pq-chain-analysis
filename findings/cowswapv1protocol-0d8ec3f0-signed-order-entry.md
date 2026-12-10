@@ -2,7 +2,7 @@
 id: cowswapv1protocol-0d8ec3f0-signed-order-entry
 format: 2
 title: Vault order owners lose signed order placement if their account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Orders are only signed; a 65-byte signature from an account with code stops recovering.
 category: migration-notice
@@ -39,7 +39,7 @@ checks:
   lines: [365, 374]
   has: "(signer, err,) = ECDSA.tryRecover(digest, signerSig);"
   says: a 65-byte order signature recovers with ecrecover; the wrapped branch is ERC-1271 only
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 - id: entry-src
   source: "0x338852f54c10f487ee44f6f6169d3a4377c12c71"
   file: src/protocols/cowswap/CoWSwapV1Protocol.sol
@@ -53,7 +53,13 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-21
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: 65-byte order signatures recover with ecrecover and the wrapped branch is ERC-1271 only (signer-src), so a migrated signer keeps the wrapped encoding"
+  claims: "a1ab3456b7c614a1ce86a9190d8526fc1b8b5b52e95b554440f67051061379e9"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: eternalstorageproxy-0bbb04f1-validator-signatures
 format: 2
 title: Bridge AMB relays messages on one stored validator key the owner can replace
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged validator signature executes any relayed message; the owner re-keys by calls.
 category: quantum-exposure
@@ -38,20 +38,20 @@ checks:
   fn: implementation()(address)
   is: "0x7423c8479fe83043b07685977c8dd85632b50fc0"
   says: the EternalStorageProxy serves the verified ForeignAMB implementation and can be re-pointed by its owner
-  for: [proxy_of, name, upgradeable, what]
+  for: [proxy_of, name, upgradeable, what, action]
 - id: threshold
   call: "0x0bbb04f132ca55d11d9a6e24a79660d4efcd5cc3"
   fn: requiredSignatures()(uint256)
   is: 1
   says: one signature relays a message
-  for: [what, justification]
+  for: [what, justification, evidence-2]
 - id: validators
   call: "0xe497d517504caf9675a72cb5707e4d1c4bfeb1fd"
   fn: validatorList()(address[])
   is:
   - "0xc18516ce413cb899bc3f8bba4c204bf97be990e6"
   says: the bridge's validator set is one key
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, evidence-2]
 - id: recover
   source: "0x7423c8479fe83043b07685977c8dd85632b50fc0"
   file: contracts/libraries/Message.sol
@@ -71,7 +71,13 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-4
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: one stored validator with threshold one (validators, threshold) recovers by ecrecover (recover-src); the owner can repoint the bridge (impl)"
+  claims: "cbb10dc2089de6e4dec73cd5664b8892df9abc0af533a75177ea7c97534f0351"
 related: []
 ---
 

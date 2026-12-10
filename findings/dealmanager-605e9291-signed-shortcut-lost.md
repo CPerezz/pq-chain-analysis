@@ -2,7 +2,7 @@
 id: dealmanager-605e9291-signed-shortcut-lost
 format: 2
 title: DealManager principals lose relayed offers if their account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The relayer overloads need the principal's signature; the direct overloads stay.
 category: migration-notice
@@ -53,14 +53,20 @@ checks:
   line: 165
   has: "function postOffer(PostOfferParams calldata params) external returns (bytes32 offerId) {"
   says: postOffer has a direct overload attributing the offer to the caller, no signature
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the relayer overloads recover to forAddr with ecrecover (relay-src, verify-src); the direct overloads attribute to the caller (direct-src)"
+  claims: "ad30c3008ddbf4a4d72f99654046635374551f14283178217983282933c2887d"
 related: []
 ---
 

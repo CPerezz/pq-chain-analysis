@@ -2,7 +2,7 @@
 id: contract-062be4e7-hyperlane-multisig-ism-validators
 format: 2
 title: Hyperlane merkle-root ISM trusts 3-of-5 fixed ECDSA validators
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging three fixed validator keys passes any message; the fix is a new ISM the consumer moves to.
 category: quantum-exposure
@@ -46,7 +46,7 @@ checks:
     - "0xb9d04a459072170beb13e7b5fcbcfcd3c097bcda"
   - 3
   says: the clone's fixed set is 5 validators with a threshold of 3
-  for: [what]
+  for: [what, evidence-2]
 - id: module-type
   call: "0x062be4e7780b83add1ec832610a16253e8472fc1"
   fn: moduleType()(uint8)
@@ -58,7 +58,7 @@ checks:
   has: "363d3d373d3d3d3d60368038038091363936013d73d4dacca08737d2a910b4ad401f805f83d0c170f35af43d3d93803e603457fd5bf3"
   says: the runtime is a Hyperlane meta-proxy delegating to the StaticMerkleRootMultisigIsm, its validator set fixed
     in the appended metadata
-  for: [proxy_of, upgradeable, what, evidence-1]
+  for: [proxy_of, upgradeable, what, evidence-1, action]
 - id: team
   ref: "https://github.com/hyperlane-xyz/hyperlane-monorepo/blob/d396e2c553e4bed623646abbf30b964e0a8e1609/solidity/contracts/isms/multisig/StaticMultisigIsm.sol"
   says: the ISM implementation and its factory are Hyperlane's, published in the hyperlane-monorepo at this commit
@@ -76,7 +76,19 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-5
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the clone runs Hyperlane's StaticMerkleRootMultisigIsm with a fixed 3-of-5 set (validatorsAndThreshold ok at the block); verify recovers threshold ECDSA in validator order"
+  claims: "8aad4d5b6fa6823eeaa36a64d6b62d528c511b8512a4086f1841629404b2c8a2"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the clone runs Hyperlane's StaticMerkleRootMultisigIsm with a fixed 3-of-5 set (validatorsAndThreshold ok at the block); verify recovers threshold ECDSA in validator order"
+  claims: "d1a1f07d2aa8357f71a8492577701bb2a99903479472b1b5d3eb214823ceea22"
 related: []
 ---
 

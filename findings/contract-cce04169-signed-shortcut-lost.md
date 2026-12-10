@@ -2,7 +2,7 @@
 id: contract-cce04169-signed-shortcut-lost
 format: 2
 title: ERC20T token holders lose permit if their account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The permit path stops for a holder whose account takes real code; approve and transfer stay direct.
 category: migration-notice
@@ -51,7 +51,7 @@ checks:
   line: 186
   has: "function approve(address spender, uint256 amount) public virtual returns (bool)"
   says: approve is a direct call, no signature
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 - id: owner
   call: "0xcce0416949282a3c9d0865aabb10cf18ca7f6f18"
   fn: owner()(address)
@@ -64,7 +64,13 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the Solady permit recovers the owner with ecrecover (permit-src); approve is a direct call (approve-src), so holders keep the direct path"
+  claims: "551fc963888fa609bcbdda5528a0be792f5723f95bca247b7c1cef16aa2fe11a"
 related: []
 ---
 

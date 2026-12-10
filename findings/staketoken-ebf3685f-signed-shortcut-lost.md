@@ -2,7 +2,7 @@
 id: staketoken-ebf3685f-signed-shortcut-lost
 format: 2
 title: Stake token holders lose the signed cooldown if their account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The relayed cooldown needs the holder's signature; the direct cooldown stays.
 category: migration-notice
@@ -46,14 +46,20 @@ checks:
   lines: [92, 94]
   has: "function cooldown() external {"
   says: cooldown starts the caller's own cooldown by direct call, no signature
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: cooldownWithPermit relays on a signature recovering to the named user (permit-src); cooldown starts the caller's own by direct call (direct-src)"
+  claims: "59b9e6a64a323aca5dc1ffdd858d0987446127d7011d25c8cc1b49445b8e8577"
 related: []
 ---
 

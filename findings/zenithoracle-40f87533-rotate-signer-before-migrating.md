@@ -2,7 +2,7 @@
 id: zenithoracle-40f87533-rotate-signer-before-migrating
 format: 2
 title: ZenithOracle prices stop when its signer key's account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only a key in the stored signer set may push quotes; the owner can add a new one first.
 category: migration-notice
@@ -53,14 +53,20 @@ checks:
   line: 92
   has: "function zenithSetSigner(address signer, bool enabled) external onlyOwner {"
   says: the owner adds or removes price signers by a call
-  for: [action, justification]
+  for: [action, justification, evidence-2]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: zenithUpdatePrices accepts quotes only from keys in the stored zenithSigners set recovered with ecrecover (update-src, recover-src); the owner adds a new signer by a call (set-src)"
+  claims: "b08825bcb92896e4ea8b187edba5e22e77945809d19da0373d0b2fee8ef3186b"
 related: []
 ---
 

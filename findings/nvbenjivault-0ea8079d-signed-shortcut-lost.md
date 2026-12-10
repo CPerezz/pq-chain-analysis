@@ -2,7 +2,7 @@
 id: nvbenjivault-0ea8079d-signed-shortcut-lost
 format: 2
 title: NvBenjiVault holders lose permit if their account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The permit path stops for a holder whose account takes real code; approve stays direct.
 category: migration-notice
@@ -46,14 +46,20 @@ checks:
   line: 47
   has: "function permit("
   says: permit is the EIP-2612 path beside the inherited approve
-  for: [what]
+  for: [what, action]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the vault's EIP-2612 permit recovers the owner with ecrecover (permit-src, permit-head); approve stays a direct call"
+  claims: "e9195ecbbd45fd45a5c1dcd37e532d2f12df9b63b9f6a7e0b0bbdfd37fa1392e"
 related: []
 ---
 

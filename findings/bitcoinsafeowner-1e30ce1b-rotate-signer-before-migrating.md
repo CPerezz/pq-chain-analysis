@@ -2,7 +2,7 @@
 id: bitcoinsafeowner-1e30ce1b-rotate-signer-before-migrating
 format: 2
 title: BitcoinSafeOwner's Bitcoin-key signatures stop if the key's account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the Bitcoin key holder's account takes real code; the holder can rotate the key first.
 category: migration-notice
@@ -58,7 +58,7 @@ checks:
   lines: [163, 190]
   has: "function upgradeSingleton("
   says: replacing the singleton needs a signature of the same Bitcoin key, so the holder rotates before migrating
-  for: [action, justification]
+  for: [action, justification, evidence-2]
 - id: emergency-src
   source: "0x8873b07428f621e543ff4577e812ee7bda43a4d5"
   file: contracts/v1.0.0-beta.3/BitcoinSafeOwner.sol
@@ -78,7 +78,19 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: validateSignature recovers with ecrecover against the stored truncatedBitcoinAddress (read at the block); upgradeSingleton replaces the key by the same key's signature"
+  claims: "7df631756b6cd1dc9a370a8d780212369c620c059e1c56210c0a26740211dfc7"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: validateSignature recovers with ecrecover against the stored truncatedBitcoinAddress (read at the block); upgradeSingleton replaces the key by the same key's signature"
+  claims: "1f02436726d184f93bdf9992cec306d5c917b1c00f6d9f2b58440fa23e048789"
 related: []
 ---
 

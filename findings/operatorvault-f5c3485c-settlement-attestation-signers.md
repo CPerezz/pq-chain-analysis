@@ -2,7 +2,7 @@
 id: operatorvault-f5c3485c-settlement-attestation-signers
 format: 2
 title: Vault settlements trust a 2-of-2 NAV attestation from two stored signer keys
-status: candidate
+status: confirmed
 severity: LOW
 justification: Forging both keys settles false epochs; the operator admin replaces both by a call.
 category: quantum-exposure
@@ -53,7 +53,7 @@ checks:
   lines: [565, 575]
   has: "function setStrategySigner(address next) external onlyOperatorAdmin {"
   says: the operator admin replaces the strategy signer by a call and proposes the risk signer with a delay
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 - id: signers
   call: "0xf5c3485cbfc91f78a3ccc0aa08b0900aa7b71164"
   fn: strategySigner()(address)
@@ -78,7 +78,13 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-5
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: epochs settle only on attestations both stored signers recover with ecrecover (verify-src, recover-src, signers, risk-signer); the operator admin replaces them (setter-src, opadmin)"
+  claims: "0d9cc55837e30990a72c8e50669d691f6605d3b946c301bbe0b6e926275c27a5"
 related: []
 ---
 

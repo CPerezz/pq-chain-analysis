@@ -2,7 +2,7 @@
 id: contract-0000060f-bridge-quote-signer
 format: 2
 title: Bridge quotes rest on one stored QUOTE_SIGNER key the admin can replace
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged quote signer feeds arbitrary bridge parameters; the admin rotates the role by a call.
 category: quantum-exposure
@@ -39,14 +39,26 @@ checks:
   lines: [300, 307]
   has: "if (err != ECDSA.RecoverError.NoError || !hasRole(QUOTE_SIGNER_ROLE, signer)) {"
   says: the signed bridge quote must recover to a holder of the stored QUOTE_SIGNER_ROLE
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-4
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: _useQuote requires the quote's recovered signer to hold QUOTE_SIGNER_ROLE (source ok at the block); the role is admin-granted and replaceable"
+  claims: "0e25f2d33006aa8fbaef39bbe7e3497685a771be029eb7610d394cf4fb542eaf"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: _useQuote requires the quote's recovered signer to hold QUOTE_SIGNER_ROLE (source ok at the block); the role is admin-granted and replaceable"
+  claims: "0e038d72ec15884a3742ac02d1792482cbe2c7c2796fb21c3bcd5185366d4f90"
 related: []
 ---
 

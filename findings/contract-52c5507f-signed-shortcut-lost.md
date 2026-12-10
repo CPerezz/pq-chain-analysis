@@ -2,7 +2,7 @@
 id: contract-52c5507f-signed-shortcut-lost
 format: 2
 title: MiniChain depositors lose signed withdrawals if their account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A depositor whose account takes real code stops recovering in withdrawFor; the direct withdraw stays.
 category: migration-notice
@@ -45,7 +45,7 @@ checks:
   lines: [214, 216]
   has: "function withdraw(uint256 amount, address payable recipient) external nonReentrant {"
   says: withdraw burns the caller's own internal balance by direct call, no signature
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 - id: withdraw-for-src
   source: "0x20155a9704c5a939b9e8a52a62f4697ad917c945"
   file: src/MiniChain.sol
@@ -72,7 +72,13 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: withdrawFor relays a signed withdrawal recovering to request.from (withdraw-for-src, recover-src) while withdraw burns the caller's balance by direct call (withdraw-src)"
+  claims: "9ff81d7e0485e11548d6ef128776114b633c615d0845dbbe35ddc3d7cdce8a41"
 related: []
 ---
 

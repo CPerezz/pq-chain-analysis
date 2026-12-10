@@ -2,7 +2,7 @@
 id: contract-bb54c140-rotate-signer-before-migrating
 format: 2
 title: Signature-mint NFT drops stop when the minter key's account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a MINTER_ROLE key holder's account takes real code; the admin can grant a new key first.
 category: migration-notice
@@ -59,14 +59,20 @@ checks:
   line: 197
   has: "function mintTo(address _to, string calldata _uri) external nonReentrant onlyRole(MINTER_ROLE)"
   says: mintTo mints by direct call from a MINTER_ROLE holder, no signature
-  for: [action, justification]
+  for: [action, justification, evidence-2]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: signature mints recover with ecrecover and require MINTER_ROLE (verify-src, recover-src); mintTo mints directly (direct-src) and grantRole can re-key first"
+  claims: "b06e629e768b6f338eac497d3a883219eebd06732fc9b8fec5afb283aef0c9cc"
 related: []
 ---
 
