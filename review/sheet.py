@@ -12,7 +12,7 @@ author's disproof, and the refuter's agreement or a note saying how the reader r
 (stays open for the owner, never filed), redo (back to the author with the note), covered (--by: another row of the
 same address carries the card; this row is filed with it, like a removal), trusted
 (a first-study row whose finding the owner takes as valid, a copy of a filed card (review.rows copies), or a card
-written by a recipe (review.recipes): the draft is accepted with every check re-run, and no refuter is sent). A copy
+written by a card recipe (CARDERS, review.recipes): the draft is accepted with every check re-run, and no refuter is sent). A copy
 the author finds not affected is removed on the author's disproof and the reader's note, also without a refuter; so is a
 row a removal recipe settles (REMOVERS, review.recipes: a shape qualified against the rows readers removed, the owner's
 go of 2026-12-10), on its disproof and note. unreviewed: a row review.recipes unreviewed read (no verified source
@@ -34,12 +34,18 @@ from .submit import dossier, out_dir
 
 OUTCOMES = ("kept", "re-rated", "moved", "removed", "question", "redo", "covered", "trusted", "unreviewed")
 REMOVERS = {"locked"}  # the recipes that settle a row as removed, with no refuter (review/README.md, "Recipes")
+CARDERS = {"shortcut", "signer"}  # the recipes whose cards settle trusted, with no refuter: never another recipe's stamp (#1301)
+
+
+def recipe_of(out) -> str | None:
+    """The recipe its stamped.json names, if the row has one."""
+    stamp = out / "stamped.json"
+    return json.loads(stamp.read_text()).get("recipe") if stamp.exists() else None
 
 
 def removed_by_recipe(out) -> bool:
     """The row's draft was written by a removal recipe (its stamped.json names one of REMOVERS)."""
-    stamp = out / "stamped.json"
-    return stamp.exists() and json.loads(stamp.read_text()).get("recipe") in REMOVERS
+    return recipe_of(out) in REMOVERS
 
 
 def reopen(key: str, who: str, note: str) -> str:
@@ -188,8 +194,7 @@ def main():
             R.advance(args.key, "settled", args.who, "reader", "covered", f"by {args.by}. {args.note}")
             return print("settled as covered")
         if args.outcome == "unreviewed":
-            stamp = out / "stamped.json"
-            if not (stamp.exists() and json.loads(stamp.read_text()).get("recipe") == "unreviewed" and args.note):
+            if not (recipe_of(out) == "unreviewed" and args.note):
                 sys.exit("unreviewed is only for a row the unreviewed recipe read (review.recipes unreviewed), with --note")
             R.advance(args.key, "settled", args.who, "reader", "unreviewed", args.note)
             return print("settled as unreviewed")
@@ -198,8 +203,8 @@ def main():
             # the owner's rules: the first study's findings are taken as valid, a copy of a filed card gets one author
             # (2026-11-24), and a recipe writes the cards of one reviewed shape (stamped.json); the card is the accepted
             # draft, its checks re-run by review.submit, and no refuter is sent
-            if not (args.key.startswith("first/") or copy or (out / "stamped.json").exists()):
-                sys.exit("trusted is only for first-study rows (first/…), copies (review.rows copies) and recipe cards (review.recipes)")
+            if not (args.key.startswith("first/") or copy or recipe_of(out) in CARDERS):
+                sys.exit("trusted is only for first-study rows (first/…), copies (review.rows copies) and the cards of a card recipe (CARDERS)")
             if not ((out / "finding.md").exists() and json.loads((out / "draft.json").read_text()).get("verdict") == "finding" and args.note):
                 sys.exit("trusted needs an accepted finding (review.submit printed ACCEPTED) and --note")
             R.advance(args.key, "settled", args.who, "reader", "trusted", args.note)
