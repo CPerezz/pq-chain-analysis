@@ -4,7 +4,7 @@ format: 2
 title: Wrapped TON Coin mints on six of nine oracles' ECDSA signatures
 status: candidate
 severity: MEDIUM
-justification: Forged oracle signatures mint unbacked wrapped TON; the token cannot change, so holders must move.
+justification: Forged oracle keys mint unbacked wrapped TON; the oracles can still vote in a new oracle set.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -82,6 +82,15 @@ checks:
   - what
   - evidence-1
   - justification
+- id: rotate
+  source: '0x582d872a1b094fc48f5de31d3b73f2d9be47def1'
+  file: /root/TONBridge/contracts/Bridge.sol
+  line: 43
+  has: generalVote(_id, signatures);
+  says: voteForNewOracleSet replaces the oracles on the same vote
+  for:
+  - evidence-3
+  - justification
 - id: mint
   source: '0x582d872a1b094fc48f5de31d3b73f2d9be47def1'
   file: /root/TONBridge/contracts/WrappedTON.sol
@@ -139,7 +148,7 @@ Wrapped TON Coin is the ERC-20 that stands for TON moved to Ethereum. It mints a
 
 ### Mechanism
 
-voteForMinting (Bridge.sol 34-38) is open to anyone. generalVote (18-32) needs 2n/3 signatures, six of nine, sorted, each from a stored oracle, each through checkSignature (SignatureChecker.sol 41), a plain ecrecover; it then marks the digest finished and mint (WrappedTON.sol 11-14) calls _mint for the voted receiver and amount. voteForNewOracleSet and voteForSwitchBurn take the same vote, so oracles can replace one another and switch burning on or off, but not change the scheme. Rated MEDIUM (exposure rubric, step 3), as the TON bridge that shares these oracles: holders can burn back to TON and move to a new token, a new deployment users move to.
+voteForMinting (Bridge.sol 34-38) is open to anyone. generalVote (18-32) needs 2n/3 signatures, six of nine, sorted, each from a stored oracle, each through checkSignature (SignatureChecker.sol 41), a plain ecrecover; it then marks the digest finished and mint (WrappedTON.sol 11-14) calls _mint for the voted receiver and amount. voteForNewOracleSet and voteForSwitchBurn take the same vote, so oracles can replace one another and switch burning on or off, but not change the scheme. Rated MEDIUM (exposure rubric, step 3): no upgrade, but the oracles can vote in a new set (voteForNewOracleSet, Bridge.sol 40-45); holders can burn back to TON and move to a new token. The token holds no pooled funds.
 
 ### Checks
 

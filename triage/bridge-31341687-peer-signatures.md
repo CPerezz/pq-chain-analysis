@@ -4,7 +4,7 @@ format: 2
 title: HASHI bridge releases and mints tokens on its peers' ECDSA signatures
 status: candidate
 severity: MEDIUM
-justification: Forged peer signatures release the bridge's funds and mint its tokens; the peers must sign a move to a new contract.
+justification: Forged peer keys take the funds and mint tokens; the peers can still sign shutDownAndMigrate to move everything out.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -170,7 +170,7 @@ The HASHI bridge holds tokens and ETH sent to the SORA side and mints SORA's tok
 
 ### Mechanism
 
-receiveByEthereumAssetAddress (Bridge.sol 491-533) and receiveBySidechainAssetId (546-588) are open to anyone, require shouldBeInitialized and an unused txHash, and call checkSignatures (598-642), which recovers each signature with ecrecover (recoverAddress, 652-668) and needs peersCount - (peersCount - 1) / 3 distinct peers: 3 of 3 at the block. The first pays held ERC-20 or ETH; the second calls mintTokens on the registered token. The peer set changes only by addPeerByPeer and removePeerByPeer, again on peer signatures, so new ECDSA keys do not help. prepareForMigration and shutDownAndMigrate (199-283), on peer signatures, hand the tokens' ownership and the funds to a new contract. Rated MEDIUM (exposure rubric, step 3): no upgrade, but the live peers can move everything to a new deployment.
+receiveByEthereumAssetAddress (Bridge.sol 491-533) and receiveBySidechainAssetId (546-588) are open to anyone, require shouldBeInitialized and an unused txHash, and call checkSignatures (598-642), which recovers each signature with ecrecover (recoverAddress, 652-668) and needs peersCount - (peersCount - 1) / 3 distinct peers: 3 of 3 at the block. The first pays held ERC-20 or ETH; the second calls mintTokens on the registered token. The peer set changes only by addPeerByPeer and removePeerByPeer, again on peer signatures, so new ECDSA keys do not help. prepareForMigration and shutDownAndMigrate (199-283), on peer signatures, hand the tokens' ownership and the funds to a new contract. Rated MEDIUM (exposure rubric, step 3): no upgrade, but the peers can rotate themselves (addPeerByPeer, removePeerByPeer) and sign shutDownAndMigrate to move the funds and token ownership to a new contract; users have no withdrawal of their own.
 
 ### Checks
 
