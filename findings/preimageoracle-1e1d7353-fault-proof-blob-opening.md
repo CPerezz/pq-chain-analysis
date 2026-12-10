@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
   name: "PreimageOracle"
-  project:
+  project: optimism
   label:
   code: verified
   code_url: https://etherscan.io/address/0x1e1d73536a081ef2f355d29794547a9770aeb1e0#code
@@ -40,7 +40,7 @@ checks:
   for: [project]
 - id: project-chain
   ref: "https://github.com/ethereum-optimism/superchain-registry/blob/0faa380d124eeaacbc0560d960ac72da3622cb03/superchain/configs/mainnet/op.toml#L1"
-  says: "the same commit's op.toml gives chain 10 the name OP Mainnet (name at line 1, chain_id at line 7)"
+  says: "the same commit's op.toml gives chain 10 the name OP Mainnet (name at line 1, chain_id at line 8)"
   for: [project]
 - id: loader
   selector: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
@@ -223,6 +223,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the oracle stores a blob opening once 0x0a accepts it; the OP Stack source names no team, so the project is emptied and the registry refs stay written records"
   claims: "9c60183ae3653fd99249af985f70886e2f2ef24f3f9fa3d51b87478a56e7b49e"
+- who: "CPerezz:01a25b21 (a fresh Claude reader), Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: 0x0a-gated store at PreimageOracle.sol:346-393, OP Mainnet game->VM->this oracle; registry addresses.json:16 lists it as chain 10 (op.toml: OP Mainnet, chain_id line 8)"
+  claims: "77f55b140e0f984e785b4dc3b84c49d4368eb41d04da278a465dca905f67aece"
 related: [preimageoracle-1e1d7353-fault-proof-precompile]
 ---
 
@@ -250,12 +256,12 @@ Separate root issue from [[preimageoracle-1e1d7353-fault-proof-precompile]]: tha
 - Value: OP Mainnet, Unichain and Ink's portal, lockbox and bridge holdings alone, from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json): $565,297,877 + $21,575,587 + $41,665,072; the 12 permissioned chains add roughly $14M more, not summed here.
 - Rating: a dispute game can only be won on a forged opening while the chain's batcher is still posting blobs for the period in question; each chain's batcher is one known, already-identified operator, and can post calldata instead with no contract change (the program already derives calldata batches without 0x0a). A dispute open when the switch happens, or already settled by then, is unaffected either way once its clock runs out, so this needs no new prestate, unlike the ecrecover issue. LOW.
 - Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
-- Team: the superchain-registry lists this address as OP Mainnet's PreimageOracle (chain 10), but neither the
-  verified source nor a call names a team, so `project` is empty (#926).
+- Team: the superchain-registry lists this address as OP Mainnet's PreimageOracle (chain 10); its refs back `project`. No
+  source line or call names a team.
 
 ### History
 
-- 2026-12-09: `contract.project` emptied for #926: the OP Stack source has no author, copyright or repository line and
-  version() is only a semver, so no re-run check establishes the name `optimism`.
+- 2026-12-09: `contract.project` emptied for #926 (no source line names the team); 2026-12-10: restored to `optimism`, backed
+  by the Superchain Registry refs `project-registry` and `project-chain`.
 - 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
 - 2026-12-09: team name checked for #582.
