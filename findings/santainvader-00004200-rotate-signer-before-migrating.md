@@ -4,7 +4,7 @@ format: 2
 title: 'SantaInvader: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: No presents are left. If the owner deposits more, a signer with real code breaks openPresent.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,58 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0x00004200ea0060d300ba0005550036d075ace475'
+  file: 'contracts/SantaInvader.sol'
+  line: 31
+  has: 'uint256 total = totalCount--;'
+  says: 'openPresent, the signed entry, decrements totalCount with checked arithmetic, so it reverts when no present is left'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x00004200ea0060d300ba0005550036d075ace475'
+  fn: 'totalCount()(uint256)'
+  is: 0
+  says: 'At the block totalCount() is 0, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x00004200ea0060d300ba0005550036d075ace475'
+  file: 'contracts/SantaInvader.sol'
+  lines:
+  - 94
+  - 97
+  has: ') external onlyOwner {'
+  says: 'The owner can add presents with depositNFTs'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x00004200ea0060d300ba0005550036d075ace475'
+  fn: 'owner()(address)'
+  is: '0x61c814de445cb3b0bca43808138a6e11f3ea1929'
+  says: 'The owner, who can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-code
+  code: '0x61c814de445cb3b0bca43808138a6e11f3ea1929'
+  is: delegation
+  says: 'The owner is an account delegated with EIP-7702, so its key still acts'
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x61c814de445cb3b0bca43808138a6e11f3ea1929'
+  min: 1
+  says: 'The owner has sent transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +141,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: openPresent requires ECDSA recovery to equal stored _verifier (SantaInvader.sol:24,26), no 1271 selector; onlyOwner setVerifier (line 90) rotates it and the owner is live."
   claims: "6facefbe784abd5cc91d41b7aafcc977743da8142c55d526bf1d1865b1ab7d8c"
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: openPresent checks ECDSA vs _verifier (SantaInvader.sol:24,26) then totalCount-- (line 31, 0.8 checked) reverts at totalCount 0; onlyOwner depositNFTs/setVerifier, owner live"
+  claims: "e20ad7e19113ac15ef2e946948487f271d50c9f28cd1123ec84f49105110b576"
 related: []
 ---
 
 ## What happens
 
-SantaInvader accepts a call to openPresent only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifier changes the signer.
+SantaInvader checks the signer's ECDSA signature in openPresent, but no present is left to open. The owner can deposit more; then a signer that takes real code breaks openPresent. EIP-7702 delegations still work. setVerifier changes the signer.
 
 ## Evidence
 
 - [openPresent](https://etherscan.io/address/0x00004200ea0060d300ba0005550036d075ace475#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setVerifier](https://etherscan.io/address/0x00004200ea0060d300ba0005550036d075ace475#code) changes the signer; only the owner can call it.
+- [setVerifier and depositNFTs](https://etherscan.io/address/0x00004200ea0060d300ba0005550036d075ace475#code) change the signer and add presents, of which none is left, so openPresent is off; only the owner can call them.
 
 ## Reviewer notes
 
@@ -111,7 +169,7 @@ openPresent (contracts/SantaInvader.sol, line 23) recovers a signer on line 24 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: totalCount() is 0, so openPresent, the signed entry, reverts when it decrements it on line 31. The owner, an account delegated with EIP-7702 that has sent transactions, can add presents with depositNFTs (line 94, onlyOwner on line 97); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +177,4 @@ openPresent (contracts/SantaInvader.sol, line 23) recovers a signer on line 24 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.
