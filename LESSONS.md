@@ -6,6 +6,73 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-10: setting rows aside as unused from the row's own activity only (#1301, #1390)
+
+- Tried: the `unreviewed` recipe's use gates, read a second time by @parithosh's agent.
+- Scope: the 7,975 rows of #1301's `not-reviewed.tsv`, checked against every address in `findings/` and `triage/`.
+- Yield: 14 rows that carded contracts use (a proxy's logic, a pair's token, a wallet module, routers, security
+  agents); the fix found 2 more (an address 32-byte padded in a storage check, a delegate's logic named by an entry).
+- Retry of: no
+- Killed by: the card gate opened only the files named for the row's own address, and the other gates read the row's
+  own calls and holdings, not what other contracts point at it.
+- Worth retrying: yes. Search every card and entry for the bare address, in any case and any padding, before calling
+  a row unused. A proxy found by a post-snapshot sweep is missing from tables built at the study's block.
+- Evidence: #1301, #1390, #1410.
+
+## 2026-12-10: trusting a recipe's stamp for the row's whole life (#1390, #1410, #1415)
+
+- Tried: `review.sheet settle --as trusted` accepted a row whenever its folder held a `stamped.json`.
+- Scope: rows a card recipe stamped and that were then requeued or reopened (`recheck`, `review.rows requeue`,
+  `review.sheet reopen`).
+- Yield: a redone row could settle `trusted` on the old stamp, with no refuter. @parithosh's reader reproduced it
+  through `recheck`, and @skylenet's reader found the same through requeue and reopen.
+- Retry of: no
+- Killed by: redoing a row left its stamp in place. #1301 clears it in `recheck` and takes only a card recipe's
+  stamp; #1415 clears it in requeue and reopen.
+- Worth retrying: no. A stamp is evidence for one settle, not for the row's life.
+- Evidence: #1301, #1390, #1410, #1415.
+
+## 2026-12-10: card recipes on a lane of LOW rows that hold nothing (reader-63, #1356)
+
+- Tried: dry runs of the `shortcut` and `signer` recipes on lane reader-63, by @skylenet's agent.
+- Scope: 31 `signed-shortcut-lost` and 44 `rotate-signer-before-migrating` rows.
+- Yield: 0 rows written by either recipe.
+- Retry of: no
+- Killed by: by rule, the recipes leave most of these rows to a reader. 15 are idle copies of code that other
+  addresses may run, 13 are addresses whose code proxies run, 14 have no verified source for the code that runs, and
+  12 hold an ERC-1271 selector.
+- Worth retrying: no, on such lanes: read them one by one. Run about two author or refuter sub-agents per lane at a
+  time. With three or more, the shared API budget answers 429, and the agents must be restarted on the same id.
+- Evidence: #1356.
+
+## 2026-12-10: one pattern for a code-identical family, without looking for a direct twin (#1405)
+
+- Tried: confirming 20 fixed-signer entries filed as PQ-17, whose pattern came from step 3 of "Choosing between
+  patterns".
+- Scope: the 20 entries of #1313, confirmed in #1414.
+- Yield: 5 moved from PQ-17 to PQ-19. In each, the owner or the beneficiary can do the signed act directly: a
+  `setAuthorization` beside the signed path in four BlueBuyCallback contracts, and a `setPreSignature` in one more.
+- Retry of: no
+- Killed by: the family's pattern was chosen once, without asking whether the signed act has a direct twin.
+- Worth retrying: yes: before filing a family as PQ-17, look for a direct twin of the signed act. Blockscout's
+  `is_verified` for a contract it had just verified flipped between reads for a few minutes, so read it twice.
+- Evidence: #1405, #1414.
+
+## 2026-12-10: settling a delegate's signer by replaying one transaction (#532)
+
+- Tried: `cast run -t --quick <tx> --rpc-url <node>` on a past transaction of an EIP-7702 account, by @skylenet's
+  agent.
+- Scope: the EIP-7702 delegates of #532, rows 1-100.
+- Yield: the trace prints what the ecrecover precompile returned (`PRECOMPILES::ecrecover(...) ← [Return] 0x…`).
+  That shows which address the delegate's signed path compares with, where heimdall 0.9.2 gave only the ABI. Two
+  delegates answer a stored key (PQ-17), not the account's own (PQ-20).
+- Retry of: no
+- Killed by: -
+- Worth retrying: yes, for single transactions. It needs no trace endpoint, and `--quick` reads the state of the
+  block before instead of replaying the whole block. It replays one transaction at a time on the node, so never loop
+  it over many. It cannot settle an account that never called the code after delegating.
+- Evidence: #532, #1412.
+
 ## 2026-12-10: XATU's coverage edges, and reading unverified delegates (#1139, #532, #533)
 
 - Tried: finding precompile callers, EIP-7702 delegators and the signed paths of unverified delegates in XATU, by
