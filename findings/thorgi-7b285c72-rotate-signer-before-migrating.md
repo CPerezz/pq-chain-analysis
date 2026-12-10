@@ -4,7 +4,7 @@ format: 2
 title: 'Thorgi: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The airdrop is off. If the owner turns it on, a signer with real code breaks airdrop claims.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,56 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0x7b285c72236550287909d5b0e4d22248c82b2c90'
+  file: contracts/thorgi.sol
+  line: 67
+  has: require(airdropLive, "CLAIMING_IS_NOT_YET_ACTIVE");
+  says: airDrop, the signed entry, runs isSecured(4), which reverts unless airdropLive is true
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x7b285c72236550287909d5b0e4d22248c82b2c90'
+  fn: airdropLive()(bool)
+  is: false
+  says: At the block airdropLive() is false, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x7b285c72236550287909d5b0e4d22248c82b2c90'
+  file: contracts/thorgi.sol
+  line: 112
+  has: function toggleAirdrop() external onlyOwner {
+  says: The owner can turn the signed airdrop on with toggleAirdrop
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x7b285c72236550287909d5b0e4d22248c82b2c90'
+  fn: owner()(address)
+  is: '0xa9fe50d4d4143f7c1628438e18bdfa2d0c0dbf7b'
+  says: The owner, who can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-no-code
+  code: '0xa9fe50d4d4143f7c1628438e18bdfa2d0c0dbf7b'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0xa9fe50d4d4143f7c1628438e18bdfa2d0c0dbf7b'
+  min: 1
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +129,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isAuthorized (thorgi.sol:483) compares ECDSA.recover with stored signer, no 1271 selector in code; setSigner (474) is onlyOwner and the owner is a live EOA (nonce 610)."
   claims: "56edaefdde1b4a6da5c0d9878ba8d2840753c061c2b6b1fb6a1c9dabcc6281a1"
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: airDrop (thorgi.sol:463) runs isSecured(4), which requires airdropLive (line 67), false at the block; onlyOwner toggleAirdrop (112) and setSigner (474) are callable by the live EOA owner"
+  claims: "f00b08cfbd7ab4e920bc71a89e5a15ec574a02b26cf29fe90c39182e3b08976b"
 related: []
 ---
 
 ## What happens
 
-Thorgi checks an ECDSA signature in isAuthorized and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Thorgi checks the signer's ECDSA signature for airdrop claims, but the airdrop is off. The owner can turn it on; then a signer that takes real code breaks airdrop claims. EIP-7702 delegations still work. setSigner changes the signer.
 
 ## Evidence
 
 - [isAuthorized](https://etherscan.io/address/0x7b285c72236550287909d5b0e4d22248c82b2c90#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x7b285c72236550287909d5b0e4d22248c82b2c90#code) changes the signer; only the owner can call it.
+- [setSigner and toggleAirdrop](https://etherscan.io/address/0x7b285c72236550287909d5b0e4d22248c82b2c90#code) change the signer and turn the signed airdrop on, which is off; only the owner can call them.
 
 ## Reviewer notes
 
@@ -101,7 +157,7 @@ isAuthorized (contracts/thorgi.sol, line 482) recovers a signer on line 483 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: airdropLive() is false, so airDrop, the signed entry, reverts in its isSecured(4) modifier at line 67, before the signature is checked. The owner, an account without code that has sent transactions, can turn the airdrop on with toggleAirdrop (line 112); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +165,4 @@ isAuthorized (contracts/thorgi.sol, line 482) recovers a signer on line 483 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.

@@ -74,6 +74,102 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xc8d9b60d79cad803eb165a95ede37fd0d372920c'
+  file: TestSamples.sol
+  line: 139
+  has: if (signer != ECDSA.recover(
+  says: claim reverts unless the recovered address equals the stored signer
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-recover-zero
+  source: '0xc8d9b60d79cad803eb165a95ede37fd0d372920c'
+  file: '@openzeppelin/contracts/utils/cryptography/ECDSA.sol'
+  lines:
+  - 170
+  - 171
+  has: 'if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature);'
+  says: ECDSA.recover refuses a zero result, so no signature matches a zero signer
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xc8d9b60d79cad803eb165a95ede37fd0d372920c'
+  fn: signer()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: at the block the signer is zero, so every claim reverts
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xc8d9b60d79cad803eb165a95ede37fd0d372920c'
+  file: TestSamples.sol
+  line: 106
+  has: function setSigner(address _signer) external lockable onlyRole(DEFAULT_ADMIN_ROLE) {
+  says: setSigner sets the signer; only a holder of DEFAULT_ADMIN_ROLE can call it
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: setter-unlocked
+  call: '0xc8d9b60d79cad803eb165a95ede37fd0d372920c'
+  fn: functionLocked(bytes4)(bool)
+  args:
+  - '0x6c19e783'
+  is: false
+  says: setSigner is not locked at the block
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: admin
+  call: '0xc8d9b60d79cad803eb165a95ede37fd0d372920c'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0xcd8364ddca79d9601a9059c5e677c8f633c107b9'
+  is: true
+  says: 0xcd8364ddca79d9601a9059c5e677c8f633c107b9 holds DEFAULT_ADMIN_ROLE, so it can call setSigner
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: admin-code
+  code: '0xcd8364ddca79d9601a9059c5e677c8f633c107b9'
+  is: contract
+  bytes: 171
+  says: the admin is a contract
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: admin-safe
+  bytecode: '0xcd8364ddca79d9601a9059c5e677c8f633c107b9'
+  has: 'a619486e'
+  says: 'the admin''s code is a Safe proxy: it answers masterCopy()'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: admin-threshold
+  call: '0xcd8364ddca79d9601a9059c5e677c8f633c107b9'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: the Safe needs 2 owner signatures
+  for:
+  - notes
+- id: admin-live
+  nonce: '0xcd8364ddca79d9601a9059c5e677c8f633c107b9'
+  min: 1
+  says: the admin Safe has executed a transaction, so it can act
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,18 +177,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer() is zero and OZ 4.5 recover reverts on a zero result (ECDSA.sol 170-171, via _throwError), so claim (line 139) always reverts; setSigner unlocked, role held by a 2-of-n Safe"
+  claims: "51ef0c0acc6108d6752cbc87440a3ae050db2bbd7f0a3fc6bc2fc2225c317e22"
 related: []
 ---
 
 ## What happens
 
-TestSamples accepts a call to claim only with an ECDSA signature of the signer it keeps in storage. No signer is set at the block; setSigner sets one. A signer set later is refused once its account takes real code; an EIP-7702 delegation keeps working.
+TestSamples checks the signer's ECDSA signature for claims, but no signer is set, so every claim reverts. Its admin, a Safe, can set one with setSigner; a signer set later is refused once its account takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [claim](https://etherscan.io/address/0xc8d9b60d79cad803eb165a95ede37fd0d372920c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xc8d9b60d79cad803eb165a95ede37fd0d372920c#code) sets the signer; only a role holder can call it.
+- [setSigner](https://etherscan.io/address/0xc8d9b60d79cad803eb165a95ede37fd0d372920c#code) sets the signer, which is unset, so claims are off; only a holder of the admin role, a Safe at the block, can call it.
 - No signer is set at the block: [signer()](https://etherscan.io/address/0xc8d9b60d79cad803eb165a95ede37fd0d372920c#readContract) returns the zero address.
 
 ## Reviewer notes
@@ -105,7 +207,7 @@ claim (TestSamples.sol, line 136) recovers a signer on line 139 and tests it on 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-09, recovering 0xc898…9746; 30 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: signer() is zero and ECDSA.recover refuses a zero result (ECDSA.sol, lines 170-171), so claim reverts at line 139 for every signature. setSigner (line 106, onlyRole(DEFAULT_ADMIN_ROLE)) is not locked; DEFAULT_ADMIN_ROLE is held by 0xcd8364ddca79d9601a9059c5e677c8f633c107b9, a Safe that needs 2 owner signatures, with nonce of at least 1, which can set a real signer. The path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +215,4 @@ claim (TestSamples.sol, line 136) recovers a signer on line 139 and tests it on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.

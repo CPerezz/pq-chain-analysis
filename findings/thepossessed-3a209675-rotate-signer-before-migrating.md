@@ -4,7 +4,7 @@ format: 2
 title: 'ThePossessed: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Minting is sold out. If the owner raises the cap, a signer with real code breaks signed mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,77 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x3a2096754df385553c4252e5a82dc862e64169bb'
+  file: contracts/ThePossessed.sol
+  line: 56
+  has: if(totalSupply() + quantity > collectionSize) revert SoldOut();
+  says: mint, the signed entry, reverts for any nonzero quantity once totalSupply reaches collectionSize
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-zero
+  source: '0x3a2096754df385553c4252e5a82dc862e64169bb'
+  file: contracts/ThePossessed.sol
+  line: 55
+  has: if(!verifySig(msg.sender, maxMintable, msg.value/quantity, signature)) revert IncorrectSignature();
+  says: A zero quantity reverts on the division msg.value/quantity
+  for:
+  - what
+  - notes
+- id: guard-state
+  call: '0x3a2096754df385553c4252e5a82dc862e64169bb'
+  fn: collectionSize()(uint256)
+  is: 10000
+  says: At the block collectionSize() is 10000
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-state-supply
+  call: '0x3a2096754df385553c4252e5a82dc862e64169bb'
+  fn: totalSupply()(uint256)
+  is: 10000
+  says: At the block totalSupply() is 10000, so the guard fails for any nonzero quantity
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x3a2096754df385553c4252e5a82dc862e64169bb'
+  file: contracts/ThePossessed.sol
+  line: 122
+  has: function setCollectionSize(uint256 size) public onlyOwner {
+  says: The owner can raise collectionSize with setCollectionSize
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner
+  call: '0x3a2096754df385553c4252e5a82dc862e64169bb'
+  fn: owner()(address)
+  is: '0x1e19f70a43f673c866e8a42397981bb67de76ae1'
+  says: The owner is 0x1e19f70a43f673c866e8a42397981bb67de76ae1, who can reopen it
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner-code
+  code: '0x1e19f70a43f673c866e8a42397981bb67de76ae1'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - what
+  - notes
+- id: owner-nonce
+  nonce: '0x1e19f70a43f673c866e8a42397981bb67de76ae1'
+  min: 1
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +160,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySig (line 80) compares recover with signingAddress; totalSupply equals collectionSize 10000 so mint reverts at line 56; setCollectionSize (onlyOwner, live EOA) can raise the cap"
+  claims: "e6a4ac299e4317cd2b2bb994f7861f1aa19850cba7a2a58bbb0b502ee3475728"
 related: []
 ---
 
 ## What happens
 
-ThePossessed checks an ECDSA signature in verifySig and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigningAddress changes the signer.
+ThePossessed checks the signer's ECDSA signature for every mint, but all 10,000 tokens are minted. The owner can raise the cap; then a signer that takes real code breaks signed mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifySig](https://etherscan.io/address/0x3a2096754df385553c4252e5a82dc862e64169bb#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigningAddress](https://etherscan.io/address/0x3a2096754df385553c4252e5a82dc862e64169bb#code) changes the signer; only the owner can call it.
+- [setSigningAddress and setCollectionSize](https://etherscan.io/address/0x3a2096754df385553c4252e5a82dc862e64169bb#code) change the signer and raise the cap, which is reached; only the owner can call them.
 - The signer at the block is [0x9f3d…4660](https://etherscan.io/address/0x9f3d83f74e24b0b10fc32b0598e5ecbdf0db4660), an account without code.
 
 ## Reviewer notes
@@ -113,7 +190,7 @@ verifySig (contracts/ThePossessed.sol, line 78) recovers a signer on line 80 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-20; 338 transactions called the address in the 90 days before the block. 8 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: totalSupply() and collectionSize() are both 10000, so mint, the signed entry, reverts for any nonzero quantity at line 56, and a zero quantity reverts on the division at line 55. The owner, an account without code that has sent transactions, can raise the cap with setCollectionSize (line 122); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +198,4 @@ verifySig (contracts/ThePossessed.sol, line 78) recovers a signer on line 80 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.

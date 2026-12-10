@@ -4,7 +4,7 @@ format: 2
 title: 'TaikaFWB: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Mints are sold out. If the owner reopens the raffle, a signer with real code breaks raffle mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,118 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x133a5b56017a9c8e0c02019ce985c449d71ddce6'
+  file: contracts/TaikaFWB.sol
+  line: 139
+  has: if (numberOfMintedTokens >= cumulativeAllocationMap[targetState]) {
+  says: isSaleValid, on every mint, reverts once the minted count reaches the stage's cumulative allocation
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-condition-stage
+  source: '0x133a5b56017a9c8e0c02019ce985c449d71ddce6'
+  file: contracts/TaikaFWB.sol
+  line: 135
+  has: if (msg.sender != owner() && saleState != targetState) {
+  says: isSaleValid reverts a mint whose stage is not the current sale state
+  for:
+  - notes
+- id: guard-state
+  call: '0x133a5b56017a9c8e0c02019ce985c449d71ddce6'
+  fn: numberOfMintedTokens()(uint256)
+  is: 400
+  says: At the block 400 tokens are minted
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-state-cap
+  call: '0x133a5b56017a9c8e0c02019ce985c449d71ddce6'
+  fn: cumulativeAllocationMap(uint8)(uint256)
+  args:
+  - 3
+  is: 400
+  says: The public stage's cumulative allocation is 400, so every stage is sold out
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-state-raffle
+  call: '0x133a5b56017a9c8e0c02019ce985c449d71ddce6'
+  fn: cumulativeAllocationMap(uint8)(uint256)
+  args:
+  - 1
+  is: 63
+  says: The raffle stage's allocation is 63, below the 400 minted
+  for:
+  - notes
+- id: guard-state-stage
+  call: '0x133a5b56017a9c8e0c02019ce985c449d71ddce6'
+  fn: saleState()(uint8)
+  is: 3
+  says: The sale state is 3, PUBLIC, not the raffle
+  for:
+  - notes
+- id: guard-setter
+  source: '0x133a5b56017a9c8e0c02019ce985c449d71ddce6'
+  file: contracts/TaikaFWB.sol
+  lines:
+  - 233
+  - 235
+  has: function setMintAllocationRaffle(uint256 newRaffleAllocation) public onlyOwner
+  says: The owner can raise the raffle allocation with setMintAllocationRaffle
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter-stage
+  source: '0x133a5b56017a9c8e0c02019ce985c449d71ddce6'
+  file: contracts/TaikaFWB.sol
+  line: 217
+  has: function unlockSaleToRaffle() public onlyOwner {
+  says: The owner can reopen the raffle stage with unlockSaleToRaffle
+  for:
+  - what
+  - notes
+- id: guard-setter-lock
+  source: '0x133a5b56017a9c8e0c02019ce985c449d71ddce6'
+  file: contracts/TaikaFWB.sol
+  line: 213
+  has: function lockSale() public onlyOwner {
+  says: The owner can lock the sale, the state in which setMintAllocationRaffle may run
+  for:
+  - notes
+- id: guard-setter-window
+  source: '0x133a5b56017a9c8e0c02019ce985c449d71ddce6'
+  file: contracts/TaikaFWB.sol
+  line: 240
+  has: if (saleState == SaleState.ALLOWLIST || saleState == SaleState.PUBLIC) {
+  says: setMintAllocationRaffle reverts while the sale is in the allowlist or public stage
+  for:
+  - notes
+- id: owner
+  call: '0x133a5b56017a9c8e0c02019ce985c449d71ddce6'
+  fn: owner()(address)
+  is: '0xd0bdd3a8676bab89cafce1708e7dce8566cd13c7'
+  says: The owner can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-code
+  code: '0xd0bdd3a8676bab89cafce1708e7dce8566cd13c7'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0xd0bdd3a8676bab89cafce1708e7dce8566cd13c7'
+  min: 173
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +201,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isSaleValid (line 139) reverts with 400 minted vs cumulative caps 63/400; the live owner EOA can lockSale, setMintAllocationRaffle above 400 and unlockSaleToRaffle (lines 213-243)"
+  claims: "3d11b010f0c276d62b37024c0a648af1fdd52cd2ed55456b6fd9bcb7d2a79d85"
 related: []
 ---
 
 ## What happens
 
-TaikaFWB accepts a call to mintRaffle only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAuthorizerSigner changes the signer.
+TaikaFWB checks the signer's ECDSA signature for raffle mints, but all 400 tokens are minted. The owner can raise the allocation and reopen the raffle; then a signer that takes real code breaks raffle mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mintRaffle](https://etherscan.io/address/0x133a5b56017a9c8e0c02019ce985c449d71ddce6#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAuthorizerSigner](https://etherscan.io/address/0x133a5b56017a9c8e0c02019ce985c449d71ddce6#code) changes the signer; only the owner can call it.
+- [setAuthorizerSigner and setMintAllocationRaffle](https://etherscan.io/address/0x133a5b56017a9c8e0c02019ce985c449d71ddce6#code) change the signer and raise the sold-out allocation; only the owner can call them.
 - The signer at the block is [0x1c22…093d](https://etherscan.io/address/0x1c22eb3c39d631bdb4d6ec6f1390003e57de093d), an account without code.
 
 ## Reviewer notes
@@ -113,7 +231,7 @@ mintRaffle (contracts/TaikaFWB.sol, line 462) recovers a signer on line 468 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-23, recovering 0x1c22…093d; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: numberOfMintedTokens() is 400, the public stage's cumulative allocation, and the raffle's is 63, so isSaleValid reverts every mint at line 139 before the signature; saleState() is 3, PUBLIC, so a raffle mint also fails line 135. The owner, an account without code that has sent transactions, can lockSale (line 213), raise the raffle allocation with setMintAllocationRaffle (line 233; it refuses the allowlist and public stages, line 240) and reopen the raffle with unlockSaleToRaffle (line 217); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +239,4 @@ mintRaffle (contracts/TaikaFWB.sol, line 462) recovers a signer on line 468 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.
