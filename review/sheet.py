@@ -163,11 +163,17 @@ def main():
             return print("back to the author")
         if args.outcome == "covered":
             # another row of the same address carries a card for this row's fault: moved to this row's issue by its
-            # author, or the same fault under the issue that fits it (the note says why)
-            by = out_dir(args.by) / "draft.json" if args.by else None
+            # author, or the same fault under the issue that fits it (the note says why); or a card already filed for
+            # this address, by another lane or study (--by its card id in findings/: #818)
             issue, address = args.key.split("|")
-            if not (by and by.exists() and args.by.split("|")[1] == address and json.loads(by.read_text()).get("verdict") == "finding" and args.note):
-                sys.exit("--by must name a row of the same address whose draft is a finding, with --note saying why it covers this row")
+            card = REGISTRY / "findings" / f"{args.by}.md" if args.by and "|" not in args.by else None
+            if card:
+                if not (card.exists() and f"\n  address: '{address}'" in card.read_text().replace('"', "'") and args.note):
+                    sys.exit(f"--by {args.by}: no card findings/{args.by}.md for {address}, or no --note saying why it covers this row")
+            else:
+                by = out_dir(args.by) / "draft.json" if args.by else None
+                if not (by and by.exists() and args.by.split("|")[1] == address and json.loads(by.read_text()).get("verdict") == "finding" and args.note):
+                    sys.exit("--by must name a row of the same address whose draft is a finding, or a filed card's id, with --note saying why it covers this row")
             R.advance(args.key, "settled", args.who, "reader", "covered", f"by {args.by}. {args.note}")
             return print("settled as covered")
         copy = R.row(args.key).get("copy_of")
