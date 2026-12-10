@@ -192,6 +192,7 @@ checks:
   says: the contract's author line names EarthMeta
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -225,6 +226,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "fe14017a26d6accfe3a2e982464826f8cb11e8dea18f842758f0aafbea51eab0"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: earthmeta: EarthmetaMarketplace.sol:21 reads \"@author EarthMeta 2026.\"; 16 checks and the header facts hold on the node, 2 replays or refs not re-run here"
+  claims: "4e32c425eb3fa45cca66100d401e7e6ba4d74210d8648e94d53bc900213fbaab"
 related: []
 ---
 

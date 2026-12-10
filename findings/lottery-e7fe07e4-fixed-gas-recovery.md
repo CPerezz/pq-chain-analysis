@@ -36,7 +36,7 @@ checks:
   line: 3
   has: Copyright YHT Community.
   says: the contract's own header names YHT Community as its copyright holder
-  for: [notes]
+  for: [notes, project]
 - id: gas
   source: '0xe7fe07e428a1fa4cdebacd6f5df8dd053966c4a8'
   file: Lottery.sol
@@ -348,6 +348,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lottery.sol:3 names YHT Community; 1182 fixes recovery gas, 1718-1738 retries instead of drawing on proof failure, and pinned reads confirm activation and the failed fee withdrawal."
   claims: "9b1215a9eea97abb6b85152e4e0271f78f5aa7726bd1efefc1604fbcd1d7b9ac"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: yht-community: Lottery.sol:3 reads \"Copyright YHT Community.\"; all 38 checks and the header facts hold on the node"
+  claims: "e3d0e35eaa6907a1a2fe0d4b86206133bdcc1cc13996f5b0a6dfda3ebbacb0b3"
 related: []
 ---
 

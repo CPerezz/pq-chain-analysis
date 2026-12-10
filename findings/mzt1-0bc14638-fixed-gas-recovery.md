@@ -33,7 +33,7 @@ checks:
   line: 20
   has: Mizhen Team
   says: the contract's own header names the Mizhen Team
-  for: [notes]
+  for: [notes, project]
 - id: gas
   source: '0x0bc146385d4a1b64bf214279d7b84784f1ade72b'
   file: MZT1.sol
@@ -236,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MZT1.sol:20 names Mizhen Team; 1186 fixes recovery gas, 1546-1561 gates winnerCheck on proof success, and 2081 opens the pot; pinned reads confirm the pot and credited fees."
   claims: "0a309643400fe60bd56a0e62dd7c1431501b7b94ab0741931c42c01c0aa72e4f"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mizhen: MZT1.sol:20 reads \"Mizhen Team\"; all 24 checks and the header facts hold on the node"
+  claims: "11ad97b56cb3e7371e9db8b9db0161ffd7bfb7c1d939a1a0e28dc73ca258feda"
 related: []
 ---
 

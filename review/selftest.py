@@ -34,6 +34,7 @@ def scratch() -> None:
     S.dossier = F.dossier = lambda key: {"key": key, "scan": {}, **ROWS.get(key, {})}
     S.run_checks = F.run_checks = lambda draft, d: ([], [{"id": x["id"], "says": x.get("says"), "status": "ok", "found": "-"} for x in draft.get("checks") or []])
     S.validate = lambda *a: []
+    S.verify.nf.verification = lambda a: (True, "Scratch")  # offline: what a source site says of an address
 
 
 ROWS: dict = {}
@@ -135,25 +136,43 @@ def submit_keeps_related():
     assert "\nrelated: [selftest-other-card]\n" in finding, "submit did not write the draft's related on one line, where review.file edits it"
 
 
-def submit_reads_implementation():
-    """A proxy whose older dossier names proxy_of but has no implementation block: `contract.code` is the
-    implementation's verification, not the proxy's own (#730)."""
+def submit_reads_verification_live():
+    """`contract.code` follows what the source sites say now of the code that runs when the dossier's cached flag says
+    false: an older dossier with no implementation block, a stale flag in an implementation block, a 7702 delegation
+    (no proxy_of; the delegate in the implementation block), and an address whose own source was verified after the
+    dossier was cached (#730). A cached true stands when no site answers (an outage), so a verified contract is never
+    written as bytecode (#956)."""
     impl = "0x" + "1a2b3c4d" * 5
-    key = row("signer-upgrade-only")
-    ROWS[key]["facts"].update(verified=False, proxy_of=impl)
-    old, S.verify.nf.verification = S.verify.nf.verification, lambda a: (a == impl, None)
+    old = S.verify.nf.verification
     try:
-        submit(key, finding_draft("signer-upgrade-only", "PQ-17"))
+        for issue, shape in (("signer-upgrade-only", "no-block"), ("fixed-signer", "stale-block"), ("7702-own-key-only", "7702"),
+                             ("signed-shortcut-lost", "own")):
+            key = row(issue)
+            facts = ROWS[key]["facts"]
+            facts.update(verified=False, proxy_of=None if shape in ("own", "7702") else impl)
+            if shape in ("stale-block", "7702"):
+                ROWS[key]["implementation"] = {"address": impl, "facts": {"verified": False, "code_hash": "0x" + "00" * 32}}
+            if shape == "7702":
+                facts["delegation"] = impl
+            target = ADDRESS if shape == "own" else impl
+            S.verify.nf.verification = lambda a, t=target: (a == t, None)
+            submit(key, finding_draft(issue, "PQ-17"))
+            finding = (S.out_dir(key) / "finding.md").read_text()
+            assert "\n  code: verified\n" in finding, f"{shape}: submit wrote a cached `verified: false` for code a source site verifies"
+            assert f"{target}#code" in finding, f"{shape}: code_url does not point at the code that runs"
+        key = row("wallets-fixed-signers")
+        ROWS[key]["facts"].update(verified=True, proxy_of=None)
+        S.verify.nf.verification = lambda a: (False, "")  # every source site down
+        submit(key, finding_draft("wallets-fixed-signers", "PQ-17"))
+        assert "\n  code: verified\n" in (S.out_dir(key) / "finding.md").read_text(), "an outage turned a cached verified contract into bytecode"
     finally:
         S.verify.nf.verification = old
-    finding = (S.out_dir(key) / "finding.md").read_text()
-    assert "\n  code: verified\n" in finding and f"{impl}#code" in finding, "submit wrote the proxy's verification for the code a proxy runs"
 
 
 def main():
     scratch()
     failed = []
-    for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_implementation):
+    for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live):
         try:
             test()
             print(f"ok    {test.__name__}")

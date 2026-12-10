@@ -75,6 +75,46 @@ checks:
   says: roles were granted at setup
   for:
   - notes
+- id: role-1
+  call: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xaef88082b8671e875d97d0d6c81d06fb9e76f97b3ad7523a55a378e5298aeeee'
+  - '0x5a7d86d22c4d96290afc3102339ca3edbd78d27d'
+  is: 'true'
+  says: one role holder is flagged for this contract
+  for:
+  - notes
+- id: role-2
+  call: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x79cb940594c3540c6481e967e070f06daf68bf3b58a3f17cf59904ddf1ee0772'
+  - '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  is: 'true'
+  says: a second role holder is flagged
+  for:
+  - notes
+- id: role-3
+  call: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xd004cbca5091676c31a31c4d3c49a3cdf52626ededd2158ee61cc5a8cdca659f'
+  - '0xb7da015381ada8040d7a44b973580e38fe3dac01'
+  is: 'true'
+  says: a third role holder is flagged
+  for:
+  - notes
+- id: admin-role
+  call: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0xf7a915b700114a36b4260ff5395db09d30b8b70b'
+  is: 'true'
+  says: one account holds the admin role over the flags
+  for:
+  - notes
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -96,7 +136,7 @@ This contract handles USDC payouts and claims and forwards other calls to a fixe
 
 ### Mechanism
 
-Fallback delegatecalls the immutable module 0xb4ea1188. In the module, tryRecover (0x4c0d) is used at pc 11577, where the signer must have a flag in mapping slot 0x29, and at 20161/20220, where two signers are recovered and the second must equal an expected address (error 0xc109e3cd). Constants PAYOUT_TYPEHASH, REQUEST_TYPEHASH and roles DOOR, REFEREE, PAUSER. Holds nothing on Blockscout.
+Fallback delegatecalls the immutable module 0xb4ea1188. In the module, tryRecover (0x4c0d) is used at pc 11577, where the signer must have a flag in mapping slot 0x29 — the module carries AccessControl (grantRole, hasRole, revokeRole, renounceRole), so those flags are its role table: three role holders and one admin holder are flagged at the block — and at 20161/20220, where two signers are recovered and the second must equal an expected address (error 0xc109e3cd). Constants PAYOUT_TYPEHASH, REQUEST_TYPEHASH and roles DOOR, REFEREE, PAUSER. Holds nothing on Blockscout.
 
 ### Checks
 
@@ -115,6 +155,5 @@ Fallback delegatecalls the immutable module 0xb4ea1188. In the module, tryRecove
 
 ### Questions
 
-- Who is flagged in slot 0x29 (referees? doors?) and what a signed payout releases.
-- Is the contract upgradeable (the module is a constant; check for another upgrade path)?
-- Severity, impact and whose: open until those are read.
+- What a signed request releases, and from where: the role-gated signature is checked in the module, but the function that pays out and the pool it draws on are unread; the contract itself holds nothing at the block.
+- 2026-12-09: the slot 0x29 question answered at block 26,590,000: the flags are the module's AccessControl roles (three holders flagged, one admin), and the contract has no proxy and an immutable module, so its code cannot change; the remaining question is what a signed request releases. The three non-admin role hashes and their holders are in the checks.

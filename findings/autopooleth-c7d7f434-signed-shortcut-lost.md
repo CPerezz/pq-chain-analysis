@@ -67,6 +67,7 @@ checks:
   says: the vault's permit domain is named Tokemak
   for:
   - notes
+  - project
 - id: asset
   call: '0xc7d7f434c015f2a7e77df9763ade300f2171a05a'
   fn: asset()(address)
@@ -271,6 +272,12 @@ reviews:
     last holder withdrawal found May 2026. LOW -> INFORMATIONAL PQ-19, liveness. Refuter objected that the linked
     transaction is the last holder withdrawal, not the last share transfer; the reader reworded and fixed the check
     text, resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team tokemak rests on `domain-name`: src/vault/AutopoolETH.sol lines 869-869: keccak256(bytes(\"Tokemak\")),"
+  claims: "397075fe43ea02a3e76239c8ae784e39a4adf30dc15cc65431a0941059e7cef9"
 related: []
 ---
 

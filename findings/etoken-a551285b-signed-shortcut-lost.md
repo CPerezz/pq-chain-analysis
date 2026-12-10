@@ -88,6 +88,7 @@ checks:
   has: '@author Ensuro'
   says: the verified source names Ensuro as its author
   for:
+  - project
   - what
 - id: proxy-gate
   source: '0xa551285b49a29cbdbae7fc5c6a61fadc918ad224'
@@ -279,6 +280,12 @@ reviews:
   note: 'kept: Row added in this review (Ensuro eToken Sr, the family''s richest copy, on the sibling EToken implementation).
     OpenZeppelin permit (ECDSA == owner, no ERC-1271) beside approve; the access manager makes both public. 1,382,022.33
     eUSDSr; 10,011.20 USDC held. INFORMATIONAL PQ-19, liveness. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team ensuro rests on `author`: contracts/interfaces/IEToken.sol lines 7-7: * @author Ensuro"
+  claims: "baea6f343f73d6cde7f669eeee951d27f6e87bd695ecfd63b648693e58ec6c45"
 related: []
 ---
 

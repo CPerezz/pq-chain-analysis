@@ -125,6 +125,14 @@ checks:
   says: the holder that signed that permit has no code at the block
   for:
   - evidence-2
+- id: team
+  source: '0xe15382bc6968a50c5ff5af193d03de6be4d0270f'
+  file: contracts/LBTC/StakedLBTC.sol
+  line: 11
+  has: '@author Lombard.Finance'
+  says: 'the verified source names the team: @author Lombard.Finance'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -146,6 +154,12 @@ reviews:
   note: 're-rated: Lombard LBTC proxy (StakedLBTC; 2 addresses): OZ permit ECDSA only (no ERC-1271) beside approve
     (not blocked by pause); signed mints are checked in the asset router, not here; 6,034.5 LBTC held by users;
     a real permit supplied LBTC to Morpho. LOW -> INFORMATIONAL PQ-19, liveness. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team lombard-finance rests on `team`: contracts/LBTC/StakedLBTC.sol lines 11-11: * @author Lombard.Finance"
+  claims: "6c14bbc9342c61962bbe7c11c37fa5013beeeb1eaa7fcc007c0caaf128e4ea9a"
 related: []
 ---
 

@@ -475,6 +475,7 @@ checks:
   says: the source's copyright line names Circle
   for:
   - notes
+  - project
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -514,6 +515,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "ecc865f127425399d1cab4f3de00d2990c4d3ef449e2455b3db18a2fafdd9721"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: circle: GatewayWallet.sol:2 reads \"Copyright 2025 Circle Internet Group, Inc.\"; all 50 checks and the header facts hold on the node"
+  claims: "aadba2f5075894630772606647bd1db7505e87e7a9eed2fea31d74af986356ea"
 related: []
 ---
 

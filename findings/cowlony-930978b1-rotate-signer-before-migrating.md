@@ -171,6 +171,7 @@ checks:
   says: the source names its creator, the cowlony-org GitHub organisation
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -201,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 2 of contracts/Cowlony.sol in the verified source reads \"// Creator: https://github.com/cowlony-org\"."
   claims: "8828ee085fd53af77adf539dee1eea925780c186d9ad1186bb8e38c42b0adeda"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cowlony-org: Cowlony.sol:2 reads \"// Creator: https://github.com/cowlony-org\"; all 13 checks and the header facts hold on the node"
+  claims: "778284c03fa3426cda7393f32162dfca585c2b1f6749b44ebc63567a08b61779"
 related: []
 ---
 

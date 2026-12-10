@@ -267,6 +267,14 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: team
+  source: '0xb935c51d1c3500ac799d43cb8e65a06d4bba1c3c'
+  file: contracts/token/extensions/HyperToken.sol
+  line: 10
+  has: HyperToken - The Hyperlane protocol's token contract.
+  says: 'the verified source names the team: HyperToken - The Hyperlane protocol''s token contract.'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -288,6 +296,12 @@ reviews:
     ECDSA only beside approve and transferRemote; dormant, not retired: last event found a bridge mint on 2025-10-28,
     supply 862M unchanged, 8% with unknown holders, four routers enrolled, a live admin can grant a minter. INFORMATIONAL
     PQ-19, liveness. The removal was redone as a notice on the refuter''s objection; the same refuter agreed.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team hyperlane rests on `team`: contracts/token/extensions/HyperToken.sol lines 10-10: /// @title HyperToken - The Hyperlane protocol's token contract."
+  claims: "8ef547a2ef68b41b4fa9b52bd49889e2fd906ce2ab2f44fd62347eb1022a625f"
 related: []
 ---
 

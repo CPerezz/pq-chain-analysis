@@ -219,6 +219,7 @@ checks:
   says: the source's copyright line names double jump.tokyo
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -251,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "62b08318332571ff400da2441c42cb8c84633fd7c660732dcb3a5a8220063ecd"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: double-jump-tokyo: BFHPrimeV1.sol:1 reads \"Copyright (c) 2018-2020 double jump.tokyo inc.\"; 20 checks and the header facts hold on the node, 3 replays or refs not re-run here"
+  claims: "0267cd5f674fdeaa8ebba036455b4aee4e54f1f5d175544aca6f7e0fadfec809"
 related: []
 ---
 

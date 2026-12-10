@@ -118,6 +118,7 @@ checks:
   says: the contract's author line names the Gnosis Chain Bridge team
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -145,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "ccc2a6711cbd25575a374c4708bfc6565aeba9b1a0969f225ab569b646f00ad9"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gnosis-chain: BridgeRouter.sol:11 reads \"@author Gnosis Chain Bridge team\"; 7 checks and the header facts hold on the node, 4 replays or refs not re-run here"
+  claims: "6e7cd9a6800a2b8876a554786f1c0f78c64984b9efd6b4db701d51f8e1dd04dd"
 related: []
 ---
 

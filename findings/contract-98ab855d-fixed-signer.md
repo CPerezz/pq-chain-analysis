@@ -202,6 +202,13 @@ checks:
   says: the wallet can add another clone (here 0x2428...b77b) as an owner by a call from itself
   for:
   - action
+- id: team
+  call: '0xea93c8d93b053ba360dd720986147559f5550b38'
+  fn: project()(string)
+  is: OKX CEX Wallet
+  says: the Groth16 validator that clone 0x4b75ebd8 binds beside this one names its project OKX CEX Wallet
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -229,6 +236,12 @@ reviews:
     INFORMATIONAL PQ-17, liveness, users, candidate (unverified). Refuter objected only to the action (wallets can
     swap clones: removeOwner/addOwner by self-call; the router binds any credential); the reader applied the refuter''s
     action with its checks and resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team okx rests on `team`: OKX CEX Wallet"
+  claims: "e0a0acb654d5f0d3f806cef5a9d3879707e9aab9cdc5eed660a9af1baf35dd7d"
 related: []
 ---
 
@@ -246,7 +259,7 @@ OKX CEX Wallet clones add an owner to a user's wallet only if every bound valida
 
 ### Mechanism
 
-Unverified; read from bytecode. The validator has one function, 0x8d75716e(request, sig): it hashes three request fields with the signed-message prefix, recovers sig's 65-byte signature (ecrecover, all gas) and returns true only if keccak256(abi.encode(recovered)) equals sig's credential id; it holds no storage. Each user's clone (EIP-1167 to 0xd8f8b2eb...b8b1) stores in slot 0 keccak(credential ids, validators), written only by initialize (0x0e687a02), which runs once; execute (0x98c2f162) reverts unless the call's binding matches slot 0 and every bound validator returns true, then has the wallet add the owner. Clone 0x4b75ebd8a63d4832d3028dca4636520a3e2cfd5f binds the Groth16 validator 0xea93c8d9...0b38 and this one with credential 0xac03cb81...63f4 = keccak256(abi.encode(0x52e6e54053a89af28a7c4017a147d423b46860b6)); transaction 0xe094d82d... (block 26,438,885) recovers that address. The router logged 13 clone creations in blocks 26,437,000 to 26,438,999; the three checked carry this credential next to different email credentials, so it is one shared signer. Under EIP-8151 a signer account with real code recovers nothing, so every clone bound to it reverts.
+Unverified; read from bytecode. The validator has one function, 0x8d75716e(request, sig): it hashes three request fields with the signed-message prefix, recovers sig's 65-byte signature (ecrecover, all gas) and returns true only if keccak256(abi.encode(recovered)) equals sig's credential id; it holds no storage. Each user's clone (EIP-1167 to 0xd8f8b2eb...b8b1) stores in slot 0 keccak(credential ids, validators), written only by initialize (0x0e687a02), which runs once; execute (0x98c2f162) reverts unless the call's binding matches slot 0 and every bound validator returns true, then has the wallet add the owner. Clone 0x4b75ebd8a63d4832d3028dca4636520a3e2cfd5f binds the Groth16 validator 0xea93c8d9...0b38 and this one with credential 0xac03cb81...63f4 = keccak256(abi.encode(0x52e6e54053a89af28a7c4017a147d423b46860b6)); transaction 0xe094d82d... (block 26,438,885) recovers that address. The router logged 13 clone creations in blocks 26,437,000 to 26,438,999; the three checked carry this credential next to different email credentials, so it is one shared signer. Under EIP-8151 a signer account with real code recovers nothing, so every clone bound to it reverts. The team name is read from the Groth16 validator's project(), OKX CEX Wallet: the same clone binds it beside this validator.
 
 ### Checks
 

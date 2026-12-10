@@ -1,0 +1,50 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher routes isValidSignature (0x1626ba7e) to the signature check",
+  "status": "ok",
+  "found": "present in 4,532 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "a 65-byte signature is recovered with all gas; the ERC-1271 magic value is returned only for the fixed signer address",
+  "status": "ok",
+  "found": "present in 4,532 bytes"
+ },
+ {
+  "id": "recover64",
+  "says": "a 64-byte signature is recovered the same way and compared with the same constant",
+  "status": "ok",
+  "found": "present in 4,532 bytes"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty, so the address is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "destroy",
+  "says": "a function self-destructs the contract to its caller only when the caller is the signer address",
+  "status": "ok",
+  "found": "present in 4,532 bytes"
+ },
+ {
+  "id": "caller-gate",
+  "says": "a function that delegate-calls any code is open only to the signer address",
+  "status": "ok",
+  "found": "present in 4,532 bytes"
+ },
+ {
+  "id": "signer-delegation",
+  "says": "the signer account holds an EIP-7702 delegation, not real code",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
