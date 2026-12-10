@@ -1,37 +1,37 @@
 # The card, as a reader sees it
 
 [INFORMATIONAL] Check before you migrate · confirmed  (as of 2026-11-18)
-Owner-signed actions fail once the signing owner's account takes real code
+An owner whose account takes real code loses signed batches here
 
 Contract: unnamed 0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7
-Found by: eip-8151-impact · Trusts one signing key, or a set of them; if a holder moves that account to real code, the contract refuses it until the key is replaced.
+Found by: eip-8151-impact · A signed shortcut (a permit, a signed order, a relayed call) stops working for an account with real code; the direct call still works.
 Holds in ETH and priced tokens: $0
 Activity: 14,537 transactions in 90 days
 Upgradeable: not established
 Code: bytecode (https://etherscan.io/address/0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7#code)
 
-Why this severity: Signed actions stop when the signing owner moves to real code; an owner can replace that key first.
+Why this severity: Signed batches stop for an owner that moves to real code; it can still run them by direct call.
 
-What happens: This contract runs an action signed by one of its owner keys, recovered with ECDSA and checked against its owner list with a rising nonce. Its signing owner key has signed such actions in recent transactions; if that account moves to real code, they revert. An EIP-7702 delegation keeps working.
+What happens: This contract runs batches signed by one of its owner keys, recovered with ECDSA and checked against its owner list with a rising nonce. If a signing owner's account moves to real code, its signed batches revert; an EIP-7702 delegation keeps working. Owners still run the same batches by direct call.
 
-What the team can do: Add a new owner key with addOwner and remove the old one before moving a signing owner's account to real code.
+What the team can do: Before a signing owner's account moves to real code, have it send its batches by direct call, or sign with another owner key.
 
 Evidence:
 - In [this transaction](https://etherscan.io/tx/0x5332639114deb1fb207228b255a08f74d2eb509db0ff8c265e3593ee3b0b97af) an owner-signed step recovers 0x33e5…9f53; with real code at that address the transaction reverts.
-- The [contract's code](https://etherscan.io/address/0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7#code) is unverified; it accepts the recovered signer only if it is in the owner list, and has no ERC-1271 check.
+- The [contract's code](https://etherscan.io/address/0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7#code) is unverified; owners also run the same batches by direct call, checked against the caller, not a signature.
 
 # Sentences of What happens
 
-- what-1: This contract runs an action signed by one of its owner keys, recovered with ECDSA and checked against its owner list with a rising nonce.  (checks: dispatch, ecrecover, recover-owner, nonce)
-- what-2: Its signing owner key has signed such actions in recent transactions; if that account moves to real code, they revert. An EIP-7702 delegation keeps working.  (checks: signer-owner, signer-empty, replay-today, replay-code, replay-delegated)
+- what-1: This contract runs batches signed by one of its owner keys, recovered with ECDSA and checked against its owner list with a rising nonce.  (checks: dispatch, ecrecover, recover-owner, nonce, signed-batch, signed-e994)
+- what-2: If a signing owner's account moves to real code, its signed batches revert; an EIP-7702 delegation keeps working. Owners still run the same batches by direct call.  (checks: replay-code, replay-delegated, direct-batch, direct-steps, signer-owner)
 
 # Other parts and their checks
 
 - evidence-1: checks replay-today, replay-code, signer-owner
-- evidence-2: checks recover-owner, no-1271, no-1271-legacy
-- justification: checks recover-owner, replay-code, add-owner, remove-owner
-- action: checks add-owner, remove-owner, signer-owner
-- pattern PQ-17, severity INFORMATIONAL, impact liveness, evidence level executed
+- evidence-2: checks direct-batch, direct-steps, signed-batch, no-1271
+- justification: checks recover-owner, replay-code, direct-batch, direct-steps
+- action: checks direct-batch, direct-steps, signer-owner, add-owner
+- pattern PQ-19, severity INFORMATIONAL, impact liveness, evidence level executed
 
 # The author's checks, as run
 
@@ -53,9 +53,6 @@ Evidence:
 - [ok] remove-owner: removeOwner requires the caller to be an owner and clears the argument in the owner mapping
     {"bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "335f525f602052600160ff60405f2054161515036101e9576001600160a01b03165f908152602081905260409020805460ff1916905500"}
     found: present in 22,311 bytes
-- [ok] add-owner-sel: the code has addOwner(address), selector 0x7065cb48
-    {"selector": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "fn": "addOwner(address)"}
-    found: 0x7065cb48 present
 - [ok] signer-owner: the recovered signing key is an owner at the block
     {"call": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "fn": "checkOwner(address)(bool)", "args": ["0x33e5fbea8382a277a17e0320724c382ccf9c3f53"], "is": "true"}
     found: True
@@ -83,3 +80,15 @@ Evidence:
 - [ok] replay-delegated: it succeeds when the signer holds an EIP-7702 delegation
     {"replay": "0x5332639114deb1fb207228b255a08f74d2eb509db0ff8c265e3593ee3b0b97af", "run": "eip8151_signer_delegated", "ok": true}
     found: eip8151_signer_delegated: succeeded
+- [ok] direct-batch: 0xbc73ddf0 requires the caller to be an owner and runs the batch routine 0x1e0f with no signature
+    {"bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "335f525f602052600160ff60405f2054161515036101e9576105285f6103aa926106a3610bdd565b6106bf6106b86106b1610b61565b93806112d6565b369161130b565b611e0f56"}
+    found: present in 22,311 bytes
+- [ok] direct-steps: 0x8caeda0f requires the caller to be an owner and runs 0x0d45 then the batch routine 0x1e0f with no signature
+    {"bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "335f525f602052600160ff60405f2054161515036101e9575f6104ff6103aa9361052893610d45565b610507610bdd565b610522610512610b61565b926020808251830101910161126a565b51611e0f56"}
+    found: present in 22,311 bytes
+- [ok] signed-batch: 0xf4724de3 passes the same signature check (0x09fe to 0x35ec) and then runs 0x0d45, returning to 0x04ff, the same continuation as 0x8caeda0f
+    {"bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "5b6103aa6105285f6104ff610acf6109fe366109a1565b50610d4556"}
+    found: present in 22,311 bytes
+- [ok] signed-e994: after the signature check, 0xe994e355 runs the batch routine 0x1e0f
+    {"bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "6105289835910161130b565b815251611e0f56"}
+    found: present in 22,311 bytes

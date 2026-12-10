@@ -1,0 +1,55 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The Kernel ECDSA validator module approves user operations and signatures only when ECDSA recovers the account's stored owner; an owner that moves to real code loses those signed paths.",
+  "how_bad": "INFORMATIONAL notice: only if the owner migrates, and the owner can still act on its Kernel account by direct call, so nothing locks.",
+  "whose_money": "Users' funds held in their Kernel accounts; the module itself holds $0.",
+  "what_can_the_team_do": "Owners moving to real code: act by direct calls, or have the account set a new owner via enable before migrating."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "ECDSAValidator.sol line 36 reads ecdsaValidatorStorage[_userOp.sender].owner; lines 38-42 accept only when ECDSA.recover (eth-signed or raw hash) equals it; lines 47-54 do the same in validateSignature for msg.sender's owner. No other acceptance path.", "checks": ["src-store", "src-recop", "src-recsig", "no-1271"]},
+  {"part": "what-2", "holds": true, "why": "validCaller (line 60) returns true for the stored owner as direct caller with no signature; a Kernel account whose default validator is this module ran execute for its owner (0xe7f1..., an EOA) and reverted NotAuthorizedCaller for another sender. A delegated owner still recovers (replay eip8151_signer_delegated ok), real code fails (eip8151_signer_code reverts).", "checks": ["src-validcaller", "default-val", "owner-eoa", "direct-owner", "direct-other", "replay-code", "replay-deleg"]},
+  {"part": "evidence-1", "holds": true, "why": "Same lines as what-1: both functions compare ECDSA.recover with the stored owner.", "checks": ["src-recop", "src-recsig"]},
+  {"part": "evidence-2", "holds": true, "why": "validCaller line 60 compares the caller with the stored owner; executed eth_call shows the account accepts its owner's direct execute and refuses another sender.", "checks": ["src-validcaller", "direct-owner", "direct-other"]},
+  {"part": "title", "holds": true, "why": "Matches the code: signed paths lost for an owner with real code, direct call through validCaller remains.", "checks": ["src-validcaller", "direct-owner"]},
+  {"part": "justification", "holds": true, "why": "Direct execute by the owner works with no signature, so nothing is locked by the owner's migration.", "checks": ["direct-owner", "direct-other"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if the key holder migrates its own account to code (replay under EIP-8151 alone succeeds), so INFORMATIONAL per the protocol-change rubric; impact liveness since the direct path remains.", "checks": ["replay-8151"]},
+  {"part": "pattern", "holds": true, "why": "patterns.md 'Choosing between patterns' step 3: a migration notice where the holder can still do the same act by a direct call is PQ-19, taking precedence over PQ-17.", "checks": []},
+  {"part": "action", "holds": true, "why": "enable (lines 23-28) lets the account (msg.sender) set a new owner; the account can call it through execute run by its owner or by a user operation before migration; direct calls remain open.", "checks": ["src-enable", "direct-owner"]},
+  {"part": "whose", "holds": true, "why": "The module holds nothing; owners are per-account and set by each account itself, so what is at stake is users' own Kernel accounts.", "checks": ["src-enable", "bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "The module has no isValidSignature call or code-size branch; only ECDSA.recover against the stored owner.", "checks": ["no-1271", "src-recsig"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "This is a singleton module called directly by Kernel accounts (12,702 transactions in 90 days); it is not a proxy implementation; scan.implementation_of is empty."},
+  "key-state": {"result": "tried-holds", "note": "The stored owner for a Kernel account using this module as default validator is 0xe7f1..., which has no code at the block (an EOA), and is the address the code compares.", "checks": ["owner-eoa", "owner-call"]},
+  "setter": {"result": "tried-holds", "note": "enable writes ecdsaValidatorStorage[msg.sender].owner, so each account sets its own owner; reachable via the owner's direct execute.", "checks": ["src-enable", "direct-owner"]},
+  "path-closed": {"result": "tried-holds", "note": "The signed path is live: the study's window shows 3,517 recoveries in recent blocks and a recent replay succeeds today.", "checks": ["replay-today"]},
+  "direct-path": {"result": "tried-holds", "note": "The card says a direct call exists; executed call from the stored owner to execute succeeds, another sender reverts 0x7046c88d.", "checks": ["direct-owner", "direct-other"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Signatures are checked in the same call that uses them (validateUserOp during handleOps, validateSignature during isValidSignature); no later on-chain check of a signature another party acted on."},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding; it is a notice."},
+  "wrong-code": {"result": "tried-holds", "note": "The verified source at this address is ECDSAValidator with the cited lines; a live Kernel account names this exact address as default validator.", "checks": ["src-validcaller", "default-val"]},
+  "value-whose": {"result": "tried-holds", "note": "The address holds 0 ETH; $0 matches, and it is shown for this address only.", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "The module deploys nothing and calls no other contract; the Kernel account calls it, and the recovery happens here."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The study's replay of a real handleOps through this module succeeds under EIP-8151 with nobody migrating; it fails only with code at the signer.", "checks": ["replay-8151", "replay-code"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "src-store", "source": "0xd9ab5096a832b9ce79914329daee236f8eea0390", "file": "src/validator/ECDSAValidator.sol", "line": 36, "has": "address owner = ecdsaValidatorStorage[_userOp.sender].owner;", "says": "validateUserOp reads the stored owner of the operation's account"},
+  {"id": "src-recop", "source": "0xd9ab5096a832b9ce79914329daee236f8eea0390", "file": "src/validator/ECDSAValidator.sol", "lines": [38, 42], "has": "if (owner != ECDSA.recover(_userOpHash, _userOp.signature)) {", "says": "validateUserOp accepts only an ECDSA recovery of the stored owner"},
+  {"id": "src-recsig", "source": "0xd9ab5096a832b9ce79914329daee236f8eea0390", "file": "src/validator/ECDSAValidator.sol", "lines": [47, 54], "has": "address recovered = ECDSA.recover(ethHash, signature);", "says": "validateSignature accepts only an ECDSA recovery of the caller account's owner"},
+  {"id": "src-enable", "source": "0xd9ab5096a832b9ce79914329daee236f8eea0390", "file": "src/validator/ECDSAValidator.sol", "lines": [23, 28], "has": "ecdsaValidatorStorage[msg.sender].owner = owner;", "says": "each account sets its own owner"},
+  {"id": "src-validcaller", "source": "0xd9ab5096a832b9ce79914329daee236f8eea0390", "file": "src/validator/ECDSAValidator.sol", "line": 60, "has": "return ecdsaValidatorStorage[msg.sender].owner == _caller;", "says": "validCaller approves the stored owner as direct caller"},
+  {"id": "no-1271", "bytecode": "0xd9ab5096a832b9ce79914329daee236f8eea0390", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the module's code"},
+  {"id": "default-val", "call": "0x99f1065f0a9b0900e0d27b100b49418028fc420e", "fn": "getDefaultValidator()(address)", "is": "0xd9ab5096a832b9ce79914329daee236f8eea0390", "says": "a Kernel account in use has this module as default validator"},
+  {"id": "owner-call", "call": "0xd9ab5096a832b9ce79914329daee236f8eea0390", "fn": "ecdsaValidatorStorage(address)(address)", "args": ["0x99f1065f0a9b0900e0d27b100b49418028fc420e"], "is": "0xe7f1e3ff0a19d66b76001fb3fd2e238634a213a1", "says": "that account's stored owner"},
+  {"id": "owner-eoa", "code": "0xe7f1e3ff0a19d66b76001fb3fd2e238634a213a1", "is": "empty", "says": "the stored owner has no code today"},
+  {"id": "direct-owner", "call": "0x99f1065f0a9b0900e0d27b100b49418028fc420e", "data": "0x5194544700000000000000000000000099f1065f0a9b0900e0d27b100b49418028fc420e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "from": "0xe7f1e3ff0a19d66b76001fb3fd2e238634a213a1", "is": "0x", "says": "the owner's direct execute runs without a signature"},
+  {"id": "direct-other", "call": "0x99f1065f0a9b0900e0d27b100b49418028fc420e", "data": "0x5194544700000000000000000000000099f1065f0a9b0900e0d27b100b49418028fc420e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "from": "0x000000000000000000000000000000000000beef", "reverts_with": "0x7046c88d", "says": "another sender's direct execute reverts NotAuthorizedCaller"},
+  {"id": "bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xd9ab5096a832b9ce79914329daee236f8eea0390"], "is": "0", "says": "the module holds no ETH"},
+  {"id": "replay-today", "replay": "0xa2847d6520eeb17f715dfc3db973522f1499340010b85e188d4ebd4006750fc9", "run": "today", "ok": true, "says": "a real user operation through this module succeeds today"},
+  {"id": "replay-8151", "replay": "0xa2847d6520eeb17f715dfc3db973522f1499340010b85e188d4ebd4006750fc9", "run": "eip8151", "ok": true, "says": "it still succeeds under EIP-8151 with nobody migrating"},
+  {"id": "replay-code", "replay": "0xa2847d6520eeb17f715dfc3db973522f1499340010b85e188d4ebd4006750fc9", "run": "eip8151_signer_code", "ok": false, "says": "it fails with real code at the signer"},
+  {"id": "replay-deleg", "replay": "0xa2847d6520eeb17f715dfc3db973522f1499340010b85e188d4ebd4006750fc9", "run": "eip8151_signer_delegated", "ok": true, "says": "it succeeds with an EIP-7702 delegation at the signer"}
+ ]
+}

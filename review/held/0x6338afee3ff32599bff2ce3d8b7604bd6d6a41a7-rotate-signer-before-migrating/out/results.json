@@ -36,12 +36,6 @@
   "found": "present in 22,311 bytes"
  },
  {
-  "id": "add-owner-sel",
-  "says": "the code has addOwner(address), selector 0x7065cb48",
-  "status": "ok",
-  "found": "0x7065cb48 present"
- },
- {
   "id": "signer-owner",
   "says": "the recovered signing key is an owner at the block",
   "status": "ok",
@@ -94,5 +88,29 @@
   "says": "it succeeds when the signer holds an EIP-7702 delegation",
   "status": "ok",
   "found": "eip8151_signer_delegated: succeeded"
+ },
+ {
+  "id": "direct-batch",
+  "says": "0xbc73ddf0 requires the caller to be an owner and runs the batch routine 0x1e0f with no signature",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "direct-steps",
+  "says": "0x8caeda0f requires the caller to be an owner and runs 0x0d45 then the batch routine 0x1e0f with no signature",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "signed-batch",
+  "says": "0xf4724de3 passes the same signature check (0x09fe to 0x35ec) and then runs 0x0d45, returning to 0x04ff, the same continuation as 0x8caeda0f",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "signed-e994",
+  "says": "after the signature check, 0xe994e355 runs the batch routine 0x1e0f",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
  }
 ]
