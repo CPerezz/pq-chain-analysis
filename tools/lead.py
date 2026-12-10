@@ -379,6 +379,12 @@ def owners() -> list[str]:
     return re.findall(r"@([A-Za-z0-9-]+)", line)
 
 
+def friction_kinds(kinds: list[str]) -> list[str]:
+    """A refusal's kinds as friction: `too-big` beside `owner-files` is none, since an owner (or the lead) merges that
+    pull request whatever its size: a copies batch of 1,000 cards and its list (#528) is refused both ways by design."""
+    return sorted(set(kinds) - ({"too-big"} if "owner-files" in kinds else set()))
+
+
 def repeated(refusals: list[tuple[str, str]]) -> list[str]:
     """What is due from (author, kind) pairs, one per refusal: a kind many authors hit asks for a rule or a check; an
     author who hits one kind again and again asks for a word on their task. A refusal that is the rules working (OWNER_KINDS:
@@ -709,7 +715,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
             due.append(f"`{wf}` on main: {state}: nothing merges cleanly until it is green ({runs[0]['html_url']})")
 
     recent = [a for a in said if a["at"] >= window]
-    refusals = [(prs.get(a["issue"], {}).get("author", "?"), k) for a in recent if not a["merged"] for k in sorted(set(a["kinds"]))]
+    refusals = [(prs.get(a["issue"], {}).get("author", "?"), k) for a in recent if not a["merged"] for k in friction_kinds(a["kinds"])]
     out += ["", "## The gate's answers", "", f"{sum(a['merged'] for a in recent)} merged, {sum(not a['merged'] for a in recent)} refused.", ""]
     if refusals:
         kinds = collections.Counter(k for _, k in refusals)
@@ -815,6 +821,8 @@ def selftest() -> int:
     assert [(a["merged"], a["kinds"]) for a in said] == [(False, ["draft", "not-listed"]), (True, [])], said
     assert not repeated([("a", "fact-or-check")] * 2 + [("b", "moved")] * 5), "two refusals, and answers that are no mistake, ask for nothing"
     assert not repeated([("a", "owner-files")] * 5 + [("b", "owner-files")] * 5 + [("c", "removal")] * 5 + [("d", "removal")] * 5), "an owner's queue is not friction"
+    assert friction_kinds(["too-big", "owner-files"]) == ["owner-files"] and friction_kinds(["too-big"]) == ["too-big"], \
+        "a copies batch an owner merges anyway is not refused for its size; a lane batch over the limit still is"
     assert [d.split(" refusals")[0] for d in repeated([("a", "owner-files")] * 9 + [("a", "ci-failed"), ("b", "ci-failed"), ("c", "ci-failed")])] == ["3"], "and it hides nothing else"
     assert any("check, a rule or a lesson" in d for d in repeated([("a", "fact-or-check"), ("a", "fact-or-check"), ("b", "fact-or-check")]))
     assert any(d.startswith("@a: 3") for d in repeated([("a", "no-check-record")] * 3)), "one author, one kind, three times: a word on their task"
