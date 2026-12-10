@@ -139,7 +139,27 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r57-7348ed38, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-57, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified relayer: moves a holder''s approved tokens on that holder''s ECDSA signature (prefixed
+    hash, recovered signer must equal from, ecrecover with all gas, no ERC-1271), read from disassembly. Replays:
+    succeeds today and under EIP-8151 alone, reverts with real code at the holder, succeeds with a delegation. The
+    holder keeps the token''s own transfer. Re-rated LOW to INFORMATIONAL, PQ-19. No team named. Refuter agrees.'
+- who: "reader-57"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode: prefixed recovery must equal from ('bad signature'), then transferFrom; no 1271; live path (dossier replay of a real transfer); token transfer remains"
+  claims: "83a4e89c3e8cb27ee185a84579c0f401de3f975fa943e7cd82ffa54ce4c1249d"
 related: []
 ---
 
