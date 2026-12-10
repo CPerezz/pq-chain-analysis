@@ -2,7 +2,7 @@
 id: stealthintentaccountv2-728cb79a-7702-own-key-only
 format: 2
 title: StealthIntentAccountV2 account's signed intents stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; the own checks show every signed path of the verified logic compares the recovered signer with the account itself; no stored key"
   claims: "9c2c2920273196dbcb31240a25dc5a2b441e79447d62bcda4ed011e1ff80b40a"
+- who: "skylenet:T-01a261d8-a566-76db-87f5-0458e475661c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute requires ECDSA.tryRecoverCalldata(intentDigest, signature) == address(this); no owner or stored key in the verified source"
+  claims: "f4752d8815ebc5cab4854457dd6224d4417ccfd39e7318490710005bdeaa23d1"
 related: []
 ---
 
@@ -138,3 +144,4 @@ The account's code is the EIP-7702 indicator to StealthIntentAccountV2 (verified
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed for #1426 after re-reading at the block.

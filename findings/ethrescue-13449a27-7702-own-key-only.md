@@ -2,7 +2,7 @@
 id: ethrescue-13449a27-7702-own-key-only
 format: 2
 title: EthRescue account's signed rescue stops if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -114,6 +114,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; the own checks show every signed path of the verified logic compares the recovered signer with the account itself; no stored key"
   claims: "9de35fab1b68e1a06991f153fc8e5bf151f7793243d47359a17f231e7f1f658c"
+- who: "skylenet:T-01a261d8-a566-76db-87f5-0458e475661c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rescue requires msg.sender == request.rescuer and ECDSA.recoverCalldata(digest, signature) == address(this) (EthRescue.sol _verifyRequest); no owner"
+  claims: "36ece1c785eb86d745387f931f72e5dce74b30efad12dfe88862ba6fb9f2549b"
 related: []
 ---
 
@@ -147,3 +153,4 @@ The account's code is the EIP-7702 indicator to EthRescue (verified). rescue(req
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed for #1426 after re-reading at the block.

@@ -2,7 +2,7 @@
 id: contract-eda66ace-7702-own-key-only
 format: 2
 title: Account's own-key signatures stop if it takes this unverified logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real code.
 evidence_level: onchain
 checks:
@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; own1271 and other1271 show the ERC-1271 check accepts the account own key only; the bytecode checks name the other caller the card describes"
   claims: "d328a2568f11f2472ea465ad45ba9d1188ef0912580a3b01e72a341caf08e8eb"
+- who: "skylenet:T-01a261d8-a566-76db-87f5-0458e475661c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own1271/other1271 accept only the account's key; the fixed caller's paths spend no account ETH (mint forwards CALLVALUE), so the held ETH locks"
+  claims: "e1e3dd3168aa4c2aa273a7441e147e40602f316e02cec10dcbe8760ac973484f"
 related: []
 ---
 
@@ -140,7 +146,7 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA delegating to unverified 0xc0c31ca6f12ee51f4239add433991da7d0eeb46c. From the decompiled code: three functions (0xae69a19d, 0x31bd9347 and sweep) run only for the fixed caller 0xa436edf96ce69006e409091d0094576b6df18543, a contract: one makes the account call a token's transferFrom, one makes it call SeaDrop's mintPublic (0x161ac21f) with the account as minter, and sweep sends assets on. No function runs for the account's own key except isValidSignature, which recovers a 65-byte signature and compares it with the account's address. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
+The address is an EOA delegating to unverified 0xc0c31ca6f12ee51f4239add433991da7d0eeb46c. From the decompiled code: three functions (0xae69a19d, 0x31bd9347 and sweep) run only for the fixed caller 0xa436edf96ce69006e409091d0094576b6df18543, a contract: one makes the account call a token's transferFrom, one makes it call SeaDrop's mintPublic (0x161ac21f) with the account as minter, and sweep sends tokens and NFTs to a fixed SWEEP_TO address. None of them can spend the account's ETH: the mint forwards only the value its caller sends (CALLVALUE), and no path reads the account's balance, so the ETH it holds would be locked by a migration. No function runs for the account's own key except isValidSignature, which recovers a 65-byte signature and compares it with the account's address. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
 
 ### Checks
 
@@ -158,3 +164,4 @@ The address is an EOA delegating to unverified 0xc0c31ca6f12ee51f4239add433991da
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed for #1426 after re-reading at the block; impact changed from liveness to funds-locked: the account holds ETH that no path but its own key can move.

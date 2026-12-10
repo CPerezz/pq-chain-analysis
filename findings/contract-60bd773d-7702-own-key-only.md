@@ -2,7 +2,7 @@
 id: contract-60bd773d-7702-own-key-only
 format: 2
 title: Account's own-key signatures stop if it takes this unverified logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -114,6 +114,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; signed shows a relayed call of the signed path succeeded; sel, sigerr and no1271 back the delegate bytecode the card describes"
   claims: "cb436e352599443769f5843c67cb8c5eb702cbe2a23b92f4d1af9016118cdb5f"
+- who: "skylenet:T-01a261d8-a566-76db-87f5-0458e475661c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: replay of the cited relayed call shows ecrecover returning the account, compared with ADDRESS; execute and executeBatch are self-only"
+  claims: "32e599bd5ef60fa10d42eb98b984a014fd0c6d3048e2778da7b1ca83b5794e06"
 related: []
 ---
 
@@ -148,3 +154,4 @@ The address is an EOA delegating to unverified 0xd74690b885189cc4d0d96800c661364
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed for #1426 after re-reading at the block.

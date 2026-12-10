@@ -2,7 +2,7 @@
 id: contract-0000002b-7702-own-key-only
 format: 2
 title: Account's own-key signatures stop if it takes this unverified logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; own1271 and other1271 show the ERC-1271 check accepts the account own key only; the bytecode checks name the other caller the card describes"
   claims: "705044279c7e9fbb7708d92dac99f2f453c85403d0d4c20d4e8eb971c6633bb1"
+- who: "skylenet:T-01a261d8-a566-76db-87f5-0458e475661c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own1271/other1271 calls on the node accept only the account's key; a local trace shows ecrecover returning the account; NEW_WALLET named in the bytecode"
+  claims: "652d8a1c9f9eede738e5952fad95312fa8158c75bf412e5d88862dc15a40e0f8"
 related: []
 ---
 
@@ -133,7 +139,7 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA delegating to unverified 0x7702c85e586c57b6a4be494d5d53b79a7679cdf9. From the decompiled code: the delegate keeps two constants, its own address (IMPLEMENTATION) and NEW_WALLET 0xcdf98a5fe05946d57d683349577e5dbfa6d010bd. Its sweep functions send the account's ETH, tokens and NFTs to NEW_WALLET, and its execute functions run only for the account itself or NEW_WALLET; each also compares the running address with IMPLEMENTATION. isValidSignature uses an EIP-712 message hash checked against the account. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
+The address is an EOA delegating to unverified 0x7702c85e586c57b6a4be494d5d53b79a7679cdf9. From the decompiled code: the delegate keeps two constants, its own address (IMPLEMENTATION) and NEW_WALLET 0xcdf98a5fe05946d57d683349577e5dbfa6d010bd. Its sweep functions send the account's ETH, tokens and NFTs to NEW_WALLET, and its execute functions run only for the account itself or NEW_WALLET; each also compares the running address with IMPLEMENTATION. isValidSignature recovers the signature first over an EIP-712 wrapping of the hash, then over the hash itself, and compares the result with the account; a local trace of the own-key call below shows the second recovery giving the account. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
 
 ### Checks
 
@@ -151,3 +157,4 @@ The address is an EOA delegating to unverified 0x7702c85e586c57b6a4be494d5d53b79
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed for #1426 after re-reading at the block.
