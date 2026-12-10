@@ -4,7 +4,7 @@ format: 2
 title: 'WhoWhosTreeHouse: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Presale mint is shut at the block (sale closed). The owner can reopen it; then a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -71,7 +71,7 @@ checks:
   says: setMintSigner changes the signer
   for:
   - action
-  - evidence-2
+  - evidence-1
   - justification
   - what
 - id: signer
@@ -81,7 +81,7 @@ checks:
   says: The signer it keeps in storage is 0x1b4137a3f2955fe3a6c278c1c4c0496aa4d96dfc at the block
   for:
   - action
-  - evidence-3
+  - notes
   - what
 - id: signer-code
   code: '0x1b4137a3f2955fe3a6c278c1c4c0496aa4d96dfc'
@@ -89,9 +89,95 @@ checks:
   says: 'the signer''s account has no code: an ECDSA key controls it'
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
+- id: state-condition
+  source: '0xc43a7d62db13573315492f466f33b61ecee75081'
+  file: src/WhoWhosTreeHouse.sol
+  lines:
+  - 95
+  - 98
+  has: 'require( saleState == SaleState.PUBLIC || (saleState == SaleState.PRESALE && validateSignature(_signature, _to))'
+  says: mint checks the signature only while saleState is PRESALE; with CLOSED it reverts
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: state-now
+  call: '0xc43a7d62db13573315492f466f33b61ecee75081'
+  fn: saleState()(uint8)
+  is: 0
+  says: saleState is CLOSED (0) at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: state-setter
+  source: '0xc43a7d62db13573315492f466f33b61ecee75081'
+  file: src/WhoWhosTreeHouse.sol
+  lines:
+  - 164
+  - 166
+  has: 'function setSaleState(SaleState _saleState) public onlyAuthorized { require(preminted); saleState = _saleState;'
+  says: setSaleState sets the sale state, once the premint is done
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: authorized
+  source: '0xc43a7d62db13573315492f466f33b61ecee75081'
+  file: src/WhoWhosTreeHouse.sol
+  lines:
+  - 223
+  - 225
+  has: 'require( _msgSender() == owner() || _msgSender() == developer, "Unauthorized"'
+  says: only the owner or the developer passes onlyAuthorized
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: preminted
+  call: '0xc43a7d62db13573315492f466f33b61ecee75081'
+  fn: preminted()(bool)
+  is: true
+  says: the premint is done, so setSaleState can run
+  for:
+  - what
+  - notes
+- id: supply-now
+  call: '0xc43a7d62db13573315492f466f33b61ecee75081'
+  fn: totalSupply()(uint256)
+  is: 1764
+  says: 1,764 of the 7,777 maximum exist at the block, so a reopened presale has supply left
+  for:
+  - what
+  - notes
+- id: owner
+  call: '0xc43a7d62db13573315492f466f33b61ecee75081'
+  fn: owner()(address)
+  is: '0xa647c9e171ba7a0eef5bf525c6fd08b5ba4bf8db'
+  says: the owner at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xa647c9e171ba7a0eef5bf525c6fd08b5ba4bf8db'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0xa647c9e171ba7a0eef5bf525c6fd08b5ba4bf8db'
+  min: 1
+  says: the owner's account has sent transactions, so it can reopen the presale
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,19 +185,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint checks mintingSigner's ECDSA signature only in PRESALE (WhoWhosTreeHouse.sol:95-98, SignedMinting.sol:37-38); saleState 0, owner/developer can reopen via setSaleState:164; setMintSigner:113 rotates"
+  claims: "84cbf6cc09ed1cee5f46ce4071828b29c9675c33791a2933bddc9d03dc2b05be"
 related: []
 ---
 
 ## What happens
 
-WhoWhosTreeHouse checks an ECDSA signature in validateSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setMintSigner changes the signer.
+WhoWhosTreeHouse checks the stored signer's ECDSA signature for presale mints, but the path is shut at the block: the sale state is closed. The owner or developer can set it to presale again; then a signer that takes real code breaks presale mints. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [validateSignature](https://etherscan.io/address/0xc43a7d62db13573315492f466f33b61ecee75081#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setMintSigner](https://etherscan.io/address/0xc43a7d62db13573315492f466f33b61ecee75081#code) changes the signer (through _setMintingSigner).
-- The signer at the block is [0x1b41…6dfc](https://etherscan.io/address/0x1b4137a3f2955fe3a6c278c1c4c0496aa4d96dfc), an account without code.
+- [mint](https://etherscan.io/address/0xc43a7d62db13573315492f466f33b61ecee75081#code) checks the stored signer's ECDSA signature only in the presale state; setMintSigner replaces the signer.
+- [setSaleState](https://etherscan.io/address/0xc43a7d62db13573315492f466f33b61ecee75081#code) changes the sale state; only the owner or the developer can call it.
+- The sale state is closed at the block; the owner is [0xa647…f8db](https://etherscan.io/address/0xa647c9e171ba7a0eef5bf525c6fd08b5ba4bf8db), an account without code.
 
 ## Reviewer notes
 
@@ -123,7 +215,7 @@ validateSignature (src/SignedMinting.sol, line 31) recovers a signer on line 37 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-07, recovering 0x1b41…6dfc; 30 transactions called the address in the 90 days before the block.
+- The signature path is dormant: mint (WhoWhosTreeHouse.sol line 90) checks the signature only when saleState is PRESALE (lines 95-98), and saleState() is 0 (CLOSED) at the block. The owner, an account without code that has sent transactions, or the developer (0xf26f…f9c9) can set PRESALE with setSaleState (line 164); preminted is true, so its require passes. Supply is 1,764 of 7,777. The path is not closed for good. In the PUBLIC state no signature is checked.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +223,4 @@ validateSignature (src/SignedMinting.sol, line 31) recovers a signer on line 37 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#519) states the closed sale state and that the owner or developer can reopen the presale; migration notice and rating stand.

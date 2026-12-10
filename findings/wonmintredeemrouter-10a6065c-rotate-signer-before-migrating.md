@@ -4,7 +4,7 @@ format: 2
 title: 'WonMintRedeemRouter: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Shut at the block (no WON minter role). The WON admin can grant it; then a signer with real code breaks quotes.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,117 @@ checks:
   - evidence-3
   - justification
   - what
+- id: mint-call
+  source: '0x10a6065c132ecc1b56fcdf51711495175a97e629'
+  file: contracts/WonMintRedeemRouter.sol
+  line: 147
+  has: won.mint(q.user, q.amountOut, refId);
+  says: depositAndMint ends by minting WON through the WON token
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: burn-call
+  source: '0x10a6065c132ecc1b56fcdf51711495175a97e629'
+  file: contracts/WonMintRedeemRouter.sol
+  line: 167
+  has: won.burn(address(this), q.amountIn, refId);
+  says: redeemAndPayout burns WON through the WON token
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: won-address
+  call: '0x10a6065c132ecc1b56fcdf51711495175a97e629'
+  fn: won()(address)
+  is: '0x734d07d90c26e98a2c91882c72513a8203337d78'
+  says: the router's WON token
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: won-guard
+  source: '0x734d07d90c26e98a2c91882c72513a8203337d78'
+  file: contracts/Won.sol
+  lines:
+  - 271
+  - 272
+  has: function mint(address to, uint256 amount, string memory refId) public onlyRole(MINTER_ROLE)
+  says: WON mints only for a holder of MINTER_ROLE
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: won-burn-guard
+  source: '0x734d07d90c26e98a2c91882c72513a8203337d78'
+  file: contracts/Won.sol
+  lines:
+  - 281
+  - 282
+  has: function burn(address from, uint256 amount, string memory refId) public onlyRole(MINTER_ROLE)
+  says: WON burns only for a holder of MINTER_ROLE
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: router-not-minter
+  call: '0x734d07d90c26e98a2c91882c72513a8203337d78'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6', '0x10a6065c132ecc1b56fcdf51711495175a97e629']
+  is: false
+  says: the router does not hold MINTER_ROLE on WON at the block, so both signed functions revert
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: grant-setter
+  source: '0x734d07d90c26e98a2c91882c72513a8203337d78'
+  file: contracts/Won.sol
+  line: 71
+  has: function grantRole(bytes32 role, address account) public virtual onlyRole(getRoleAdmin(role))
+  says: the admin of a role can grant it
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: minter-admin
+  call: '0x734d07d90c26e98a2c91882c72513a8203337d78'
+  fn: getRoleAdmin(bytes32)(bytes32)
+  args: ['0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6']
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: MINTER_ROLE is administered by DEFAULT_ADMIN_ROLE
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: won-admin
+  call: '0x734d07d90c26e98a2c91882c72513a8203337d78'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x0000000000000000000000000000000000000000000000000000000000000000', '0x964647019860f89d3396175bf2fcb70e7cbcd274']
+  is: true
+  says: 0x9646…d274 holds DEFAULT_ADMIN_ROLE on WON at the block
+  for:
+  - what
+  - evidence-2
+  - evidence-3
+  - notes
+- id: admin-code
+  code: '0x964647019860f89d3396175bf2fcb70e7cbcd274'
+  is: empty
+  says: the WON admin is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: admin-live
+  nonce: '0x964647019860f89d3396175bf2fcb70e7cbcd274'
+  min: 1
+  says: the WON admin's account has sent transactions, so it can grant the role
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -107,18 +218,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _check recovers with ECDSA.recover (line 199) and accepts only the stored signer (line 200); no 1271 selector; setSigner (line 93) replaces it; signer 0x2737\u202641ca has no code."
   claims: "25ddde479e7ada2bf4686e71ef24c6831b4f52fef79f1317f2ec3e05da6e14aa"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _check (WonMintRedeemRouter.sol:199-200) accepts only the stored EOA signer via ECDSA.recover, no 1271; router lacks MINTER_ROLE but live WON admin can grant it; setSigner (l.93) rotates"
+  claims: "c9a7bfe518177afb3a0d72114960ad3a1179ba1520983b7386939b5e7876afe1"
 related: []
 ---
 
 ## What happens
 
-WonMintRedeemRouter checks an ECDSA signature in _check and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+WonMintRedeemRouter checks the stored signer's ECDSA signature on quotes, but both quote functions are shut at the block: the router lacks the WON token's minter role. The WON admin can grant it; then a signer that takes real code breaks quotes. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [_check](https://etherscan.io/address/0x10a6065c132ecc1b56fcdf51711495175a97e629#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x10a6065c132ecc1b56fcdf51711495175a97e629#code) changes the signer; only a role holder can call it.
-- The signer at the block is [0x2737…41ca](https://etherscan.io/address/0x2737e5233f1a3097c4f5270a1a923271753841ca), an account without code.
+- [_check](https://etherscan.io/address/0x10a6065c132ecc1b56fcdf51711495175a97e629#code) recovers the signature with ECDSA against the stored signer; the quote functions then mint or burn WON, which needs the minter role.
+- [WON's grantRole](https://sourcify.dev/server/repo-ui/1/0x734d07d90c26e98a2c91882c72513a8203337d78) lets its admin grant the minter role; the router's setSigner replaces the signer.
+- The router lacks the minter role at the block; the WON admin is [0x9646…d274](https://etherscan.io/address/0x964647019860f89d3396175bf2fcb70e7cbcd274), an account without code.
 
 ## Reviewer notes
 
@@ -130,7 +247,7 @@ _check (contracts/WonMintRedeemRouter.sol, line 177) recovers a signer on line 1
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: depositAndMint calls won.mint (line 147) and redeemAndPayout calls won.burn (line 167); both WON functions require MINTER_ROLE (Won.sol, lines 272 and 282), and hasRole(MINTER_ROLE, router) is false at the block, so both revert after the signature check. MINTER_ROLE's admin is DEFAULT_ADMIN_ROLE, held by 0x9646…d274, an account without code that has sent transactions; it can grant the role with grantRole (Won.sol, line 71). The path is not closed for good. No signature recovery by this address is on record; calls in the last 90 days were not read.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +255,4 @@ _check (contracts/WonMintRedeemRouter.sol, line 177) recovers a signer on line 1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#519) states the missing WON minter role and the WON admin's way to grant it; migration notice and rating stand.

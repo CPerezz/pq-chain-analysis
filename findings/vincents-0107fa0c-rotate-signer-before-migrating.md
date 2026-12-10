@@ -70,9 +70,81 @@ checks:
   says: the address recovered in the latest signature check on record has no code
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
+- id: start-condition
+  source: '0x0107fa0cbcf04c87184f5f3076000e5e4d1d7693'
+  file: contracts/vincents.sol
+  line: 116
+  has: require (saleStages[1].startTime > 0 && block.timestamp >= saleStages[1].startTime, "Sale has not started yet");
+  says: whitelistMint reverts unless the whitelist start time is set and has passed
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: verify-call
+  source: '0x0107fa0cbcf04c87184f5f3076000e5e4d1d7693'
+  file: contracts/vincents.sol
+  line: 118
+  has: require(verifySignature(hash, signature) == true, "Incorrect Signature");
+  says: whitelistMint checks the signature after the start time
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: start-now
+  call: '0x0107fa0cbcf04c87184f5f3076000e5e4d1d7693'
+  fn: getSaleStatus(uint8)(uint32,uint64,uint16)
+  args:
+  - 1
+  is:
+  - 0
+  - 100000000000000000
+  - 6000
+  says: the whitelist stage has start time 0 at the block, so whitelistMint reverts
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: start-setter
+  source: '0x0107fa0cbcf04c87184f5f3076000e5e4d1d7693'
+  file: contracts/vincents.sol
+  lines:
+  - 74
+  - 75
+  has: function setSaleTime(uint8 stage, uint32 time) public onlyOwner { saleStages[stage].startTime = time;
+  says: the owner can set the start time of any stage
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x0107fa0cbcf04c87184f5f3076000e5e4d1d7693'
+  fn: owner()(address)
+  is: '0xc447116ccb47dee68b5fc5738740002be02f9c07'
+  says: the owner at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xc447116ccb47dee68b5fc5738740002be02f9c07'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0xc447116ccb47dee68b5fc5738740002be02f9c07'
+  min: 1
+  says: the owner's account has sent transactions, so it can set the start time
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +152,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint (vincents.sol:116-118) gates on stage-1 start time (0 at block) then ECDSA-checks _signerWallet (line 161); owner-only setSaleTime/_setSignerWallet (74,145)"
+  claims: "56d533fbc6ce724ab97072395356978d2f68736a89f9a8090abdd3b3ced90581"
 related: []
 ---
 
 ## What happens
 
-Vincents checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. _setSignerWallet changes the signer.
+Vincents checks the stored signer's ECDSA signature for whitelist mints, but that sale is shut at the block: its start time is unset. The owner can set it; then a signer that takes real code breaks those mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
-- [verifySignature](https://etherscan.io/address/0x0107fa0cbcf04c87184f5f3076000e5e4d1d7693#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [_setSignerWallet](https://etherscan.io/address/0x0107fa0cbcf04c87184f5f3076000e5e4d1d7693#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0xc682…d24f](https://etherscan.io/address/0xc682f7d7563247711c58853b7e0b48fdc4fed24f), an account without code.
+- [whitelistMint](https://etherscan.io/address/0x0107fa0cbcf04c87184f5f3076000e5e4d1d7693#code) requires a whitelist start time above zero and past, then recovers the signature with ECDSA against the stored signer.
+- [setSaleTime and _setSignerWallet](https://etherscan.io/address/0x0107fa0cbcf04c87184f5f3076000e5e4d1d7693#code) set the start time and replace the signer; only the owner can call them.
+- The whitelist start time is 0 at the block; the owner is [0xc447…9c07](https://etherscan.io/address/0xc447116ccb47dee68b5fc5738740002be02f9c07), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +182,7 @@ verifySignature (contracts/vincents.sol, line 157) recovers a signer on line 161
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-29, recovering 0xc682…d24f; 63 transactions called the address in the 90 days before the block.
+- The signature path is dormant: whitelistMint, the only function that calls verifySignature for a state change, requires saleStages[1].startTime > 0 (line 116), and getSaleStatus(1) gives startTime 0 at the block. The owner, an account without code that has sent transactions, can set it with setSaleTime (line 74); the path is not closed for good. It last recovered a signature on record on 2022-11-29, recovering 0xc682…d24f.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +190,4 @@ verifySignature (contracts/vincents.sol, line 157) recovers a signer on line 161
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#519) states the unset whitelist start time and the owner's way to set it; migration notice and rating stand.
