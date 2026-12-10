@@ -79,7 +79,7 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews: []
-related: [printlanesource-c2b17110-fixed-signer]
+related: [printlanesource-1e6af43d-rotate-signer-before-migrating, printlanesource-c2b17110-fixed-signer]
 ---
 
 ## What happens
