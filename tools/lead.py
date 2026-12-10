@@ -54,6 +54,7 @@ ASK_HOURS, STALE_HOURS, UNTAKEN_HOURS, UNPUSHED_HOURS = 3, 6, 12, 0.5  # SWARM.m
 UNCONFIRMED_MINUTES = 30  # LEAD.md, "Refill": a confirm task for every merged pull request that adds triage/ entries, the next round
 UNPUSHED = re.compile(r"\b(can ?not|can't|could not|unable to) push\b|pull request (follows|to follow)|as soon as I can push", re.I)
 DEFECT = re.compile(r"\*\*(?:verdict:? )?defect\*\*", re.I)  # a reader's verdict as written on #804, #832, #861
+ACCEPT = re.compile(r"\*\*(?:verdict:? )?accept\*\*", re.I)
 REPEATS, PEOPLE = 3, 2  # the same refusal this many times, by this many authors: the rule is unclear, not the authors
 MIN_SETTLED, KEPT_SHARE, QUESTION_SHARE = 20, 0.6, 0.3  # a lane worth a look: far from the review's base rates (LESSONS.md: 24 % kept)
 BENIGN = {"moved", "main-moved", "draft", "no-merge"}  # answers that are no mistake of the author
@@ -253,6 +254,12 @@ def idle_refusal(n: int, author: str, kinds: list[str], hours: float) -> str:
     step = ("quote the fix on the pull request and @mention the author" if hours < ASK_HOURS else
             "its task's lease applies (SWARM.md, \"Lease\"): ask on the task, then mark it stale")
     return f"- #{n} by @{author}: refused ({', '.join(kinds)}) {hours:.1f} h ago, no push since: {step}"
+
+
+def is_defect(body: str, login: str, author: str) -> bool:
+    """A comment that gives a defect verdict: by someone other than the pull request's author, and not a request that
+    names both outcomes ("**accept**, or **defect** with the line": #952's 03:01 request read as a defect)."""
+    return login != author and bool(DEFECT.search(body)) and not ACCEPT.search(body)
 
 
 def after_defect(n: int, author: str, defects: list[str], pushed: str) -> str | None:
@@ -581,7 +588,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
             if pushed < last[0]["at"]:  # a push that draws the same refusal posts nothing new: the head's date tells
                 waiting.append(idle_refusal(n, p["author"], sorted(set(last[0]["kinds"]) - BENIGN), age(last[0]["at"]) * 24))
     for n in list(reader):
-        defects = [c["at"] for c in comments if c["issue"] == n and DEFECT.search(c["body"] or "")]
+        defects = [c["at"] for c in comments if c["issue"] == n and is_defect(c["body"] or "", c["login"], prs[n]["author"])]
         line = defects and after_defect(n, prs[n]["author"], defects, gate.gh("api", f"repos/{repo}/commits/{prs[n]['sha']}", "--jq",
                                                                                 ".commit.committer.date").strip())
         if line:
@@ -856,6 +863,9 @@ def selftest() -> int:
         "a defect verdict newer than the head waits on the author; a push after it, or no verdict, waits on a reader"
     assert all(DEFECT.search(x) for x in ("**defect**", "**Verdict: defect** — one blocking", "verdict **Defect**")) and \
         not DEFECT.search("no defect found; **accept**"), "a verdict of defect, in the forms readers write it (#861: \"**Verdict: defect**\")"
+    assert is_defect("**Verdict: defect**: line 3", "qu0b", "CPerezz") and not is_defect("**defect**: x", "CPerezz", "CPerezz") and \
+        not is_defect("A second look, please: **accept**, or **defect** with the line.", "lead", "CPerezz"), \
+        "a reader's defect counts; the author's own comment, or a request naming both outcomes, does not (#952)"
     e = lambda k: f"triage/card{k}-0000000{k}-issue.md"
     tl = (f"@7200\tMerge pull request #900 from x/y\n{e(3)}\n\n@3600\tMerge pull request #769 from s/a\n{e(1)}\n{e(2)}\n{e(9)}\n\n"
           f"@3000\tMerge pull request #700 from s/b\n{e(4)}\n@2000\ta direct commit\n{e(5)}\n")
