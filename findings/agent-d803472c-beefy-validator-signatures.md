@@ -2,7 +2,7 @@
 id: agent-d803472c-beefy-validator-signatures
 format: 2
 title: 'Snowbridge''s vault pays out on Polkadot votes a quantum computer could forge'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged BEEFY votes make the gateway empty this vault; the fix is a gateway upgrade sent from Polkadot.
 category: quantum-exposure
@@ -121,6 +121,62 @@ checks:
   for:
   - project
   - evidence-3
+- id: weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd803472c47a87d7b63e888de53f03b4191b846a8'
+  is: '471486243101050016176'
+  says: the agent holds 471.49 WETH
+  for:
+  - evidence-3
+- id: usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd803472c47a87d7b63e888de53f03b4191b846a8'
+  is: '584089932501'
+  says: the agent holds 584,089.93 USDC
+  for:
+  - evidence-3
+- id: usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd803472c47a87d7b63e888de53f03b4191b846a8'
+  is: '379365125693'
+  says: the agent holds 379,365.13 USDT
+  for:
+  - evidence-3
+- id: lastupgrade
+  logs: '0x27ca963c279c93801941e1eb8799c23f407d68e7'
+  topic: '0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b'
+  topics:
+  - '0x0000000000000000000000004ad0577c76afaef8aac23c661974340bb131426f'
+  from: 26377387
+  to: 26377387
+  count: 1
+  says: the gateway switched to its current code in block 26,377,387, on 2026-11-09
+  for:
+  - justification
+  - notes
+- id: governance
+  ref: https://github.com/Snowfork/snowbridge/blob/cd4ad3288245b22eff3490dc13ae6aa6866d1162/docs/architecture/governance.md
+  says: Snowbridge's docs say Polkadot governance upgrades the gateway by a cross-chain message secured by the bridge itself
+  for:
+  - justification
+  - action
+  - notes
+- id: enaallowance
+  call: '0x57e114b691db790c35207b2e685d4a43181e6061'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0xd803472c47a87d7b63e888de53f03b4191b846a8'
+  - '0x96b481c22ee3d6c3667f8c7f60c9e00212799f50'
+  is: '0'
+  says: the agent's one recorded approval, on ENA, is zero at the block
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -133,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: GATEWAY, onlygw, delegate, agentof, unlock and ecdsa show the vault pays whatever the gateway sends, on messages proven against ECDSA BEEFY votes"
   claims: "f2766cac6bc227c71163494bbacbffba93a1eeaef7532f46aa23f6a9efeeede9"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Agent.sol:30-33 lets only GATEWAY delegatecall; Gateway.sol:510 unlock pays from agentOf(AssetHub)=this address; BeefyClient.sol:313 checks validator votes by ECDSA.recover"
+  claims: "481e00919369ee9915c01f813cdb3ca7653ae49ed8d7388f6593adc048dd3151"
 related:
 - gateway202602-27ca963c-beefy-validator-signatures
 ---
@@ -145,7 +207,7 @@ This agent holds the tokens and ether users bridge from Ethereum to Polkadot's A
 
 - The [agent](https://etherscan.io/address/0xd803472c47a87d7b63e888de53f03b4191b846a8#code) runs any call from the [gateway](https://etherscan.io/address/0x27ca963c279c93801941e1eb8799c23f407d68e7) and from nobody else.
 - The gateway's [unlock command](https://etherscan.io/address/0x4ad0577c76afaef8aac23c661974340bb131426f#code) pays from it once a message is proven against the [BEEFY client](https://etherscan.io/address/0xbcbebc20a0fdf9efd53b5852a71869b0cf25283f#code), which checks votes with ECDSA.
-- Snowbridge's [docs](https://github.com/Snowfork/snowbridge/blob/cd4ad3288245b22eff3490dc13ae6aa6866d1162/docs/resources/infrastructure.md) name it the Asset Hub sovereign account; it holds 391.85 ETH and bridged tokens.
+- Snowbridge's [docs](https://github.com/Snowfork/snowbridge/blob/cd4ad3288245b22eff3490dc13ae6aa6866d1162/docs/resources/infrastructure.md) name it the Asset Hub sovereign account; it holds 391.85 ETH, 471.49 WETH, 584,090 USDC and 379,365 USDT.
 
 ## Reviewer notes
 
@@ -163,8 +225,10 @@ Agent.invoke(executor, data) requires msg.sender == GATEWAY (immutable, the Snow
 - value at block 26,598,000: 391.85 ETH + 15 priced tokens = $8,618,798
 - Value: the header's $8,618,798 is what this address holds (ETH and priced tokens); unpriced bridged tokens are not counted.
 - Not counted in activity: the agent is called only internally by the gateway; the gateway had 1,145 successful transactions in the 90 days to the block (XATU).
-- Rated MEDIUM like the gateway: a fix needs a gateway upgrade sent by Polkadot governance and post-quantum validator keys (several parties).
+- No other way out: the agent's one recorded token approval (ENA, to 0x96b481c2) is zero at the block.
+- Rated MEDIUM like the gateway: money leaves only through the gateway, whose fix is an upgrade sent by Polkadot governance over the same BEEFY votes (last used 2026-11-09) plus post-quantum validator keys (several parties).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: reviewed for #1273: the governance upgrade path and its last use backed by checks; MEDIUM kept.

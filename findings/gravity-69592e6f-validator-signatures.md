@@ -2,7 +2,7 @@
 id: gravity-69592e6f-validator-signatures
 format: 2
 title: 'Sommelier''s Gravity bridge pays out on keys a quantum computer could forge'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged validator keys release every locked token; the fix is a new contract the validators move funds to.
 category: quantum-exposure
@@ -68,16 +68,17 @@ checks:
   for:
   - what
   - evidence-1
+  - evidence-2
   - justification
   - whose
 - id: logic
   source: '0x69592e6f9d21989a043646fe8225da2600e5a0f7'
   file: Gravity.sol
   lines:
-  - 1898
-  - 1899
+  - 1924
+  - 1925
   has: _args.logicContractAddress,
-  says: a signed logic call sends any amount of held tokens to a contract the validators name
+  says: a signed logic call transfers the listed amounts of held tokens to the contract the validators name
   for:
   - action
   - justification
@@ -123,6 +124,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: valsetnonce
+  call: '0x69592e6f9d21989a043646fe8225da2600e5a0f7'
+  fn: state_lastValsetNonce()(uint256)
+  is: '227'
+  says: the validator set has been updated 227 times
+  for:
+  - notes
+- id: valsetprev
+  call: '0x69592e6f9d21989a043646fe8225da2600e5a0f7'
+  fn: state_lastValsetNonce()(uint256)
+  at: 26090888
+  is: '226'
+  says: the last valset update is the one at block 26,090,889
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -135,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecdsa, quorum, threshold and payout show batches pay on ECDSA signatures of two thirds of power; logic backs the fix; other cards are other patterns"
   claims: "9f9f441d22984f5a2f5e41aa83ccdadcb95894e4f4cb8540181df053e558c517"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySig (Gravity.sol:1553) is plain ECDSA, checkValidatorSignatures (1602-1640) sums power past state_powerThreshold 2834678415, submitBatch pays out (1822); no owner/pause/upgrade"
+  claims: "02a2e6c11f15fcb6c24e68a7881e4477a504866c31c722836dc408a4747b5435"
 related:
 - gravity-69592e6f-rotate-signer-before-migrating
 - gravity-a4108aa1-validator-signatures
@@ -147,14 +169,14 @@ This Gravity bridge pays out tokens locked for the Sommelier chain, or installs 
 ## Evidence
 
 - [checkValidatorSignatures](https://etherscan.io/address/0x69592e6f9d21989a043646fe8225da2600e5a0f7#code) recovers each signature with ECDSA and needs about two thirds of the power before a batch pays out.
-- The [contract](https://etherscan.io/address/0x69592e6f9d21989a043646fe8225da2600e5a0f7#code) has no owner or upgrade; only a validator-signed logic call can move the tokens to a new contract.
+- The [contract](https://etherscan.io/address/0x69592e6f9d21989a043646fe8225da2600e5a0f7#code) has no owner, pause or upgrade; only validator-signed batches and logic calls move tokens out, which is also how they could move to a new contract.
 - Validators still sign [valset updates](https://etherscan.io/tx/0xf7e23fa084d8d7c7c8725ba4e6d0571f51cb4dde685b4e6212239345b042301d) here, so their public keys are on chain.
 
 ## Reviewer notes
 
 ### Mechanism
 
-submitBatch checks the supplied valset against state_lastValsetCheckpoint, then checkValidatorSignatures over the batch hash (gravityId, "transactionBatch", amounts, destinations, fees, nonce, token, timeout) and safeTransfers the amounts to the destinations (line 427). checkValidatorSignatures sums power over signatures that verifySig accepts (plain ECDSA on the eth_sign digest, line 161) until it passes state_powerThreshold (2,834,678,415 of 2^32 at the block). updateValset uses the same check to install a new checkpoint (line 317), so a forged quorum can take the bridge over for good. submitLogicCall (from line 452) sends any held token to a logic contract the validators sign for, which is also how the validators could move the funds to a post-quantum contract. The contract has no owner, pause or upgrade path. It is a fork of Gravity Bridge's contract deployed for Sommelier (gravityId sommelier-3).
+submitBatch checks the supplied valset against state_lastValsetCheckpoint, then checkValidatorSignatures over the batch hash (gravityId, "transactionBatch", amounts, destinations, fees, nonce, token, timeout) and safeTransfers the amounts to the destinations (line 1822). checkValidatorSignatures sums power over signatures that verifySig accepts (plain ECDSA on the eth_sign digest, line 1553) until it passes state_powerThreshold (2,834,678,415 of 2^32 at the block). updateValset uses the same check to install a new checkpoint (line 1712), so a forged quorum can take the bridge over for good. submitLogicCall (from line 1847) sends any held token to a logic contract the validators sign for, which is also how the validators could move the funds to a post-quantum contract. The contract has no owner, pause or upgrade path. It is a fork of Gravity Bridge's contract deployed for Sommelier (gravityId sommelier-3).
 
 ### Checks
 
@@ -166,7 +188,7 @@ submitBatch checks the supplied valset against state_lastValsetCheckpoint, then 
 - value at block 26,598,000: 0.00 ETH + 7 priced tokens = $35,270
 - Read the verified source (Gravity.sol) in full for owner, pause and upgrade functions: none.
 - Ruled out: a non-ECDSA signer path: verifySig is ECDSA only.
-- In use: 56 successful transactions to it in the 90 days to the block (XATU, to_address): 54 sendToCosmos, the last at block 26,487,811, and 2 updateValset. Not in the header: activity counts calls of any kind, which I did not count.
+- In use: 56 successful transactions to it in the 90 days to the block (XATU, to_address): 54 sendToCosmos, and 2 updateValset, the last at block 26,090,889 (state_lastValsetNonce 226 before it, 227 at the block); a later event follows (state_lastEventNonce 5104 at 26,487,811, 5105 at the block). Not in the header: activity counts calls of any kind, which I did not count.
 - Value: the header's $35,270 covers priced tokens only (7 tokens); it may hold unpriced ones.
 - Rated MEDIUM, not CRITICAL: the verification is immutable, but the validators can move the funds with a signed logic call, so a fix is a new deployment plus action by the Sommelier chain (several parties).
 - Separate issue on this contract: the PQ-17 card (validators must replace keys before migrating); its review row is settled.
@@ -174,3 +196,4 @@ submitBatch checks the supplied valset against state_lastValsetCheckpoint, then 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: reviewed for #1273: MEDIUM kept at step 2 (a live chain acts by governance; no user exit skips the validators); evidence and line numbers corrected.

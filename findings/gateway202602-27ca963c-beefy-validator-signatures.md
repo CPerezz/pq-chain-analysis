@@ -2,9 +2,9 @@
 id: gateway202602-27ca963c-beefy-validator-signatures
 format: 2
 title: Snowbridge releases funds on Polkadot votes a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: Forged BEEFY votes unlock the bridge's funds and can upgrade it; the fix is an upgrade sent from Polkadot.
+justification: Forged Polkadot validator votes unlock the bridge's funds and can upgrade it; the fix is an upgrade sent from Polkadot.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move the BEEFY light client to post-quantum validator signatures and upgrade the gateway to trust it.
+action: Have Polkadot's validators sign bridge votes with post-quantum keys, and upgrade the gateway to a light client that checks them.
 evidence_level: source
 checks:
 - id: client
@@ -140,9 +140,28 @@ checks:
   tx: '0x718a096903812a88d19f686379bd39458db34ee1d347dfcd5c24a65d93ec793b'
   to: '0xbcbebc20a0fdf9efd53b5852a71869b0cf25283f'
   ok: true
-  says: a relayer submits validator votes to the light client days before the block
+  says: a relayer submits validator votes to the light client hours before the block
   for:
   - evidence-1
+  - notes
+- id: lastupgrade
+  logs: '0x27ca963c279c93801941e1eb8799c23f407d68e7'
+  topic: '0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b'
+  topics:
+  - '0x0000000000000000000000004ad0577c76afaef8aac23c661974340bb131426f'
+  from: 26377387
+  to: 26377387
+  count: 1
+  says: the gateway switched to its current code in block 26,377,387, on 2026-11-09
+  for:
+  - justification
+  - notes
+- id: governance
+  ref: https://github.com/Snowfork/snowbridge/blob/cd4ad3288245b22eff3490dc13ae6aa6866d1162/docs/architecture/governance.md
+  says: Snowbridge's docs say Polkadot governance upgrades the gateway by a cross-chain message secured by the bridge itself
+  for:
+  - justification
+  - action
   - notes
 sources:
 - who: "parithosh:01a257ba-645f"
@@ -156,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: client, ecdsa, quorum, verify, submit, unlock and upgrade show proven messages unlock funds and upgrade the gateway on ECDSA validator votes"
   claims: "5bcb45e8b5ef31380c46e95c64ad0f3aee57885e44f07a3ff84b46a8af071ad1"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: v2_submit (Gateway.sol:421) dispatches Upgrade/UnlockNativeToken (506-510) only after a proof into BEEFY roots set by ECDSA validator votes (BeefyClient.sol:313); no admin upgrade path"
+  claims: "e6c7facb56316e69d48ceea38ca6fe83520597cc40b46253c9c292ccc4eed5fb"
 related:
 - agent-d803472c-beefy-validator-signatures
 ---
@@ -188,8 +213,9 @@ v2_submit (and submitV1) checks the message nonce, then _verifyCommitment: the c
 - The two BEEFY client addresses (0xbcbebc20, the live one, and the older 0x6ed05baa) are rows of the EIP-8151 review and are left to their lanes; no card on this address before.
 - In use: 1,145 successful transactions to it in the 90 days to the block (XATU), mostly sendToken and v2_sendMessage, with 7 submitV1; the client got 428, the last a submitFinal.
 - Value: the header's $44 is the gateway's own; the funds sit in the Asset Hub agent, filed separately.
-- Rated MEDIUM: fixing it needs an upgrade sent by Polkadot governance and validators signing with post-quantum keys (several parties).
+- Rated MEDIUM: the fix is a gateway upgrade sent by Polkadot governance, proven against the same BEEFY votes; today's honest validators sign it, as they did for the upgrade of 2026-11-09, and validators must move to post-quantum keys (several parties). A forged upgrade after a CRQC is part of the impact.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: reviewed for #1273: the governance upgrade path and its last use backed by checks; MEDIUM kept.

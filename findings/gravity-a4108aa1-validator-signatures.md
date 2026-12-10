@@ -2,7 +2,7 @@
 id: gravity-a4108aa1-validator-signatures
 format: 2
 title: Gravity Bridge pays out on validator keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged validator keys release every locked token; the fix is a new contract the validators move funds to.
 category: quantum-exposure
@@ -69,6 +69,7 @@ checks:
   for:
   - what
   - evidence-1
+  - evidence-2
   - justification
   - whose
 - id: logic
@@ -124,6 +125,13 @@ checks:
   for:
   - evidence-3
   - notes
+- id: valsetnonce
+  call: '0xa4108aa1ec4967f8b52220a4f7e94a8201f2d906'
+  fn: state_lastValsetNonce()(uint256)
+  is: '3094'
+  says: the validator set is still being rotated
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -136,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecdsa, quorum, threshold and payout show batches pay on ECDSA signatures of two thirds of power; logic backs the fix; other cards are other patterns"
   claims: "218a33bf59a4a5cd7a5b8a32184492c6f6448ea59cb5be328e3f5331888e8086"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySig is ECDSA only (Gravity.sol:161); submitBatch, updateValset and submitLogicCall need over constant_powerThreshold (line 71) of valset power; no owner, pause or upgrade"
+  claims: "8c740c3319a412f54f5d8b65403f626466e6dc2636fd9a88a944742498f3c224"
 related:
 - gravity-a4108aa1-rotate-signer-before-migrating
 - gravity-a4108aa1-sender-gas-limits
@@ -148,7 +162,7 @@ Gravity Bridge pays out locked tokens, or installs a new validator set, when val
 ## Evidence
 
 - [checkValidatorSignatures](https://etherscan.io/address/0xa4108aa1ec4967f8b52220a4f7e94a8201f2d906#code) recovers each signature with ECDSA and needs two thirds of the power before a batch pays out.
-- The [contract](https://etherscan.io/address/0xa4108aa1ec4967f8b52220a4f7e94a8201f2d906#code) has no owner or upgrade; only a validator-signed logic call can move the tokens to a new contract.
+- The [contract](https://etherscan.io/address/0xa4108aa1ec4967f8b52220a4f7e94a8201f2d906#code) has no owner, pause or upgrade; only validator-signed batches and logic calls move tokens out, which is also how they could move to a new contract.
 - Validators still sign [batches](https://etherscan.io/tx/0x424958f477656064f4cfb14adb2a623714699e5d82920d4e7e3fa74ee607f370) here, so their public keys are on chain.
 
 ## Reviewer notes
@@ -175,3 +189,4 @@ submitBatch checks the supplied valset against state_lastValsetCheckpoint, then 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: reviewed for #1273: MEDIUM kept at step 2 (the Gravity Bridge chain is live and acts by governance, proposal 263 of 2026-09-22; no user exit skips the validators); evidence corrected.
