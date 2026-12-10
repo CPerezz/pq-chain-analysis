@@ -2,7 +2,7 @@
 id: pythupgradable-4305fb66-guardian-signatures
 format: 2
 title: Pyth's Ethereum contract obeys governance VAAs signed by forgeable guardian keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged guardian signatures upgrade Pyth or take its fees; the fix is a new receiver installed by governance.
 category: quantum-exposure
@@ -131,7 +131,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Governance trusts parseAndVerifyVM of receiver 0x3a2dd09b (impl 0x8d289cdd, ecrecover per guardian), then can upgrade, set the receiver or withdraw fees (PythGovernance.sol:77,98,104,238)"
+  claims: "a118e0a61beb71a43dae29254a97a808f9beedb7684ff17b9ad8b91a6fd904a9"
 related:
 - receiverimplementationhalf-3a2dd09b-wormhole-receiver
 ---
@@ -160,12 +166,9 @@ executeGovernanceInstruction runs verifyGovernanceVM: the receiver's parseAndVer
 - Sourcify/Blockscout for 0x4305fb66699c3b2702d4d05cf36551390a4c69c6: verified, name ERC1967Proxy
 - Sourcify/Blockscout for 0x3f38404a2e3cb949bcdfa19a5c3bdf3fe375feb0: verified, name PythUpgradable
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $5
-- Price updates pass through the same receiver; what contracts reading Pyth prices hold was not read.
-
-### Questions
-
-- Which contracts read Pyth prices on Ethereum, and what can a forged price take from them?
+- Price updates pass through the same receiver; contracts that read Pyth prices are other contracts, each with a card of its own, and were not read here.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked by parithosh:01a25a43-beea: the open question about Pyth's price consumers moved to the task, since each consumer is its own card; MEDIUM kept (one governance message installs a new receiver).

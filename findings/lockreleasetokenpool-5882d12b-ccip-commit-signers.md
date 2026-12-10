@@ -1,8 +1,8 @@
 ---
-id: lockreleasetokenpool-55c47de8-ccip-commit-signers
+id: lockreleasetokenpool-5882d12b-ccip-commit-signers
 format: 2
-title: CCIP ZENT pool releases tokens on quantum-forgeable Ronin commit signatures
-status: candidate
+title: CCIP APRS pool releases tokens on quantum-forgeable Ronin commit signatures
+status: confirmed
 severity: MEDIUM
 justification: Forged commit signatures let an off-ramp release the pool's tokens; the fix needs new commit verification.
 category: quantum-exposure
@@ -11,17 +11,17 @@ study:
 as_of: 2026-12-10
 block: 26600000
 contract:
-  address: "0x55c47de8bcfa02b3989f2b6f9542900e3a2ec6c3"
+  address: "0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1"
   name: "LockReleaseTokenPool"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x55c47de8bcfa02b3989f2b6f9542900e3a2ec6c3#code
+  code_url: https://etherscan.io/address/0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
-  admin: "0xfa366026a8def1a6dcf752ba52b3d197c26e36e0"
+  admin: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
 value:
   usd: 0
   whose: users
@@ -34,7 +34,7 @@ action: Move CCIP commit reports to post-quantum signatures, or point the pool a
 evidence_level: source
 checks:
 - id: release
-  source: '0x55c47de8bcfa02b3989f2b6f9542900e3a2ec6c3'
+  source: '0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1'
   file: LockReleaseTokenPool.sol
   line: 74
   has: getToken().safeTransfer(releaseOrMintIn.receiver, localAmount);
@@ -45,7 +45,7 @@ checks:
   - justification
   - whose
 - id: validate
-  source: '0x55c47de8bcfa02b3989f2b6f9542900e3a2ec6c3'
+  source: '0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1'
   file: LockReleaseTokenPool.sol
   line: 67
   has: _validateReleaseOrMint(releaseOrMintIn);
@@ -53,7 +53,7 @@ checks:
   for:
   - what
 - id: onlyramp
-  source: '0x55c47de8bcfa02b3989f2b6f9542900e3a2ec6c3'
+  source: '0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1'
   file: TokenPool.sol
   line: 228
   has: _onlyOffRamp(releaseOrMintIn.remoteChainSelector);
@@ -62,7 +62,7 @@ checks:
   - what
   - evidence-1
 - id: ronin
-  call: '0x55c47de8bcfa02b3989f2b6f9542900e3a2ec6c3'
+  call: '0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1'
   fn: isSupportedChain(uint64)(bool)
   args:
   - '6916147374840168594'
@@ -72,7 +72,7 @@ checks:
   - what
   - evidence-1
 - id: router
-  call: '0x55c47de8bcfa02b3989f2b6f9542900e3a2ec6c3'
+  call: '0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1'
   fn: getRouter()(address)
   is: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
   says: the pool trusts the CCIP router at 0x80226fc0
@@ -118,10 +118,10 @@ checks:
   - evidence-1
   - justification
 - id: owner
-  call: '0x55c47de8bcfa02b3989f2b6f9542900e3a2ec6c3'
+  call: '0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1'
   fn: owner()(address)
-  is: '0xfa366026a8def1a6dcf752ba52b3d197c26e36e0'
-  says: the pool's owner, who can set its router, is 0xfa366026
+  is: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  says: the pool's owner, who can set its router, is 0x44835bbb
   for:
   - evidence-3
   - action
@@ -130,20 +130,26 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays any router-listed Ronin off-ramp (TokenPool.sol:602, LockReleaseTokenPool.sol:74), whose commit store takes ECDSA-signed roots (OCR2Base.sol:256); node: pool holds 9.64e8 APRS"
+  claims: "00c15a285655450dae0366782fd21c9c8391f0054fc49d9888ecc6630fd083b4"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---
 
 ## What happens
 
-This pool holds the ZENT that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The Ronin off-ramp executes messages under roots committed with ECDSA signatures, so a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the APRS that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The Ronin off-ramp executes messages under roots committed with ECDSA signatures, so a quantum attacker who derives enough signer keys can release the pool's tokens.
 
 ## Evidence
 
-- [releaseOrMint](https://etherscan.io/address/0x55c47de8bcfa02b3989f2b6f9542900e3a2ec6c3#code) pays only for an off-ramp the router lists, such as [Ronin's](https://etherscan.io/address/0x9a3ed7007809cfd666999e439076b4ce4120528d#code), whose [commit store](https://etherscan.io/address/0xe41677500b425999cb4133950ca3ab79ea7470a6#code) checks signers with ECDSA.
-- It then [sends the amount](https://etherscan.io/address/0x55c47de8bcfa02b3989f2b6f9542900e3a2ec6c3#code) in the message to its receiver.
-- The pool's [owner](https://etherscan.io/address/0xfa366026a8def1a6dcf752ba52b3d197c26e36e0) can set its router; the router's off-ramps decide what a valid message is.
+- [releaseOrMint](https://etherscan.io/address/0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1#code) pays only for an off-ramp the router lists, such as [Ronin's](https://etherscan.io/address/0x9a3ed7007809cfd666999e439076b4ce4120528d#code), whose [commit store](https://etherscan.io/address/0xe41677500b425999cb4133950ca3ab79ea7470a6#code) checks signers with ECDSA.
+- It then [sends the amount](https://etherscan.io/address/0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1#code) in the message to its receiver.
+- The pool's [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449) can set its router; the router's off-ramps decide what a valid message is.
 
 ## Reviewer notes
 
@@ -153,11 +159,11 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 
 ### Checks
 
-- eth_getCode at block 26,600,000: 16,584 bytes
+- eth_getCode at block 26,600,000: 19,319 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,600,000: 0xfa366026a8def1a6dcf752ba52b3d197c26e36e0
-- Sourcify/Blockscout for 0x55c47de8bcfa02b3989f2b6f9542900e3a2ec6c3: verified, name LockReleaseTokenPool
+- owner() at block 26,600,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
+- Sourcify/Blockscout for 0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1: verified, name LockReleaseTokenPool
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Found by listing the token admin registry's pools that support Ronin. Inbound rate limits were not read; other lanes the router lists for this pool were not read.
 - Project left empty: the token team that owns the pool is not named by a check.
