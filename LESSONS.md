@@ -48,7 +48,7 @@ and disclosure").
   so EIP-8151 changes nothing there (not affected); 4.x and 5.0 try ECDSA first and fall back to ERC-1271 only when
   it does not match, so a key holder whose new code does not answer ERC-1271 loses the path (a migration notice).
 - Worth retrying: no. Name the library version and cite its lines.
-- Evidence: lane reader-27 (#848).
+- Evidence: lane reader-27 (#829).
 
 ## 2026-12-09: holders of roles no getter lists, and questions left on confirmed cards (#723)
 
@@ -74,8 +74,9 @@ and disclosure").
 - Retry of: no.
 - Killed by: the gate reads at most 400 files and makes at most 2,000 node requests per pull request.
 - Worth retrying: no. A copies batch from `tools/copies.py` goes to the lead with its COPIES invariants and a
-  `verify.py` sample, not to `/verify`. Narrow a `logs` check's range to the blocks that hold its events.
-  `tools/gate.py --local` reports both limits before a push.
+  `verify.py` sample, not to `/verify`. `tools/gate.py --local` reports the file limit before a push, but not the node
+  limit: a `logs` check costs one request per 10,000 blocks of its range, so narrow it to the blocks that hold its
+  events.
 - Evidence: #652, #733, #1015.
 
 ## 2026-12-09: closing a lane's task before its last pull request (#776)
