@@ -2,7 +2,7 @@
 id: stratonativerepresentationbridge-991513a7-rotate-signer-before-migrating
 format: 2
 title: "Strato bridge: replace the signer before its account moves to real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a signer moves its account to real code, and an admin can replace the signer first.
 category: migration-notice
@@ -122,7 +122,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 13 checks re-ran ok at block 26,438,999: the proxy recovers ECDSA attestations from one enabled keyless signer, and setAttestationSigner under the attestation admin role replaces it."
+  claims: "fe2d10631218795b430df7f36ed96db64ee4b97816fe6715a5e232bf8b17d689"
 related: []
 ---
 
