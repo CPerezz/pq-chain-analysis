@@ -16,7 +16,7 @@ contract:
   project:
   label:
   code: verified
-  code_url: code/dfffd041d30a215f315d415a0ecef7e789f55cef141fe6e415e4b5ff1cf9df1d.sol
+  code_url: https://etherscan.io/address/0xd160b23b6f8fb94c46dadf084f39681db3a02dec#code
   proxy_of: "0xd160b23b6f8fb94c46dadf084f39681db3a02dec"
   copies: 6
   family: "0xdfffd041d30a215f315d415a0ecef7e789f55cef141fe6e415e4b5ff1cf9df1d"
@@ -65,7 +65,7 @@ This token proxy runs an implementation whose permit lets a holder set an allowa
 
 ### Mechanism
 
-The address is an EIP-1967 proxy of an unverified token implementation 0xd160b23b6f8fb94c46dadf084f39681db3a02dec, decompiled under code/ (heimdall 0.9.2). The decompilation resolves permit (selector 0xd505accf, the ERC-2612 signature), DOMAIN_SEPARATOR (0x3644e515) and nonces (0x7ecebe00) beside approve (0x095ea7b3), increaseAllowance (0x39509351), decreaseAllowance (0xa457c2d7) and transfer (0xa9059cbb). The implementation also carries an owner-set pool registry and transfer constraints (admin functions). The permit recovers the holder with ecrecover (the scan's ecrecover fingerprint); approve does the same act directly. A holder whose account takes real code loses the signed path; nothing is locked.
+The address is an EIP-1967 proxy of the token implementation 0xd160b23b6f8fb94c46dadf084f39681db3a02dec (verified on Sourcify as tokenv3). Its runtime carries permit (selector 0xd505accf, the ERC-2612 signature), DOMAIN_SEPARATOR (0x3644e515) and nonces (0x7ecebe00) beside approve (0x095ea7b3), increaseAllowance (0x39509351), decreaseAllowance (0xa457c2d7) and transfer (0xa9059cbb). The implementation also carries an owner-set pool registry and transfer constraints (admin functions). The permit recovers the holder with ecrecover (the scan's ecrecover fingerprint); approve does the same act directly. A holder whose account takes real code loses the signed path; nothing is locked.
 
 ### Checks
 
