@@ -105,3 +105,86 @@ at	key	who	step	outcome	detail
 2026-12-10T10:17:52Z	signed-shortcut-lost|0xa31144228d6b3280b894d1a1cd195394a1acda60	reader-50	file	re-rated	findings/contract-a3114422-signed-shortcut-lost.md
 2026-12-10T10:17:52Z	signed-shortcut-lost|0xbcc0905dc20aea247c8df89ab36f4b271996fba6	reader-50	file	re-rated	findings/contract-bcc0905d-signed-shortcut-lost.md
 2026-12-10T10:17:52Z	signed-shortcut-lost|0xdff0cf63ed792ee255cbf396027a95d28057ebc0	reader-50	file	re-rated	findings/contract-dff0cf63-signed-shortcut-lost.md
+2026-12-10T10:28:31Z	7702-own-key-only|0x2762ff898bd0e2388c0b154e032efa9118ed298b	reader-50	take		
+2026-12-10T10:28:31Z	rotate-signer-before-migrating|0x391adf15dd7a0e171c1fe562c498cbce45b2ec4c	reader-50	take		
+2026-12-10T10:28:31Z	rotate-signer-before-migrating|0x4337bceaffff69b98d8ae0afcc63fa39f5fcc8b4	reader-50	take		
+2026-12-10T10:28:31Z	rotate-signer-before-migrating|0x44b8ac2fdb5db6887cd52f3398f866a27055047c	reader-50	take		
+2026-12-10T10:28:31Z	rotate-signer-before-migrating|0x60dad00b6e7d8b0849ff7e2a9589e1e07bcb1053	reader-50	take		
+2026-12-10T10:28:31Z	rotate-signer-before-migrating|0x894f994fc3d831a473a3cbdf0cefdb1dbc83f549	reader-50	take		
+2026-12-10T10:28:31Z	rotate-signer-before-migrating|0x90e2c586f0fa91ca8e47148509a91f46a578e7cc	reader-50	take		
+2026-12-10T10:28:31Z	rotate-signer-before-migrating|0xa4f327ab8fd2f412ad377614ed1a36ce0b335e49	reader-50	take		
+2026-12-10T10:28:31Z	rotate-signer-before-migrating|0xa9f202a9a9d8223b2651212f6dc939bfcb807d66	reader-50	take		
+2026-12-10T10:28:31Z	rotate-signer-before-migrating|0xb5959749d8713343e3e7e298a06a9ac8f7b3be7a	reader-50	take		
+2026-12-10T10:28:31Z	rotate-signer-before-migrating|0xc9aa4ebd654616d92180d8d3eab1c1917fd62f5c	reader-50	take		
+2026-12-10T10:28:31Z	rotate-signer-before-migrating|0xd9af4ce37ce36bbfb120cd60987b43ca2c86c143	reader-50	take		
+2026-12-10T10:29:04Z	7702-own-key-only|0x2762ff898bd0e2388c0b154e032efa9118ed298b	reader-50	release		
+2026-12-10T10:29:04Z	rotate-signer-before-migrating|0x391adf15dd7a0e171c1fe562c498cbce45b2ec4c	reader-50	release		
+2026-12-10T10:29:04Z	rotate-signer-before-migrating|0x4337bceaffff69b98d8ae0afcc63fa39f5fcc8b4	reader-50	release		
+2026-12-10T10:29:04Z	rotate-signer-before-migrating|0x44b8ac2fdb5db6887cd52f3398f866a27055047c	reader-50	release		
+2026-12-10T10:31:36Z	rotate-signer-before-migrating|0x60dad00b6e7d8b0849ff7e2a9589e1e07bcb1053	a-60dad00b	author	not-affected	not-affected
+2026-12-10T10:31:57Z	rotate-signer-before-migrating|0xa9f202a9a9d8223b2651212f6dc939bfcb807d66	a-a9f202a9	author	finding	confirmed INFORMATIONAL PQ-17 as miladystrategy-a9f202a9-rotate-signer-before-migrating
+2026-12-10T10:32:16Z	rotate-signer-before-migrating|0xc9aa4ebd654616d92180d8d3eab1c1917fd62f5c	a-c9aa4ebd	author	not-affected	not-affected
+2026-12-10T10:33:53Z	rotate-signer-before-migrating|0xb5959749d8713343e3e7e298a06a9ac8f7b3be7a	a-b5959749	author	finding	candidate INFORMATIONAL PQ-17 as contract-b5959749-rotate-signer-before-migrating
+2026-12-10T10:34:12Z	rotate-signer-before-migrating|0xd9af4ce37ce36bbfb120cd60987b43ca2c86c143	a-d9af4ce3	author	finding	candidate INFORMATIONAL PQ-17 as contract-d9af4ce3-rotate-signer-before-migrating
+2026-12-10T10:34:20Z	rotate-signer-before-migrating|0x894f994fc3d831a473a3cbdf0cefdb1dbc83f549	a-894f994f	author	finding	candidate INFORMATIONAL PQ-17 as contract-894f994f-rotate-signer-before-migrating
+2026-12-10T10:34:22Z	rotate-signer-before-migrating|0x90e2c586f0fa91ca8e47148509a91f46a578e7cc	a-90e2c586	author	finding	candidate INFORMATIONAL PQ-17 as contract-90e2c586-rotate-signer-before-migrating
+2026-12-10T10:38:12Z	rotate-signer-before-migrating|0xa4f327ab8fd2f412ad377614ed1a36ce0b335e49	a-a4f327ab	author	finding	candidate INFORMATIONAL PQ-17 as contract-a4f327ab-rotate-signer-before-migrating
+2026-12-10T10:40:44Z	rotate-signer-before-migrating|0x60dad00b6e7d8b0849ff7e2a9589e1e07bcb1053	r-60dad00b	refuter	agree	
+2026-12-10T10:41:19Z	rotate-signer-before-migrating|0xc9aa4ebd654616d92180d8d3eab1c1917fd62f5c	r-c9aa4ebd	refuter	disagree	disproof: OZ 4.9.0 SignatureChecker tries ECDSA first and falls back to ERC-1271 only on mismatch (LESSONS.md 2026-12-09); under EIP-8151 a cosigner that moves its account to code without ERC-1271 can no longer cosign mints. The row should be a PQ-17 INFORMATIONAL notice: the owner replaces the cosigner (setCosigner), or the cosigner's new code answers ERC-1271, before it migrates.
+2026-12-10T10:41:21Z	rotate-signer-before-migrating|0xd9af4ce37ce36bbfb120cd60987b43ca2c86c143	r-d9af4ce3	refuter	agree	
+2026-12-10T10:41:26Z	rotate-signer-before-migrating|0xa9f202a9a9d8223b2651212f6dc939bfcb807d66	r-a9f202a9	refuter	disagree	whose: the card is confirmed but leaves whose empty; addFees (only hook or owner) and withdrawAllETH (owner takes all) make it 'operator', and the card should say so
+2026-12-10T10:41:57Z	rotate-signer-before-migrating|0x894f994fc3d831a473a3cbdf0cefdb1dbc83f549	r-894f994f	refuter	agree	
+2026-12-10T10:42:00Z	rotate-signer-before-migrating|0x90e2c586f0fa91ca8e47148509a91f46a578e7cc	r-90e2c586	refuter	disagree	facts: the header says 'Code: verified', but no source is verified (Etherscan offers only bytecode; the dossier has verified=false); contract.code should be 'bytecode' with the bytecode page as code_url
+2026-12-10T10:42:40Z	rotate-signer-before-migrating|0xb5959749d8713343e3e7e298a06a9ac8f7b3be7a	r-b5959749	refuter	agree	
+2026-12-10T10:42:58Z	rotate-signer-before-migrating|0xa4f327ab8fd2f412ad377614ed1a36ce0b335e49	r-a4f327ab	refuter	disagree	what-3: 'it holds about $4' reads as the router, which holds 0 ETH and 0 USDC; it should say the pool holds about $4; dormancy: the card should say the pool has filled no quote since 2021 (last recovery block 13,127,101) and that its operations account could restart it
+2026-12-10T10:43:50Z	rotate-signer-before-migrating|0x894f994fc3d831a473a3cbdf0cefdb1dbc83f549	reader-50	reader	re-rated	Unverified token-claim contract: claims and refunds need the stored admin's ECDSA signature (slot 0); the live admin can replace itself with setAdm (not setConfig, as the old note said). PQ-17, INFORMATIONAL (re-rated from LOW), candidate on bytecode. Refuter agrees; nothing locked (emergencyWithdraw).
+2026-12-10T10:43:52Z	rotate-signer-before-migrating|0xb5959749d8713343e3e7e298a06a9ac8f7b3be7a	reader-50	reader	re-rated	Unverified order contract: orders open only with an ECDSA quote from an executor (slot 6 mapping); the live owner, itself an executor, manages executors with setExecutor. PQ-17, INFORMATIONAL (re-rated from LOW), candidate on bytecode; open question: the other executors. Refuter agrees.
+2026-12-10T10:43:54Z	rotate-signer-before-migrating|0xd9af4ce37ce36bbfb120cd60987b43ca2c86c143	reader-50	reader	re-rated	TeaFi paymaster (unverified): sponsors a user operation only when the operator-role key signs it with ECDSA; the admin can rotate the operator with grantRole/revokeRole. PQ-17, INFORMATIONAL (re-rated from LOW), candidate on bytecode. Refuter agrees.
+2026-12-10T10:44:47Z	rotate-signer-before-migrating|0xa9f202a9a9d8223b2651212f6dc939bfcb807d66	a-a9f202a9	author	finding	confirmed INFORMATIONAL PQ-17 as miladystrategy-a9f202a9-rotate-signer-before-migrating
+2026-12-10T10:45:02Z	rotate-signer-before-migrating|0xa4f327ab8fd2f412ad377614ed1a36ce0b335e49	a-a4f327ab	author	finding	candidate INFORMATIONAL PQ-17 as contract-a4f327ab-rotate-signer-before-migrating
+2026-12-10T10:45:06Z	rotate-signer-before-migrating|0x90e2c586f0fa91ca8e47148509a91f46a578e7cc	a-90e2c586	author	finding	candidate INFORMATIONAL PQ-17 as contract-90e2c586-rotate-signer-before-migrating
+2026-12-10T10:45:13Z	rotate-signer-before-migrating|0x60dad00b6e7d8b0849ff7e2a9589e1e07bcb1053	a-60dad00b	author	finding	confirmed INFORMATIONAL PQ-17 as bucketauction-60dad00b-rotate-signer-before-migrating
+2026-12-10T10:45:22Z	rotate-signer-before-migrating|0xc9aa4ebd654616d92180d8d3eab1c1917fd62f5c	a-c9aa4ebd	author	finding	confirmed INFORMATIONAL PQ-17 as bucketauction-c9aa4ebd-rotate-signer-before-migrating
+2026-12-10T10:48:20Z	rotate-signer-before-migrating|0xa9f202a9a9d8223b2651212f6dc939bfcb807d66	r-a9f202a9	refuter	agree	
+2026-12-10T10:48:33Z	rotate-signer-before-migrating|0xc9aa4ebd654616d92180d8d3eab1c1917fd62f5c	r-c9aa4ebd	refuter	disagree	what-1: 'Minting is open' presents a dormant contract as live; the only open stage ends 2026-12-25, nothing called it in 90 days and 2 of 3,000 tokens exist; the card should state this and that the owner can reopen the window with updateStage or setStages.; what-1/what-2: not 'each mint' and 'mints stop': only public mint and crossmint need the cosign; ownerMint, sendTokens and claimTokensAndRefund mint without it; say 'public mints'.
+2026-12-10T10:48:34Z	rotate-signer-before-migrating|0x90e2c586f0fa91ca8e47148509a91f46a578e7cc	r-90e2c586	refuter	disagree	facts: contract.code 'verified' is wrong; Etherscan and Sourcify have no source and a Blockscout bytecode-database partial match is not verified source, so it should be 'bytecode', and the Etherscan code_url shows only bytecode; what-1 vs header: the card calls the contract 'unverified' in What happens while its header says 'Code: verified'; the sentence is the correct one
+2026-12-10T10:48:37Z	rotate-signer-before-migrating|0x60dad00b6e7d8b0849ff7e2a9589e1e07bcb1053	r-60dad00b	refuter	disagree	justification: only the public stage mints (mint, crossmint) need the cosigner; the auction's claims and owner mints do not. Say 'Public mints need the cosigner's signature; the live owner can replace the cosigner before it takes real code.'
+2026-12-10T10:49:47Z	rotate-signer-before-migrating|0xa4f327ab8fd2f412ad377614ed1a36ce0b335e49	r-a4f327ab	refuter	agree	
+2026-12-10T10:50:07Z	rotate-signer-before-migrating|0xa9f202a9a9d8223b2651212f6dc939bfcb807d66	reader-50	reader	re-rated	MiladyStrategy: buy, sale and payout permits need ECDSA from trustedSigner, the live owner's own key, which setTrustedSigner replaces. PQ-17, INFORMATIONAL (re-rated from LOW), confirmed on verified source; whose = operator (addFees from hook/owner only, withdrawAllETH owner-only), per the first refuter's objection; second refuter agrees.
+2026-12-10T10:50:08Z	rotate-signer-before-migrating|0xa4f327ab8fd2f412ad377614ed1a36ce0b335e49	reader-50	reader	re-rated	LedgerPrime Pool (unverified HashflowPool clone): quotes fill only if signed by the stored signer (slot 0x35 and mapping 0x3b); the live operations account rotates it through the factory's updateSigner. PQ-17, INFORMATIONAL (re-rated from LOW), candidate on bytecode. First refuter's wording objection fixed (the pool, not the router, holds ~$4); dormancy left unstated for want of a re-runnable check; second refuter agrees.
+2026-12-10T10:51:28Z	rotate-signer-before-migrating|0xc9aa4ebd654616d92180d8d3eab1c1917fd62f5c	a-c9aa4ebd	author	finding	confirmed INFORMATIONAL PQ-17 as bucketauction-c9aa4ebd-rotate-signer-before-migrating
+2026-12-10T10:51:32Z	rotate-signer-before-migrating|0x60dad00b6e7d8b0849ff7e2a9589e1e07bcb1053	a-60dad00b	author	finding	confirmed INFORMATIONAL PQ-17 as bucketauction-60dad00b-rotate-signer-before-migrating
+2026-12-10T10:52:04Z	rotate-signer-before-migrating|0x90e2c586f0fa91ca8e47148509a91f46a578e7cc	a-90e2c586	author	finding	confirmed INFORMATIONAL PQ-17 as tokenreward-90e2c586-rotate-signer-before-migrating
+2026-12-10T10:54:15Z	rotate-signer-before-migrating|0x60dad00b6e7d8b0849ff7e2a9589e1e07bcb1053	r-60dad00b	refuter	disagree	whose: the $4 (0.002 ETH) is the owner's own bid, the only bid, and the owner can withdraw() it; the card should say operator, not users
+2026-12-10T10:54:15Z	rotate-signer-before-migrating|0xc9aa4ebd654616d92180d8d3eab1c1917fd62f5c	r-c9aa4ebd	refuter	agree	
+2026-12-10T10:54:48Z	rotate-signer-before-migrating|0x90e2c586f0fa91ca8e47148509a91f46a578e7cc	r-90e2c586	refuter	agree	
+2026-12-10T10:55:08Z	rotate-signer-before-migrating|0xc9aa4ebd654616d92180d8d3eab1c1917fd62f5c	reader-50	reader	re-rated	BucketAuction: public mints and crossmints need the stored cosigner's signature via OpenZeppelin 4.9 SignatureChecker (ECDSA first, ERC-1271 only on mismatch), so a cosigner whose new code does not answer ERC-1271 loses it; the live owner can replace it with setCosigner. PQ-17, INFORMATIONAL (re-rated from LOW), confirmed. The author's not-affected draft was overturned per LESSONS.md 2026-12-09; then narrowed to public mints and the stage end (2026-12-25) added; third refuter agrees.
+2026-12-10T10:55:09Z	rotate-signer-before-migrating|0x90e2c586f0fa91ca8e47148509a91f46a578e7cc	reader-50	reader	re-rated	TokenReward (Galxe; Blockscout-verified source): activateCampaign, withdraw, claim and updateCampaignAdmin need the stored signer's ECDSA signature; the live owner replaces it with updateSigner. PQ-17, INFORMATIONAL (re-rated from LOW), confirmed. Rebuilt on the Blockscout source after a refuter objected to the header/text conflict over verification; third refuter agrees.
+2026-12-10T10:56:01Z	rotate-signer-before-migrating|0x60dad00b6e7d8b0849ff7e2a9589e1e07bcb1053	a-60dad00b	author	finding	confirmed INFORMATIONAL PQ-17 as bucketauction-60dad00b-rotate-signer-before-migrating
+2026-12-10T10:56:24Z	rotate-signer-before-migrating|0x60dad00b6e7d8b0849ff7e2a9589e1e07bcb1053	reader-50	reader	re-rated	BucketAuction: public mints need the stored cosigner's signature via OpenZeppelin 4.9 SignatureChecker (ECDSA first, ERC-1271 only on mismatch); the live owner can replace it with setCosigner. PQ-17, INFORMATIONAL (re-rated from LOW), confirmed. The not-affected draft was overturned per LESSONS.md 2026-12-09; narrowed to public mints (second refuter); whose set to operator (third refuter: the only bid is the owner's, withdraw is onlyOwner).
+2026-12-10T10:56:46Z	7702-own-key-only|0x2762ff898bd0e2388c0b154e032efa9118ed298b	reader-50	take		
+2026-12-10T10:56:46Z	7702-own-key-only|0x2762ff898bd0e2388c0b154e032efa9118ed298b	reader-50	release		
+2026-12-10T10:56:46Z	rotate-signer-before-migrating|0x307944642a7772be3420c3e063dcc981d3202626	reader-50	take		
+2026-12-10T10:56:46Z	rotate-signer-before-migrating|0x391adf15dd7a0e171c1fe562c498cbce45b2ec4c	reader-50	take		
+2026-12-10T10:56:46Z	rotate-signer-before-migrating|0x391adf15dd7a0e171c1fe562c498cbce45b2ec4c	reader-50	release		
+2026-12-10T10:56:46Z	rotate-signer-before-migrating|0x4337bceaffff69b98d8ae0afcc63fa39f5fcc8b4	reader-50	take		
+2026-12-10T10:56:46Z	rotate-signer-before-migrating|0x4337bceaffff69b98d8ae0afcc63fa39f5fcc8b4	reader-50	release		
+2026-12-10T10:56:46Z	rotate-signer-before-migrating|0x44b8ac2fdb5db6887cd52f3398f866a27055047c	reader-50	take		
+2026-12-10T10:56:46Z	rotate-signer-before-migrating|0x44b8ac2fdb5db6887cd52f3398f866a27055047c	reader-50	release		
+2026-12-10T10:56:46Z	rotate-signer-before-migrating|0x4cf8b8115d30b4f6b77965ccd2f1544d131e0ab3	reader-50	take		
+2026-12-10T10:56:46Z	rotate-signer-before-migrating|0xab4671604192eba2fd47bdb01700d36d3bb14fe4	reader-50	take		
+2026-12-10T10:56:46Z	rotate-signer-before-migrating|0xce04adf0687a541d1efa1f35ced907f309219ff0	reader-50	take		
+2026-12-10T10:56:46Z	signed-shortcut-lost|0x4d968525775d7799b9b6858fbe97c1aa5fb6d81c	reader-50	take		
+2026-12-10T10:56:46Z	signed-shortcut-lost|0x6cdd013b29d069b910acb0612a1502cd5821b4e1	reader-50	take		
+2026-12-10T10:56:46Z	signed-shortcut-lost|0x719df930aec4fe1202e1356720c74f3a830c726b	reader-50	take		
+2026-12-10T10:56:46Z	signed-shortcut-lost|0x811c80a9a4782274f036f06834f9bca2870ffa67	reader-50	take		
+2026-12-10T10:56:46Z	signed-shortcut-lost|0xf10901d68395036020359c2b64edd25765b7ca9e	reader-50	take		
+2026-12-10T10:56:46Z	signed-shortcut-lost|0xf6503010ea86a27cfab075c6fbe97b12cdd68275	reader-50	take		
+2026-12-10T10:58:04Z	rotate-signer-before-migrating|0x60dad00b6e7d8b0849ff7e2a9589e1e07bcb1053	reader-50	file	re-rated	findings/bucketauction-60dad00b-rotate-signer-before-migrating.md
+2026-12-10T10:58:04Z	rotate-signer-before-migrating|0x894f994fc3d831a473a3cbdf0cefdb1dbc83f549	reader-50	file	re-rated	findings/contract-894f994f-rotate-signer-before-migrating.md
+2026-12-10T10:58:04Z	rotate-signer-before-migrating|0x90e2c586f0fa91ca8e47148509a91f46a578e7cc	reader-50	file	re-rated	findings/tokenreward-90e2c586-rotate-signer-before-migrating.md
+2026-12-10T10:58:04Z	rotate-signer-before-migrating|0xa4f327ab8fd2f412ad377614ed1a36ce0b335e49	reader-50	file	re-rated	findings/contract-a4f327ab-rotate-signer-before-migrating.md
+2026-12-10T10:58:04Z	rotate-signer-before-migrating|0xa9f202a9a9d8223b2651212f6dc939bfcb807d66	reader-50	file	re-rated	findings/miladystrategy-a9f202a9-rotate-signer-before-migrating.md
+2026-12-10T10:58:04Z	rotate-signer-before-migrating|0xb5959749d8713343e3e7e298a06a9ac8f7b3be7a	reader-50	file	re-rated	findings/contract-b5959749-rotate-signer-before-migrating.md
+2026-12-10T10:58:04Z	rotate-signer-before-migrating|0xc9aa4ebd654616d92180d8d3eab1c1917fd62f5c	reader-50	file	re-rated	findings/bucketauction-c9aa4ebd-rotate-signer-before-migrating.md
+2026-12-10T10:58:04Z	rotate-signer-before-migrating|0xd9af4ce37ce36bbfb120cd60987b43ca2c86c143	reader-50	file	re-rated	findings/contract-d9af4ce3-rotate-signer-before-migrating.md
