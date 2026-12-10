@@ -1,0 +1,44 @@
+[
+ {
+  "id": "r-name",
+  "says": "the token's symbol is PI-RANGE",
+  "status": "ok",
+  "found": "PI-RANGE"
+ },
+ {
+  "id": "r-permit-signer",
+  "says": "permit recovers a signer and reverts ERC2612InvalidSigner(signer, owner) when it differs from the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x4b800e46000000000000000000000000bb9558d843143de335f5f71c225d7faaa89df0c7000000000000000000000000111111111)"
+ },
+ {
+  "id": "r-ecrecover",
+  "says": "ecrecover is staticcalled with all remaining gas",
+  "status": "ok",
+  "found": "present in 17,087 bytes"
+ },
+ {
+  "id": "r-no-1271",
+  "says": "no ERC-1271 path",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "r-approve",
+  "says": "a holder approves a spender directly with no signature",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "r-eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-supply",
+  "says": "shares are outstanding, so the pool is in use",
+  "status": "ok",
+  "found": "118390642713415752"
+ }
+]

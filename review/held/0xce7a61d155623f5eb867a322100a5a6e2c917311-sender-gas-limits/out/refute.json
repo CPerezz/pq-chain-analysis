@@ -1,0 +1,62 @@
+{
+ "cold_read": {
+  "what_is_wrong": "upgradeMint checks a signer-key quote with ecrecover; under EIP-8151 that recovery costs more, and upgrade mints sent with tight gas limits revert",
+  "how_bad": "LOW, liveness only: the sender can resend with a higher gas limit",
+  "whose_money": "not established on the card; the address holds about $9",
+  "what_can_the_team_do": "re-estimate gas limits for upgradeMint under EIP-8151 instead of reusing today's margin"
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "DePunk.sol 378-388: upgradeMint calls _verifyUpgradeSignature before _burnAttributes; line 423 requires the recovered key to equal signerAddress; line 1100 is Solidity ecrecover. No other function burns attributes to upgrade without that quote (setTokenIdURL only rewrites a URI and only the signer can call it)", "checks": ["impl-slot", "src-callpath", "src-compare", "src-ecrecover", "sel-upgrade"]},
+  {"part": "what-2", "holds": true, "why": "Both dossier replays succeed today and revert under eip8151 at ~1.17M gas used, far past the signature check (a signer with code fails at 84,120 gas instead), so the signature still recovers and the later burn runs short of gas; the delegated-signer run fails identically, so the price is the cause. The burn's try/catch turns the subcall's out-of-gas into a revert (lines 435-439)", "checks": ["r1-today", "r1-8151", "r1-deleg", "r1-code", "r2-today", "r2-8151", "signer-eoa", "src-burn"]},
+  {"part": "evidence-1", "holds": true, "why": "The linked implementation is what the proxy's EIP-1967 slot points to at the block; lines 423 and 1100 do what the bullet says", "checks": ["impl-slot", "src-compare", "src-ecrecover", "signer"]},
+  {"part": "evidence-2", "holds": true, "why": "Transaction to this address with selector 0xc5d4e77b (upgradeMint) succeeded; gas limit 1,190,564 vs 1,166,862 used; the replay under eip8151 reverts", "checks": ["tx1", "r1-today", "r1-8151"]},
+  {"part": "title", "holds": true, "why": "Two real upgradeMint calls with their own limits revert under EIP-8151", "checks": ["r1-8151", "r2-8151"]},
+  {"part": "justification", "holds": true, "why": "The revert comes from the senders' gas limits, not a constant in code: ecrecover is given all remaining gas (line 1100) and the proxy forwards gas() (Proxy.sol 31)", "checks": ["src-ecrecover", "proxy-gas", "r1-8151", "r2-8151"]},
+  {"part": "severity", "holds": true, "why": "AGENTS.md: a sender's gas limit is a simple update, LOW; besides, the owner (a live delegated EOA, nonce 828) can upgrade the proxy", "checks": ["owner", "owner-nonce"]},
+  {"part": "pattern", "holds": true, "why": "PQ-18 is a tight sender gas limit failing on the new price, which is what the replays show; no fixed gas amount exists (not PQ-14)", "checks": ["src-ecrecover", "r1-deleg"]},
+  {"part": "action", "holds": true, "why": "Re-estimating gas limits is what would avoid the failure shown; the call path has no fixed gas budget", "checks": ["src-callpath", "src-ecrecover", "r2-8151"]},
+  {"part": "whose", "holds": true, "why": "The card leaves whose not established; the $9 is this address's own ETH and tokens (ETH 0.00037 read at the block)", "checks": ["eth-bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "the implementation has no ERC-1271 selector; signerAddress is compared only to ecrecover's result", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is the EIP-1967 proxy users call, with 2,497 transactions in 90 days"},
+  "key-state": {"result": "tried-holds", "note": "signerAddress is set, has no code, and is the key recovered in the replayed transactions", "checks": ["signer", "signer-eoa"]},
+  "setter": {"result": "tried-holds", "note": "the action names no setter; the owner who could upgrade or rotate the signer is a live account", "checks": ["owner", "owner-nonce", "src-rotate"]},
+  "path-closed": {"result": "tried-holds", "note": "not paused and lockTime unset, so whenNotPaused and beforeLock pass", "checks": ["paused", "lock"]},
+  "direct-path": {"result": "tried-holds", "note": "upgradeMint always verifies the quote before burning; no unsigned function burns attributes for an upgrade", "checks": ["src-callpath"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the quote is checked in the same call that uses it"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 signature finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the proxy's implementation slot at the block is the verified 0x18a2… code the card links, and it contains the upgradeMint selector", "checks": ["impl-slot", "sel-upgrade"]},
+  "value-whose": {"result": "tried-holds", "note": "the $9 is this address's own holding (scan own_value), whose is left not established", "checks": ["eth-bal"]},
+  "children": {"result": "tried-holds", "note": "the ecrecover is in DePunk itself; the Attribute contract only burns", "checks": ["src-ecrecover"]},
+  "gas": {"result": "tried-holds", "note": "ecrecover gets all remaining gas (no constant); the failure is the later burn subcall running short, turned into a revert by try/catch, which the delegated-signer replay confirms is price-driven", "checks": ["src-ecrecover", "src-burn", "r1-deleg", "r1-code"]},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "this is already a breaks-at-activation finding, not a notice"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-slot", "storage": "0xce7a61d155623f5eb867a322100a5a6e2c917311", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000018a2c00163140cb8c04ce0a948f9ec64165792d4", "says": "the proxy runs the verified implementation the card links"},
+  {"id": "sel-upgrade", "selector": "0x18a2c00163140cb8c04ce0a948f9ec64165792d4", "fn": "upgradeMint(uint256,uint256[],string,uint256,bytes)", "says": "upgradeMint is in the implementation"},
+  {"id": "no-1271", "bytecode": "0x18a2c00163140cb8c04ce0a948f9ec64165792d4", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 call in the implementation"},
+  {"id": "src-callpath", "source": "0x18a2c00163140cb8c04ce0a948f9ec64165792d4", "file": "src/DePunk.sol", "lines": [378, 388], "has": "_verifyUpgradeSignature(dePunkTokenId, attributeIds, newMetadataURI, price, signature);", "says": "every upgradeMint verifies the quote before burning"},
+  {"id": "src-compare", "source": "0x18a2c00163140cb8c04ce0a948f9ec64165792d4", "file": "src/DePunk.sol", "line": 423, "has": "if (_recoverSigner(ethSignedMessageHash, signature) != signerAddress) {", "says": "the recovered key must equal signerAddress"},
+  {"id": "src-ecrecover", "source": "0x18a2c00163140cb8c04ce0a948f9ec64165792d4", "file": "src/DePunk.sol", "line": 1100, "has": "return ecrecover(hash, v, r, s);", "says": "plain ecrecover with all remaining gas"},
+  {"id": "src-burn", "source": "0x18a2c00163140cb8c04ce0a948f9ec64165792d4", "file": "src/DePunk.sol", "lines": [435, 439], "has": "revert AttributeBurnFailed();", "says": "a failed burn subcall, out of gas included, becomes a revert"},
+  {"id": "src-rotate", "source": "0x18a2c00163140cb8c04ce0a948f9ec64165792d4", "file": "src/DePunk.sol", "lines": [530, 533], "has": "function setSignerAddress(address _signerAddress) external onlyOwner {", "says": "the owner can replace the signer"},
+  {"id": "proxy-gas", "source": "0xce7a61d155623f5eb867a322100a5a6e2c917311", "file": "@openzeppelin/contracts/proxy/Proxy.sol", "line": 31, "has": "delegatecall(gas(), implementation, 0, calldatasize(), 0, 0)", "says": "the proxy forwards all gas"},
+  {"id": "signer", "call": "0xce7a61d155623f5eb867a322100a5a6e2c917311", "fn": "signerAddress()(address)", "is": "0x1d19b2f358cf27eb0b7adb9d924db47addfd7197", "says": "the stored signer is the recovered key"},
+  {"id": "signer-eoa", "code": "0x1d19b2f358cf27eb0b7adb9d924db47addfd7197", "is": "empty", "says": "the signer has no code"},
+  {"id": "owner", "call": "0xce7a61d155623f5eb867a322100a5a6e2c917311", "fn": "owner()(address)", "is": "0xfe93d561a66c7f71862219bbd640bddb9f7eb1be", "says": "the owner"},
+  {"id": "owner-nonce", "nonce": "0xfe93d561a66c7f71862219bbd640bddb9f7eb1be", "min": 800, "says": "the owner is an active account"},
+  {"id": "paused", "call": "0xce7a61d155623f5eb867a322100a5a6e2c917311", "fn": "paused()(bool)", "is": false, "says": "not paused"},
+  {"id": "lock", "call": "0xce7a61d155623f5eb867a322100a5a6e2c917311", "fn": "lockTime()(uint256)", "is": 0, "says": "lockTime unset"},
+  {"id": "eth-bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xce7a61d155623f5eb867a322100a5a6e2c917311"], "is": 369927720250000, "says": "the address's own ETH"},
+  {"id": "tx1", "tx": "0xfa2d1b624f0bb80809c9bd705edc6ab77eb0401a76f9e1c2d0e137e9b11108d9", "to": "0xce7a61d155623f5eb867a322100a5a6e2c917311", "ok": true, "says": "a real upgrade mint to this address succeeded"},
+  {"id": "r1-today", "replay": "0xfa2d1b624f0bb80809c9bd705edc6ab77eb0401a76f9e1c2d0e137e9b11108d9", "run": "today", "ok": true, "says": "reproduces the receipt"},
+  {"id": "r1-8151", "replay": "0xfa2d1b624f0bb80809c9bd705edc6ab77eb0401a76f9e1c2d0e137e9b11108d9", "run": "eip8151", "ok": false, "says": "reverts under EIP-8151 with its own limit"},
+  {"id": "r1-deleg", "replay": "0xfa2d1b624f0bb80809c9bd705edc6ab77eb0401a76f9e1c2d0e137e9b11108d9", "run": "eip8151_signer_delegated", "ok": false, "says": "fails the same with a delegated signer: the price, not code"},
+  {"id": "r1-code", "replay": "0xfa2d1b624f0bb80809c9bd705edc6ab77eb0401a76f9e1c2d0e137e9b11108d9", "run": "eip8151_signer_code", "ok": false, "says": "with a coded signer it fails early instead"},
+  {"id": "r2-today", "replay": "0x1b003a020a71489547f8e2ade1e2b012d40b8f2487ef4f71659aa81d217ed564", "run": "today", "ok": true, "says": "reproduces the second receipt"},
+  {"id": "r2-8151", "replay": "0x1b003a020a71489547f8e2ade1e2b012d40b8f2487ef4f71659aa81d217ed564", "run": "eip8151", "ok": false, "says": "the second upgrade mint reverts under EIP-8151"}
+ ]
+}

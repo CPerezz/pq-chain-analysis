@@ -1,0 +1,124 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal proposed: no card to read",
+  "how_bad": "removal: no card",
+  "whose_money": "removal: no card",
+  "what_can_the_team_do": "removal: no card"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Runtime code begins 0x73<own address>3014 (PUSH20 self, ADDRESS, EQ): Solidity's library guard; it is linked library code reachable only by delegatecall ; Both dispatch entries (0x00f33e50 at 0x44, 0xee778a76 at 0x66) jump to DUP2 DUP1 ISZERO JUMPI / PUSH 0 DUP1 REVERT, so a direct call (guard flag set) reverts; the only external call in the code is one STATICCALL (the recovery), no DELEGATECALL ; Multicall3 getEthBalance gives 0; as a library run only by delegatecall its own storage is never written by callers ; Proxy 0xd2a4... EIP-1967 slot is 0x87da...; the implementation's bytecode does not contain this address, and none of its 8 linked libraries (PUSH20s) carries selector 0xee778a76: the manager uses its own signed path, not this library. dossier dependents is empty",
+   "checks": [
+    "r-direct",
+    "r-eth",
+    "r-guard",
+    "r-guard-ee",
+    "r-impl",
+    "r-notlinked",
+    "r-proxy-notlinked"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier scan.window null, scan.recovered empty, family replays empty, use.calls_in_90_days transactions 0; the direct call reverts at the guard",
+   "checks": [
+    "r-direct"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: delegatecalls 0, target_unknown 0, ec_like_unknown 0; disassembly shows one STATICCALL and no DELEGATECALL; the library guard prevents any direct use",
+   "checks": [
+    "r-guard"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents is empty; the live deBridge manager implementation and proxy do not hold this address",
+   "checks": [
+    "r-notlinked",
+    "r-proxy-notlinked"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "dossier scan.implementation_of is empty: no proxy in the study's table points at this address; a library is run by delegatecall from linkers, and dependents is empty",
+   "checks": [
+    "r-notlinked"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-read the code at block 26438999 myself: guard bytes at offset 0 and at both function entries as the author states",
+   "checks": [
+    "r-guard",
+    "r-guard-ee"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "upgradeable no, no admin, no SSTORE reachable outside delegatecall; the code cannot change and the guard cannot be lifted; only a new contract linking it could use it, which would be that contract's own finding",
+   "checks": [
+    "r-guard"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "r-guard",
+   "bytecode": "0x125ee93fff9e791b153fd16959f6f041e5691201",
+   "has": "73125ee93fff9e791b153fd16959f6f041e5691201301460806040",
+   "says": "the code starts with Solidity's library call guard on its own address"
+  },
+  {
+   "id": "r-guard-ee",
+   "bytecode": "0x125ee93fff9e791b153fd16959f6f041e5691201",
+   "has": "63ee778a761461006657",
+   "says": "selector 0xee778a76 dispatches to 0x66, where the guard reverts on a direct call"
+  },
+  {
+   "id": "r-direct",
+   "call": "0x125ee93fff9e791b153fd16959f6f041e5691201",
+   "data": "0xee778a76",
+   "reverts": true,
+   "says": "a direct call to the signed-delegation entry reverts"
+  },
+  {
+   "id": "r-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x125ee93fff9e791b153fd16959f6f041e5691201"
+   ],
+   "is": 0,
+   "says": "the library holds no ETH"
+  },
+  {
+   "id": "r-impl",
+   "storage": "0xd2a4ca9da7b84c16b888df340d96a5a92aa44f07",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x87da5cb5ab2d98d4f0c0c9df195f33d08f6cad59",
+   "says": "the deBridge manager proxy runs implementation 0x87da..."
+  },
+  {
+   "id": "r-notlinked",
+   "bytecode": "0x87da5cb5ab2d98d4f0c0c9df195f33d08f6cad59",
+   "has": "125ee93fff9e791b153fd16959f6f041e5691201",
+   "absent": true,
+   "says": "the manager implementation does not link this library"
+  },
+  {
+   "id": "r-proxy-notlinked",
+   "bytecode": "0xd2a4ca9da7b84c16b888df340d96a5a92aa44f07",
+   "has": "125ee93fff9e791b153fd16959f6f041e5691201",
+   "absent": true,
+   "says": "the manager proxy does not hold this address"
+  }
+ ]
+}

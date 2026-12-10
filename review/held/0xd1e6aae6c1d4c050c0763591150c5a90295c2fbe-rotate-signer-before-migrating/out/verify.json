@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Claims settled by checks and source: poke takes only bar=7 ecrecover-signed prices from orcl==1 oracles, no signature-free price path, lift/drop rotate keys; PQ-17 stored signer set fits.",
+ "notes": [
+  "ward holder at the block unresolved; key rotation needs a live ward (card flags it)",
+  "poke tx not traced; seven signatures inferred from bar=7 and the tx's success"
+ ],
+ "claims": "c44a094c2a2ad3e048af0bebfa844b913c4a0238feb37fac607f7cb9385c9b92",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-10T18:33:10Z"
+}

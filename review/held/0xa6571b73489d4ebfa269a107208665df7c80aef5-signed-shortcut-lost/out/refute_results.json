@@ -1,0 +1,128 @@
+[
+ {
+  "id": "c-mint",
+  "says": "executeMint verifies attester signatures in the same call",
+  "status": "ok",
+  "found": "contracts/BridgeController.sol lines 838-838: _verifyMintSignatures(pearlTxId, recipient, grossAmount, deadline, signatures);"
+ },
+ {
+  "id": "c-recover",
+  "says": "each signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/BridgeController.sol lines 1492-1492: address signer = ECDSA.recover(digest, signatures[i]);"
+ },
+ {
+  "id": "c-role",
+  "says": "the recovered address must hold the attester role",
+  "status": "ok",
+  "found": "contracts/BridgeController.sol lines 1493-1493: if (!hasRole(RELAYER_ROLE, signer)) revert BC_NotAttester();"
+ },
+ {
+  "id": "c-mintnow",
+  "says": "the other mint call is finalizeMint of a pending mint queued by executeMint",
+  "status": "ok",
+  "found": "contracts/BridgeController.sol lines 913-913: _mintNow(pearlTxId, p.recipient, p.grossAmount, p.mintFeeBpsSnap);"
+ },
+ {
+  "id": "c-threshold",
+  "says": "two signatures needed",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "c-members",
+  "says": "three attesters",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "c-roleadmin",
+  "says": "attester role administered by the default admin role",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "c-admin",
+  "says": "the default admin",
+  "status": "ok",
+  "found": "0xc07c5b10fa35c0db94ab47484b9f667b7b649762"
+ },
+ {
+  "id": "c-admincode",
+  "says": "the admin is a contract",
+  "status": "ok",
+  "found": "contract, 5,060 bytes"
+ },
+ {
+  "id": "c-mindelay",
+  "says": "one-day minimum delay",
+  "status": "ok",
+  "found": "86400"
+ },
+ {
+  "id": "c-paused",
+  "says": "not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "c-drain",
+  "says": "not in drain mode",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "c-impl",
+  "says": "the proxy runs the cited implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000f73ed14e53c834ad06353b44be3dbcac74d96620"
+ },
+ {
+  "id": "c-no1271",
+  "says": "no ERC-1271 selector in the implementation",
+  "status": "ok",
+  "found": "absent in 22,264 bytes"
+ },
+ {
+  "id": "c-att1",
+  "says": "attester has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c-att2",
+  "says": "attester has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c-eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c-tx",
+  "says": "a real mint was sent to this address",
+  "status": "ok",
+  "found": "block 26,393,524, to 0xa6571b73489d4ebfa269a107208665df7c80aef5, succeeded"
+ },
+ {
+  "id": "c-rplain",
+  "says": "the mint succeeds under EIP-8151 alone",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "c-rcode",
+  "says": "reverts with code at a signing attester",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "c-rdeleg",
+  "says": "succeeds with a 7702 delegation at the attester",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ }
+]

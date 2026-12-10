@@ -1,0 +1,196 @@
+at	key	who	step	outcome	detail
+2026-12-10T16:43:41Z	7702-own-key-only|0x4063d5c96f0bfd70a7cd54edc5af8d0fa9aeb822	reader-57	take		
+2026-12-10T16:43:41Z	7702-own-key-only|0x51e11c90791fa843a160f51faf176e1c2abb9b5f	reader-57	take		
+2026-12-10T16:43:41Z	entry-by-own-signature-only|0x721c00182a990771244d7a71b9fa2ea789a3b433	reader-57	take		
+2026-12-10T16:43:41Z	entry-by-own-signature-only|0x72cb924a78b9335d547e6896bbcc6b94744927f6	reader-57	take		
+2026-12-10T16:43:41Z	fixed-signer|0x0000000025e904c59afdb33d50f982d46a7ff880	reader-57	take		
+2026-12-10T16:43:41Z	fixed-signer|0x5302fa390a0af7c9a85938e71a7fe8cf9ce9bf35	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x1196f8a7406ad953c2024b0e2d08f0511f977955	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x183e3171eef801ce2a29fd48b3b21188f241875d	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x1f9a27fc9ea14b4430750e3b718b92752573929a	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x2889bcd2e5d6141f98106dffa8a66ab21b5c84d6	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x31a53ce49c99b0c05085dd76d17669871dacd6c0	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x366d88f03b8ef34eb49f32a927ff6e1609f694f2	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x3efbd12c6be0f0603f144b86097922230af89157	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x424a31a57f7c63918ecaa2fac38016a8af5a6ec2	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x43dcd6586e6209ee7235a21bdc4aa301e5bc44e8	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x47f00fd16ccfdcec08617373f524a5e68ac8a29a	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x550cfe1292d0d9c0d28f232b3f42edb4439b1d09	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x5d38589e9574df1abe4b85cab7a870c285cd23c3	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x5f522c617bbab774027e11d417360b768e06f494	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x66dcdd758a4dd80c5386a2dc85997e94448719f9	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x7cfc5c8b341991993080af67d940b6ad19a010e1	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x7d021a9a50f09fcb6c5a0105ffd25eb957589935	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x7de2d74fec610ff68294dd185b190726bd680451	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x980df04b4e8c40bc728198f998459700d97f083b	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xa43e6f75ee006411f79ac1c84120606c2330de82	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xa57016b153287da52b869f2a64dd73e7b97af6c6	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xb747c1486d8aca1d13018b574701f325f497d198	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xb7b84725790b8a179bb310aa51548ed2e6872af7	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xba0de1085f6ecbc037b6b5d24ab76d2cff9d0a24	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xc2ae5507720cac7c5e82349e93379768cb19545b	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xc3f44f5cbce27e19f02e66d0584b24767bc6c8be	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xc47e67676551bb74cabe6f1925172a8035955b82	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xd00e564408752b68cfd41bfe79403fb11abca0ea	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xd37a60e8c36e802d2e1a6321832ee85556beeb76	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xd50678f2763db502e9481f39315702aa7900198f	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xd99571cc34bfc41bf469a8f346db4d32d7e957e1	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xdad58dfa5c1a7a34419afdbe1f0d610efeea95e4	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xdca7ef03e98e0dc2b855be647c39abe984fcf21b	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xe3bda2582594eef116c6acc63dc89a60f7cc4b17	reader-57	take		
+2026-12-10T16:43:41Z	rotate-signer-before-migrating|0xeaeb78c900d0c0f7d47c7cf9a00e4d64dbcf2f90	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0x1f9a27fc9ea14b4430750e3b718b92752573929a	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0x2889bcd2e5d6141f98106dffa8a66ab21b5c84d6	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0x2b216bff2d2be0a542af34314161a815a807be49	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0x31a53ce49c99b0c05085dd76d17669871dacd6c0	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0x3efbd12c6be0f0603f144b86097922230af89157	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0x424a31a57f7c63918ecaa2fac38016a8af5a6ec2	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0x550cfe1292d0d9c0d28f232b3f42edb4439b1d09	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0x5d38589e9574df1abe4b85cab7a870c285cd23c3	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0x7cfc5c8b341991993080af67d940b6ad19a010e1	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0x7f1d0b26ed27c64a458b7ef3aaa46c81caa62cc6	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0xb747c1486d8aca1d13018b574701f325f497d198	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0xba0de1085f6ecbc037b6b5d24ab76d2cff9d0a24	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0xc2ae5507720cac7c5e82349e93379768cb19545b	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0xce7a61d155623f5eb867a322100a5a6e2c917311	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0xd50678f2763db502e9481f39315702aa7900198f	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0xdad58dfa5c1a7a34419afdbe1f0d610efeea95e4	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0xdca7ef03e98e0dc2b855be647c39abe984fcf21b	reader-57	take		
+2026-12-10T16:43:41Z	sender-gas-limits|0xe5d3d7da4b24bc9d2fda0e206680cd8a00c0febd	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x00000000001f24b1ddf746e36417b092cea2b4ac	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x000000fa00b200406de700041cfc6b19bbfb4d13	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x0198f3d49d913e42cf3ac28a9546338c9a16118b	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x01c0dd693e6f68e4dcde159110e4fa200ab0ed03	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x090de327f3ea32c7215afdc7cdd77d864d7c3db2	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x0ef6ecf848e6a131b0134e75f89778258c3a9ee9	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x0f90dc4471c2a329d17726aa0d2e76320c2c0efe	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x136082098fb59c006c3db2f1eacd51b30702415e	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x13de6b121ade8e3c0dc016d63cbd5e2ab22402cc	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x1b1eddf9d1cd632fa411fbce3d7e36aa4bb7d766	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x1b53b6279bcba8428013aa9aad1bad6d4dd80cf4	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x2155877da05c52368b830bfd56e96405a2668d8b	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x2e493d5003b3fe59bded727a36340470e6f3de2b	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x3035917be42af437cbdd774be26b9ec90a2bd677	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x350b6b5cf2bda130a9bee0a3cda86ec88e71dcca	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x354d28d197c8be69ffa19267ac68f49eb992c8bb	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x3788f64a0805f3ec777ce26080bb2eeeb29c1199	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x44d45bf45b3a55fb450901f2b12742d30878070b	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x4f05a04b81f7a3ff4d9a13061f0c5da3653d126b	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x52b5fb4b0f6572b8c44d0251cc224513ac5eb7e7	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x58c7d013ffa6e77b89282fd7a64e12a4583a16aa	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x5a750419a9531c0019c990edd5adb138cba633c0	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x6183e5640af32fbf6474c6b5582520975aa73dc0	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x61f8be7fd721e80c0249829eae6f0daf21bc2cac	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x630b0f2891cddfa51cd66de09479e2a08468d54c	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x7174a7c1e016c95903890150160d08eefdd15ce6	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x7348ed38bdc1fa2de2061bf202d6ee7bd72e9cb8	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x8ab29d9eb5343fe6029158340b462e4ee9caf23a	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0x8fb54a452e5b279eca1c8bf1edabda3df5af0773	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0xa36ecca8b7624d224f01cd6649c8afad3da12c3d	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0xb9413a34f68072a362b6a58f46c6af36c4e5d890	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0xbb26a8d07f526f2d86697825f782a2d76d99b5ba	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0xbef21313c69c009fd7d9510a8d3a481a32473dfc	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0xc3f44f5cbce27e19f02e66d0584b24767bc6c8be	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0xc6c33254013b9ed907e61ca8619db0546efde614	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0xc9357d8fb84dd3041612dc5b2a2cd914d9405572	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0xdca7ef03e98e0dc2b855be647c39abe984fcf21b	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0xe490a7247f125c21a7d09dccb4e0dc23f72a7644	reader-57	take		
+2026-12-10T16:43:41Z	signed-shortcut-lost|0xeb7a9ad524ca0bcad732e971339990d112c2002c	reader-57	take		
+2026-12-10T16:47:53Z	signed-shortcut-lost|0x3035917be42af437cbdd774be26b9ec90a2bd677	a57-3035917b	author	finding	confirmed INFORMATIONAL PQ-19 as weightedpool-3035917b-signed-shortcut-lost
+2026-12-10T16:48:41Z	sender-gas-limits|0xe5d3d7da4b24bc9d2fda0e206680cd8a00c0febd	a57-e5d3d7da	author	finding	candidate LOW PQ-18 as raincollateralcontroller-e5d3d7da-sender-gas-limits
+2026-12-10T16:50:40Z	signed-shortcut-lost|0x0ef6ecf848e6a131b0134e75f89778258c3a9ee9	a57-0ef6ecf8	author	finding	candidate INFORMATIONAL PQ-19 as contract-0ef6ecf8-signed-shortcut-lost
+2026-12-10T16:53:02Z	signed-shortcut-lost|0x3035917be42af437cbdd774be26b9ec90a2bd677	r57-3035917b	refuter	agree	
+2026-12-10T16:53:25Z	sender-gas-limits|0xe5d3d7da4b24bc9d2fda0e206680cd8a00c0febd	r57-e5d3d7da	refuter	agree	
+2026-12-10T16:53:55Z	signed-shortcut-lost|0x0ef6ecf848e6a131b0134e75f89778258c3a9ee9	r57-0ef6ecf8	refuter	agree	
+2026-12-10T16:54:35Z	signed-shortcut-lost|0x3035917be42af437cbdd774be26b9ec90a2bd677	reader-57	reader	re-rated	Balancer WeightedPool token (verified), in recovery mode and nearly empty, but holders own its supply. Its permit checks only an ECDSA recovery against the owner with no ERC-1271 path, beside a direct approve. Re-rated LOW to INFORMATIONAL, PQ-19: only a holder who moves its own account to real code loses signed approvals; an EIP-7702 delegation keeps recovering. Fix for holders: approve directly. project left empty (only package paths name Balancer). 22 other copies of the code are not covered by this row. Refuter agrees; no corrections.
+2026-12-10T16:54:37Z	sender-gas-limits|0xe5d3d7da4b24bc9d2fda0e206680cd8a00c0febd	reader-57	reader	kept	Rain collateral controller: under EIP-8151 a real withdrawAsset (tx 0xe6eddd1d) reverts at the gas limit its sender set (119,057 limit, 118,006 used today), while the recovered controllerAdmin is an account with no code. PQ-18, LOW kept: the sender's gas limit fixes it, assuming the recovery gets all remaining gas (no fixed gas amount in the code; no replay with more gas exists, so the card stays a candidate). whose left empty. The owner, contract 0x6d1e1634, can replace controllerAdmin with updateControllerAdmin. Refuter agrees; no corrections.
+2026-12-10T16:54:38Z	signed-shortcut-lost|0x0ef6ecf848e6a131b0134e75f89778258c3a9ee9	reader-57	reader	re-rated	Unverified trading contract with two entries for approved senders: 0xcd0dd49a checks only the sender list, 0xe8b5901f also requires the sender's own ECDSA signature (no ERC-1271 path, recovery forwards all gas). The old zkLink ChangePubKey note was a template and wrong. Re-rated LOW to INFORMATIONAL, PQ-19: only a sender whose account takes real code loses the signed entry, and the unsigned one keeps working. Holds nothing; whose left empty; candidate on bytecode. Refuter agrees; no corrections.
+2026-12-10T16:57:15Z	sender-gas-limits|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	a57g-9f342d7e	author	not-affected	not-affected
+2026-12-10T16:57:36Z	rotate-signer-before-migrating|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	a57-9f342d7e	author	not-affected	not-affected
+2026-12-10T16:57:41Z	sender-gas-limits|0x7f1d0b26ed27c64a458b7ef3aaa46c81caa62cc6	a57-7f1d0b26	author	question	question
+2026-12-10T16:59:18Z	sender-gas-limits|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	r57g-9f342d7e	refuter	agree	
+2026-12-10T16:59:43Z	sender-gas-limits|0x7f1d0b26ed27c64a458b7ef3aaa46c81caa62cc6	r57-7f1d0b26	refuter	disagree	question: the dossier already decides it: 0xdb747185 had 1,108 gas spare (limit 133,438, used 132,330) and three recoveries cost 9,300 more under EIP-8151 (measured on 0x4dfbc5af, same sender and path), so it fails with its own limit and the path passes with more gas (0x4dfbc5af eip8151 ok); fallback: 'otherwise it is not affected' is wrong; a missing replay is not a disproof. The row should be a LOW sender-gas-limits finding (fix: the sender raises its gas limit), filed once the eip8151 / eip81
+2026-12-10T17:00:32Z	rotate-signer-before-migrating|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	r57-9f342d7e	refuter	agree	
+2026-12-10T17:01:27Z	sender-gas-limits|0x7f1d0b26ed27c64a458b7ef3aaa46c81caa62cc6	reader-57	reader	question	Factory whose approval check uses Solidity's ecrecover with all remaining gas (ApproverRegistry.sol line 151), so only a sender's gas limit can make a call fail. The old claim's transaction 0xdb747185 (block 26346118) left 1,108 gas spare (limit 133,438, used 132,330), and the dossier's replay of 0x4dfbc5af (same sender and path, limit 160,063) costs 9,300 more under EIP-8151 and still passes. The refuter disagreed with leaving it open: on that arithmetic 0xdb747185 would run out at its own limit, a PQ-18 LOW card (the sender raises its limit). I keep the question because no check can re-run that inference: it needs today, eip8151 and eip8151_more_gas replays of 0xdb747185 on record, and with them the row is a LOW sender-gas-limits card.
+2026-12-10T17:02:50Z	rotate-signer-before-migrating|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	r57-9f342d7e-2	refuter	agree	
+2026-12-10T17:03:15Z	sender-gas-limits|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	r57g-9f342d7e-2	refuter	agree	
+2026-12-10T17:03:38Z	7702-own-key-only|0x51e11c90791fa843a160f51faf176e1c2abb9b5f	a57-51e11c90	author	finding	confirmed INFORMATIONAL PQ-20 as batchcallandsponsor-51e11c90-7702-own-key-only
+2026-12-10T17:04:23Z	rotate-signer-before-migrating|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	reader-57	reader	removed	TaskManager implementation, not used on its own: at block 26438999 its initializers are disabled for good, it has no admin, pending admin or legacy owner, both signer slots are zero, it holds no ETH and nobody can set a signer here. Not affected; two refuters agree. Copy in use: proxy 0x52e7a0caf234b266bcfaa6aa933a412fde58432a runs this code with its own signers and already has its confirmed card contract-52e7a0ca-result-signer, which covers its signer, so no row is added.
+2026-12-10T17:04:24Z	sender-gas-limits|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	reader-57	reader	removed	TaskManager implementation, not used on its own (initializers disabled, never initialized, no admin or signer, holds nothing). The old card's failing transaction 0xff6109d9 calls 0x706ff53d and the only replay 0x11801cba calls 0x1cc41c77, proxies of other code, not this address. Not affected; two refuters agree. Its proxy 0x52e7a0ca has its own card (contract-52e7a0ca-result-signer); no sender-gas-limits row is added for it, since no transaction here shows one.
+2026-12-10T17:06:15Z	7702-own-key-only|0x51e11c90791fa843a160f51faf176e1c2abb9b5f	r57-51e11c90	refuter	agree	
+2026-12-10T17:06:35Z	signed-shortcut-lost|0x000000fa00b200406de700041cfc6b19bbfb4d13	a57-000000fa	author	finding	confirmed INFORMATIONAL PQ-19 as towns-000000fa-signed-shortcut-lost
+2026-12-10T17:07:25Z	7702-own-key-only|0x51e11c90791fa843a160f51faf176e1c2abb9b5f	reader-57	reader	re-rated	EOA with an EIP-7702 delegation to the verified BatchCallAndSponsor logic, which runs a batch only on a signature recovering the account itself or on the account's own call, with no ERC-1271 path. The account holds 0.00398 ETH and 1.70 USDT, nonce 5, batch counter 10 (a sponsor called the signed execute in 0x3dec56b0). Re-rated LOW to INFORMATIONAL, PQ-20 (migration notice, funds-locked if it took this logic as real code); keeping the delegation avoids it. name BatchCallAndSponsor from the delegate's verified source. Refuter agrees; no corrections.
+2026-12-10T17:09:35Z	signed-shortcut-lost|0x000000fa00b200406de700041cfc6b19bbfb4d13	r57-000000fa	refuter	agree	
+2026-12-10T17:11:21Z	rotate-signer-before-migrating|0xb7b84725790b8a179bb310aa51548ed2e6872af7	a57-b7b84725	author	finding	confirmed INFORMATIONAL PQ-19 as lightaccount-b7b84725-signed-shortcut-lost
+2026-12-10T17:14:10Z	fixed-signer|0x0000000025e904c59afdb33d50f982d46a7ff880	a57q-00000000	author	question	question
+2026-12-10T17:14:28Z	rotate-signer-before-migrating|0xb7b84725790b8a179bb310aa51548ed2e6872af7	r57-b7b84725	refuter	agree	
+2026-12-10T17:14:32Z	fixed-signer|0x0000000025e904c59afdb33d50f982d46a7ff880	r57q-00000000	refuter	agree	
+2026-12-10T17:14:54Z	fixed-signer|0x0000000025e904c59afdb33d50f982d46a7ff880	reader-57	reader	question	Not settled here; released unsettled.
+2026-12-10T17:14:56Z	signed-shortcut-lost|0x000000fa00b200406de700041cfc6b19bbfb4d13	reader-57	reader	re-rated	Towns token (verified): permit and delegateBySig recover with the ecrecover precompile only, with all remaining gas and no ERC-1271 path, beside direct approve and delegate. Re-rated LOW to INFORMATIONAL, PQ-19: only a holder whose account takes real code loses the signed shortcuts; an EIP-7702 delegation keeps recovering. Permit2's fixed allowance on the token is listed as ruled out but not examined. Not a proxy, 0 ETH, holds 1,000 of its own unpriced TOWNS. Refuter agrees; no corrections.
+2026-12-10T17:14:57Z	rotate-signer-before-migrating|0xb7b84725790b8a179bb310aa51548ed2e6872af7	reader-57	reader	moved	LightAccount wallet (verified): user operations need the owner's ECDSA signature (or ERC-1271 when the type byte asks for it), while the owner, an account with no code (nonce 0), calls execute, transferOwnership and upgradeToAndCall directly (lines 178 and 191, and owner eth_calls). Moved from PQ-17 rotate-signer-before-migrating to PQ-19 signed-shortcut-lost, INFORMATIONAL, as the filed LightAccount card 0x8cb02411: only the owner moving its account to real code loses signed user operations, and its direct calls stay. The replay of tx 0xf191 passes under EIP-8151 and with a delegation, failing only with real code at the owner. Holds 0 ETH, no EntryPoint deposit. Refuter agrees; its note that isValidSignature also rests on the owner's key changes no claim.
+2026-12-10T17:17:35Z	sender-gas-limits|0x3efbd12c6be0f0603f144b86097922230af89157	a57g-3efbd12c	author	not-affected	not-affected
+2026-12-10T17:17:38Z	rotate-signer-before-migrating|0x3efbd12c6be0f0603f144b86097922230af89157	a57-3efbd12c	author	not-affected	not-affected
+2026-12-10T17:17:40Z	rotate-signer-before-migrating|0xeaeb78c900d0c0f7d47c7cf9a00e4d64dbcf2f90	a57-eaeb78c9	author	not-affected	not-affected
+2026-12-10T17:20:10Z	sender-gas-limits|0x3efbd12c6be0f0603f144b86097922230af89157	r57g-3efbd12c	refuter	agree	
+2026-12-10T17:20:29Z	rotate-signer-before-migrating|0xeaeb78c900d0c0f7d47c7cf9a00e4d64dbcf2f90	r57-eaeb78c9	refuter	agree	
+2026-12-10T17:20:47Z	rotate-signer-before-migrating|0x3efbd12c6be0f0603f144b86097922230af89157	r57-3efbd12c	refuter	disagree	what-2/proxies: the proxy 0x88e0fee76fe71f467009dfddcfa759ddc6b1a575 is not a row of its own (find.py: no hit; no file names it); the implementation may be removed only if the live proxy is filed as its own entry, and the removal should not claim it already is
+2026-12-10T17:21:33Z	rotate-signer-before-migrating|0x3efbd12c6be0f0603f144b86097922230af89157	reader-57	reader	removed	FeeManager implementation, not used on its own: at block 26438999 its initializers are disabled for good (version slot 2^64-1), owner() and pendingOwner() are zero, it holds nothing, and the replay's caller 0x4318...42bc holds ALLOWED_CALLER_ROLE at the proxy, not here. Not affected. The refuter agreed with every fact and objected only that the proxy in use had no row; that is resolved by adding it under step 5: proxy 0x88e0fee76fe71f467009dfddcfa759ddc6b1a575, whose EIP-1967 slot points here, added as a row of its own.
+2026-12-10T17:21:34Z	rotate-signer-before-migrating|0x88e0fee76fe71f467009dfddcfa759ddc6b1a575	reader-57	add		Step 5: EIP-1967 proxy that runs FeeManager 0x3efbd12c with its own state; the replayed caller holds ALLOWED_CALLER_ROLE here. The only proxy found for this code.
+2026-12-10T17:23:16Z	sender-gas-limits|0x3efbd12c6be0f0603f144b86097922230af89157	r57g-3efbd12c-2	refuter	agree	
+2026-12-10T17:23:18Z	rotate-signer-before-migrating|0xeaeb78c900d0c0f7d47c7cf9a00e4d64dbcf2f90	r57-eaeb78c9-2	refuter	agree	
+2026-12-10T17:23:53Z	sender-gas-limits|0x3efbd12c6be0f0603f144b86097922230af89157	reader-57	reader	removed	FeeManager implementation, not used on its own: never initialized, initializers disabled for good, owner zero, nobody holds or can be granted the role collectFeesWithQuote needs; holds 0 ETH, no calls in 90 days. The old note's failing transaction 0x940ee80b goes through its sender's EIP-7702 account to 0x4318...42bc, other code, and the only replay recovers inside proxy 0x88e0fee7. Not affected; two refuters agree. The proxy has its own added row (rotate-signer-before-migrating); no sender-gas-limits row is added, since no transaction shows one.
+2026-12-10T17:23:54Z	rotate-signer-before-migrating|0xeaeb78c900d0c0f7d47c7cf9a00e4d64dbcf2f90	reader-57	reader	removed	Unverified implementation behind proxy 0xf2d52fb3, not used on its own: at block 26438999 its initializers are disabled, owner and signer are zero, it holds no ETH, and setSigner and upgradeToAndCall revert here (setSigner owner-only and proxy-only upgrade read from decompiled code). Not affected; two refuters agree. Copy in use: proxy 0xf2d52fb3d25ee92df08da6ee0275572ca8ba3615 with its own owner 0x0007b73c and signer 0x19fc28df, which has no row or card, added as a row of its own.
+2026-12-10T17:23:55Z	rotate-signer-before-migrating|0xf2d52fb3d25ee92df08da6ee0275572ca8ba3615	reader-57	add		Step 5: proxy that runs the code of 0xeaeb78c9 with its own owner 0x0007b73c and signer 0x19fc28df; the only proxy found for this code.
+2026-12-10T17:26:34Z	rotate-signer-before-migrating|0x47f00fd16ccfdcec08617373f524a5e68ac8a29a	a57-47f00fd1	author	not-affected	not-affected
+2026-12-10T17:26:34Z	signed-shortcut-lost|0xc9357d8fb84dd3041612dc5b2a2cd914d9405572	a57-c9357d8f	author	not-affected	not-affected
+2026-12-10T17:27:31Z	signed-shortcut-lost|0x0198f3d49d913e42cf3ac28a9546338c9a16118b	a57-0198f3d4	author	not-affected	not-affected
+2026-12-10T17:29:21Z	signed-shortcut-lost|0x0198f3d49d913e42cf3ac28a9546338c9a16118b	r57-0198f3d4	refuter	agree	
+2026-12-10T17:30:18Z	signed-shortcut-lost|0xc9357d8fb84dd3041612dc5b2a2cd914d9405572	r57-c9357d8f	refuter	agree	
+2026-12-10T17:30:46Z	rotate-signer-before-migrating|0x47f00fd16ccfdcec08617373f524a5e68ac8a29a	r57-47f00fd1	refuter	agree	
+2026-12-10T17:32:36Z	signed-shortcut-lost|0x0198f3d49d913e42cf3ac28a9546338c9a16118b	r57-0198f3d4-2	refuter	agree	
+2026-12-10T17:32:46Z	signed-shortcut-lost|0xc9357d8fb84dd3041612dc5b2a2cd914d9405572	r57-c9357d8f-2	refuter	agree	
+2026-12-10T17:33:26Z	rotate-signer-before-migrating|0x47f00fd16ccfdcec08617373f524a5e68ac8a29a	r57-47f00fd1-2	refuter	agree	
+2026-12-10T17:33:59Z	signed-shortcut-lost|0x0198f3d49d913e42cf3ac28a9546338c9a16118b	reader-57	reader	removed	USDO implementation never set up and not used on its own: initializers disabled (slot 0 = 0xff), supply and multiplier 0, no ETH, upgradeTo only through a proxy, no proxy points here, 0 calls in 90 days (the row's transaction count is not this address's). Not affected; two refuters agree. Copy in use: the OpenEden USDO proxy 0x8238884ec9668ef77b90c6dff4d1a9f4f4823bfe, which runs the same code at deployment 0x87e3ba92 (bytecode differs only in the embedded self-address and metadata hash), added as a row. The family's other copies are not named in the dossier.
+2026-12-10T17:34:00Z	signed-shortcut-lost|0x8238884ec9668ef77b90c6dff4d1a9f4f4823bfe	reader-57	add		Step 5: OpenEden USDO proxy running the code of 0x0198f3d4 (deployment 0x87e3ba92), with supply.
+2026-12-10T17:34:01Z	signed-shortcut-lost|0xc9357d8fb84dd3041612dc5b2a2cd914d9405572	reader-57	reader	removed	Implementation behind the Forte AUD proxy, not used on its own: initializers disabled for good, name empty, supply 0, no admin role held, 0 ETH, no upgrade function. Not affected; two refuters agree. Copy in use: Forte AUD proxy 0xd2a530170d71a9cfe1651fb468e2b98f7ed7456b (initialized, supply 4,309,476,521,561) runs this code with permit, no row or card yet, added as a row. The study counts a second address with this code that the dossier does not name.
+2026-12-10T17:34:02Z	signed-shortcut-lost|0xd2a530170d71a9cfe1651fb468e2b98f7ed7456b	reader-57	add		Step 5: Forte AUD proxy running the code of 0xc9357d8f, initialized, with supply and permit.
+2026-12-10T17:34:03Z	rotate-signer-before-migrating|0x47f00fd16ccfdcec08617373f524a5e68ac8a29a	reader-57	reader	removed	Unverified implementation, not used on its own: initializers disabled for good, owner and authority zero, 0 ETH, initialize, upgradeToAndCall and setAuthority revert here, 0 calls in 90 days. Judged from decompiled code and storage and call reads. Not affected; two refuters agree. Copy in use: proxy 0xa9215f1afa5e2a5bb924f53186934b5da3459fe8 with its own owner 0xa07ae4bd and authority 0xa0083f4c (the signer of the dossier's replay through EntryPoint v0.7), no row or card yet, added as a row.
+2026-12-10T17:34:04Z	rotate-signer-before-migrating|0xa9215f1afa5e2a5bb924f53186934b5da3459fe8	reader-57	add		Step 5: proxy running the code of 0x47f00fd1 with its own owner 0xa07ae4bd and authority 0xa0083f4c.
+2026-12-10T17:36:04Z	signed-shortcut-lost|0x61f8be7fd721e80c0249829eae6f0daf21bc2cac	a57-61f8be7f	author	not-affected	not-affected
+2026-12-10T17:36:16Z	7702-own-key-only|0x51e11c90791fa843a160f51faf176e1c2abb9b5f	reader-57	file	re-rated	findings/batchcallandsponsor-51e11c90-7702-own-key-only.md
+2026-12-10T17:36:16Z	rotate-signer-before-migrating|0x3efbd12c6be0f0603f144b86097922230af89157	reader-57	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-10T17:36:16Z	rotate-signer-before-migrating|0x47f00fd16ccfdcec08617373f524a5e68ac8a29a	reader-57	file	removed	findings/47f00fd1-rotate-signer-before-migrating.md
+2026-12-10T17:36:16Z	rotate-signer-before-migrating|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	reader-57	file	removed	findings/9f342d7e-rotate-signer-before-migrating.md
+2026-12-10T17:36:16Z	rotate-signer-before-migrating|0xb7b84725790b8a179bb310aa51548ed2e6872af7	reader-57	file	moved	findings/lightaccount-b7b84725-signed-shortcut-lost.md
+2026-12-10T17:36:16Z	rotate-signer-before-migrating|0xeaeb78c900d0c0f7d47c7cf9a00e4d64dbcf2f90	reader-57	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-10T17:36:16Z	sender-gas-limits|0x3efbd12c6be0f0603f144b86097922230af89157	reader-57	file	removed	findings/feemanager-3efbd12c-sender-gas-limits.md
+2026-12-10T17:36:16Z	sender-gas-limits|0x9f342d7ee2e55e27250208ac97349d4d25761e8a	reader-57	file	removed	findings/9f342d7e-sender-gas-limits.md
+2026-12-10T17:36:16Z	sender-gas-limits|0xe5d3d7da4b24bc9d2fda0e206680cd8a00c0febd	reader-57	file	kept	findings/raincollateralcontroller-e5d3d7da-sender-gas-limits.md
+2026-12-10T17:36:16Z	signed-shortcut-lost|0x000000fa00b200406de700041cfc6b19bbfb4d13	reader-57	file	re-rated	findings/towns-000000fa-signed-shortcut-lost.md
+2026-12-10T17:36:16Z	signed-shortcut-lost|0x0198f3d49d913e42cf3ac28a9546338c9a16118b	reader-57	file	removed	findings/usdo-0198f3d4-signed-shortcut-lost.md
+2026-12-10T17:36:16Z	signed-shortcut-lost|0x0ef6ecf848e6a131b0134e75f89778258c3a9ee9	reader-57	file	re-rated	findings/contract-0ef6ecf8-signed-shortcut-lost.md
+2026-12-10T17:36:16Z	signed-shortcut-lost|0x3035917be42af437cbdd774be26b9ec90a2bd677	reader-57	file	re-rated	findings/weightedpool-3035917b-signed-shortcut-lost.md
+2026-12-10T17:36:16Z	signed-shortcut-lost|0xc9357d8fb84dd3041612dc5b2a2cd914d9405572	reader-57	file	removed	findings/stablecoin-c9357d8f-signed-shortcut-lost.md
+2026-12-10T17:36:57Z	sender-gas-limits|0x2b216bff2d2be0a542af34314161a815a807be49	a57-2b216bff	author	finding	candidate LOW PQ-18 as withdraw-2b216bff-sender-gas-limits
+2026-12-10T17:37:40Z	signed-shortcut-lost|0x0f90dc4471c2a329d17726aa0d2e76320c2c0efe	a57-0f90dc44	author	finding	candidate INFORMATIONAL PQ-19 as contract-0f90dc44-signed-shortcut-lost
+2026-12-10T17:38:27Z	signed-shortcut-lost|0x61f8be7fd721e80c0249829eae6f0daf21bc2cac	r57-61f8be7f	refuter	agree	
+2026-12-10T17:39:41Z	sender-gas-limits|0x2b216bff2d2be0a542af34314161a815a807be49	r57-2b216bff	refuter	agree	
+2026-12-10T17:40:10Z	sender-gas-limits|0x2b216bff2d2be0a542af34314161a815a807be49	reader-57	reader	kept	Unverified claim contract: claimreward recovers one signature with all remaining gas and pays only if it matches the stored signAddr, an account with no code. A real claim, tx 0x276b554c, succeeds today and runs out of gas under EIP-8151 at its sender's 97,700 limit. PQ-18, LOW kept: the fix is a higher gas limit from the sender; candidate on bytecode, since no eip8151_more_gas replay is on record. Who sets claimreward's gas limit (wallet or team page) is an open question on the card. signAddr is replaceable by the owner's setSignAddr, a separate signer notice. Holds no ETH and about 2,687 unpriced ATOY. Refuter agrees; no corrections.
+2026-12-10T17:40:19Z	signed-shortcut-lost|0x61f8be7fd721e80c0249829eae6f0daf21bc2cac	r57-61f8be7f-2	refuter	agree	
+2026-12-10T17:40:26Z	signed-shortcut-lost|0x0f90dc4471c2a329d17726aa0d2e76320c2c0efe	r57-0f90dc44	refuter	agree	
+2026-12-10T17:40:42Z	signed-shortcut-lost|0x61f8be7fd721e80c0249829eae6f0daf21bc2cac	reader-57	reader	removed	Tokemak RootPriceOracle (verified): routes price lookups to role-registered oracles and has no signed path; its runtime code has no permit, nonces, DOMAIN_SEPARATOR or ERC-1271 selector, every external call takes its target from storage or an argument, none goes to the ecrecover precompile, and it is not a proxy. The flagged AutopoolToken permit is only a file in the same source bundle, not code that runs here. Not affected; two refuters agree. No copies, proxies or dependents.
+2026-12-10T17:40:59Z	signed-shortcut-lost|0x0f90dc4471c2a329d17726aa0d2e76320c2c0efe	reader-57	reader	re-rated	FHE ERC-20 (unverified; name() returns FHE but the tool reads no name, so the id stays contract-0f90dc44): permit requires the ECDSA-recovered address to equal the holder (a foreign signature reverts ERC2612InvalidSigner) with no ERC-1271 path, beside a direct approve. Re-rated LOW to INFORMATIONAL, PQ-19: only a holder whose account takes real code loses permit; an EIP-7702 delegation keeps working. Candidate on bytecode. The row's 2,525 transactions disagree with the dossier's use lead; the card makes no activity claim; whose left empty. Refuter agrees; no corrections.
+2026-12-10T17:42:44Z	sender-gas-limits|0x2b216bff2d2be0a542af34314161a815a807be49	reader-57	file	kept	findings/withdraw-2b216bff-sender-gas-limits.md
+2026-12-10T17:42:44Z	signed-shortcut-lost|0x0f90dc4471c2a329d17726aa0d2e76320c2c0efe	reader-57	file	re-rated	findings/contract-0f90dc44-signed-shortcut-lost.md
+2026-12-10T17:42:44Z	signed-shortcut-lost|0x61f8be7fd721e80c0249829eae6f0daf21bc2cac	reader-57	file	removed	
+2026-12-10T17:43:09Z	rotate-signer-before-migrating|0x1f9a27fc9ea14b4430750e3b718b92752573929a	a57-1f9a27fc	author	not-affected	not-affected
+2026-12-10T17:43:45Z	signed-shortcut-lost|0x8ab29d9eb5343fe6029158340b462e4ee9caf23a	a57-8ab29d9e	author	finding	confirmed INFORMATIONAL PQ-19 as decentralizedeuro-8ab29d9e-signed-shortcut-lost
+2026-12-10T17:44:00Z	sender-gas-limits|0xce7a61d155623f5eb867a322100a5a6e2c917311	a57-ce7a61d1	author	finding	candidate LOW PQ-18 as depunk-ce7a61d1-sender-gas-limits
+2026-12-10T17:47:27Z	rotate-signer-before-migrating|0x1f9a27fc9ea14b4430750e3b718b92752573929a	r57-1f9a27fc	refuter	agree	
+2026-12-10T17:47:42Z	signed-shortcut-lost|0x8ab29d9eb5343fe6029158340b462e4ee9caf23a	r57-8ab29d9e	refuter	agree	
+2026-12-10T17:47:46Z	sender-gas-limits|0xce7a61d155623f5eb867a322100a5a6e2c917311	r57-ce7a61d1	refuter	agree	
+2026-12-10T17:48:11Z	signed-shortcut-lost|0x8ab29d9eb5343fe6029158340b462e4ee9caf23a	reader-57	reader	re-rated	dEURO (DecentralizedEURO, verified): permit, transferWithAuthorization, receiveWithAuthorization and cancelAuthorization accept only an ECDSA signature from the holder, no ERC-1271 path, not a proxy, recovery with all gas; holders keep approve and transfer by direct call. Re-rated LOW to INFORMATIONAL, PQ-19 (migration notice). Dormant at the block (totalSupply and the reserve's supply 0, no ETH, no calls in 90 days) but new tokens can still be minted, so it stays an address in use. The family's 4 addresses are not named in the dossier. Refuter agrees; no corrections.
+2026-12-10T17:48:12Z	sender-gas-limits|0xce7a61d155623f5eb867a322100a5a6e2c917311	reader-57	reader	kept	DePunk proxy running a verified implementation: upgradeMint checks the signer's quote with plain ecrecover (all remaining gas) before burning attributes. Two real upgradeMint transactions revert on the fork engine under EIP-8151 at their senders' own limits (about 1.17M gas, the attribute burn runs short), and the same with a 7702-delegated signer, so the price causes it. PQ-18, LOW kept: senders set higher limits; candidate, no eip8151_more_gas replay on record. Signer 0x1d19...7197 has no code; setSignerAddress is a separate migration notice. whose left empty for the about  of ETH and WETH. Refuter agrees; no corrections.

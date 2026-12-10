@@ -1,0 +1,44 @@
+[
+ {
+  "id": "deleg",
+  "says": "the account holds a 7702 delegation to CTOCDelegate",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0xf67b710f95eb8aa07a3180f0addd469fe6e6bde0"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the delegate's code",
+  "status": "ok",
+  "found": "absent in 2,285 bytes"
+ },
+ {
+  "id": "sel-exec",
+  "says": "executeTransfer is in the delegate's code",
+  "status": "ok",
+  "found": "0x9d5118f8 present"
+ },
+ {
+  "id": "ecr-line",
+  "says": "the builtin ecrecover is used, with no fixed gas",
+  "status": "ok",
+  "found": "src/CTOCDelegate.sol lines 104-104: address signer = ecrecover(digest, v, r, s);"
+ },
+ {
+  "id": "eth",
+  "says": "the account holds about 0.002 ETH",
+  "status": "ok",
+  "found": "1995247921436198"
+ },
+ {
+  "id": "key-live",
+  "says": "the account's key has sent transactions",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "nonce-used",
+  "says": "one executeTransfer has run at this account",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ }
+]

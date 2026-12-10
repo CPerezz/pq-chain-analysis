@@ -1,0 +1,55 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A smart-wallet signer module accepts an operation only if its signature recovers by ECDSA to the key the wallet stored; if that key's account gets real code, the permission stops working.",
+  "how_bad": "INFORMATIONAL: only breaks when a key holder moves its own account to real code; nothing breaks by itself.",
+  "whose_money": "Wallet users'; the module itself holds nothing ($0).",
+  "what_can_the_team_do": "Tell wallet users to uninstall and reinstall the permission with a new key before migrating the old key's account."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "ECDSASigner.sol lines 20-30: owner = signer[id][msg.sender], returns 0 only if ECDSA.recover (raw or eth-signed hash) equals it", "checks": ["stored", "recover", "fallback"]},
+  {"part": "what-2", "holds": true, "why": "Solady recover reverts with InvalidSignature when ecrecover returns nothing; no other branch. Replay with code at the signer reverts, with a delegation it succeeds", "checks": ["fallback", "replay-code", "replay-deleg"]},
+  {"part": "evidence-1", "holds": true, "why": "lines 20-22 read the wallet's stored key and compare it with ECDSA.recover", "checks": ["stored", "recover"]},
+  {"part": "evidence-2", "holds": true, "why": "lines 51-61: install writes and uninstall deletes signer[id][msg.sender], keyed by the calling wallet only", "checks": ["install", "uninstall"]},
+  {"part": "evidence-3", "holds": true, "why": "Kernel v3.1 wallet 0x687b... has permission 0x07ce3484 configured with this module as signer and the validation installed (nonce 1, valid from 0); stored key 0xa538... has no code and was recovered 230 times in the window", "checks": ["perm-signer", "perm-installed", "key", "keycode"]},
+  {"part": "title", "holds": true, "why": "the module's stored ECDSA key must be replaced before its account takes real code", "checks": ["recover", "install"]},
+  {"part": "justification", "holds": true, "why": "EIP-8151 replay alone succeeds; only code at the signer reverts; the wallet can uninstall/reinstall", "checks": ["replay-8151", "replay-code", "uninstall", "install"]},
+  {"part": "severity", "holds": true, "why": "migration notice: nothing breaks with nobody acting, recover uses all gas (no constant), so INFORMATIONAL", "checks": ["replay-8151"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: a stored signing key refused once it has code, replaceable by the wallet", "checks": ["recover"]},
+  {"part": "action", "holds": true, "why": "replacing the key is uninstall then install by the wallet itself (msg.sender keyed), which the team can tell users to do", "checks": ["install", "uninstall"]},
+  {"part": "whose", "holds": true, "why": "keys are per wallet; the module holds nothing, what is at stake is wallet users' access", "checks": ["stored"]},
+  {"part": "facts", "holds": true, "why": "the label is shown only as the explorer tag and matches the study row's label; it is not used as project", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "both paths of checkUserOpSignature and checkSignature use only ECDSA.recover; no code-size or ERC-1271 branch", "checks": ["fallback", "recover1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "a module called directly by wallets (msg.sender keyed state); no proxy, a live wallet has it installed", "checks": ["perm-signer"]},
+  "key-state": {"result": "tried-holds", "note": "the stored key is set, has no code, and the permission naming this module is installed on the wallet", "checks": ["key", "keycode", "perm-signer", "perm-installed"]},
+  "setter": {"result": "tried-holds", "note": "onInstall/onUninstall write/delete signer[id][msg.sender]; the wallet (via its root validator) calls them", "checks": ["install", "uninstall"]},
+  "path-closed": {"result": "tried-holds", "note": "the permission is installed and its key recovered in recent calls", "checks": ["perm-installed", "key"]},
+  "direct-path": {"result": "does-not-apply", "note": "the card claims no direct call; the module is a pure signature checker"},
+  "rechecked-later": {"result": "does-not-apply", "note": "signatures are checked once at validation of the wallet's own operation; nobody holds them for a later check"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "verified source ECDSASigner at this address is the code cited", "checks": ["recover"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH balance 0, matching $0; one copy only", "checks": ["eth"]},
+  "children": {"result": "does-not-apply", "note": "the module deploys nothing and calls only the ecrecover precompile"},
+  "gas": {"result": "tried-holds", "note": "Solady recover passes gas() to the precompile; the EIP-8151 replay succeeds", "checks": ["replay-8151"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "replay under EIP-8151 alone succeeds; it reverts only with code at the signer", "checks": ["replay-8151", "replay-code"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "stored", "source": "0x6a6f069e2a08c2468e7724ab3250cdbfba14d4ff", "file": "src/ECDSASigner.sol", "line": 20, "has": "address owner = signer[id][msg.sender];", "says": "the key is the calling wallet's stored key"},
+  {"id": "recover", "source": "0x6a6f069e2a08c2468e7724ab3250cdbfba14d4ff", "file": "src/ECDSASigner.sol", "line": 22, "has": "if (owner == ECDSA.recover(userOpHash, sig)) {", "says": "recovered by ECDSA and compared"},
+  {"id": "fallback", "source": "0x6a6f069e2a08c2468e7724ab3250cdbfba14d4ff", "file": "src/ECDSASigner.sol", "line": 26, "has": "address recovered = ECDSA.recover(ethHash, sig);", "says": "the second path is also ECDSA"},
+  {"id": "recover1271", "source": "0x6a6f069e2a08c2468e7724ab3250cdbfba14d4ff", "file": "src/ECDSASigner.sol", "line": 40, "has": "if (owner == ECDSA.recover(hash, sig)) {", "says": "message signatures are ECDSA only"},
+  {"id": "install", "source": "0x6a6f069e2a08c2468e7724ab3250cdbfba14d4ff", "file": "src/ECDSASigner.sol", "lines": [51, 55], "has": "signer[id][msg.sender] = address(bytes20(_data[0:20]));", "says": "install writes the caller's key"},
+  {"id": "uninstall", "source": "0x6a6f069e2a08c2468e7724ab3250cdbfba14d4ff", "file": "src/ECDSASigner.sol", "lines": [57, 61], "has": "delete signer[id][msg.sender];", "says": "uninstall deletes the caller's key"},
+  {"id": "key", "call": "0x6a6f069e2a08c2468e7724ab3250cdbfba14d4ff", "fn": "signer(bytes32,address)(address)", "args": ["0x07ce348400000000000000000000000000000000000000000000000000000000", "0x687bcec7e7e9dc353b3723172b2df71a7b420101"], "is": "0xa53835d3eb7a8a6666c4771c29bc4db546137b56", "says": "the wallet stores this key"},
+  {"id": "keycode", "code": "0xa53835d3eb7a8a6666c4771c29bc4db546137b56", "is": "empty", "says": "the key's account has no code"},
+  {"id": "perm-signer", "call": "0x687bcec7e7e9dc353b3723172b2df71a7b420101", "data": "0xc3e5897807ce348400000000000000000000000000000000000000000000000000000000", "is": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006a6f069e2a08c2468e7724ab3250cdbfba14d4ff00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000067b436cad8a6d025df6c82c5bb43fbf11fc5b9b700000000000000000000", "says": "the wallet's permission 0x07ce3484 uses this module as signer"},
+  {"id": "perm-installed", "call": "0x687bcec7e7e9dc353b3723172b2df71a7b420101", "fn": "validationConfig(bytes21)(uint32,address)", "args": ["0x0207ce348400000000000000000000000000000000"], "is": ["1", "0x0000000000000000000000000000000000000001"], "says": "the permission validation is installed"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x6a6f069e2a08c2468e7724ab3250cdbfba14d4ff"], "is": "0", "says": "the module holds no ETH"},
+  {"id": "replay-8151", "replay": "0x2918cdd39d60469f5ff8a1bfe7d4919951610097683116f8ea55ebe0ff24df3a", "run": "eip8151", "ok": true, "says": "EIP-8151 alone breaks nothing"},
+  {"id": "replay-code", "replay": "0x2918cdd39d60469f5ff8a1bfe7d4919951610097683116f8ea55ebe0ff24df3a", "run": "eip8151_signer_code", "ok": false, "says": "with code at the signer the operation reverts"},
+  {"id": "replay-deleg", "replay": "0x2918cdd39d60469f5ff8a1bfe7d4919951610097683116f8ea55ebe0ff24df3a", "run": "eip8151_signer_delegated", "ok": true, "says": "a delegated signer still works"}
+ ]
+}

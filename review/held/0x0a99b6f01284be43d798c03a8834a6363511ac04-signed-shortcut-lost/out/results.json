@@ -1,0 +1,50 @@
+[
+ {
+  "id": "permit-ecdsa",
+  "says": "permit recovers the signer with ECDSA and requires it to be the owner",
+  "status": "ok",
+  "found": "contracts/core/erc20/PendleERC20PermitUpg.sol lines 51-52: address signer = ECDSA.recover(hash, v, r, s); require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "approve",
+  "says": "a holder can set an allowance by calling approve from its own address",
+  "status": "ok",
+  "found": "contracts/core/erc20/PendleERC20Upg.sol lines 144-146: function approve(address spender, uint256 amount) external virtual override returns (bool) { address owner = _msgSender("
+ },
+ {
+  "id": "deposit-no-gate",
+  "says": "deposit has no owner or initializer gate and mints shares to the receiver",
+  "status": "ok",
+  "found": "contracts/core/StandardizedYield/SYBaseUpg.sol lines 46-60: function deposit( address receiver, address tokenIn, uint256 amountTokenToDeposit, uint256 minSharesOut ) external payab"
+ },
+ {
+  "id": "deposit-open",
+  "says": "a deposit of 1 siUSD passes every gate here and stops only at the caller's siUSD allowance",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xfb8f41b20000000000000000000000000a99b6f01284be43d798c03a8834a6363511ac040000000000000000000000)"
+ },
+ {
+  "id": "not-paused",
+  "says": "transfers and mints are not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "supply-zero",
+  "says": "no shares exist at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "name-empty",
+  "says": "the token was never named here",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "owner-zero",
+  "says": "the token has no owner, so nobody can pause it",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ }
+]

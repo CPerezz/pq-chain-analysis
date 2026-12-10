@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "checks settle it: _verifyAndCollect recovers and reverts unless signer==stored quoteSigner (lines 594-596); setQuoteSigner (requiresAuth) rotates; PQ-17 fits, no duplicates",
+ "notes": [
+  "replay-code/replay-7702 were not re-run here; taken as stated, CI re-runs them",
+  "Safe 3-of-5 threshold and signer nonce 0 in reviewer notes lack a check"
+ ],
+ "claims": "b5c2280dde795358b60a4a19ea4d2ec82ac4b661b60d0cd296b9d485a5c80cb9",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-10T18:56:19Z"
+}

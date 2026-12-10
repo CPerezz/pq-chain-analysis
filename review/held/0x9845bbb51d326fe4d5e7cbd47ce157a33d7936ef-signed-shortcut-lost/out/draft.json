@@ -1,0 +1,35 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "SY Sierra permit stops working for holders whose accounts take real code",
+ "justification": {"text": "Only a holder that moves its account to real code loses permit; it can still call approve itself.", "checks": ["permit-recover", "approve"]},
+ "whose": {"value": "users", "checks": ["permit-approve"]},
+ "action": {"text": "Tell holders to use approve directly, not permit, once their account takes real code.", "checks": ["approve"]},
+ "what": [
+  {"text": "SY Sierra, a Pendle yield token wrapper, lets a holder grant an allowance with an ECDSA-signed permit.", "checks": ["impl", "permit-recover", "permit-approve", "supply"]},
+  {"text": "A holder whose account takes real code can no longer use permit; an EIP-7702 delegation keeps working, and approve by a direct call still works.", "checks": ["permit-recover", "approve"]}
+ ],
+ "evidence": [
+  {"text": "[permit](https://etherscan.io/address/0xd3fef749e256289998b2afd03ab512b1dcdac1ff#code) recovers the signer with ECDSA and requires it to equal the owner; approve sets the caller's allowance with no signature.", "checks": ["permit-recover", "approve"]}
+ ],
+ "mechanism": "The address is an EIP-1967 transparent proxy to PendleLytPoolSY. permit (PendleERC20PermitUpg.sol, lines 36-55) builds the EIP-712 Permit hash, recovers the signer with OpenZeppelin ECDSA.recover (the ecrecover precompile with all gas forwarded) and requires signer == owner, then calls _approve(owner, spender, value). There is no ERC-1271 branch. approve (PendleERC20Upg.sol, lines 144-148) sets the caller's own allowance without a signature, so the same act stays open by a direct call. At block 26,438,999 the token is unpaused and has a supply of 56,536,340,576 base units.",
+ "ruled_out": [
+  "an ERC-1271 path for owners with code: permit has none (lines 36-55).",
+  "a fixed gas amount: ECDSA.recover uses Solidity's ecrecover, which forwards all gas.",
+  "unused implementation: this address is the proxy itself, initialized (name SY Sierra, non-zero supply, unpaused).",
+  "a rechecked signature: a permit is consumed when submitted (nonce incremented), nobody relies on it later.",
+  "copies: the family has a second address; this card is about this address only."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "impl", "storage": "0x9845bbb51d326fe4d5e7cbd47ce157a33d7936ef", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000d3fef749e256289998b2afd03ab512b1dcdac1ff", "says": "the proxy runs the PendleLytPoolSY implementation"},
+  {"id": "supply", "call": "0x9845bbb51d326fe4d5e7cbd47ce157a33d7936ef", "fn": "totalSupply()(uint256)", "is": "56536340576", "says": "the token is initialized and held"},
+  {"id": "permit-recover", "source": "0xd3fef749e256289998b2afd03ab512b1dcdac1ff", "file": "lib/pendle-sy/contracts/core/erc20/PendleERC20PermitUpg.sol", "lines": [51, 52], "has": "require(signer == owner, \"ERC20Permit: invalid signature\");", "says": "permit recovers the signer with ECDSA and requires it to be the owner"},
+  {"id": "permit-approve", "source": "0xd3fef749e256289998b2afd03ab512b1dcdac1ff", "file": "lib/pendle-sy/contracts/core/erc20/PendleERC20PermitUpg.sol", "line": 54, "has": "_approve(owner, spender, value);", "says": "a valid permit sets an allowance over the holder's own tokens"},
+  {"id": "approve", "source": "0xd3fef749e256289998b2afd03ab512b1dcdac1ff", "file": "lib/pendle-sy/contracts/core/erc20/PendleERC20Upg.sol", "lines": [144, 147], "has": "_approve(owner, spender, amount);", "says": "approve sets the caller's allowance with no signature"}
+ ]
+}

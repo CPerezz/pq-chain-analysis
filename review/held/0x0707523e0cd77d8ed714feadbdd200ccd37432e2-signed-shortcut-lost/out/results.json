@@ -1,0 +1,44 @@
+[
+ {
+  "id": "recover",
+  "says": "permit recovers the signer of the EIP-712 permit with ECDSA",
+  "status": "ok",
+  "found": "flattened/PendleREUSDESY_flattened.sol lines 4907-4907: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must equal the token owner named in the permit",
+  "status": "ok",
+  "found": "flattened/PendleREUSDESY_flattened.sol lines 4908-4908: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "ecrecover",
+  "says": "ECDSA.recover calls the ecrecover precompile",
+  "status": "ok",
+  "found": "flattened/PendleREUSDESY_flattened.sol lines 3737-3737: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's own allowance by a direct call, with no signature",
+  "status": "ok",
+  "found": "flattened/PendleREUSDESY_flattened.sol lines 4169-4171: function approve(address spender, uint256 amount) external virtual override returns (bool) { address owner = _msgSender("
+ },
+ {
+  "id": "name",
+  "says": "the proxy is initialized as the SY reUSDe token",
+  "status": "ok",
+  "found": "SY reUSDe"
+ },
+ {
+  "id": "supply",
+  "says": "holders hold 2,631 SY reUSDe at the block",
+  "status": "ok",
+  "found": "2631113265956778388400"
+ },
+ {
+  "id": "held",
+  "says": "the token holds reUSDe equal to its supply, backing the holders' shares",
+  "status": "ok",
+  "found": "2631113265956778388400"
+ }
+]

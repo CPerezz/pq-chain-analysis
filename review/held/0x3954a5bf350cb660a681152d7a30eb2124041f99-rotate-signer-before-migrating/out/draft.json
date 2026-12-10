@@ -1,0 +1,19 @@
+{
+ "verdict": "not-affected",
+ "issue": "rotate-signer-before-migrating",
+ "disproof": {"text": "This address is upgradeable implementation code (OpenZeppelin 5 Initializable and UUPS) whose initializers are disabled, so it can never be set up here: its stored signer slot is empty, the signer the proxy uses holds no role here, and it holds no ETH. Its code runs at the proxy 0x41dee1855293e4450cd67459047f372d4d818143 with that proxy's own state (its stored signer is 0x960f1e3181e928210c02a34ee29bf3d354dd2ff5), which is a row of its own. Not used on its own, so not affected here.", "checks": ["locked", "lock-slot", "initializer", "uups", "code", "empty-signer", "no-role", "no-eth", "copy", "copy-signer"]},
+ "questions": [],
+ "ruled_out": ["Judged from the bytecode and the decompiler's reading; the code is unverified. The one transaction that called this address in the 90 days to the block (block 26,180,862) was not read; a call there cannot set it up, since its initializers are disabled and no role is known to be held here."],
+ "checks": [
+  {"id": "locked", "storage": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00", "is": 18446744073709551615, "says": "OpenZeppelin 5 Initializable holds its highest version here: the initializers are disabled at this address"},
+  {"id": "lock-slot", "bytecode": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "has": "f0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00", "says": "the code keeps OpenZeppelin 5 Initializable's version in that slot"},
+  {"id": "initializer", "bytecode": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "has": "6335876476", "says": "the code has the initializer (selector 0x35876476) that sets the contract up"},
+  {"id": "uups", "selector": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "fn": "upgradeToAndCall(address,bytes)", "says": "the code is UUPS upgradeable implementation code"},
+  {"id": "code", "code": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "is": "contract", "says": "the address holds contract code"},
+  {"id": "empty-signer", "storage": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "slot": "0x1", "is": 0, "says": "the signer slot is empty at this address"},
+  {"id": "no-role", "call": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x960f1e3181e928210c02a34ee29bf3d354dd2ff5"], "is": false, "says": "the proxy's signer holds no admin role at this address"},
+  {"id": "no-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x3954a5bf350cb660a681152d7a30eb2124041f99"], "is": 0, "says": "the address holds no ETH"},
+  {"id": "copy", "storage": "0x41dee1855293e4450cd67459047f372d4d818143", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000003954a5bf350cb660a681152d7a30eb2124041f99", "says": "the proxy 0x41dee185 runs this code with its own state"},
+  {"id": "copy-signer", "storage": "0x41dee1855293e4450cd67459047f372d4d818143", "slot": "0x1", "is": "0x000000000000000000000000960f1e3181e928210c02a34ee29bf3d354dd2ff5", "says": "the proxy keeps its signer in the slot that is empty here"}
+ ]
+}

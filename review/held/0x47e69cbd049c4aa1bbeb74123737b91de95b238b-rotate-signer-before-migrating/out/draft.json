@@ -1,0 +1,41 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "executed",
+ "title": "Proof of XP mints stop if its voucher signer moves to real code",
+ "justification": {"text": "Breaks only if the signer's account takes real code; the owner can set a new signer first.", "checks": ["recover", "setter", "owner", "owner-live", "signer-code"]},
+ "whose": null,
+ "action": {"text": "Set a new signer with setSigner before the current signer's account moves to real code.", "checks": ["setter", "owner"]},
+ "what": [
+  {"text": "Proof of XP mints a soulbound token only to a caller holding a voucher signed with ECDSA by its stored signer.", "checks": ["recover", "recipient", "signer"]},
+  {"text": "If that signer's account takes real code, every mint fails until the owner sets a new signer; an EIP-7702 delegation keeps working.", "checks": ["recover", "setter", "owner", "replay-code", "replay-deleg"]}
+ ],
+ "evidence": [
+  {"text": "[mint](https://etherscan.io/address/0x47e69cbd049c4aa1bbeb74123737b91de95b238b#code) recovers the voucher signer with ECDSA and reverts unless it equals the stored signer; setSigner is owner-only.", "checks": ["recover", "setter"]},
+  {"text": "A real [mint](https://etherscan.io/tx/0x58c9f91ac3bfffcb5c9db02c44681c53d9ae8d522bd33e9b861c8cb8e3c14ec5) succeeds under the change but reverts when the signer's account holds real code.", "checks": ["replay-code", "replay-deleg", "tx"]}
+ ],
+ "facts": {},
+ "mechanism": "mint (ProofOfXP.sol, lines 93-124) reads the stored signer (line 101), reverts if it is zero (102), requires msg.sender == to (104), builds the EIP-712 Claim digest and compares ECDSA.tryRecoverCalldata(digest, signature) with the signer (107), reverting InvalidSignature otherwise. Solady's tryRecoverCalldata calls only the ecrecover precompile; there is no ERC-1271 branch. setSigner (lines 83-86) is onlyOwner and replaces the signer. At block 26,438,999 the signer is 0x951a...b215, an account with no code, and the owner is 0x4540...7de5, an account with no code that has sent one transaction. There is no other mint path.",
+ "ruled_out": [
+  "an ERC-1271 path: mint compares only the ecrecover result with the stored signer (line 107).",
+  "a closed path: the signer is set at the block and 19 recoveries of it ran in the two weeks before the block.",
+  "a rated voucher finding: an unspent voucher is a free soulbound mint the holder has not acted on, and the source documents setSigner as invalidating unspent vouchers (line 81).",
+  "a separate sender-gas-limits issue: tx 0x76c4768d035527b8bd4ae864e76bdb5be5e07dee4e0ce46717356217376dec41 (gas limit 106,469, used 105,468 today) runs out of gas under the change alone; that belongs on its own card, not in this notice."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "source": "0x47e69cbd049c4aa1bbeb74123737b91de95b238b", "file": "src/ProofOfXP.sol", "line": 107, "has": "if (ECDSA.tryRecoverCalldata(digest, signature) != authorizedSigner) revert InvalidSignature();", "says": "mint reverts unless the ECDSA-recovered address equals the stored signer"},
+  {"id": "recipient", "source": "0x47e69cbd049c4aa1bbeb74123737b91de95b238b", "file": "src/ProofOfXP.sol", "line": 104, "has": "if (msg.sender != to) revert RecipientOnly();", "says": "only the voucher's recipient can mint"},
+  {"id": "setter", "source": "0x47e69cbd049c4aa1bbeb74123737b91de95b238b", "file": "src/ProofOfXP.sol", "lines": [83, 85], "has": "function setSigner(address signer_) external onlyOwner {", "says": "the owner can replace the signer"},
+  {"id": "signer", "call": "0x47e69cbd049c4aa1bbeb74123737b91de95b238b", "fn": "signer()(address)", "is": "0x951a5f16faf170de675c4c9e350b1b4b4c4eb215", "says": "a signer is set at the block, so minting is open"},
+  {"id": "signer-code", "code": "0x951a5f16faf170de675c4c9e350b1b4b4c4eb215", "is": "empty", "says": "the signer's account has no code at the block"},
+  {"id": "owner", "call": "0x47e69cbd049c4aa1bbeb74123737b91de95b238b", "fn": "owner()(address)", "is": "0x4540fd07c9c586577ddb52bffa9227337e1b7de5", "says": "the owner that can call setSigner"},
+  {"id": "owner-live", "nonce": "0x4540fd07c9c586577ddb52bffa9227337e1b7de5", "min": 1, "says": "the owner account has sent transactions"},
+  {"id": "tx", "tx": "0x58c9f91ac3bfffcb5c9db02c44681c53d9ae8d522bd33e9b861c8cb8e3c14ec5", "to": "0x47e69cbd049c4aa1bbeb74123737b91de95b238b", "ok": true, "says": "a real mint called this contract directly and succeeded"},
+  {"id": "replay-code", "replay": "0x58c9f91ac3bfffcb5c9db02c44681c53d9ae8d522bd33e9b861c8cb8e3c14ec5", "run": "eip8151_signer_code", "ok": false, "says": "the mint reverts under the change when the signer's account holds real code"},
+  {"id": "replay-deleg", "replay": "0x58c9f91ac3bfffcb5c9db02c44681c53d9ae8d522bd33e9b861c8cb8e3c14ec5", "run": "eip8151_signer_delegated", "ok": true, "says": "the mint still succeeds when the signer holds an EIP-7702 delegation"}
+ ]
+}

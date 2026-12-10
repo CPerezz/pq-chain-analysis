@@ -1,0 +1,68 @@
+[
+ {
+  "id": "recover",
+  "says": "the quote's digest is recovered with ECDSA and must equal the stored quoteSigner",
+  "status": "ok",
+  "found": "src/transit/TransitStation.sol lines 594-596: digest = keccak256(abi.encodePacked(hex\"1901\", _domainSeparator(), hashQuote(quote))); address signer = ECDSA.recover(di"
+ },
+ {
+  "id": "stored",
+  "says": "the quote signer is a stored backend key",
+  "status": "ok",
+  "found": "src/transit/TransitStation.sol lines 110-111: /// @notice Trusted backend key; every `Quote` must carry its EIP-712 signature. address public quoteSigner;"
+ },
+ {
+  "id": "setter",
+  "says": "setQuoteSigner replaces the key, callable by the owner or an allowed role",
+  "status": "ok",
+  "found": "src/transit/TransitStation.sol lines 423-426: function setQuoteSigner(address signer) external requiresAuth { if (signer == address(0)) revert ZeroAddress(); quoteSig"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setQuoteSigner is set (a Safe)",
+  "status": "ok",
+  "found": "0x0000000000417626ef34d62c4dc189b021603f2f"
+ },
+ {
+  "id": "signer",
+  "says": "the quote signer at the block",
+  "status": "ok",
+  "found": "0xe4a40e9e04eb7f33368d998fd423073b778ce420"
+ },
+ {
+  "id": "signer-code",
+  "says": "the quote signer has no code at the block, so it signs today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "collect",
+  "says": "the money moved is the submitting user's own offer",
+  "status": "ok",
+  "found": "src/transit/TransitStation.sol lines 604-608: if (quote.protocolFee > 0) offer.safeTransferFrom(msg.sender, protocolFeeRecipient, quote.protocolFee); if (quote.integr"
+ },
+ {
+  "id": "tx",
+  "says": "a real order sent straight to this station succeeded",
+  "status": "ok",
+  "found": "block 26,352,158, to 0x49aaa987b1a7e9e4ae091dcd8332c39f322d7d28, succeeded"
+ },
+ {
+  "id": "replay-code",
+  "says": "with real code at the quote signer the order reverts",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-7702",
+  "says": "with an EIP-7702 delegation at the quote signer the order succeeds",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ },
+ {
+  "id": "paused",
+  "says": "the station is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ }
+]

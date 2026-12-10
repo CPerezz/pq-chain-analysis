@@ -1,0 +1,56 @@
+{
+ "cold_read": {
+  "what_is_wrong": "An unused price oracle counts ECDSA validator signatures; a validator whose account gets real code would stop counting.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless a validator migrates, and no validator is set today.",
+  "whose_money": "Nobody's directly: the address holds $0; the card does not say who reads the price (the reader is told only that it is unused).",
+  "what_can_the_team_do": "Have the ward replace a validator before it migrates."
+ },
+ "parts": [
+  {"part": "what-1", "holds": false, "why": "Incomplete: the code has two ecrecover calls. The first (0x25f7) recovers a signer and compares it with slot 0x205+id (the ECDSA quorum). The second (0x28c2) is a Schnorr check done through ecrecover, preceded by arithmetic mod the secp256k1 order, whose result is compared with a stack value, not a stored validator. setBarSchnorr and the Schnorr validator lift exist. So updates are accepted by an ECDSA quorum OR a Schnorr signature, and the card names only the first", "checks": ["schnorr-call", "schnorr-bar-setter", "schnorr-lift", "bar-schnorr"]},
+  {"part": "what-2", "holds": false, "why": "It holds only for the ECDSA path. On the Schnorr path the recovered address belongs to the signature's nonce point, not to the validator's account. A validator whose account takes code therefore keeps counting there once the ward adds it to the Schnorr set. The card should say 'stops counting in the ECDSA quorum'", "checks": ["schnorr-call", "compare"]},
+  {"part": "what-3", "holds": true, "why": "validatorsECDSA() is empty, barECDSA is 255 and latestPoke is 0 at the block. The Schnorr set is also empty and barSchnorr is 255, so 'no validator is set' is true for both paths", "checks": ["noval-s", "bar-schnorr"]},
+  {"part": "evidence-1", "holds": true, "why": "Bytes at 0x25f6: GAS STATICCALL to address 1, revert on failure, then mload(0) and compare with sload(0x205 + first byte of the address). Memory 0 is cleared before the call, so an empty return gives 0 and fails. But the page linked as verified code: the dossier's facts say verified=false and list no source for this address, so the card header 'Code: verified' is not established", "checks": ["compare"]},
+  {"part": "title", "holds": true, "why": "Unused (no validators, no poke) and ECDSA validators with real code stop counting in the ECDSA quorum; 'stop counting' is only fully true for that path", "checks": ["noval-s"]},
+  {"part": "justification", "holds": true, "why": "The ward 0x7425…db15 is an EOA (no code) with nonce 1578. The lift and drop functions (a7260f9f and the drop selectors) require wards[msg.sender]. No validator is set", "checks": ["ward-noncode", "lift-sel"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if a key holder migrates; the GAS-forwarding replay under EIP-8151 alone succeeds on a copy. INFORMATIONAL fits", "checks": ["replay-8151"]},
+  {"part": "pattern", "holds": true, "why": "A stored set of signing keys that a live ward rotates: PQ-17 (rotate signer before migrating)", "checks": ["lift-sel"]},
+  {"part": "action", "holds": true, "why": "The ward is live and can lift a new ECDSA validator or drop one (ward-gated). Moving the validator to the Schnorr set is a further option the card does not name", "checks": ["lift-sel", "ward-noncode"]},
+  {"part": "whose", "holds": true, "why": "The address holds 0 ETH. Nothing is at stake here, and the card states $0", "checks": ["eth0"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "refutes", "note": "No ERC-1271 call (no CALL opcode, only two STATICCALLs, both to address 1), but there is a second path: Schnorr signatures checked through ecrecover against a commitment, not against the validator's account. A validator in the Schnorr set still counts after its account takes code. Today both sets are empty and both bars are 255", "checks": ["no-1271", "schnorr-call", "bar-schnorr"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "scan.implementation_of is empty and the address has its own state: a ward and a tolled router are set"},
+  "key-state": {"result": "tried-holds", "note": "No ECDSA or Schnorr validator is set, and the card says so; the ward is an EOA, not a contract", "checks": ["noval-s", "ward-noncode"]},
+  "setter": {"result": "tried-holds", "note": "The ECDSA lift selector a7260f9f is in the code and is ward-gated (decompile). The ward is live with nonce 1578", "checks": ["lift-sel", "ward-noncode"]},
+  "path-closed": {"result": "tried-holds", "note": "The path is dormant, not closed: the live ward can lift validators and set barECDSA (setter ef4097cc). The card states the dormancy", "checks": ["bar-ecdsa-setter", "ward-noncode"]},
+  "direct-path": {"result": "tried-holds", "note": "The decompiled function list has no ward-only price setter: price storage is written only by the signed poke functions. No update has ever been accepted", "checks": ["poke0"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Signatures are checked when a poke is submitted; nothing re-checks a held signature later"},
+  "taken-back": {"result": "does-not-apply", "note": "This is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "Every check reads the runtime code at this address itself (10,574 bytes)", "checks": ["compare"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at the block, matching the card's $0", "checks": ["eth0"]},
+  "children": {"result": "does-not-apply", "note": "The disassembly has no CREATE, CALL or DELEGATECALL; only two STATICCALLs to address 1"},
+  "gas": {"result": "does-not-apply", "note": "A notice; both recoveries forward all remaining gas (GAS STATICCALL)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The family replay (a copy's poke) succeeds under EIP-8151 alone and reverts only with code at the signer", "checks": ["replay-8151"]}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-1: the oracle also accepts Schnorr-signed updates, checked through a second ecrecover call; the card names only the ECDSA quorum",
+  "what-2: a validator whose account takes code stops counting only in the ECDSA quorum; on the Schnorr path it keeps counting, so the card should say so (or name moving to the Schnorr set as an option)",
+  "evidence-1/header: 'Code: verified' contradicts the dossier (facts.verified=false, no source for this address); contract.code should be bytecode or decompiled"
+ ],
+ "checks": [
+  {"id": "schnorr-call", "bytecode": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "has": "60015afa156126ca5773ffffffffffffffffffffffffffffffffffffffff8060005116911614", "says": "a second ecrecover call whose result is compared with a value from the stack, not a storage slot"},
+  {"id": "schnorr-bar-setter", "selector": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "fn": "setBarSchnorr(uint8)", "says": "setBarSchnorr is in the code"},
+  {"id": "schnorr-lift", "bytecode": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "has": "63e32da6e8", "says": "the Schnorr validator lift (public key pairs) is in the code"},
+  {"id": "bar-schnorr", "call": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "fn": "barSchnorr()(uint8)", "is": "255", "says": "the Schnorr bar is 255"},
+  {"id": "noval-s", "call": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "fn": "validatorsSchnorr()(address[])", "is": [], "says": "no Schnorr validator is set"},
+  {"id": "compare", "bytecode": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "has": "610205015416141538", "says": "the ECDSA path compares with the validator at slot 0x205 plus id"},
+  {"id": "no-1271", "bytecode": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "ward-noncode", "code": "0x74258a92611e029b748f79c50024dd851339db15", "is": "empty", "says": "the ward is an account without code"},
+  {"id": "lift-sel", "bytecode": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "has": "63a7260f9f", "says": "the ECDSA validator lift is in the code"},
+  {"id": "bar-ecdsa-setter", "selector": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "fn": "setBarECDSA(uint8)", "says": "setBarECDSA is in the code"},
+  {"id": "poke0", "call": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "fn": "latestPoke()(uint48)", "is": "0", "says": "no update has ever been accepted"},
+  {"id": "eth0", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "replay-8151", "replay": "0xf4fe3a4d0b3e678d131cec4413ef8b8cd5b26ea510538e826e5c3e8905729f17", "run": "eip8151", "ok": true, "says": "a copy's poke succeeds under EIP-8151 with nobody migrating"}
+ ]
+}

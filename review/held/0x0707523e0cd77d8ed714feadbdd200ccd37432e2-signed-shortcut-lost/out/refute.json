@@ -1,0 +1,45 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The SY reUSDe token's permit recovers the signer with ECDSA; a holder whose account gets real code can no longer approve by permit.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless a holder migrates, and a direct approve call still works.",
+  "whose_money": "Holders' SY reUSDe (users' funds); the card shows $0 priced value at this address.",
+  "what_can_the_team_do": "Holders approve spenders by a direct approve call instead of permit before moving their account to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "SYBaseUpg inherits PendleERC20PermitUpg (flattened lines 4942-4947); its permit (4892-4910) hashes an EIP-712 Permit and recovers the signer with ECDSA.recover; name() at the proxy is 'SY reUSDe'; the permit selector is in the implementation code", "checks": ["permit-selector", "sy-inherits-permit", "impl-slot"]},
+  {"part": "what-2", "holds": true, "why": "ECDSA.tryRecover calls ecrecover (line 3737) and permit requires signer == owner (4908) with no ERC-1271 branch; approve (4169-4171) sets _msgSender()'s allowance with no signature; _approve (4297-4303) has no pause guard", "checks": ["no-1271", "approve-selector", "approve-no-pause"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 4907-4908 recover and compare to owner; lines 4169-4171 approve directly; the link is the implementation the proxy's EIP-1967 slot points to", "checks": ["impl-slot", "sy-inherits-permit"]},
+  {"part": "title", "holds": true, "why": "Holders of this SY reUSDe token whose accounts take real code lose permit approvals; nothing else is claimed", "checks": ["sy-inherits-permit"]},
+  {"part": "justification", "holds": true, "why": "Permit fails only after migration to real code (EIP-7702 still recovers); approve by direct call stays open", "checks": ["approve-selector", "no-1271"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if a key holder moves its own account to code and the same act stays open by direct call: a migration notice, INFORMATIONAL; no fixed gas amount on the permit path", "checks": ["no-1271"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19, a signed shortcut (permit) lost while the direct call still works", "checks": ["approve-selector"]},
+  {"part": "action", "holds": true, "why": "approve(spender, amount) is external, uses _msgSender(), and has no pause or signature guard", "checks": ["approve-no-pause"]},
+  {"part": "whose", "holds": true, "why": "The proxy holds reUSDe equal to its SY totalSupply (author's checks supply and held), which backs holders' shares: users' funds", "checks": ["impl-slot"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector in the implementation code; permit only compares the ecrecover result to owner", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "The card is about the proxy 0x0707…, initialized (name 'SY reUSDe') and called 24 times in 90 days; its EIP-1967 slot points at the verified implementation", "checks": ["impl-slot"]},
+  "key-state": {"result": "does-not-apply", "note": "No stored key: the signer is any token holder named as owner in the permit"},
+  "setter": {"result": "tried-holds", "note": "The card names approve, which any holder calls directly for its own allowance with no guard but nonzero addresses", "checks": ["approve-no-pause"]},
+  "path-closed": {"result": "tried-holds", "note": "permit has only a deadline check; the token is not paused and pause only guards transfers (_beforeTokenTransfer line 5107), not permit/approve", "checks": ["not-paused", "permit-selector"]},
+  "direct-path": {"result": "tried-holds", "note": "approve(address,uint256) exists in the runtime code and sets the caller's allowance (lines 4169-4171)", "checks": ["approve-selector", "approve-no-pause"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "permit is consumed immediately (nonce used, allowance set); nothing re-checks a signature later on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "EIP-1967 slot at the block points at 0x34c0…9b4a, the verified source the card links; PendleREUSDESY inherits SYBaseUpg which inherits PendleERC20PermitUpg", "checks": ["impl-slot", "sy-inherits-permit"]},
+  "value-whose": {"result": "tried-holds", "note": "$0 is this address's priced value (reUSDe is unpriced); the reUSDe it holds equals SY supply, holders' funds; not counted across copies", "checks": ["impl-slot"]},
+  "children": {"result": "does-not-apply", "note": "The permit verification is in this token's own code; the SY deploys no contracts"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ECDSA.recover uses a plain ecrecover with all gas, no fixed amount"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover of an EOA or 7702-delegated owner still recovers; no fixed gas on the path; no replays listed for the family; nothing fails without a migration", "checks": ["no-1271"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-slot", "storage": "0x0707523e0cd77d8ed714feadbdd200ccd37432e2", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x00000000000000000000000034c0134ece32793ffdf88c5d43f9688cb35c9b4a", "says": "the proxy runs the verified PendleREUSDESY implementation"},
+  {"id": "permit-selector", "selector": "0x34c0134ece32793ffdf88c5d43f9688cb35c9b4a", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "permit is in the implementation's runtime code"},
+  {"id": "approve-selector", "selector": "0x34c0134ece32793ffdf88c5d43f9688cb35c9b4a", "fn": "approve(address,uint256)", "says": "approve is in the implementation's runtime code"},
+  {"id": "no-1271", "bytecode": "0x34c0134ece32793ffdf88c5d43f9688cb35c9b4a", "has": "1626ba7e", "absent": true, "says": "the implementation never calls or exposes isValidSignature"},
+  {"id": "sy-inherits-permit", "source": "0x34c0134ece32793ffdf88c5d43f9688cb35c9b4a", "file": "flattened/PendleREUSDESY_flattened.sol", "line": 4944, "has": "PendleERC20PermitUpg,", "says": "SYBaseUpg, the base of PendleREUSDESY, inherits the permit contract"},
+  {"id": "approve-no-pause", "source": "0x34c0134ece32793ffdf88c5d43f9688cb35c9b4a", "file": "flattened/PendleREUSDESY_flattened.sol", "lines": [4297, 4303], "has": "_allowances[owner][spender] = amount;", "says": "_approve only checks nonzero addresses and sets the allowance"},
+  {"id": "not-paused", "call": "0x0707523e0cd77d8ed714feadbdd200ccd37432e2", "fn": "paused()(bool)", "is": "false", "says": "the token is not paused at the block"}
+ ]
+}
