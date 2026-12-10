@@ -1,0 +1,44 @@
+[
+ {
+  "id": "permit",
+  "says": "permit recovers the signer of the owner's approval with ECDSA",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol lines 61-61: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "permit-cmp",
+  "says": "permit reverts unless the recovered address is the owner",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol lines 62-62: if (signer != owner) {"
+ },
+ {
+  "id": "auth",
+  "says": "signed transfers require the recovered address to be the payer",
+  "status": "ok",
+  "found": "contracts/impl/ERC3009.sol lines 164-164: require(ECDSA.recover(hash, v, r, s) == from, _INVALID_SIGNATURE_ERROR);"
+ },
+ {
+  "id": "ecdsa",
+  "says": "ECDSA.recover calls the ecrecover precompile, with no ERC-1271 branch",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "direct-transfer",
+  "says": "a holder can transfer its tokens by calling transfer itself",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/ERC20.sol lines 104-106: function transfer(address to, uint256 value) public virtual returns (bool) { address owner = _msgSender(); _transfer(own"
+ },
+ {
+  "id": "direct-approve",
+  "says": "a holder can approve a spender by calling approve itself",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/ERC20.sol lines 127-129: function approve(address spender, uint256 value) public virtual returns (bool) { address owner = _msgSender(); _approve("
+ },
+ {
+  "id": "supply",
+  "says": "no tokens exist at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]

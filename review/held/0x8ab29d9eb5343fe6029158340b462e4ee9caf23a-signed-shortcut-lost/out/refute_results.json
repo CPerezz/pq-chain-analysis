@@ -1,0 +1,86 @@
+[
+ {
+  "id": "permit-src",
+  "says": "permit recovers the signer with ECDSA and reverts unless it is the owner",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol lines 61-62: address signer = ECDSA.recover(hash, v, r, s); if (signer != owner) {"
+ },
+ {
+  "id": "auth-src",
+  "says": "signed transfers require the recovered address to be the payer",
+  "status": "ok",
+  "found": "contracts/impl/ERC3009.sol lines 164-164: require(ECDSA.recover(hash, v, r, s) == from, _INVALID_SIGNATURE_ERROR);"
+ },
+ {
+  "id": "cancel-src",
+  "says": "cancelAuthorization also accepts only an ECDSA signature",
+  "status": "ok",
+  "found": "contracts/impl/ERC3009.sol lines 138-138: require(ECDSA.recover(hash, v, r, s) == authorizer, _INVALID_SIGNATURE_ERROR);"
+ },
+ {
+  "id": "ecdsa-src",
+  "says": "recovery uses the ecrecover builtin with no fixed gas",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 10,866 bytes"
+ },
+ {
+  "id": "permit-sel",
+  "says": "permit is in the runtime code",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "auth-sel",
+  "says": "transferWithAuthorization is in the runtime code",
+  "status": "ok",
+  "found": "0xe3ee160e present"
+ },
+ {
+  "id": "transfer-sel",
+  "says": "direct transfer is in the runtime code",
+  "status": "ok",
+  "found": "0xa9059cbb present"
+ },
+ {
+  "id": "approve-sel",
+  "says": "direct approve is in the runtime code",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "supply",
+  "says": "no dEURO exists at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "reserve-supply",
+  "says": "the Equity reserve this token deployed has no shares either",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "code",
+  "says": "the token's own code runs at the address",
+  "status": "ok",
+  "found": "contract, 10,866 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "no EIP-1967 implementation: not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]
