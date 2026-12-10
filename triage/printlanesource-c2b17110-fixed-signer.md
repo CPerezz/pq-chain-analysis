@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xc2b1711041926c5184031dc04a019d9071d05fd6"
-  name:
+  name: "PrintLaneSource"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xc2b1711041926c5184031dc04a019d9071d05fd6#code
   proxy_of:
   copies: 1
@@ -31,28 +31,48 @@ activity:
   last:
 impact: liveness
 action: Pyth lists a replacement signing key in its verifier before its current key takes real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
+- id: ecrecover
+  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  file: src/propamm/libraries/PythProCheck.sol
+  line: 144
+  has: pop(staticcall(gas(), 1, m, 0x80, 0, 0x20))
+  says: a print's signer is recovered by the ecrecover precompile only
+  for: [evidence-1, what]
+- id: rule
+  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  file: src/propamm/libraries/PythProCheck.sol
+  line: 179
+  has: if (signer == pin && pin != address(0)) return true;
+  says: the pinned key passes, and any other signer is asked of Pyth's verifier
+  for: [evidence-1, what]
+- id: isvalid
+  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  file: src/propamm/libraries/PythProCheck.sol
+  line: 181
+  has: mstore(0, shl(224, 0xd5f50582)) // isValidSigner(address)
+  says: the verifier is asked isValidSigner for a signer that is not the pin
+  for: [what, action]
+- id: post
+  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  file: src/propamm/PrintLaneSource.sol
+  line: 108
+  has: if (!pinOnly && !PythProCheck.signerOk(s, address(0), VERIFIER)) revert BadPullSigner();
+  says: a posted print is kept only when its signer passes that rule
+  for: [what]
+- id: pinimmut
+  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  file: src/propamm/PythProBase.sol
+  line: 32
+  has: address internal immutable PIN;
+  says: the pinned key is fixed at deployment
+  for: [what]
 - id: entry
   selector: "0xc2b1711041926c5184031dc04a019d9071d05fd6"
   fn: post(bytes,bool)
   says: the print-posting entry point is in the runtime
-  for: [what, evidence-1]
-- id: prec
-  bytecode: "0xc2b1711041926c5184031dc04a019d9071d05fd6"
-  has: "60015afa"
-  says: it calls the ecrecover precompile with all remaining gas
-  for: [what, evidence-1]
-- id: pin
-  bytecode: "0xc2b1711041926c5184031dc04a019d9071d05fd6"
-  has: "00000000000000000000000026fb61a864c758ae9fba027a96010480658385b9"
-  says: the runtime embeds the pinned Pyth key 0x26fb61a864c758ae9fba027a96010480658385b9
   for: [what, evidence-2]
-- id: verifier
-  bytecode: "0xc2b1711041926c5184031dc04a019d9071d05fd6"
-  has: "000000000000000000000000acea761c27a909d4d3895128ebe6370fde2df481"
-  says: the runtime embeds Pyth's verifier 0xacea761c27a909d4d3895128ebe6370fde2df481
-  for: [what, action]
 sources:
 - who: "skylenet:01a26141-773e-73fc-8448-f1b9387575c2"
   date: 2026-12-10
@@ -68,14 +88,14 @@ A posted Pyth price record is kept only when its signer is the pinned Pyth key o
 
 ## Evidence
 
-- The runtime carries post(bytes,bool) and calls the ecrecover precompile with all remaining gas ([bytecode](https://etherscan.io/address/0xc2b1711041926c5184031dc04a019d9071d05fd6#code)).
-- It embeds the pinned key 0x26fb61a8...85b9 and Pyth's verifier 0xacea761c...f481 ([bytecode](https://etherscan.io/address/0xc2b1711041926c5184031dc04a019d9071d05fd6#code)).
+- A print's signer comes from the ecrecover precompile and passes on the pin or through the verifier ([PythProCheck.sol:144](https://etherscan.io/address/0xc2b1711041926c5184031dc04a019d9071d05fd6#code)).
+- The pinned key is an immutable set at deployment ([PythProBase.sol:32](https://etherscan.io/address/0xc2b1711041926c5184031dc04a019d9071d05fd6#code)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-Same code as PrintLaneSource: post(bytes,bool) (0xde015fde) recovers the signer with the ecrecover precompile and keeps the print when the signer is the pinned key or the verifier's isValidSigner accepts it. This deployment differs from 0xbadee271 in two bytes of its configuration word; the pin and verifier are the same, read from config() at the block.
+post(bytes,bool) (0xde015fde) calls PythProCheck.check, which recovers the signer with the ecrecover precompile (PythProCheck.sol:144) and returns it. PrintLaneSource.sol:108 then requires either the pinned key signed it or PythProCheck.signerOk asks the verifier's isValidSigner (PythProCheck.sol:179-181). The pin is the immutable PIN (PythProBase.sol:32); the same code is filed on 0x1e6af43d and 0xbadee271.
 
 ### Checks
 
@@ -83,7 +103,7 @@ Same code as PrintLaneSource: post(bytes,bool) (0xde015fde) recovers the signer 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,590,000: no answer
-- Sourcify/Blockscout for 0xc2b1711041926c5184031dc04a019d9071d05fd6: not verified
+- verified source read from Sourcify at the block: src/propamm/PrintLaneSource.sol, PythProBase.sol, libraries/PythProCheck.sol
 - config() at the block returns front 0x35d750d1, verifier 0xacea761c, pin 0x26fb61a8, pin end 2077357410, lead 3000
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - ruled out: an ERC-1271 path (no 0x1626ba7e in the runtime)
