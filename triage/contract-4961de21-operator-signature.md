@@ -103,6 +103,31 @@ checks:
   says: the owner has no code, and it moves only its own tokens
   for:
   - whose
+- id: plan-signer-set
+  logs: '0x4961de219e36f0dd09b3934aaa0cdecb8e2bf307'
+  topic: '0x805c01bfc7d25e91ed5766cd0065d4eb0120230c96dcd92112b41545816cd062'
+  from: 26585907
+  to: 26590000
+  count: 1
+  has: d3ff34fbe635e294eb29810a9edbef0bbae52a63
+  says: PlanSignerSet(address,bool) listed one key, 0xd3ff34fb, and no other key was listed or removed up to the block
+  for: [what, evidence-1, notes]
+- id: plan-signer-flag
+  storage: '0x4961de219e36f0dd09b3934aaa0cdecb8e2bf307'
+  slot: '0x6aa57a40c1576e559516c3999d1302510f2676f6ea6a95979ef6533818a156c7'
+  is: 1
+  says: that key's flag is set in the mapping the recovered signer is looked up in (keccak of the key and 0x64aa2f22)
+  for: [what, notes]
+- id: plan-signer-eoa
+  code: '0xd3ff34fbe635e294eb29810a9edbef0bbae52a63'
+  is: empty
+  says: the listed key is an account without code
+  for: [notes]
+- id: plan-signer-live
+  nonce: '0xd3ff34fbe635e294eb29810a9edbef0bbae52a63'
+  min: 60000
+  says: the listed key has sent over 60,000 transactions, so it is a live operator key
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -114,7 +139,7 @@ related: []
 
 ## What happens
 
-This contract runs calls through adapters for its owner. A call may carry a signature over the call and its sender, recovered with ECDSA, that must come from a key on a stored list. A quantum computer that recovers a listed key could authorise calls; what they can move is not established.
+This contract runs calls through adapters for its owner. A call may carry a signature over the call and its sender, recovered with ECDSA, that must come from a key on a stored list, which holds one key. A quantum computer that recovers it could authorise calls; what they can move is not established.
 
 ## Evidence
 
@@ -138,10 +163,11 @@ Calldata suffix: 4-byte marker 0x54525347, a block deadline and a compact signat
 
 ### History
 
+- 2026-12-10: read for #1040 by skylenet: the stored list holds one key. The setter is PlanSignerSet(address,bool) (topic 0x805c01bf), emitted once, by the owner's call 0x33778b84 in block 26,585,978, for 0xd3ff34fb; its flag is 1 at keccak(key, 0x64aa2f22) at the block, and the key is an EOA with over 60,000 transactions. Event 0x8f0721fe is a per-token amount (USDC, DAI, WETH, ETH, USDT), not a signer. Narrowed to one question: who may send a co-signed call.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
+- 2026-12-09: restricted() is true at the block, so the signed path is on; the implementation is UUPS with scheduleUpgrade and a guardian, so the fix is a scheduled upgrade: rated MEDIUM, funds-loss on the executor's own tokens.
 
 ### Questions
 
-- Which keys are on the stored list the recovered signer must appear in? The setter 0x4340f44b emits Event_8f0721fe for a pair of addresses, and the flags live in the namespaced mapping 0x64aa2f22, so the holders are read from the setter's logs, not yet done.
-- 2026-12-09: at block 26,590,000 restricted() is true, so the signed path is on; the implementation is UUPS with scheduleUpgrade and a guardian, so the fix is a scheduled upgrade — rated MEDIUM, funds-loss on the executor's own tokens. The signer list is still unread.
+- Can a caller other than the owner run a call that the listed key 0xd3ff34fb co-signs, or does the signature only co-sign calls the owner sends? Every transaction to the executor up to the block came from the owner, and no CallerSet entry exists. The answer decides whether a forged key alone reaches the executor's tokens, which `impact` and the MEDIUM rating assume.

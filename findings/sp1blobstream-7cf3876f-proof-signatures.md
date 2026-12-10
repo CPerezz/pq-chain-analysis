@@ -2,7 +2,7 @@
 id: sp1blobstream-7cf3876f-proof-signatures
 format: 2
 title: Celestia root bridge trusts validator signatures a quantum computer could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: Forged Ed25519 votes give an honest proof of false Celestia roots; the guardian can freeze the dormant contract.
 category: quantum-exposure
@@ -126,12 +126,32 @@ checks:
   for:
   - notes
   - what
+- id: stopped
+  call: '0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae'
+  fn: latestBlock()(uint64)
+  at: 25921711
+  is: 13814400
+  says: the last recorded Celestia block was already 13,814,400 right after the last header commit, at block 25,921,711
+  for: [what, notes]
+- id: only-forward
+  source: '0x46ebfc399d3913bb9b99e73675722417f9c5d416'
+  file: src/SP1Blobstream.sol
+  line: 155
+  has: 'if (po.targetBlock <= latestBlock || po.targetBlock - latestBlock > DATA_COMMITMENT_MAX) {'
+  says: a header commit must move latestBlock forward, so an unchanged value means no commit since
+  for: [what, notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25e85-3d95-7593-a99b-33ff9fa9d839, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: commitHeaderRange verifies an SP1 proof of Ed25519-checked Celestia validator votes (SP1Blobstream.sol:160); guardian can freeze; not frozen at block"
+  claims: "92b2d92cd14cc5b42cc73467bf4c9e8c61fdd42945c1fc0d4c5e1b574e1db13f"
 related:
 - sp1vector-02993cdc-proof-signatures
 ---
@@ -165,11 +185,6 @@ commitHeaderRange (line 160) verifies an SP1 proof against blobstreamProgramVkey
 
 ### History
 
+- 2026-12-10: read for #1040 by skylenet: what still trusts these roots. Blockscout lists no contract call into this address at all, only the relayer's header commits, the last at block 25,921,710; latestBlock was 13,814,400 then and at the block, and a commit must raise it, so no root was added since. The rating follows the fix: the guardian Safe can freeze it with one setting, so LOW, whatever reads it. Confirmed at LOW; the team is left empty.
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #266.
-
-### Questions
-
-- What on Ethereum still trusts these roots? Not established; the rating follows the fix only.
-- Rating: LOW proposed (one known operator, the guardian Safe, can freeze the dormant contract by one setting); MEDIUM if consumers still rely on it.
-- Which team runs it: the source is Succinct's sp1-blobstream for Celestia; not confirmed from the chain.

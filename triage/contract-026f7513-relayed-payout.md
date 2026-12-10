@@ -87,6 +87,42 @@ checks:
   says: it emits RelayerPaid for each relayed payout
   for:
   - notes
+- id: lib-impl
+  storage: '0xffbc5ae49541ae5404c85c7ecdc9e68e9655e87e'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0xeddabd11a08efc653244498017d21ffbcd8ad402'
+  says: the payout library is itself a proxy whose code is at 0xeddabd11
+  for: [notes]
+- id: lib-payto
+  selector: '0xeddabd11a08efc653244498017d21ffbcd8ad402'
+  fn: payToOf(address)
+  says: the library answers where a key's pay goes (payToOf)
+  for: [what, notes]
+- id: store-asks-payto
+  bytecode: '0x4f9432f0ad3f450d4bf086adfb16b43133ac2531'
+  has: '63464614c9'
+  says: the store asks the library payToOf before it transfers pay
+  for: [what, notes]
+- id: lib-work-key
+  bytecode: '0xeddabd11a08efc653244498017d21ffbcd8ad402'
+  has: 506179546f3a206e6f74207369676e65642062792074686520776f726b206b65
+  says: 'naming a wallet needs the work key''s signature ("PayTo: not signed by the work ke...")'
+  for: [notes]
+- id: lib-set-once
+  bytecode: '0xeddabd11a08efc653244498017d21ffbcd8ad402'
+  has: 506179546f3a20616c7265616479207365743b206f6e6c79206974732077616c
+  says: 'a named wallet can be changed only by that wallet ("PayTo: already set; only its wal...")'
+  for: [notes]
+- id: admin-code
+  code: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
+  is: contract
+  says: the proxy's admin is a contract
+  for: [notes]
+- id: admin-live
+  nonce: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
+  min: 1
+  says: the admin has sent transactions, so it can act
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -123,11 +159,11 @@ This store holds pay for accounts of a work marketplace. A relayer can have an a
 
 ### History
 
+- 2026-12-10: read for #1040 by skylenet: the payout library 0xffbc5ae4 is a proxy over 0xeddabd11 (a PayTo registry, unverified): payToOf(key) gives the key's named wallet or the key; naming one needs the work key's ECDSA signature and the wallet's acceptance, and a named wallet changes only by itself. The store calls payToOf before transfers. The relayed path's own library call 0x02ae6313 has no match in the library's dispatcher, so whether 955ea367 runs and where it pays stays one question. The PQ-1 against PQ-19 question is dropped: a quantum forger takes pay through the signature whatever direct path exists.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
+- 2026-12-09: three facts added from the impl bytecode at block 26,590,000 (payout library, fee token, RelayerPaid); the question narrowed to the recipient and to whether a direct payout exists.
 
 ### Questions
 
-- Who receives the value this call pays: the signing account itself, or an address the items name? The decompiled 955ea367 passes the first argument (the account) to the payout library 0xffbc5ae4, but what that library does with it, and whether the items list names another recipient, is unread.
-- Is there a direct function that pays the same value to the account without a signature? That decides PQ-1 (a user's signature is the only way) against PQ-19 (a signed shortcut beside a direct call, which a migrated signer merely loses). The impl exposes many payout-shaped selectors (60642a1b, 9da29fdd, a9a9f65c, 0dd1ee42, 307a62b2), and which of them pays without a signature is unread.
-- 2026-12-09: three facts added from the impl bytecode at block 26,590,000 (payout library, fee token, RelayerPaid); the question narrowed to the recipient and to whether a direct payout exists, which decides PQ-1 against PQ-19.
+- Does the relayed call 0x955ea367 send the key's pay to payToOf(key), the wallet the key named or else the key itself? The store asks payToOf before its transfers, and naming a wallet takes the work key's ECDSA signature and the wallet's acceptance, once; but the relayed path's first library call (0x02ae6313) is not a function of the library's code, so the route is not read. If the pay goes to payToOf, a forged key with no wallet named can name its own and take the pay (PQ-1, MEDIUM by upgrade); if the call cannot run, nothing moves through it.

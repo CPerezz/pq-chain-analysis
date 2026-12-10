@@ -2,7 +2,7 @@
 id: contract-e08d010b-sp1-proof
 format: 2
 title: A proof bounty escrow pays on SP1 proofs that a BN254 attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A claimant with a forged proof takes a job's escrowed ETH; the verifier is fixed, so only a new deployment fixes it."
 category: classical-exposure
@@ -76,6 +76,7 @@ checks:
   says: the code has no upgrade-and-call function either
   for:
   - notes
+  - action
 - id: open-selector
   selector: '0xe08d010b3d92c53b1c9a63099ade33bce2a445c4'
   fn: open(bytes32,address,uint64)
@@ -123,6 +124,16 @@ checks:
   reverts_with: '0x94eeef66'
   says: the same fill one block before it succeeded reverts with NotClaimant's selector from any other sender
   for: [what, notes]
+- id: open-stores-value
+  bytecode: '0xe08d010b3d92c53b1c9a63099ade33bce2a445c4'
+  has: 84166020820152349181019190915267ffffffffffffffff821660608201526080810160019052
+  says: open builds the job with the claimant, the ETH sent with the call (CALLVALUE) as its amount, the deadline and state 1
+  for: [what, justification, notes]
+- id: fill-pays-claimant
+  bytecode: '0xe08d010b3d92c53b1c9a63099ade33bce2a445c4'
+  has: 60028301805460038501805460ff60401b1916680200000000000000001790555f90915580156105a45760018401546040515f916001600160a01b03169083908381818185875af1
+  says: once the verifier call returns, fill marks the job filled, zeroes its amount and sends that amount to the job's claimant
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -135,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: A candidate that keeps its question: the fill is claimant-only (the real fill replays as NotClaimant from another sender one block earlier), every stored job held a zero amount, and the payout is shown only by simulation, which no check tools/verify.py re-runs can turn into an ether movement."
   claims: "add1032bbf958308b8c3fe0a31f34e3537c6ccb44ea52d516e686e53861ce61b"
+- who: "skylenet:T-01a25e85-3d95-7593-a99b-33ff9fa9d839, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: every claim settled by node checks: verifyProof selector, v6.1.0 verifier and BN254 modulus in code, open stores CALLVALUE, fill pays claimant, no owner or upgrade path"
+  claims: "fc0aad830da3fba936c69e3962ef5af021e4e80b06fe227f873939f277899582"
 related: []
 ---
 
@@ -153,7 +170,7 @@ the job's ETH without the work.
 
 ### Mechanism
 
-Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x41493c60) on the SP1 gateway or v6.1.0; listed on #350.
+open(id, claimant, deadline) stores (opener, claimant, CALLVALUE, deadline, open). fill(id, publicValues, proof) requires the claimant as caller, calls verifyProof on the v6.1.0 verifier fixed in the code, then sets the job filled and sends its amount to the claimant; reclaim returns an unfilled job. Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x41493c60) on the SP1 gateway or v6.1.0; listed on #350.
 
 ### Checks
 
@@ -166,16 +183,9 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 - Sourcify/Blockscout for 0xe08d010b3d92c53b1c9a63099ade33bce2a445c4: not verified
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 
-### Questions
-
-- Does fill pay the job's ETH to the claimant? eth_simulateV1 at block 25,989,801 says yes — a job opened with 1 ETH for
-  claimant B, the original fill sent from B paid B 1 ETH, and the same fill from another sender reverted NotClaimant —
-  but no check tools/verify.py re-runs shows an ether movement: no job was ever opened with value (all eight stored a
-  zero amount) and a fill needs a valid SP1 proof, which the node cannot produce. Back it by decompiling the fill path
-  under code/ with a ref, or by finding a funded job.
-
 ### History
 
+- 2026-12-10: read for #1040 by skylenet: the payout is in the code. open stores the ETH sent as the job's amount (0x26b), and fill, once the verifier's STATICCALL returns (0x4f2), zeroes the amount and CALLs the job's claimant with it (0x506 to 0x54d); both checked as bytecode. The question is closed; confirmed at MEDIUM.
 - 2026-12-10: judged for #1004: the fill is claimant-only (a replay of the real fill from another sender reverts NotClaimant one block before it succeeded) and every stored job held a zero amount, so the payment itself is still shown only by simulation; stays a candidate.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.

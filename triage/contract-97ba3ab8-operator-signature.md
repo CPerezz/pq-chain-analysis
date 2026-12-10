@@ -118,6 +118,30 @@ checks:
   says: the deployer key still holds OPERATOR_ROLE at the block
   for:
   - what
+- id: request-mints
+  logs: '0x6d70a7a1a2182317f13ea05bcb39b847e809eede'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0x000000000000000000000000451dbb6f38b50c00447bb01d1e31e32ce5f17027'
+  from: 26510692
+  to: 26510692
+  count: 1
+  has: 0827741f95f2048000
+  says: the signed request's vault minted token 0x6d70a7a1 to the request's caller, in the amount the request names
+  for: [what, notes]
+- id: minted-token
+  call: '0x6d70a7a1a2182317f13ea05bcb39b847e809eede'
+  fn: name()(string)
+  is: test1
+  says: the minted token is named test1
+  for: [notes]
+- id: minted-supply
+  call: '0x6d70a7a1a2182317f13ea05bcb39b847e809eede'
+  fn: totalSupply()(uint256)
+  is: 300163046041650003968
+  says: about 300 units of it exist at the block
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -156,8 +180,9 @@ The signed path checks a deadline, a used-id mapping, recovers the signer (OZ EC
 
 ### History
 
+- 2026-12-10: read for #1040 by skylenet: in tx 0xc575ae1a the signed request 0xbba9b9c4 recovered the operator and initialised vault 0xae5b6cff (0xe05ba208), which minted 150.08 units of token 0x6d70a7a1 (test1) to the caller 0x451dbb6f, the amount being a field of the signed request, and registered product 0xb4823b9a (sUSX ... BTC ... btcTailRisk). Narrowed to what backs that token.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
 ### Questions
 
-- What a vault created by a signed request can draw on: the signed request deploys a vault of this factory, the factory itself holds nothing, and the contracts that could fund such a vault are not named here. Until that is read, whether a forged operator key can take anyone's funds, or only create a vault of its own, is open.
+- What backs the token a signed request mints? The request names an amount, and its vault mints that amount of token 0x6d70a7a1 (test1, about 300 in existence) to the caller and opens a product at 0xb4823b9a; a forged operator key can therefore mint any amount. Whether that token can be redeemed for funds of others, and from which contract, decides the impact and the rating.
