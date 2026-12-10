@@ -1,12 +1,12 @@
 ---
 id: crossproxy-fceaaaeb-storeman-schnorr-bn254
 format: 2
-title: Wanchain bridge releases funds on a quantum-breakable BN254 group key
-status: candidate
+title: Wanchain bridge releases funds on a BN254 group key weaker than Ethereum's
+status: confirmed
 severity: MEDIUM
 justification: A forged storeman signature releases what the bridge holds; the fix is a new verifier and new group keys.
-category: quantum-exposure
-pattern: PQ-5
+category: classical-exposure
+pattern: PQ-31
 study:
 as_of: 2026-12-10
 block: 26600000
@@ -176,19 +176,81 @@ checks:
   for:
   - action
   - notes
+- id: bn-ops
+  bytecode: '0x84271540f80e8879826c377ebc496dfae270321a'
+  has: 60075afa
+  says: the Schnorr verifier multiplies points with the ecMul precompile
+  for:
+  - what
+  - justification
+  - notes
+- id: bn-nopair
+  bytecode: '0x84271540f80e8879826c377ebc496dfae270321a'
+  has: 60085afa
+  absent: true
+  says: and never calls the pairing precompile
+  for:
+  - notes
+- id: gov-foundation
+  call: '0xa1223a59a55eaad135bce9f513181c388072cc71'
+  fn: foundation()(address)
+  is: '0x4ced9c0ea79ee6181600777d5b6bade7f3d301bf'
+  says: the owner contract's foundation is 0x4ced9c0e
+  for:
+  - notes
+- id: gov-propose
+  source: '0xa1223a59a55eaad135bce9f513181c388072cc71'
+  file: GroupApprove.sol
+  line: 108
+  has: ') external onlyFoundation {'
+  says: only the foundation proposes a call
+  for:
+  - notes
+  - action
+- id: gov-approve
+  source: '0xa1223a59a55eaad135bce9f513181c388072cc71'
+  file: GroupApprove.sol
+  line: 124
+  has: ') external onlySmg(proposalId, smgID, r, s) {'
+  says: a storeman group's signature approves and executes it
+  for:
+  - notes
+  - action
+- id: gov-verify
+  source: '0xa1223a59a55eaad135bce9f513181c388072cc71'
+  file: GroupApprove.sol
+  line: 204
+  has: 'if (!IMPC(signatureVerifier).verify(curveID, sig.s, PKx, PKy, Rx, Ry, sig.sigHash)) {'
+  says: through the same signature verifier
+  for:
+  - notes
+- id: gov-halt
+  source: '0xa1223a59a55eaad135bce9f513181c388072cc71'
+  file: GroupApprove.sol
+  line: 135
+  has: 'function halt(address _to, bool _halt) external onlyFoundation {'
+  says: the foundation alone can halt the bridge
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: smgRelease verifies via SignatureVerifier (CrossDelegateV4.sol:227,464); ready group Aries_073 uses curve 1, whose verifier 0x84271540 calls only ecAdd/ecMul on BN254, no pairing"
+  claims: "bd55ac03452e9017911ed929c98172beb44fdfd0798d2c326dba2ad9dfa835f7"
 related:
 - bn128schnorrverifier-84271540-storeman-schnorr-bn254
 ---
 
 ## What happens
 
-This is Wanchain's bridge on Ethereum. It holds the tokens and ETH users bridge out and releases them on a Schnorr signature by a storeman group, checked on BN254. A quantum attacker who derives a group's secret from its public key can sign releases of what the bridge holds.
+This is Wanchain's bridge on Ethereum. It holds what users bridge out and releases it on a storeman group's Schnorr signature, checked on BN254. Whoever computes a group's secret from its public key, a BN254 discrete logarithm easier than breaking an Ethereum key, can sign releases of what it holds.
 
 ## Evidence
 
@@ -199,7 +261,7 @@ This is Wanchain's bridge on Ethereum. It holds the tokens and ETH users bridge 
 
 ### Mechanism
 
-CrossProxy delegates to an unverified implementation that carries the smgRelease, getPartners and verify selectors. Wanchain's published CrossDelegateV4 shows the path: smgRelease looks up the storeman group's curve and public key, calls verifySignature, which calls sigVerifier.verify, then pays the user. getPartners names SignatureVerifier 0x9276ee38 as the verifier; it hands curve 1 to the BN254 Schnorr verifier, and curve 0 has none registered. The owner 0xa1223a59 owns both proxy and SignatureVerifier, so it can upgrade the bridge or register a new verifier; the storeman groups must also move to new keys. Rated MEDIUM like the verifier's card.
+CrossProxy delegates to an unverified implementation that carries the smgRelease, getPartners and verify selectors. Wanchain's published CrossDelegateV4 shows the path: smgRelease looks up the storeman group's curve and public key, calls verifySignature, which calls sigVerifier.verify, then pays the user. getPartners names SignatureVerifier 0x9276ee38 as the verifier; it hands curve 1 to the BN254 Schnorr verifier, and curve 0 has none registered. The verifier 0x84271540 computes only ecAdd and ecMul, no pairing, so a forgery is one BN254 discrete logarithm (PQ-31). The owner 0xa1223a59, of both proxy and SignatureVerifier, is Wanchain's GroupApprove: foundation 0x4ced9c0e proposes a call, and a storeman group's signature, checked by the same verifier, approves and runs it; the foundation alone can halt the bridge. Through it the bridge can be upgraded or a new verifier registered, and the storeman groups must move to new keys: several parties act, so MEDIUM.
 
 ### Checks
 
@@ -210,8 +272,9 @@ CrossProxy delegates to an unverified implementation that carries the smgRelease
 - Sourcify/Blockscout for 0xfceaaaeb8d564a9d0e71ef36f027b9d162bc334e: verified, name CrossProxy
 - value at block 26,600,000: 13.96 ETH + 12 priced tokens = $372,418
 - The implementation is not verified: the release path is read from its selectors and from the published CrossDelegateV4 build, which is not the deployed code.
-- Owner 0xa1223a59 not read further; how storeman group keys are elected was not read.
+- Owner 0xa1223a59 read from its verified GroupApprove source; how storeman group keys are elected was not read.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked by parithosh:01a25a43-beea: pattern PQ-5 to PQ-31, since the verifier computes no pairing (category classical-exposure); owner read as GroupApprove; MEDIUM kept (step 2: the foundation and a storeman group act).
