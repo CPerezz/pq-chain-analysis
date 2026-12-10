@@ -2,7 +2,7 @@
 id: braletoken-9f06bc5d-signed-shortcut-lost
 format: 2
 title: "BraleToken permits stop for holders whose accounts take real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -49,10 +49,10 @@ checks:
   for: [what, justification]
 - id: nuance-1271
   source: "0x139e9c51e37fbdfd1e61100fbf843bd3f7274f3e"
-  file: contracts/BraleToken.sol
-  line: 757
-  has: "SignatureCheckerUpgradeable.isValidSignatureNow("
-  says: the EIP-3009 transfer authorizations ask a code-bearing signer by ERC-1271 first
+  file: "@openzeppelin/contracts-upgradeable/utils/cryptography/SignatureCheckerUpgradeable.sol"
+  lines: [25, 28]
+  has: "(error == ECDSAUpgradeable.RecoverError.NoError && recovered == signer) || isValidERC1271SignatureNow(signer, hash, signature);"
+  says: the ECDSA recovery is tried first (line 25) and the ERC-1271 answer is the fallback (line 28)
   for: [what]
 - id: permit-foreign
   call: "0x9f06bc5dfbb9a5938f4337458794fa23f6e9b1b1"
@@ -82,6 +82,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA only and holds no ERC-1271 branch; a foreign signature reverts while a direct approve returns true at the block, so only the signed approval is lost."
+  claims: "3ea767105ad19d1efa0a78f168dc01b1d2698f9d78ee91f77613825477f6c329"
 ---
 
 ## What happens
@@ -97,7 +104,7 @@ This BraleToken token's permit lets a holder approve a spender with an ECDSA sig
 
 ### Mechanism
 
-The address is a proxy of BraleToken, an ERC-20 with an EIP-2612 permit. permit builds the EIP-712 digest and recovers it with ecrecover; the recovered address must be the holder named in the call, and the code has no ERC-1271 check beside it. approve sets the caller's allowance directly. Under EIP-8151 a holder whose account takes real code is not recovered, so only its permits stop; transfers, deposits and withdrawals take no signature. The eip-3009 transfer authorizations ask a code-bearing signer by erc-1271 first.
+The address is a proxy of BraleToken, an ERC-20 with an EIP-2612 permit. permit builds the EIP-712 digest and recovers it with ecrecover; the recovered address must be the holder named in the call, and the code has no ERC-1271 check beside it. approve sets the caller's allowance directly. Under EIP-8151 a holder whose account takes real code is not recovered, so only its permits stop; transfers, deposits and withdrawals take no signature. The eip-3009 transfer authorizations fall back to the signer's erc-1271 answer when the ECDSA recovery does not match.
 
 ### Checks
 

@@ -2,7 +2,7 @@
 id: apxusd-9dd47b2c-signed-shortcut-lost
 format: 2
 title: "ApxUSD permits stop for holders whose accounts take real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -74,6 +74,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA only and holds no ERC-1271 branch; a foreign signature reverts while a direct approve returns true at the block, so only the signed approval is lost."
+  claims: "00523cb80536a0956cd95289eb0b112f2fdb27fa63ca0b3be081b396d3127c65"
 ---
 
 ## What happens

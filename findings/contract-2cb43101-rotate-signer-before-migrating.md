@@ -2,9 +2,9 @@
 id: contract-2cb43101-rotate-signer-before-migrating
 format: 2
 title: "UCD ratio reports stop if the reporter key's account takes real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
-justification: "Each report carries a signature that must recover to a stored key no function can change."
+justification: "Each report must recover to the stored backing key; only the admin module rotates it."
 category: "migration-notice"
 pattern: PQ-17
 study:
@@ -16,7 +16,7 @@ contract:
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x304b12e592fa96beda4342a34016576102b7aae0#code
+  code_url: https://etherscan.io/address/0x2cb431010e2b2254312693f70f349a4cc8f9f7ba#code
   proxy_of: "0x304b12e592fa96beda4342a34016576102b7aae0"
   copies: 1
   family: "0xd8e9cd28cbc242c605494f67acc43c94c3b7841831f33e81c7c120fc116fcdeb"
@@ -46,7 +46,7 @@ checks:
   lines: [269, 274]
   has: "function setBackingSigner(address newSigner) external onlyAdminModule {"
   says: only the admin module rotates the signing key
-  for: [justification, action]
+  for: [justification, action, evidence-3]
 - id: signer
   call: "0x2cb431010e2b2254312693f70f349a4cc8f9f7ba"
   data: "0x2c55eca5"
@@ -69,13 +69,13 @@ checks:
   fn: healthy()(bool)
   is: "true"
   says: the ratio is fresh at the block
-  for: [what]
+  for: [what, evidence-2]
 - id: maxage
   call: "0x2cb431010e2b2254312693f70f349a4cc8f9f7ba"
   fn: maxAge()(uint256)
   is: "129600"
   says: a report older than 36 hours makes healthy() false
-  for: [what]
+  for: [what, evidence-2]
 - id: tampered
   call: "0x2cb431010e2b2254312693f70f349a4cc8f9f7ba"
   data: "0x899f9218000000000000000000000000000000000000000000000000000000000025888800000000000000000000000000000000000000000000000000000415b02d19900000000000000000000000000000000000000000000000256bb2b9afd46500000000000000000000000000000000000000000000000000000000000000003e83000000000000000000000000000000000000000000000000000000006b154fcb0000000000000000000000000000000000000000000000000000000001957127000000000000000000016f4c821d36f0a216dfe957fa4c27c624956cd3de598bd913d6252afcc953e4180de716a95c22baf7f3222649a96c19f3e60dde9a54d1000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000041958d3513654073369b4f453d1be1bdd4287ad5d1535d14a38916a10bd31b8cc00c92c03a63a9ef4e61ef613c1906c907cddd0829729ca1b18814d837799c52ad1c00000000000000000000000000000000000000000000000000000000000000"
@@ -114,6 +114,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a report must recover to the stored backingSigner (slot 1, getter agrees), a tampered report reverts InvalidSignature, and setBackingSigner runs only from the admin module."
+  claims: "14429a295a72ffb250de4a546cd03a0c58d9e5044e59b928deb3c6e07f7c1af8"
 ---
 
 ## What happens
@@ -138,11 +145,8 @@ The address is an EIP-1967 proxy of BackingOracle, the GVNR Diamond Hands contra
 - Header facts at block 26,590,000; row 205 of the post-snapshot proxy rows (#524, task #559), family `0xd8e9cd28`, 1 address of the sweep run this code.
 
 
-### Questions
-
-- The decompiled ABI shows no setter for the report key; the exact admin-module operation that rotates it was not traced.
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #559).
+- 2026-12-10: confirmed; the justification said no function could rotate the key, corrected to the admin-module rotation the source shows (setBackingSigner, line 269).

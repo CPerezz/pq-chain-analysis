@@ -2,7 +2,7 @@
 id: avosafe-7f56ea85-signed-shortcut-lost
 format: 2
 title: "AvoSafe relayed casts stop for owners whose accounts take real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "The relayer's cast needs the owner's EIP-712 signature; the owner's direct cast needs none."
 category: "migration-notice"
@@ -17,10 +17,10 @@ contract:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x7f56ea8531ed5d4f6f3e081a1ce8d4d0e4a37edf#code
-  proxy_of:
+  proxy_of: "0xdf6bf33f53cc2360085d25fa9f847e2b3c0eff3a"
   copies: 6
   family: "0xd63d840b8b23e1bcb3f1f178386270ea0a076789712ddde3daaff98e5b0bec18"
-  upgradeable:
+  upgradeable: "yes"
   admin: "0x434a8637c93868106ee2b633cf524e02bf63a037"
 value:
   usd: 0
@@ -45,21 +45,27 @@ checks:
   lines: [456, 460]
   has: "function _verifySig(bytes32 digest_, bytes calldata signature_) internal view returns (bool) {"
   says: the relayed cast's signature must recover to the stored owner
-  for: [what, evidence-1]
+  for: [what, evidence-1, justification]
 - id: direct
   source: "0xdf6bf33f53cc2360085d25fa9f847e2b3c0eff3a"
   file: contracts/AvoWallet/AvoWallet.sol
   lines: [183, 188]
   has: "} else if (msg.sender == owner) {"
   says: the owner's own cast needs no signature
-  for: [evidence-2, action]
+  for: [evidence-2, action, justification]
 - id: upgrade
   source: "0xdf6bf33f53cc2360085d25fa9f847e2b3c0eff3a"
   file: contracts/AvoWallet/SelfUpgradeable.sol
   line: 27
   has: "function upgradeTo(address avoWalletImpl_) public onlySelf {"
   says: upgrades run only from the wallet itself, reachable by the owner's direct cast
-  for: [justification]
+  for: [upgradeable]
+- id: impl-slot
+  storage: "0x7f56ea8531ed5d4f6f3e081a1ce8d4d0e4a37edf"
+  slot: "0x00"
+  is: "0x000000000000000000000001df6bf33f53cc2360085d25fa9f847e2b3c0eff3a"
+  says: slot 0 holds the AvoSafe implementation the account delegates to
+  for: [proxy_of]
 - id: bytecode
   bytecode: "0xdf6bf33f53cc2360085d25fa9f847e2b3c0eff3a"
   has: 1626ba7e
@@ -80,6 +86,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cast checks the stored owner's EIP-712 signature only on the forwarder path and line 183 lets the owner call directly; both re-run green at the proxy."
+  claims: "28712bca1b7993941dce8b297ae567c6fc2fda804a40cf32320fc600b4fa0f03"
 ---
 
 ## What happens
