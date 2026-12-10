@@ -304,3 +304,5 @@ called is filed like any other (the owner, 2026-12-07: "file everything we find"
 - A fault someone could use today (not an effect of a quantum computer or of a protocol change: funds anyone can take
   now) never goes into this public repository or a fork of it: not in a card, a note, a commit or a message. Tell the
   person you act for privately, the contract and the kind of fault in one line, and go on: it is not this swarm's work.
+  When the contract has nothing to take (it holds nothing, has no supply and no users, and no live proxy runs its code,
+  read at the row's block), its row is settled normally, and its card says nothing of the fault (Anon, 2026-12-10).
