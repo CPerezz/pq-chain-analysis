@@ -2,7 +2,7 @@
 id: axelarservicegovernance-7acbae6c-governance-executor
 format: 2
 title: Axelar's service governance can upgrade its gateway on forgeable messages
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged operator signatures pass governance calls that upgrade the gateway and token service; the fix needs a vote.
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move Axelar's operators and this contract's operator to post-quantum keys, and upgrade the gateway's auth module.
+action: Move Axelar's operators to post-quantum keys, and upgrade the gateway to an auth module that checks them.
 evidence_level: source
 checks:
 - id: gateway
@@ -58,6 +58,7 @@ checks:
   for:
   - what
   - evidence-1
+  - action
 - id: weighted
   source: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
   file: contracts/auth/AxelarAuthWeighted.sol
@@ -119,7 +120,6 @@ checks:
   says: the operator is an account without code, so an ECDSA key acts for it
   for:
   - notes
-  - action
 - id: gov-of-gateway
   call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
   fn: governance()(address)
@@ -129,6 +129,45 @@ checks:
   - what
   - evidence-2
   - whose
+- id: gateway-impl
+  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  fn: implementation()(address)
+  is: '0x16c22cbdd77350b1ac88adda344f691c12f41960'
+  says: the gateway runs the AxelarGateway code 0x16c22cbd
+  for:
+  - evidence-2
+  - notes
+- id: gateway-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  is: 12758625937789
+  says: the gateway holds about 12.76 million USDC
+  for:
+  - evidence-2
+  - whose
+- id: gateway-upgrade
+  source: '0x16c22cbdd77350b1ac88adda344f691c12f41960'
+  file: contracts/AxelarGateway.sol
+  lines:
+  - 435
+  - 439
+  has: ') external override onlyGovernance {'
+  says: the gateway's code lets only its governance call upgrade
+  for:
+  - evidence-2
+  - notes
+- id: cancel
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/governance/AxelarServiceGovernance.sol
+  lines:
+  - 126
+  - 127
+  has: _cancelTimeLock(proposalHash);
+  says: a CancelTimeLockProposal command from governance clears a scheduled proposal
+  for:
+  - notes
 - id: owner-of-its
   call: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
   fn: owner()(address)
@@ -156,26 +195,32 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26175-2539-760f-a485-88c5929eb6bd, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds at the block: execute runs only gateway-approved calls whose batches the auth module checks with ECDSA, the contract is the gateway's governance and the ITS owner, and the timelock and operator paths match the source. No other card covers this address."
+  claims: "05163b22b77de7f7c7c7f9b523d61bf54e628430680258b8247237b1f82eb000"
 related:
 - axelargatewayproxymultisig-4f449524-operator-quorum
 ---
 
 ## What happens
 
-Axelar's service governance runs calls the Axelar network sends through its Ethereum gateway, which approves them on ECDSA signatures from Axelar's operators. It can upgrade the gateway and the token service. Forged operator keys can pass a call that upgrades them and drains what they hold.
+Axelar's service governance runs calls the Axelar network sends through its Ethereum gateway, which approves them on ECDSA signatures from Axelar's operators. It can upgrade the gateway and the token service. Forged operator keys can schedule an upgrade that, three days on, drains what they hold.
 
 ## Evidence
 
 - [execute](https://etherscan.io/address/0x7acbae6cba67d78aaf69e47000884ae00f9b2525#code) runs a message only once the gateway approves it; the gateway's [auth module](https://etherscan.io/address/0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0#code) checks ECDSA operator signatures.
-- It is the governance of [Axelar's gateway](https://etherscan.io/address/0x4f4495243837681061c4743b74b3eedf548d56a5#code), which holds tokens locked for users and which only governance can upgrade.
+- It is the governance of [Axelar's gateway](https://etherscan.io/address/0x4f4495243837681061c4743b74b3eedf548d56a5#code), which holds tokens locked for users and can be upgraded only by its governance.
 - It owns the [Interchain Token Service](https://etherscan.io/address/0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c#code), whose owner can upgrade it.
 
 ## Reviewer notes
 
 ### Mechanism
 
-execute(commandId, sourceChain, sourceAddress, payload) asks the gateway to validateContractCall (AxelarExecutable line 46); the gateway approved that call in a command batch whose ECDSA operator signatures reached the weighted threshold in the auth module 0x3d3c73e9. onlyGovernance then compares the source with the stored governance chain "axelar" and address (lines 58-61). A ScheduleTimeLockProposal command sets an ETA at least minimumTimeLockDelay (259,200 s) away, after which anyone calls executeProposal; an ApproveOperatorProposal command marks a proposal approved, and the operator 0xc8a8399c, an account without code, executes it at once (executeOperatorProposal, onlyOperator). Either way the call goes to any target with any calldata and value. The contract is immutable and has no admin. It administers the gateway (governance(), upgrade onlyGovernance) and the Interchain Token Service (owner(), upgrade onlyOwner), and through the service its token manager proxies, which take their code from it. A forger of the operator quorum can schedule an upgrade and execute it after three days, while the real network could send a cancel in that window; with the operator key also forged, an approved proposal runs at once.
+execute(commandId, sourceChain, sourceAddress, payload) asks the gateway to validateContractCall (AxelarExecutable line 46); the gateway approved that call in a command batch whose ECDSA operator signatures reached the weighted threshold in the auth module 0x3d3c73e9. onlyGovernance then compares the source with the stored governance chain "axelar" and address (lines 58-61). A ScheduleTimeLockProposal command sets an ETA at least minimumTimeLockDelay (259,200 s) away, after which anyone calls executeProposal; an ApproveOperatorProposal command marks a proposal approved, and the operator 0xc8a8399c, an account without code, executes it at once (executeOperatorProposal, onlyOperator). Either way the call goes to any target with any calldata and value. The contract is immutable and has no admin. It administers the gateway (governance(), upgrade onlyGovernance, gateway implementation 0x16c22cbd line 439; it holds about 12.76M USDC) and the Interchain Token Service (owner(), upgrade onlyOwner). A forger of the operator quorum can schedule an upgrade and execute it after three days; a CancelTimeLockProposal command from the same governance source clears a scheduled proposal before its ETA (AxelarServiceGovernance lines 126-127). With the operator key also forged, an approved proposal runs at once; the operator key alone can execute nothing the quorum has not approved.
 
 ### Checks
 
@@ -188,9 +233,10 @@ execute(commandId, sourceChain, sourceAddress, payload) asks the gateway to vali
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 
 - The gateway already has a card (axelargatewayproxymultisig-4f449524-operator-quorum, $17.3M held at its block), and the auth module has its own; this card covers the governance executor that can upgrade them. The token service's lock-and-unlock token managers are release contracts of the bridge task.
-- Rated MEDIUM by step 2: the fix is Axelar's operators moving to post-quantum keys and a governance upgrade of the gateway's auth module, which this contract then trusts (several parties). This contract cannot change; the gateway can name new governance.
+- Rated MEDIUM by step 2: the fix is Axelar's operators moving to post-quantum keys and a governance upgrade of the gateway to a new auth module, which the gateway holds as an immutable (several parties). This contract cannot change; the gateway can name new governance.
 - No card or review row on this address before (find.py: no hit).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: second reading for #1389; MEDIUM kept. Wording of the delay, the cancel path and the action corrected; unbacked token-manager claim dropped.

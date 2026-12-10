@@ -2,7 +2,7 @@
 id: governance-23fea551-governance-executor
 format: 2
 title: Wormhole's guardian governance runs any call on token contracts it controls
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged guardian keys run any call here, upgrades of the NTT managers it owns included; the fix needs the guardians.
 category: quantum-exposure
@@ -50,6 +50,7 @@ checks:
   - what
   - evidence-1
   - justification
+  - action
 - id: emitter
   source: '0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf'
   file: src/wormhole/Governance.sol
@@ -119,6 +120,22 @@ checks:
   for:
   - evidence-2
   - notes
+- id: aave-impl
+  storage: '0x197a0364267e48b9d46c5ff0e14d0a89c2d9fc1b'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x7f4821e8d71f7588b6333c7b1d169f6bcf340743'
+  says: the AAVE NTT manager is a proxy running the NttManager code 0x7f4821e8
+  for:
+  - evidence-2
+  - notes
+- id: aave-mode
+  call: '0x197a0364267e48b9d46c5ff0e14d0a89c2d9fc1b'
+  fn: getMode()(uint8)
+  is: 0
+  says: the AAVE NTT manager is in locking mode (mode 0)
+  for:
+  - evidence-2
+  - notes
 - id: manager-upgrade
   source: '0x7f4821e8d71f7588b6333c7b1d169f6bcf340743'
   file: src/NttManager/ManagerBase.sol
@@ -142,6 +159,25 @@ checks:
   for:
   - evidence-3
   - notes
+- id: w-impl
+  storage: '0xb0ffa8000886e57f86dd5264b9582b2ad87b2b91'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x344518934533ec82b49ea533b196dce5cfa64411'
+  says: the W token is a proxy running the WToken code 0x34451893
+  for:
+  - evidence-3
+  - notes
+- id: w-mint
+  source: '0x344518934533ec82b49ea533b196dce5cfa64411'
+  file: src/WToken.sol
+  lines:
+  - 138
+  - 139
+  has: _checkRole(MINTER_ROLE);
+  says: the W token mints to whoever holds the minter role, which its default admin grants
+  for:
+  - evidence-3
+  - notes
 - id: deploy
   ref: https://github.com/wormhole-foundation/native-token-transfers/blob/5e56c0a0bfce0b3705cc2c1beaffca83dfec5341/evm/ts-scripts/config/mainnet/contracts.json
   says: Wormhole's NTT deployment file lists this address as the general purpose governance contract on Ethereum (chain 2)
@@ -152,7 +188,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26175-2539-760f-a485-88c5929eb6bd, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds: performGovernance runs any call on a guardian-verified VAA with no delay, the contract owns the four NTT managers and holds W's default admin role, and the AAVE manager is an upgradeable locking manager. No other card covers this address."
+  claims: "8562341a34b02db00d20e218403f36f93aa54da6638de488c76990eddf2aa02c"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---
@@ -164,14 +206,14 @@ Wormhole's guardian governance contract on Ethereum makes any call a guardian-si
 ## Evidence
 
 - [performGovernance](https://etherscan.io/address/0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf#code) checks the message with the core contract's guardian signatures, then calls the named contract with the named data.
-- It owns the [AAVE NTT manager](https://etherscan.io/address/0x197a0364267e48b9d46c5ff0e14d0a89c2d9fc1b), which holds about 4,116 AAVE, and three other locking managers, each upgradeable by its owner.
+- It owns the [AAVE NTT manager](https://etherscan.io/address/0x197a0364267e48b9d46c5ff0e14d0a89c2d9fc1b), which holds about 4,116 AAVE locked for users and can be upgraded by its owner, and three other NTT managers.
 - It holds the default admin role of the [W token](https://etherscan.io/address/0xb0ffa8000886e57f86dd5264b9582b2ad87b2b91#code), so it can grant the role that mints W.
 
 ## Reviewer notes
 
 ### Mechanism
 
-performGovernance(vaa) calls the immutable core contract 0x98f3c9e6 parseAndVerifyVM (line 119), which checks ECDSA signatures from two thirds of the guardian set; then it requires the emitter to be the guardians' governance chain and contract (lines 125-131), marks the VAA hash consumed and, for an EVM_CALL action naming this chain and this contract, calls governedContract with callData (line 100). There is no timelock, allow list or second check. The contract has no owner, no upgrade path and no state beyond the consumed set, so it changes only if the core contract does: the core contract is upgradeable by a guardian governance message, which is how a post-quantum guardian check would arrive. What it administers at the block: the NTT managers for AAVE 0x197a0364, PEPE 0x12e068ae, MORPHO 0x1e0fe9dd and BILL 0x53a9bfbb (owner() of each is this contract; their transceivers are owned by it too), each in locking mode and upgradeable by its owner (ManagerBase upgrade, onlyOwner); and the W token's DEFAULT_ADMIN_ROLE. A forged message can upgrade a manager to code that sends its locked tokens anywhere, or grant itself the W minter role.
+performGovernance(vaa) calls parseAndVerifyVM (line 119) on the core contract 0x98f3c9e6, whose address is fixed in this contract's code; the core contract checks ECDSA signatures from a quorum of the guardian set; then it requires the emitter to be the guardians' governance chain and contract (lines 125-131), marks the VAA hash consumed and, for an EVM_CALL action naming this chain and this contract, calls governedContract with callData (line 100). There is no timelock, allow list or second check. The contract has no owner, no upgrade path and no state beyond the consumed set, so it changes only if the core contract does: the core contract is upgradeable by a guardian governance message, which is how a post-quantum guardian check would arrive. What it administers at the block: the NTT managers for AAVE 0x197a0364, PEPE 0x12e068ae, MORPHO 0x1e0fe9dd and BILL 0x53a9bfbb (owner() of each is this contract); the AAVE manager runs the NttManager code 0x7f4821e8 in locking mode, whose upgrade is onlyOwner (ManagerBase lines 331-333); and the W token's DEFAULT_ADMIN_ROLE. A forged message can upgrade a manager to code that sends its locked tokens anywhere, or grant itself the W minter role.
 
 ### Checks
 
@@ -183,7 +225,7 @@ performGovernance(vaa) calls the immutable core contract 0x98f3c9e6 parseAndVeri
 - Sourcify/Blockscout for 0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf: verified, name Governance
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 
-- Locked in the governed managers at the block: 4,116.2 AAVE, 359,204 MORPHO, 270.7B PEPE, 7.96M BILL (balanceOf each token for its manager). The value header is 0 because this address holds nothing itself.
+- Locked in the governed managers at the block: 4,116.2 AAVE and 359,204 MORPHO (balanceOf each token for its manager); the PEPE and BILL managers' holdings were not re-read. The value header is 0 because this address holds nothing itself.
 - The guardian check itself is carded (wormhole-98f3c9e6-guardian-signatures); this card covers what the governance contract runs on it. The locking managers are release contracts of the bridge task, not this card.
 - Rated MEDIUM by step 2: the fix is the guardians moving to post-quantum keys and a guardian-signed upgrade of the core contract (several parties), as on the core card.
 - No card or review row on this address before (find.py: no hit).
@@ -191,3 +233,4 @@ performGovernance(vaa) calls the immutable core contract 0x98f3c9e6 parseAndVeri
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: second reading for #1389; MEDIUM kept. The core contract is upgradeable, not immutable (only its address is fixed here); unbacked claims on transceivers and two managers' holdings dropped; the AAVE manager's code and mode checked.
