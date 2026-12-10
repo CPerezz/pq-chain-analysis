@@ -276,7 +276,27 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: reader-31, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: TokenBridge erc-to-erc foreign bridge for RAMP: an EternalStorageProxy whose implementation,
+    0x8f9e9cc9 (unverified), sits in storage slot 8. It matches the verified 0x13bb76fe byte for byte except the
+    metadata hash. It holds 6,842,642.87 RAMP of user deposits and pays out (executeSignatures) only when both validators
+    of the validator contract sign with ECDSA. The validators have no code. Re-rated LOW -> INFORMATIONAL PQ-17
+    (a migration notice for each validator key): the validator contract''s owner 0xc37bb852 can replace a validator.
+    That owner and the upgradeability owner have never sent a transaction, so they are presumed live; the open question
+    is whether anyone holds those keys. The two sibling bridges (DAI 0x4bc2af79, USDT 0xf208fdab) get their own
+    rows. The refuter was unsure only on breaks-by-itself: there is no replay, but the bytecode has no fixed-gas
+    call.'
+- who: "reader-31"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, claude-sonnet-5-5: Checks ok: executeSignatures ecrecover plus isValidator (lines 222-223); both validators codeless, 2 required; owner addValidator/removeValidator replaces one; no ERC-1271 or other RAMP release path; no duplicate."
+  claims: "020916e8a03445ab73b9ecd7d9aca1e3ea984d935cce681158bf096bcb466804"
 related: []
 ---
 

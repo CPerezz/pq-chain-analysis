@@ -1,9 +1,0 @@
-{
- "verdict": "reject",
- "class": "unproven",
- "reason": "fails on the node: contract.code: file bytecode, verified on Sourcify or Blockscout",
- "notes": [],
- "claims": "020916e8a03445ab73b9ecd7d9aca1e3ea984d935cce681158bf096bcb466804",
- "model": "tools/verify.py",
- "at": "2026-12-10T10:56:10Z"
-}

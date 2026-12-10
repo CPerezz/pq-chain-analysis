@@ -225,7 +225,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, claude-sonnet-5-5: Checks compare/recover/setter/setterok/setterothers show the open path needs ecrecover == slot-11 validator, replaceable by owner setValidator (same codeless account); no other card for this address."
   claims: "8303a340ca41156cf92b55202a8730f04b42098a09af9a286969bf9e4378468c"
-related: []
+related: [contract-f802f5ef-fixed-signer]
 ---
 
 ## What happens
