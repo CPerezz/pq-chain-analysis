@@ -4,7 +4,7 @@ format: 2
 title: Uninitialized token sale's signed paths are closed with no owner
 status: candidate
 severity: INFORMATIONAL
-justification: The sale is uninitialized at the block (owner and signers unset), so no signature is checked and nothing breaks by migration.
+justification: The sale is uninitialized at the block, so no signature is checked and nothing breaks by migration.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -73,16 +73,16 @@ related: []
 
 ## What happens
 
-This unverified token sale (phased buys with limits, KYC nonces and meta-transactions) is uninitialized at the block:
-its owner, KYC signer and sale parameters are all unset, so no signature is checked and nothing breaks by migration.
-Once initialized, its signed paths would stop for a key whose account takes real code.
+This unverified token sale (phased buys, KYC nonces, meta-transactions) is uninitialized at the block: its owner,
+KYC signer and sale parameters are all unset, so no signature is checked and nothing breaks by migration. Once
+initialized, its signed paths stop for a key whose account takes real code.
 
 ## Evidence
 
 - The [code](https://etherscan.io/address/0x86f1d263903b9b764fc0f7f939df93ee5549b12a#code) calls the ecrecover
   precompile in a shared helper and carries `executeMetaTransaction(address,bytes,bytes32,bytes32,uint8)` and
   `kycNonces(address)`.
-- `owner()` reads the zero address and slots 0 to 3 are all zero at block 26,590,000: not initialized.
+- `owner()` reads the zero address and slots 0 to 3 are all zero at block 26,590,000: not initialized. ([the account](https://etherscan.io/address/0x86f1d263903b9b764fc0f7f939df93ee5549b12a))
 
 ## Reviewer notes
 

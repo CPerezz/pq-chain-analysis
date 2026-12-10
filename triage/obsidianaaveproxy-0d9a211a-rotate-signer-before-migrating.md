@@ -63,7 +63,7 @@ checks:
   fn: defaultFeeBps()(uint256)
   is: 20
   says: the default fee the user pays when no valid quote is presented, so opening stays possible
-  for: [impact]
+  for: [notes]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L18
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -83,9 +83,9 @@ related: []
 
 ## What happens
 
-This proxy opens Aave loop positions for its owner. Opening without a quote pays the default fee; with a signed quote
-the stored `feeSigner` can lower it. If the fee signer's account takes real code, those quotes stop recovering and
-every opening falls back to the default fee until the owner sets another signer.
+This proxy opens Aave loop positions for its owner. Opening without a quote pays the default fee; a signed quote
+lowers it. If the fee signer's account takes real code, quotes stop recovering and openings fall back to the
+default fee until the owner sets another signer.
 
 ## Evidence
 

@@ -4,7 +4,7 @@ format: 2
 title: Multi-owner wallet's executes stop when enough owners move to code
 status: candidate
 severity: INFORMATIONAL
-justification: Executes need two owner signatures; a migrated owner is swapped out by the others, but enough migrations stop the wallet.
+justification: Executes need two owner signatures; the other owners can swap a migrated owner out.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -59,7 +59,7 @@ checks:
   has: 60015afa
   says: the code calls the ecrecover precompile to check owner signatures
   for: [what, evidence-1]
-- id: 1271
+- id: erc1271
   bytecode: "0xb4245c5f812eba6b41435af5846dc5f5f7e2ea2e"
   has: 1626ba7e
   says: the wallet also answers ERC-1271 for its own assets
@@ -88,15 +88,15 @@ related: []
 
 ## What happens
 
-This multi-owner wallet executes calls when two of its three owners sign (standard and high thresholds are both 2), and
-answers ERC-1271 for what it holds. A migrated owner's key stops counting; the other two owners can swap that owner
-out, but if two owners migrate unprepared, no execute can gather the threshold again.
+This multi-owner wallet executes when two of its three owners sign (thresholds both 2), and answers ERC-1271 for
+what it holds. A migrated owner's key stops counting; the other two can swap that owner out, but two migrations
+without a swap leave no execute able to gather the threshold again.
 
 ## Evidence
 
 - `getOwners()` returns three plain-key owners and [`standardThreshold()`](https://etherscan.io/address/0xb4245c5f812eba6b41435af5846dc5f5f7e2ea2e#code)
   reads 2 at the block; the code checks owner signatures with ecrecover.
-- The code carries a signed owner-swap (SWAP_OWNER_TYPEHASH), so the remaining owners can replace a migrated one.
+- The code carries a signed owner-swap (SWAP_OWNER_TYPEHASH), so the remaining owners can replace a migrated one. ([the account](https://etherscan.io/address/0xb4245c5f812eba6b41435af5846dc5f5f7e2ea2e))
 
 ## Reviewer notes
 

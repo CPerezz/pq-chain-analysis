@@ -4,7 +4,7 @@ format: 2
 title: Hand-written account's ECDSA path stops if its stored key moves to code
 status: candidate
 severity: INFORMATIONAL
-justification: The account checks an ECDSA signature against a stored key; a migrated key stops recovering until the account is changed.
+justification: The account checks an ECDSA signature against a stored key; a migrated key stops recovering.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -43,7 +43,7 @@ checks:
   has: c3c69bb8fe3d512ecc4cf759cc79239f7b179b0f
   says: the code embeds the FreshCryptoLib P-256 verifier constant, so a P-256 (passkey) path coexists with the ECDSA one
   for: [what, notes]
-- id: 1271
+- id: erc1271
   bytecode: "0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651"
   has: 1626ba7e
   says: the account answers ERC-1271
@@ -78,15 +78,15 @@ related: []
 
 ## What happens
 
-This hand-written account answers ERC-1271 with signatures checked against keys it stores, including a P-256 verifier
-and an ECDSA path whose result is compared with a stored key. If the ECDSA key's account takes real code, that path
-stops recovering; the P-256 path does not depend on the precompile.
+This hand-written account answers ERC-1271 with signatures checked against keys it stores: a P-256 verifier and an
+ECDSA path compared with a stored key. If the ECDSA key's account takes real code, that path stops recovering; the
+P-256 path does not use the precompile.
 
 ## Evidence
 
 - The [code](https://etherscan.io/address/0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651#code) calls the ecrecover
   precompile once, answers ERC-1271, and embeds the FreshCryptoLib P-256 verifier constant.
-- Slot 1 holds the plain key 0xa0017f68… at block 26,590,000.
+- Slot 1 holds the plain key 0xa0017f68… at block 26,590,000. ([the account](https://etherscan.io/address/0x922f9a474fa2737f9b2e5e86d8c2f3df1ccd7651))
 
 ## Reviewer notes
 

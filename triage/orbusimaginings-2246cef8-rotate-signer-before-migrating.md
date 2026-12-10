@@ -4,7 +4,7 @@ format: 2
 title: OrbusImaginings mints stop if its content approver moves to code
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless the approver's account takes real code, and the recovery authority can replace the approver at once.
+justification: Nothing breaks unless the approver's account takes real code; the recovery authority replaces the approver at once.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -89,15 +89,14 @@ related: []
 
 ## What happens
 
-OrbusImaginings mints its NFTs only against a mint request the stored `contentApprover` signs. If the approver's
-account takes real code, the OpenZeppelin checker asks that account through ERC-1271 instead of ECDSA, and mints stop
-until the recovery authority replaces the approver, unless the new code answers.
+OrbusImaginings mints only against a request the stored `contentApprover` signs. If the approver's account takes
+real code, the OpenZeppelin checker asks that account through ERC-1271 instead of ECDSA, and mints stop until the
+recovery authority replaces the approver, unless the new code answers.
 
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0x2246cef86beb6583fdd7c2bee9ace9445f065003#code) checks every
-  mint with `SignatureChecker.isValidSignatureNow(contentApprover, digest, r.signature)` (OpenZeppelin v5.4: ECDSA for
-  a signer without code, ERC-1271 for one with code).
+  mint against the stored `contentApprover` (OpenZeppelin v5.4: ECDSA without code, ERC-1271 with code).
 - [`replaceContentApprover`](https://etherscan.io/address/0x2246cef86beb6583fdd7c2bee9ace9445f065003#code) is open
   only to the immutable recovery authority and voids older tickets by epoch.
 
