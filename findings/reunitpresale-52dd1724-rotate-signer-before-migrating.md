@@ -137,7 +137,27 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-52dd1724, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-42, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: reunit presale: buyPresale takes a deposit only with a whitelist signature recovered (OpenZeppelin
+    ECDSA) to the stored signer, no ERC-1271; the owner (a live account without code) sets the signer. Dormant at
+    the block (no signer, sale off, nothing deposited, holds nothing), and the owner can reopen it. A migration
+    notice: INFORMATIONAL PQ-17 (was LOW). No corrections by the reader; refuter agreed.'
+- who: "reader-42"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isWhitelisted (presale.sol:47) checks the stored REUNIT_DAO, buyPresale requires it (61-62), updateDAOSigner (55-58) lets live owner 0x2903 (nonce 32) rotate; slots 0, 8, 9 read zero"
+  claims: "c8f4bd80a423ae60fe47f044e00fd0e13f59d35aee7699a40fc1f2b00e5585a6"
 related: []
 ---
 

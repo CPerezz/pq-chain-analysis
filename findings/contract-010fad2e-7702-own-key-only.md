@@ -139,7 +139,27 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-010fad2e, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-42, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: An account delegated by EIP-7702 to GaslessUsdt: transfer and transferBatch send USDT only on
+    a signature that recovers to the account itself; no ERC-1271, no other path. As a delegation it keeps working;
+    as real code its 0.51 USDT would stay. A migration notice: INFORMATIONAL PQ-20 (was LOW), funds-locked. The
+    55 other accounts on this code are not covered. No corrections by the reader; refuter agreed.'
+- who: "reader-42"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deleg shows the 7702 delegation to GaslessUsdt; line 131 requires the recovered signer to be address(this); transfer/transferBatch are the only USDT paths; slot0=4, bal=508779"
+  claims: "8a7baf1cf2ca978064ba1afa76d97d06293cba9bdbb5a22bb892da7f0b6d38ee"
 related: []
 ---
 
