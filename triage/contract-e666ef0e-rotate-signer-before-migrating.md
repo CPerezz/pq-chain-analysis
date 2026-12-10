@@ -65,6 +65,57 @@ checks:
   is: "2"
   says: withdrawals need two signatures
   for: [what]
+- id: security-threshold
+  call: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
+  fn: securityCouncilThreshold()(uint256)
+  is: "3"
+  says: security-council operations need three signatures
+  for: [what]
+- id: credential-manager
+  call: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
+  fn: credentialManager()(address)
+  is: "0x1d5fb20464cb4265f78058bf9559e8d2e7cb0f77"
+  says: the credential manager allowed to set the governance snapshot directly
+  for: [what]
+- id: thresholds-slot
+  storage: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
+  slot: "0x0000000000000000000000000000000000000000000000000000000000000009"
+  is: "0x0000000000000000000000000000000000000002000300020000000000000073"
+  says: "slot 9 packs the thresholds as uint16s: committee 2, security council 3, withdrawal 2, and a governance nonce"
+  for: [what]
+- id: committee-count
+  storage: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
+  slot: "0x000000000000000000000000000000000000000000000000000000000000000a"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000002"
+  says: slot 10 counts the two administrator records
+  for: [what]
+- id: committee-record-0
+  storage: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
+  slot: "0xc65a7bb8d6351c1cf70c95a316cc6a92839c986682d98bc35f958f4883f9d2a9"
+  is: "0x0000000000000000000000008b63ce6f8acb2cbd8324c47fc9510716f8ccfbc2"
+  says: administrator 0's key is stored at keccak256(uint256(10))+1, the address slot of the first 2-slot record
+  for: [what, evidence-2]
+- id: committee-record-1
+  storage: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
+  slot: "0xc65a7bb8d6351c1cf70c95a316cc6a92839c986682d98bc35f958f4883f9d2ab"
+  is: "0x000000000000000000000000e87ab952da9d444bcef50b683dc3ac409366bb56"
+  says: administrator 1's key is stored at keccak256(uint256(10))+3
+  for: [what, evidence-2]
+- id: replacement-selectors
+  bytecode: "0xa2dc2e9899afd9bc11fd4883bddc2b8767ffeaf7"
+  has: "6334c414ba14"
+  says: the dispatcher matches setGovernanceSnapshot((uint64,uint16,uint16,uint16,(address,address)[],address[])) (selector 0x34c414ba)
+  for: [what]
+- id: admin-change-selectors
+  bytecode: "0xa2dc2e9899afd9bc11fd4883bddc2b8767ffeaf7"
+  has: "6396587b0414"
+  says: the dispatcher matches scheduleSettlementAdminChange(address,uint256,uint256,address[],bytes[]) (selector 0x96587b04)
+  for: [what]
+- id: admin-execute-selector
+  bytecode: "0xa2dc2e9899afd9bc11fd4883bddc2b8767ffeaf7"
+  has: "637da53faf14"
+  says: the dispatcher matches executeSettlementAdminChange(bytes32,address,address[],bytes[]) (selector 0x7da53faf)
+  for: [what]
 - id: bytecode
   bytecode: "0xa2dc2e9899afd9bc11fd4883bddc2b8767ffeaf7"
   has: 60015afa
@@ -84,6 +135,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: committee keys sit at keccak256(uint256(10))+2i+1 (both records read at the block), replaced by committee-signed setGovernanceSnapshot; thresholds verified in slot 9"
+  claims: "caf3d827d6f77d77243a1dd6738364eefb60dc6cde238ca6f9f2e35c5248bca7"
 ---
 
 ## What happens
@@ -99,19 +157,22 @@ This deposit vault settles balances and releases withdrawals only against commit
 
 ### Mechanism
 
-The address is an EIP-1967 proxy of a Tplus DepositVault, the contract that holds deposited tokens and settles them through approved settlers (the team's docs describe the design). Settlement and withdrawal batches carry approval signatures: the runtime recovers with the precompile and compares the recovered address to a stored administrator key. At the block the contract names a settlement admin and two administrators, with committee threshold 2, security-council threshold 3 and withdrawal quorum 2. The runtime holds the ecrecover precompile at one site (pc 20,754) and 52 dispatcher entries, but which entry replaces the keys was not traced. Under EIP-8151 a committee key whose account has real code stops verifying; once fewer keys than the thresholds can sign, settlements and withdrawals stop and deposited funds cannot move.
+The address is an EIP-1967 proxy of a Tplus DepositVault, the contract that holds deposited tokens and settles them through approved settlers (the team's docs). The implementation 0xa2dc2e98 is 23,778 bytes of unverified code with 52 dispatcher selectors and one ecrecover site (pc 20,754, a shared helper); storage was read through the proxy at the block.
+
+State: slot 0 is the settlement admin (0xa71d501c); slot 1 is the credential manager (0x1d5fb204), the only caller allowed to set the governance snapshot directly; slot 9 packs the thresholds as uint16s — governance nonce 115, committee threshold 2, security-council threshold 3, withdrawal quorum 2; slot 10 counts 2 administrator records, each two slots at keccak256(uint256(10)) + 2i (aux) and +2i+1 (administrator): 0x8b63ce6f and 0xe87ab952, matching administrators(0) and (1). The membership walker (isAdministrator via a helper at pc 0x49f6) compares the recovered signer against the +2i+1 slot; the single ecrecover helper serves the batch-settlement, withdrawal and security-council paths, which read the slot-9 thresholds.
+
+Key replacement is on-chain and committee-signed: setGovernanceSnapshot((uint64,uint16,uint16,uint16,(address,address)[],address[])) (selector 0x34c414ba, dispatcher entry at pc 0x39d5) takes the new record pairs and writes them through the same keccak layout; its direct path requires the caller to be the slot-1 credential manager, with a signed-alternative branch. The settlement admin rotates through scheduleSettlementAdminChange(address,uint256,uint256,address[],bytes[]) (0x96587b04) and executeSettlementAdminChange(bytes32,address,address[],bytes[]) (0x7da53faf), which read the slot-9 thresholds and slot 0.
+
+Under EIP-8151 a committee key whose account has real code stops verifying; once fewer keys than the thresholds can sign, settlements and withdrawals stop and deposited funds cannot move. Because the replacement operations themselves recover against the current keys, the rotation must happen before the migration.
 
 ### Checks
 
 - The team that has to act, read from its own documentation only (docs.gvnr.xyz for UCD/Diamond Hands, docs.tplus.cx for the deposit vault), is named on the task, not on the card.
 - Header facts at block 26,590,000; row 231 of the post-snapshot proxy rows (#524, task #559), family `0xfc9a6957`, 1 address of the sweep run this code.
-
-
-### Questions
-
-- Which function replaces the committee keys, and which storage slot each settlement entry compares a recovered signer against. The implementation 0xa2dc2e98 is unverified on Sourcify and Blockscout; its 52 dispatcher selectors include neither executeSettlementAdminChange nor executeUpgradeDelayChange under the signature shapes tried, and its single ecrecover site (pc 20,754) is a shared helper whose callers were not traced.
+- The second reader disassembled the implementation from the node, decoded all 52 selectors with 4byte, and read the thresholds, credential manager, administrator records and their derived slots through the proxy at the block.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #559).
+- 2026-12-10: second reader answered the question — setGovernanceSnapshot (0x34c414ba) replaces the committee records at keccak256(uint256(10))+2i+1; settlement entries compare against those slots; thresholds verified in slot 9 (task #1043).
