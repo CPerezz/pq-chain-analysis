@@ -1,10 +1,10 @@
 ---
 id: contract-656b9c47-drand-bls-randomness
 format: 2
-title: A work-log game settles rounds on the drand BLS randomness beacon
+title: A work-log game stores rounds of the drand BLS randomness beacon
 status: candidate
 severity: MEDIUM
-justification: Settlement trusts drand's BLS12-381 signature; the live proxy admin can upgrade to a different source.
+justification: Its rounds rest on drand's BLS12-381 key; the fix is an upgrade through the proxy's fixed admin contract.
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: Upgrade the implementation through the proxy admin to check a post-quantum randomness source.
+impact:
+action:
 evidence_level: bytecode
 checks:
 - id: pairing
@@ -78,20 +78,63 @@ checks:
   is: contract
   says: the proxy admin is a contract (a factory/admin controller)
   for:
-  - action
+  - notes
+- id: admin-fixed
+  bytecode: "0x656b9c47e896a4b615b6a766e317fa72c6396b10"
+  has: 7f00000000000000000000000042166ee1e6bf0e65fe47a0cff1c330d07c1b740c
+  says: the proxy's code fixes its admin contract 0x42166ee1, the only address it lets upgrade it
+  for:
+  - justification
+  - notes
+- id: upgrade-only
+  bytecode: "0x656b9c47e896a4b615b6a766e317fa72c6396b10"
+  has: 63278f794360e11b
+  says: the admin path accepts upgradeToAndCall
+  for:
+  - justification
+- id: name
+  bytecode: "0x91908af72b307f191d4f24f58bd18dd8b6f07ef1"
+  has: 44696e65576f726b4c6f67
+  says: the implementation names itself DineWorkLog (its EIP-712 domain name)
+  for:
+  - notes
+- id: repair-owner
+  storage: "0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c"
+  slot: "0x0"
+  is: "0x000000000000000000000000594aa03b18762051377f78cdb173b3fc3f95caac"
+  says: the admin contract's owner is 0x594aa03b
+  for:
+  - notes
+- id: repair-owner-key
+  code: "0x594aa03b18762051377f78cdb173b3fc3f95caac"
+  is: empty
+  says: that owner is a key
+  for:
+  - notes
+- id: repair-owner-nonce
+  nonce: "0x594aa03b18762051377f78cdb173b3fc3f95caac"
+  is: 0
+  says: that key has not yet sent a transaction
+  for:
   - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a25e73-e6f5-77ac-8777-939d973e31fb, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pairing, map, pubkey and drand-constants show a quicknet drand check; admin-fixed and repair-owner the upgrade path; the payout question stays open"
+  claims: "2bc1e7f502d905d8135ad8e35a86fc1852b3cfad5d05c39d545ba01d107f5425"
 related: []
 ---
 
 ## What happens
 
-This EIP-1967 proxy runs a "work log" game settling on drand's BLS12-381 public randomness beacon (the quicknet chain, by genesis and period). A quantum computer that recovers drand's BLS secret key can forge future rounds and pick which settlement outcome this contract accepts.
+This proxy runs a "work log" game that stores rounds of drand's quicknet BLS12-381 randomness beacon. A drand round has one valid signature, so a quantum computer that recovers drand's key cannot change a round; it can only post future rounds early. Whether early knowledge pays out is open.
 
 ## Evidence
 
@@ -102,17 +145,21 @@ This EIP-1967 proxy runs a "work log" game settling on drand's BLS12-381 public 
 
 ### Mechanism
 
-Decompiled (heimdall 0.9.2; no verified source). This is one of many EIP-1967 proxies created by a single factory (admin 0x42166ee1, which also created dozens of sibling proxies by `CREATE`); its implementation is a "WorkLog" contract whose functions (`settledAt`, `roundAt`, `roundTime`, event `Wired`) read a companion contract (`runs()`) and gate settlement on a drand round's BLS signature verifying against the stored public key. The owner/factory can redeploy or repoint the proxy's implementation (EIP-1967 admin slot), so there is an upgrade path to a different randomness source.
+Decompiled (heimdall 0.9.2; no verified source). This is one of many EIP-1967 proxies created by a single factory (admin 0x42166ee1, which also created dozens of sibling proxies by `CREATE`); its implementation is a "WorkLog" contract whose functions (`settledAt`, `roundAt`, `roundTime`, event `Wired`) read a companion contract (`runs()`) and store a drand round once its BLS signature verifies against the stored public key. The admin contract can upgrade the implementation, so there is an upgrade path to a different randomness source.
 
 ### Checks
 
+- Read from the disassembly (unverified): postBeacon(uint64,bytes) has no caller, phase or round-time check; it requires a round not yet posted and a valid signature, then stores sha256(signature) and the time. The contract makes no value-moving call; its randomness is read by sibling game contracts (DineFloor, DineDealing). Whether their payouts depend on a round being unpredictable is not established.
+- Upgrade: the proxy accepts upgradeToAndCall only from its fixed admin, a "Repair" contract whose owner 0x594aa03b (a key that has not yet sent a transaction) announces a repair 12 hours ahead. No setter of the drand key was found.
+- Who runs it: not established; "Dine" names its contracts and token, not a team.
 - Header facts at block 26,590,000.
 - Ruled out: the proxy holds no ETH; whatever it pays out moves through its companion contracts, not read here.
 
 ### Questions
 
-- Which project runs this game and what a settlement actually releases.
+- Does any payout of this game depend on a drand round being unknown before it is posted, so that someone who computes rounds early could take it? Severity and impact wait on it.
 
 ### History
 
+- 2026-12-10: checked by casparschwa (#1048): a forged round cannot pick an outcome (a drand round has one valid signature), only be known early; What happens corrected, impact and action left empty until the question is answered. Stays a candidate.
 - 2026-12-09: reported by CPerezz:01a257fe. Its implementation was created at block 26,581,708, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.

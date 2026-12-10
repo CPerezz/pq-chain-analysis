@@ -2,7 +2,7 @@
 id: crispprogram-a14f6b7f-honk-ballot-proof
 format: 2
 title: CRISP voting accepts ballots on quantum-forgeable Honk proofs
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged ballot proofs could change a vote's tally; the fix is a new program that Interfold enables instead.
 category: classical-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: liveness
 action: Deploy the program with a post-quantum (hash-based) ballot verifier and have Interfold enable it instead.
 evidence_level: source
 checks:
@@ -109,12 +109,42 @@ checks:
   says: 'Interfold lists this program as an enabled E3 program'
   for:
   - evidence-2
+- id: output-stored
+  source: '0x197e31ea4e804177b28930e05ee5a96513728cf8'
+  file: project/contracts/Interfold.sol
+  line: 468
+  has: 'e3s[e3Id].plaintextOutput = plaintextOutput;'
+  says: 'Interfold only stores a round''s decrypted result'
+  for:
+  - notes
+- id: rewards-anyway
+  source: '0x197e31ea4e804177b28930e05ee5a96513728cf8'
+  file: project/contracts/Interfold.sol
+  line: 475
+  has: '_distributeRewards(e3Id);'
+  says: 'the committee is paid once a result is published, whatever the result says'
+  for:
+  - notes
+- id: tally-view
+  source: '0xa14f6b7fa442844cc2a914e68f1fa6da98aef9e9'
+  file: project/contracts/CRISPProgram.sol
+  line: 968
+  has: 'bytes memory output = interfold.getE3(e3Id).plaintextOutput;'
+  says: 'the program decodes the tally from that stored result in a view function'
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a25e73-e6f5-77ac-8777-939d973e31fb, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify, publish and pairing show ballots gated by an immutable BN254 Honk verifier (imm1, imm2); output-stored and rewards-anyway show nothing moves on the tally"
+  claims: "2ab15439867a581ec531ea463bf79ac0af84a836f5256335bbb6557dd330935b"
 related: []
 ---
 
@@ -138,11 +168,9 @@ CRISP runs encrypted votes for Interfold: a ballot is recorded only if a Honk pr
 - Header facts: this address at block 26,590,000; verified; owner 0x652a31c6.
 - No round has used this program yet (no transaction to it); Interfold's proxy has 50 transactions.
 - Ruled out: an owner swap of the ballot verifiers: no setter writes `honkVerifier` or `onchainHonkVerifier`.
-
-### Questions
-
-- What a round's tally decides on chain (which funds or permissions, if any, follow a result) was not established, so `impact` is left empty.
+- What a tally decides on chain: nothing moves on it. Interfold's publishPlaintextOutput stores the result (Interfold.sol line 468) and pays the committee's rewards whatever it says (line 475); CRISP's decodeTally (line 968) only reads it back. A forged ballot changes the published result, which off-chain readers trust; no funds or permissions follow on chain, so impact is liveness (the vote stops being reliable).
 
 ### History
 
+- 2026-12-10: checked by casparschwa (#1048): a tally releases nothing on chain; impact set to liveness, MEDIUM kept (step 3: the fix is a new program that Interfold enables). Confirmed.
 - 2026-12-09: created at block 26,507,643 (task #465: deployed after the study's snapshot). Judgment written: immutable BN254 Honk ballot verifiers; MEDIUM as the fix is a new program that rounds move to.
