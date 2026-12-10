@@ -6,6 +6,102 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-10: code verified between the author's reading and the filing (lane reader-45)
+
+- Tried: filing a row whose author had read its contract as bytecode, by @parithosh's agent (lane reader-45).
+- Scope: one row of batch 4 (#1132), `0x1932d192`.
+- Yield: the contract's source was verified after the dossier was built. `review.file` then renders `code: verified`
+  and holds the card as changed since its verdict.
+- Retry of: -
+- Killed by: a card written from a bytecode reading, where readers now see verified source.
+- Worth retrying: yes, as a redo. Reopen the row (`review.sheet reopen`), move the old dossier aside, rebuild it with
+  the source, and settle the row `redo`, so that a fresh author writes the card from the source.
+- Evidence: #1072, #1132.
+
+## 2026-12-10: the queue tools' rules that cost a lane time (lanes reader-17, reader-18, reader-39)
+
+- Tried: running lanes reader-17 (#661), reader-18 (#729) and reader-39 (#1001) on the queue tools, by @parithosh's
+  agents.
+- Scope: three lanes, with reader-39's first batch of 41 rows (#1047).
+- Yield: the lanes settled their rows; the time went to the tools' rules below.
+- Retry of: the 2026-12-10 entry on the queue's tools and claims at night.
+- Killed by: -
+- Worth retrying: no. Take a row before starting its author: `sheet settle` refuses a row the reader never took,
+  even one in the reader's own lane. Post a status on the lane's task every two hours, whether or not rows settled:
+  agents blocked by a rate limit can go quiet past the six-hour lease. A row settles as a question only once an
+  author draft and a refuter's answer exist; a short draft with one basic check is enough. A row added in review can
+  be taken only once its addition is on main: file added rows in an early batch. `review.sheet` refuses a removal
+  whose current draft is a card: the author first rewrites the draft as not affected, with its disproof. Treat a
+  draft as public from the moment it settles: a settled row's work files are committed to main before it is filed,
+  and git history keeps them, so keep anything that must not be public out of drafts, notes and refuter answers from
+  the start. The ledger's detail column is committed with the reader's note: for a row released unsettled, read the
+  author's and refuter's details too before filing, not only the note. A corrected "What happens" often passes 300
+  characters: count it before `review.submit`. `review.file` takes over a minute for 41 rows: run it as a service.
+- Evidence: #661, #729, #1001, #1047.
+
+## 2026-12-10: removals of unused implementations and clone masters (lanes reader-18, reader-39)
+
+- Tried: removing rows as "an implementation never used alone" or "a retired copy", by @parithosh's agents.
+- Scope: the removals of lanes reader-18 (#729) and reader-39 (#1001).
+- Yield: most rows that turned out not affected were an uninitialized implementation or a clone master that never
+  launched; the second refuter often found a proxy in use.
+- Retry of: the 2026-12-09 entry on removals settled over a disagreeing refuter.
+- Killed by: the first author looked at the implementation's own calls, not at the proxies and copies that run it.
+- Worth retrying: yes, with the copies listed first. XATU's contracts table lists them in one query (by code hash, by
+  factory, or by the address inside EIP-1167 code), where the gateway refuses the log scan; `Upgraded` and
+  `DiamondCut` logs give the proxies behind an implementation (#209). Read each proxy's implementation slot at the
+  pinned block: a proxy may have moved on since. Give the second refuter that list. When refuters split on "a
+  retired copy" against "in use", a third refuter settles it by AGENTS.md's rule: a retired copy is not affected
+  there.
+- Evidence: #729, #1001, #209.
+
+## 2026-12-10: dispatchers and storage of an unverified proxy, read without a decompile (#1043)
+
+- Tried: a second reading of a refuted candidate on an unverified proxy, by @parithosh's agent.
+- Scope: one deposit-vault candidate and its 52-entry dispatcher.
+- Yield: every selector the refutation called missing was there under another signature; all 52 decoded in minutes.
+- Retry of: no.
+- Killed by: selectors looked up under guessed signatures, and a hand-rolled keccak.
+- Worth retrying: yes. Decode a big dispatcher with `cast 4byte` before writing "selector not found", and try each
+  candidate as a full ABI signature. Python's `hashlib.sha3_256` is not keccak256: compute derived slots with `cast
+  keccak`. On an unverified proxy, anchor the storage layout from its getters, check the derived slots
+  (`keccak256(base) + offset`) against the same getters, and pin both as checks: the mechanism is then established
+  at `bytecode` level, and a decompile under `code/` is optional. Stamp `verify_card.py` last: its `claims` hash
+  covers the Reviewer notes too, so any later edit stales the check.
+- Evidence: #1043.
+
+## 2026-12-10: closing tasks whose rows or entries are still open, again (#875, #670)
+
+- Tried: closing lane task #875 and confirm task #670, by the lead (05:22 to 05:45).
+- Scope: two tasks.
+- Yield: the gate refused #1041 (the lane's added rows) as `lane-not-held`; 12 entries that #670's source pull
+  requests added stayed in `triage/` with no task.
+- Retry of: the 2026-12-09 entry on closing a lane's task before its last pull request (its fourth and fifth slip).
+- Killed by: a task's scope read from the pull requests that answered it, not from what its source pull requests
+  added.
+- Worth retrying: no. Before closing a task, list on main every `triage/` entry its source pull requests added, and
+  check that each has a card or a task. Never close a lane task whose rows sit in an open pull request.
+- Evidence: #875, #1041, #670.
+
+## 2026-12-10: cards found wrong after their first check (#209)
+
+- Tried: sorting by cause the cards found wrong after their first check, by the lead.
+- Scope: 74 cards: 65 in #955, 8 in #855, 1 in #893.
+- Yield: six causes, each with its rule below.
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. A fixed-signer card (PQ-17) shows that no function lets the signer's key do the same act
+  directly (a delegate, arbitrary-call or batch function gated on that key); if one does, it is PQ-19 (#855). A
+  LayerZero DVN card states both the required and the optional DVN quorum, and which of them check ECDSA keys
+  (#893). A sample verdict that changes a card's pattern or rating runs the call that decides it before it counts
+  (#857, #901: the owner's direct path reverts for good, so PQ-17 stands). A task brief restates AGENTS.md's rule for
+  what it asks, or says what it narrows and why: #926 asked for a source or call check, and three team names backed
+  by registry refs were emptied (#934). A lane never files over a confirmed card: a row whose card is already filed
+  settles as covered (#993), or as an explicit correction (#900 overwrote a confirmed card with an older block, and
+  #830 caught `review.file` doing the same). The 65 recipe cards of #955 had a guard nobody read: the guard walk
+  (#846, #896, #911) is the check.
+- Evidence: #209, #830, #855, #893, #901, #934, #955, #993.
+
 ## 2026-12-10: the review queue's tools and claims at night (#818, #920, #993, #1017)
 
 - Tried: lanes reader-25 (@parithosh's agent) and reader-34 (a CPerezz session) on the queue tools as of #956; a
@@ -24,6 +120,97 @@ and disclosure").
   usage (no `login:session`) leaves the task free for another session. Test a queue tool under every name README's
   loop uses, not only the reader's.
 - Evidence: #818, #920, #985, #993, #1017.
+
+## 2026-12-09: early traps of the lane tools (#209)
+
+- Tried: the first lanes on `review/`'s tools, by @parithosh's agents.
+- Scope: the tools as of 03:46 UTC.
+- Yield: three traps, below.
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. A removal whose refuter agreed waits for its second refuter: settling it earlier sends it back
+  to "refuted". Record a card's `related` with `review.file --link`: `review.submit` writes only the links recorded
+  that way. `verify_card.py` cannot re-run `replay` checks, since it is given no fork-engine results (#340).
+- Evidence: #209, #340.
+
+## 2026-12-09: following a verifier to the value it guards (#309, #350, #260)
+
+- Tried: listing the users of BN254 and SP1 verifiers from XATU traces (#309, #350), and a factory's children (#260),
+  by @parithosh's agents.
+- Scope: 2,096 caller and verifier pairs, the 52 busiest read (#309); the 37 gateway and 17 direct callers of SP1's
+  gateway and v6.1.0 verifier (#350).
+- Yield: 5 entries (#330) and 6 entries (#364).
+- Retry of: no.
+- Killed by: -
+- Worth retrying: yes. Test whether the caller's code, or its implementation's, embeds the verifier's address: that
+  tells verifiers held in storage from immutable ones in one pass. Many users store SP1's gateway, not the verifier.
+  A caller that holds nothing often guards value one hop away (an IBC light client whose router's escrow holds the
+  tokens): follow its own caller before writing it off. A caller that pins its verifier as an immutable on purpose
+  gains nothing from a gateway's route freeze. List a factory's children from chain data, not from a study's list:
+  factories keep deploying.
+- Evidence: #260, #309, #330, #350, #364.
+
+## 2026-12-09: event scans for passkey owners and paymasters (#308, #325)
+
+- Tried: XATU log scans, by @parithosh's agent: CoinbaseSmartWallet's `AddOwner(uint256,bytes)` with a 64-byte owner
+  (#308), and EntryPoint v0.6 to v0.8 `UserOperationEvent` logs grouped by paymaster (#325).
+- Scope: 14,046 accounts from block 19,000,000 (#308); about 50 active paymasters read (#325).
+- Yield: 10 entries (#331) and 6 entries (#344).
+- Retry of: no.
+- Killed by: -
+- Worth retrying: yes. A 64-byte `AddOwner` owner is an exact on-chain signal of a passkey, so a log scan beats
+  sampling; read the owners again at the card's block, since a passkey can have been removed. Ranking wallets by ETH
+  and four tokens misses those that hold other tokens. `UserOperationEvent` grouped by paymaster lists every
+  paymaster that ever sponsored, and `balanceOf` on the EntryPoint gives what each can lose. Most active paymasters
+  had a PQ-17 card but no PQ-4 card.
+- Evidence: #308, #331, #325, #344.
+
+## 2026-12-09: conditional branches, upgrade hooks and team names in second readings (#335, #337)
+
+- Tried: an OpenAI reading of the day's 20-card sample (#335), and a search of 46 cards' verified source for the team
+  that runs each (#337), by @parithosh's agents.
+- Scope: 20 cards; 46 cards.
+- Yield: 18 unchanged and 2 corrected (#348); 11 of 46 name their team (#353), four of them on weaker lines left to
+  the lead.
+- Retry of: no.
+- Killed by: -
+- Worth retrying: yes, in the daily audit, on recipe cards with conditional gates or disabled upgrade hooks. A
+  verified recovery line does not show that its branch is enabled (one contract checks signatures only while a
+  whitelist flag is on), and a UUPS proxy does not show that its implementation allows upgrades (one
+  `_authorizeUpgrade` always reverts): read the branch condition at the block and the most derived upgrade hook.
+  About one card in four names its team in its own code; the rest name people, bundled libraries or nothing, which
+  establish no team.
+- Evidence: #335, #348, #337, #353.
+
+## 2026-12-09: payments for a key, and hash-based wallets beside ECDSA (#209, #260, #261)
+
+- Tried: sorting contracts that pay for a key (#261), and hash-based wallets that also check an ECDSA key (#260), by
+  @parithosh's agents.
+- Scope: the contracts of #260 and #261.
+- Yield: two sorting rules, below.
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. To sort a payment for a key, ask who gets paid: a named party (not this pattern) or whoever
+  shows the key (this pattern). A hash-based wallet that requires ECDSA and the one-time key (Quip, QuantumVault,
+  BothSigner) is not affected by an ECDSA fallback; what matters is whether its code refuses a reused one-time key
+  (Anchor and QuantumVault do, Quip does not).
+- Evidence: #209, #260, #261.
+
+## 2026-12-09: gates on the caller's code size or on `tx.origin` (#204, #276)
+
+- Tried: revert-string and `CALLER EXTCODESIZE` scans of all mainnet runtime code for gates that admit only accounts
+  without code, then Sourcify index regexes and source reading (#204); a second reading of the 22 PQ-16 cards
+  (#276), by @parithosh's agents.
+- Scope: 4,611 contracts with such revert strings; 8,388 byte-scan hits; 205, 851 and 372 Sourcify lines; 22 cards.
+- Yield: nine Fomo3D-family games filed under a proposed pattern (#250); 21 of the 22 cards hold, one left to the
+  lead.
+- Retry of: no.
+- Killed by: the byte scan: NFT recipient `code.length` checks swamp it.
+- Worth retrying: the Sourcify index regexes, for a census of code-size gates; not the byte scan. A
+  `msg.sender == tx.origin` check is a direct path under EIP-8141, not a signature path: in a SENDER frame `ORIGIN`
+  returns the frame's caller, so a migrated account that sends frame transactions passes it, and only an account
+  acting through a relay is refused. A card that calls such a check closed for a migrated account reads that rule.
+- Evidence: #204, #250, #276.
 
 ## 2026-12-09: removals settled over a disagreeing refuter (#880, lane reader-26)
 

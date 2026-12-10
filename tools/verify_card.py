@@ -69,6 +69,7 @@ import new_finding as nf  # noqa: E402
 import verify  # noqa: E402
 
 WORK = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "pq-verify"  # outside the checkout: no CLAUDE.md
+REPLAYS = verify.load_replays(verify.REPLAYS_DEFAULT) if verify.REPLAYS_DEFAULT.exists() else {}  # the study's published replay record
 MODEL, EFFORT, CARD_SECONDS = "claude-sonnet-5-5", "xhigh", 2400
 NODE = os.environ.get("ETH_RPC_URL", "http://127.0.0.1:8545")  # your archive node, for verify.py and the node tool
 VIEM = "npm:viem@2.21.0"  # cached once by viem(): the node tool runs with --cached-only
@@ -381,7 +382,7 @@ def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, pat
     ev = folder(cid)
     (ev / "card.md").write_text(text, encoding="utf-8")
     rows = verify.verify_file(ev / "card.md", {"value": False, "names": True, "no_facts": False, "no_node": not node,
-                                               "sources": WORK / "sources", "replays": {}})
+                                               "sources": WORK / "sources", "replays": REPLAYS})
     head = split(text)[0]
     c = head.get("contract") or {}
     checks = [x for x in head.get("checks") or [] if isinstance(x, dict)]
@@ -758,6 +759,19 @@ def selftest() -> int:
         lines = p.read_text(encoding="utf-8").splitlines()
         assert lines[0] == "\t".join(ROWS) and len(lines) == 3 and lines[1].split("\t")[:3] == ["a", "accept", ""], lines
         assert all(len(x.split("\t")) == len(ROWS) for x in lines), "every row has every column, an empty class included"
+    shell, impl = "0x" + "9" * 40, "0x" + "7" * 40
+    facts = {"code_bytes": 100, "proxy_of": None, "upgradeable": "no", "admin": "", "name": "PayingProxy", "verified": True}
+    head = {"block": 1, "contract": {"address": shell, "name": "PayingProxy", "proxy_of": impl, "upgradeable": "no", "admin": "",
+                                     "code": "bytecode"}, "checks": [{"id": "slot0", "storage": shell, "slot": "0x0", "for": ["proxy_of"]}]}
+    old = verify.nf.read_facts, verify.nf.verification
+    verify.nf.read_facts, verify.nf.verification = (lambda *a, **k: (facts, [])), (lambda a: (a == shell, ""))
+    try:
+        code = lambda h: next(x for w, x, _ in verify.check_facts(h, {"names": True}) if w == "contract.code")
+        assert code(head) == verify.OK, "behind a backed proxy_of the tool does not read, the implementation's code is judged (#661)"
+        loose = dict(head, checks=[])
+        assert code(loose) == verify.FAIL, "an unbacked proxy_of does not move the judgment off the code the tool reads"
+    finally:
+        verify.nf.read_facts, verify.nf.verification = old
     print("selftest passed")
     return 0
 

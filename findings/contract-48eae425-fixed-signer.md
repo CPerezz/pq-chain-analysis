@@ -1,0 +1,214 @@
+---
+id: contract-48eae425-fixed-signer
+format: 2
+title: Deposit contract locks its funds if its signing key moves to real code
+status: candidate
+severity: INFORMATIONAL
+justification: Nothing breaks unless the key's account takes real code; then no function replaces the key.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  code: bytecode
+  code_url: https://etherscan.io/address/0x48eae4259ec1498cc9092732edc6e829611d42c3#code
+  copies: 2
+  family: bd602a1207d6e2d821d91ab4e8c2dfcd
+  upgradeable: 'no'
+value:
+  usd: 265
+  basis: held
+activity:
+  txs_90d: 0
+impact: funds-locked
+action: 'Withdraw the funds with the stored key before its account takes real code: changePubKey does not replace
+  the key withdrawals check.'
+evidence_level: bytecode
+checks:
+- id: key
+  storage: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  slot: 12
+  is: '0x0000000000000000000000001620e29295b2a50ae6e008e4c1cb9a0294a77abb'
+  says: storage slot 12 holds the key withdrawals are checked against
+  for:
+  - evidence-1
+  - evidence-2
+  - what
+- id: getkey
+  call: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  fn: getPubKey()(address)
+  is: '0x1620e29295b2a50ae6e008e4c1cb9a0294a77abb'
+  says: getPubKey returns the stored key
+  for:
+  - evidence-1
+- id: cmp
+  bytecode: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  has: 600c60009054906101000a900473ffffffffffffffffffffffffffffffffffffffff16
+  says: the code reads slot 12 as an address, in getPubKey and in the signature check that both withdrawals use
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: msg
+  bytecode: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  has: 56616c69646174696f6e203a205265636f766572656420616464726573732
+  says: 'the check reverts with ''Validation : Recovered address does not match with the public key''s address'''
+  for:
+  - evidence-1
+  - what
+- id: nowrite
+  bytecode: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  has: 600c60006101000a8154
+  absent: true
+  says: the runtime code has no write of an address to slot 12
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: setter
+  bytecode: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  has: 5b80600b9081
+  says: changePubKey stores the new key bytes in slot 11
+  for:
+  - action
+  - evidence-1
+  - what
+- id: setter-sel
+  selector: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  fn: changePubKey(bytes)
+  says: changePubKey exists
+  for:
+  - notes
+- id: slot11
+  storage: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  slot: 11
+  is: '0x0000000000000000000000000000000000000000000000000000000000000081'
+  says: slot 11 holds a 64-byte public key, separate from slot 12
+  for:
+  - evidence-1
+  - what
+- id: keycode
+  code: '0x1620e29295b2a50ae6e008e4c1cb9a0294a77abb'
+  is: empty
+  says: the key's account has no code at the block
+  for:
+  - evidence-2
+- id: tx
+  tx: '0xb9dbfb669a28e5e9caa8386f09b0bb368bf1284e050a601c94cf02abc538a6da'
+  to: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  ok: true
+  says: a signed withdrawal succeeded in October 2022
+  for:
+  - evidence-2
+  - what
+- id: last
+  storage: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  slot: 8
+  is: '0x0000000000000000000000000000000000000000000000000000000063536c6f'
+  says: the last withdrawal was at 2022-10-22 04:07 UTC
+  for:
+  - evidence-2
+- id: paused
+  storage: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  slot: 2
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: no pause is in force
+  for:
+  - notes
+- id: no1271
+  bytecode: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  has: 1626ba7e
+  absent: true
+  says: no ERC-1271 selector in the code
+  for:
+  - notes
+- id: owner
+  bytecode: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  has: 7f00000000000000000000000096996f233c8449246c1f744d34f3e323bc5d87f3
+  says: the owner is an immutable address in the code
+  for:
+  - notes
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  is: '59640100000000000'
+  says: the contract holds 0.0596 ETH
+  for:
+  - notes
+- id: wbtc
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  is: '245000'
+  says: the contract holds 0.00245 WBTC
+  for:
+  - notes
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-48eae425, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-36, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: An unverified contract whose two withdrawals require an ECDSA signature from the key in slot 12,
+    which no code writes (changePubKey writes slot 11): moved to fixed-signer, INFORMATIONAL under PQ-17 (was LOW),
+    funds-locked if that key takes real code. Bytecode, so a candidate. Refuter agreed; no reader corrections.'
+- who: "reader-36"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Disassembly: both withdrawals (0x398, 0xa29) reach the check comparing the signer to slot 12; slot 12 is only ever loaded, never stored; changePubKey writes slot 11; no ERC-1271"
+  claims: "022600bde3c327d0589e0b644b27df53393610f71f65cc5b9df6a7ecf74aeaa4"
+related: []
+---
+
+## What happens
+
+This contract pays out ETH and tokens through two withdrawal functions, each needing an ECDSA signature of one stored key. No function replaces that key, so if its account takes real code, withdrawals fail for good; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- The [code](https://etherscan.io/address/0x48eae4259ec1498cc9092732edc6e829611d42c3#code) compares the recovered address with the stored key 0x1620…7abb; changePubKey stores a key it never checks.
+- [A withdrawal of October 2022](https://etherscan.io/tx/0xb9dbfb669a28e5e9caa8386f09b0bb368bf1284e050a601c94cf02abc538a6da) was signed by that key, which has no code at the block.
+
+## Reviewer notes
+
+### Mechanism
+
+Unverified code, read from its disassembly. withdraw (0x11bd1621) and withdrawERC (0xc1678cd8) both reach one internal check: it marks the nonce used, builds an eth_sign hash of the request, recovers the signer with OpenZeppelin's tryRecover (ecrecover by STATICCALL with all remaining gas) and requires the result to equal the address in storage slot 12, else it reverts with 'Validation : Recovered address does not match with the public key's address'. getPubKey returns slot 12. changePubKey (owner only, the immutable owner 0x96996f...87f3, an EOA, and only 180 days after the last withdrawal) hashes a 64-byte public key, requires a non-zero address and stores the bytes in slot 11; no runtime code writes slot 12, so the key withdrawals check was set at deployment and cannot be replaced. The other functions are deposit and depositERC (any caller, under a user ID), pause and resume (owner), resetWithdrawalLimit and the views; none sends ETH or tokens out. Both withdrawals write the time to slot 8; it reads 2022-10-22.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: an ERC-1271 path for a signer with code: the selector 0x1626ba7e is absent and the check compares one recovered address.
+- Ruled out: a fixed gas amount on the recovery: the STATICCALL to the precompile passes GAS, all remaining gas.
+- Ruled out: a replaceable key: changePubKey writes only slot 11; the stored 64-byte key in slot 11 hashes to the same address as slot 12 today, and no runtime code writes slot 12.
+- Ruled out: paused: slot 2 (pause start) is 0 at the block, so withdrawals are open.
+- Ruled out: the other address with this code is a copy with its own state and is not part of this card.
+
+### Questions
+
+- Who holds the key 0x1620e29295b2a50ae6e008e4c1cb9a0294a77abb (it has never sent a transaction)? The owner 0x96996f...87f3 sent the October 2022 withdrawal, but that does not show it holds the key.
+- Whose money is held: deposits from users under user IDs, or the operator's own? The Deposit logs of this address would show the depositors.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.

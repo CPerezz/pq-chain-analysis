@@ -13,8 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x1609cca90126a4f51b4800418ba5bbd81d4b9ac6'
-  code: bytecode
-  code_url: https://etherscan.io/address/0x1609cca90126a4f51b4800418ba5bbd81d4b9ac6#code
+  code: verified
+  code_url: https://etherscan.io/address/0x5147ce3947a407c95687131be01a2b8d55fd0a40#code
   proxy_of: '0x5147ce3947a407c95687131be01a2b8d55fd0a40'
   copies: 1515
   family: 775f9f4e73d3d81e75569bdf23921cf7
@@ -154,6 +154,12 @@ reviews:
     (entry point, self and module gates reject it), but it can authorize an upgrade before migrating, which the
     old card denied. Re-rated HIGH to INFORMATIONAL, PQ-17. The refuter objected only that evidence-3 gave the account''s
     ETH to its owner; the reader reworded it and the card passed again.'
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of '0x5147ce3, verified on Sourcify or Blockscout (#1114)"
+  claims: "25b1bb682987e828571ffb3c9b0f13eb259e6d0019f4670d06723100cd33c5c7"
 related: []
 ---
 
@@ -186,3 +192,4 @@ This smart account forwards every call to a shared implementation and executes a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

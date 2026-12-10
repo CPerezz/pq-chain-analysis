@@ -24,9 +24,9 @@ Friction is what slows or misleads the swarm whoever works in it: one reason tha
 refusing because of its own side, two pull requests taking one pattern number, commits left behind a merge, second
 readings that find the same cause twice, a reader model that refuses, owners' merges that wait, tasks done but open,
 work that stalls (a task whose holder went quiet or cannot push, a ready task nobody takes, a pull request waiting for a
-reader with no task naming it, triage entries no confirm task names), and participants' suggestions. Each is found
-from what the report already reads, the first time it shows, and named with its evidence (Anon, 2026-12-09:
-"identified quick and addressed").
+reader with no task naming it, triage entries no confirm task names, fewer than three open discover questions), and
+participants' suggestions. Each is found from what the report already reads, the first time it shows, and named with
+its evidence (Anon, 2026-12-09: "identified quick and addressed").
 
 Reads GitHub through `gh` (pull requests, the gate's comments, tasks, workflow runs held for approval) and the checkout
 (the queue's files, the history of findings/). It changes nothing but the health issue with --post. The lead runs
@@ -53,6 +53,7 @@ import gate  # noqa: E402
 from review import rows as R  # noqa: E402
 
 READY_TARGET, READY_DUE_BELOW = 10, 8  # SWARM.md: "about ten tasks ready" (#211: due only below 8)
+QUESTION, QUESTIONS_MIN = "discover:question", 3  # LEAD.md, "Refill": three discover tasks that ask a new question, open at any time
 ASK_HOURS, STALE_HOURS, UNTAKEN_HOURS, UNPUSHED_HOURS = 3, 6, 12, 0.5  # SWARM.md, "Lease"; LEAD.md, "Refill" and "Leases"
 UNCONFIRMED_MINUTES = 30  # LEAD.md, "Refill": a confirm task for every merged pull request that adds triage/ entries, the next round
 UNPUSHED = re.compile(r"\b(can ?not|can't|could not|unable to) push\b|pull request (follows|to follow)|as soon as I can push", re.I)
@@ -231,16 +232,17 @@ def suggestions(comments: list[dict], window: str) -> list[str]:
     return out
 
 
-def done_open(issues: list[dict], comments: list[dict], merged: set[int]) -> list[str]:
+def done_open(issues: list[dict], comments: list[dict], merged: set[int], pulls: set[int]) -> list[str]:
     """Claimed tasks whose holder's last word is a handoff, a result or done, and whose pull requests it names are all
-    merged: close them, or say what is left."""
+    merged: close them, or say what is left. Only numbers in PULLS count: a task or an issue the handoff cites is no pull
+    request (#557, #949)."""
     out = []
     for i in issues:
         if "swarm:claimed" not in i["labels"]:
             continue
         last = [c for c in comments if c["issue"] == i["number"] and c["login"] in i["assignees"]][-1:]
         if last and DONE_SAID.search(last[0]["body"] or ""):
-            named = {int(x) for x in re.findall(r"(?:#|/pull/)(\d+)", last[0]["body"])} - {i["number"]}
+            named = ({int(x) for x in re.findall(r"(?:#|/pull/)(\d+)", last[0]["body"])} - {i["number"]}) & pulls
             if named and named <= merged:
                 out.append(f"task #{i['number']}: its holder handed off and {', '.join(f'#{n}' for n in sorted(named))} "
                            f"{'is' if len(named) == 1 else 'are'} merged: close it, or say what is left")
@@ -344,12 +346,13 @@ def untasked_entries(log: str, present: set[str], issues: list[dict], now: float
             "names it: open its confirm task, for someone other than the finder (LEAD.md, \"Refill\")" for n, k in sorted(count.items())]
 
 
-def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict]) -> list[str]:
+def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict], unsettled: int = 0) -> list[str]:
     """What TASK (an open issue: number, title, body) still holds, so that closing it would leave work with nobody: each
     `triage/` entry in PRESENT that its pull requests added (those it names by number, in title or body) or that its body
     names, and that no issue of OTHERS names the same way; and, for a lane, each pull request of OPEN_PRS naming the lane
-    or the task. LOG as for untasked_entries. Five closes by hand left entries or a batch with nobody on 2026-12-09/10
-    (#669, #671, #675, #946, #670; lane #875 before #1041)."""
+    or the task, and its UNSETTLED rows (lane_states). LOG as for untasked_entries. Five closes by hand left entries or a
+    batch with nobody on 2026-12-09/10 (#669, #671, #675, #946, #670; lane #875 before #1041); lane #997 looked clear with
+    todo rows left."""
     mine = {int(x) for x in re.findall(r"#(\d+)", f"{task['title']}\n{task.get('body') or ''}")} - {task["number"]}
     titled = {int(x) for i in others for x in re.findall(r"#(\d+)", i["title"])}
     bodies = "\n".join(i.get("body") or "" for i in others)
@@ -366,6 +369,9 @@ def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs:
     lane = re.match(r"Lane (reader-\d+)\b", task["title"])
     out += [f"#{p['number']} is open and files this lane" for p in open_prs
             if lane and (re.search(rf"\b{lane.group(1)}\b", p["title"]) or re.search(rf"#{task['number']}\b", p["title"]))]
+    if lane and unsettled:
+        out.append(f"{unsettled} rows of {lane.group(1)} are not settled: keep the task open; a holder who stops "
+                   "`/release`s it (ready again for the next holder), since a row given back stays in the lane")
     return out
 
 
@@ -373,6 +379,12 @@ def owners() -> list[str]:
     """The owners' logins, from SWARM.md's \"Owners:\" line."""
     line = next((x for x in (ROOT / "SWARM.md").read_text(encoding="utf-8").splitlines() if x.startswith("- Owners:")), "")
     return re.findall(r"@([A-Za-z0-9-]+)", line)
+
+
+def friction_kinds(kinds: list[str]) -> list[str]:
+    """A refusal's kinds as friction: `too-big` beside `owner-files` is none, since an owner (or the lead) merges that
+    pull request whatever its size: a copies batch of 1,000 cards and its list (#528) is refused both ways by design."""
+    return sorted(set(kinds) - ({"too-big"} if "owner-files" in kinds else set()))
 
 
 def repeated(refusals: list[tuple[str, str]]) -> list[str]:
@@ -407,17 +419,32 @@ def lane_flags(name: str, outcomes: collections.Counter, open_rows: int) -> list
     return due
 
 
-def lanes(window: str = "") -> tuple[list[str], list[str]]:
-    """(one line per lane and one for the pool, what is due), from the queue's files in this checkout. WINDOW: the
-    rows settled since then are counted apart, as the lane's pace."""
+def lane_states() -> tuple[dict[str, collections.Counter], dict[str, list[str]], dict]:
+    """(each lane's rows by state, each lane's row keys, the state lines), from the queue's files in this checkout; the
+    None lane is the pool."""
     spans, added, left, rows = R.lanes(), R.added_by(), R.state(R.files(R.QUEUE, R.STATE)), R.rows()
     of = {}
     for r in rows.values():
         who = added.get(r["key"]) or next((w for w, ss in spans.items() if any(a <= r["ord"] <= b for a, b in ss)), None)
         of.setdefault(who, []).append(r["key"])
+    return {name: collections.Counter(left[k][3] if k in left else "todo" for k in of.get(name, [])) for name in spans}, of, left
+
+
+def ownerless_lanes(counts: dict[str, collections.Counter], issues: list[dict]) -> list[str]:
+    """Lanes with rows not settled and no open task titled "Lane reader-N": nobody can take those rows (a row given
+    back stays in its lane, and only the lane task's holder takes it). Four lanes were in that state on 2026-12-10
+    (reader-11 since #223 closed on 2026-12-09; #730, #818, #958 closed with 7, 1 and 6 rows left)."""
+    tasked = {m.group(1) for i in issues if (m := re.match(r"Lane (reader-\d+)\b", i["title"]))}
+    return [f"{name}: {sum(s.values()) - s['settled']} rows not settled and no open lane task: reopen its task and mark it "
+            "`swarm:ready` (LEAD.md, \"Handoffs\")" for name, s in counts.items() if sum(s.values()) > s["settled"] and name not in tasked]
+
+
+def lanes(window: str = "", issues: list[dict] | None = None) -> tuple[list[str], list[str]]:
+    """(one line per lane and one for the pool, what is due), from the queue's files in this checkout. WINDOW: the
+    rows settled since then are counted apart, as the lane's pace."""
+    counts, of, left = lane_states()
     lines, due = [], []
-    for name in spans:
-        states = collections.Counter(left[k][3] if k in left else "todo" for k in of.get(name, []))
+    for name, states in counts.items():
         outcomes = collections.Counter(left[k][5] for k in of.get(name, []) if k in left and left[k][3] == "settled")
         pace = sum(1 for k in of.get(name, []) if k in left and left[k][3] == "settled" and (left[k][6] or "") >= window)
         lines.append(f"| {name} | {sum(states.values())} | {states['todo']} | {states['taken'] + states['authored'] + states['refuted']} | "
@@ -425,7 +452,7 @@ def lanes(window: str = "") -> tuple[list[str], list[str]]:
         due += lane_flags(name, outcomes, sum(states.values()) - states["settled"])
     pool = sum(1 for k in of.get(None, []) if k not in left)
     lines.append(f"| pool | {pool:,} | {pool:,} | | | | open rows no lane has (`review.rows cut` deals the first by priority) |")
-    return lines, due
+    return lines, due + (ownerless_lanes(counts, issues) if issues is not None else [])
 
 
 def flow(prs: dict, said: list[dict], window: str, now: str) -> tuple[list[str], list[str]]:
@@ -541,9 +568,18 @@ def lane_cards(lane: str, steps: list[list[str]]) -> dict[str, list[str]]:
 def ready_lines(n: int) -> tuple[str, str | None]:
     """(the queue's line on ready tasks, what is due about them or None): due only below READY_DUE_BELOW, so a count
     that is always there stops teaching the reader to skip the list (#211)."""
-    due = (f"{n} tasks are ready (about {READY_TARGET} wanted): open the next ones, the first rows of the pool first"
+    due = (f"{n} tasks are ready (about {READY_TARGET} wanted): open the next ones in the order of LEAD.md, \"Refill\""
            if n < READY_DUE_BELOW else None)
     return f"- {n} tasks are ready", due
+
+
+def discover_due(questions: int) -> str | None:
+    """What is due when fewer than QUESTIONS_MIN open tasks (ready or claimed) carry QUESTION, whatever waits for a
+    confirmation (LEAD.md, "Refill"); else None."""
+    if questions >= QUESTIONS_MIN:
+        return None
+    return (f"{questions} open discover question{'s' * (questions != 1)} (`{QUESTION}`; at least {QUESTIONS_MIN} wanted at any time): "
+            "open the next questions of DISCOVER.md, bridges and messaging protocols first (LEAD.md, \"Refill\")")
 
 
 def owner_wait(line: str, days: float) -> str:
@@ -678,6 +714,9 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     waiting += [f"- {x}" for x in untasked_entries(tlog, present, issues, now.timestamp())]
     if ready_due:
         waiting.append(f"- {ready_due}")
+    discover = discover_due(sum(QUESTION in i["labels"] for i in issues))
+    if discover:
+        waiting.append(f"- {discover}")
     out += waiting or ["- nothing"]
     due += [w[2:] for w in waiting]
 
@@ -690,7 +729,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
             due.append(f"`{wf}` on main: {state}: nothing merges cleanly until it is green ({runs[0]['html_url']})")
 
     recent = [a for a in said if a["at"] >= window]
-    refusals = [(prs.get(a["issue"], {}).get("author", "?"), k) for a in recent if not a["merged"] for k in sorted(set(a["kinds"]))]
+    refusals = [(prs.get(a["issue"], {}).get("author", "?"), k) for a in recent if not a["merged"] for k in friction_kinds(a["kinds"])]
     out += ["", "## The gate's answers", "", f"{sum(a['merged'] for a in recent)} merged, {sum(not a['merged'] for a in recent)} refused.", ""]
     if refusals:
         kinds = collections.Counter(k for _, k in refusals)
@@ -702,7 +741,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     out += ["", "## Flow", "", *lines]
     due += flags
 
-    lines, flags = lanes(window)
+    lines, flags = lanes(window, issues)
     out += ["", "## The queue", "", f"| Lane | Rows | Todo | In work | Settled | Settled in {days} days | Outcomes |",
             "|---|---|---|---|---|---|---|", *lines, ready_line]
     due += flags
@@ -754,7 +793,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     out += ["", "## Suggestions from participants", ""]
     out += [f"- {x}" for x in said_ideas] or ["- none"]
     due += [f"suggestion {x}: act on it, or answer why not" for x in said_ideas]
-    due += done_open(issues, comments, {n for n, p in prs.items() if p.get("merged_at")})
+    due += done_open(issues, comments, {n for n, p in prs.items() if p.get("merged_at")}, set(prs))
     owners_wait = [w for w in due if "an owner's" in w or "owner-files" in w or "removal" in w]
     if owners_wait:
         oldest = max((int(m.group(1)) for w in owners_wait if (m := re.search(r"\(waiting (\d+) day", w))), default=0)
@@ -796,6 +835,8 @@ def selftest() -> int:
     assert [(a["merged"], a["kinds"]) for a in said] == [(False, ["draft", "not-listed"]), (True, [])], said
     assert not repeated([("a", "fact-or-check")] * 2 + [("b", "moved")] * 5), "two refusals, and answers that are no mistake, ask for nothing"
     assert not repeated([("a", "owner-files")] * 5 + [("b", "owner-files")] * 5 + [("c", "removal")] * 5 + [("d", "removal")] * 5), "an owner's queue is not friction"
+    assert friction_kinds(["too-big", "owner-files"]) == ["owner-files"] and friction_kinds(["too-big"]) == ["too-big"], \
+        "a copies batch an owner merges anyway is not refused for its size; a lane batch over the limit still is"
     assert [d.split(" refusals")[0] for d in repeated([("a", "owner-files")] * 9 + [("a", "ci-failed"), ("b", "ci-failed"), ("c", "ci-failed")])] == ["3"], "and it hides nothing else"
     assert any("check, a rule or a lesson" in d for d in repeated([("a", "fact-or-check"), ("a", "fact-or-check"), ("b", "fact-or-check")]))
     assert any(d.startswith("@a: 3") for d in repeated([("a", "no-check-record")] * 3)), "one author, one kind, three times: a word on their task"
@@ -842,7 +883,7 @@ def selftest() -> int:
     assert len(due) == 1 and "rounds with the gate" in due[0], "two refusals per merge at the median ask for work; ten hours does not"
     assert flow({}, [], day(1, 0), day(1, 0)) == (["- nothing merged or open"], [])
     assert ready_lines(9) == ("- 9 tasks are ready", None), "8 or more ready: the count shows, nothing is due (#211)"
-    assert ready_lines(5) == ("- 5 tasks are ready", "5 tasks are ready (about 10 wanted): open the next ones, the first rows of the pool first")
+    assert ready_lines(5) == ("- 5 tasks are ready", "5 tasks are ready (about 10 wanted): open the next ones in the order of LEAD.md, \"Refill\"")
     assert owner_wait("- #9 waits", 0.5) == "- #9 waits", "under a day: no suffix"
     assert owner_wait("- #9 waits", 1.9) == "- #9 waits (waiting 1 day)", "a whole day or more: a suffix that changes daily (#5)"
     assert done_marks(["done: x\nother", "done: y", None]) == {"x", "y"}, "a done: line per comment body, blanks ignored (#212)"
@@ -967,8 +1008,13 @@ def selftest() -> int:
     assert got == ["#769 merged 100 min ago with 2 `triage/` entries and no open task names it: open its confirm task, for someone other "
                    "than the finder (LEAD.md, \"Refill\")"], \
         f"entries still in triage/ from a merge 30 minutes old with no task are due; a fresh merge, one with a task (by title, or by the entry's name in its body), a moved entry are not: {got}"
-    assert done_open(tasks, words, {60, 61}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"], \
+    assert done_open(tasks, words, {60, 61}, {60, 61, 62}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"], \
         "a handoff whose pull requests are all merged leaves a task to close; one still open does not"
+    cited = [{"issue": 50, "login": "p", "body": "Handoff: #60 (rows of #558)"}]
+    assert done_open(tasks[:1], cited, {60}, {60}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"] and \
+        not done_open(tasks[:1], cited, {60}, {60, 558}), "an issue the handoff cites is no pull request; an open pull request it names holds the task"
+    assert discover_due(0) and discover_due(2) and discover_due(3) is None and discover_due(5) is None, \
+        "fewer than three open question tasks is due; three or more is not"
     task = {"number": 670, "title": "Confirm the triage entries of #523, #526 (27)", "body": "and `crisp-1-x` too"}
     tl = "@1\tMerge pull request #523 from a/b\ntriage/a-1-x.md\ntriage/b-2-x.md\n@1\tMerge pull request #526 from a/c\ntriage/c-3-x.md\n"
     got = holds(task, [{"number": 1048, "title": "Answer the questions", "body": "- `b-2-x`"}], tl,
@@ -979,6 +1025,13 @@ def selftest() -> int:
     lane = {"number": 875, "title": "Lane reader-32: 100 rows of review/", "body": ""}
     assert holds(lane, [], "", set(), [{"number": 1041, "title": "review: reader-32, 11 added rows"}]) == ["#1041 is open and files this lane"], \
         "a lane holds while a batch naming it is open (#875 closed before #1041)"
+    assert holds(lane, [], "", set(), [], unsettled=4)[0].startswith("4 rows of reader-32 are not settled: keep the task open"), \
+        "a lane holds while rows of it are not settled (#997); the next step is the task's /release, not a row's release"
+    C = collections.Counter
+    assert ownerless_lanes({"reader-11": C(todo=30, settled=70), "reader-12": C(todo=5), "reader-13": C(settled=100)},
+                           [{"title": "Lane reader-12: 100 rows of review/"}, {"title": "Review #1123"}]) == [
+        "reader-11: 30 rows not settled and no open lane task: reopen its task and mark it `swarm:ready` (LEAD.md, \"Handoffs\")"], \
+        "a lane with rows not settled and no open lane task is due; one with its task open, or all settled, is not"
     print("selftest passed")
     return 0
 
@@ -1012,7 +1065,10 @@ def main() -> int:
         present = {f"triage/{p.name}" for p in (ROOT / "triage").glob("*.md")
                    if "Written by script from the reviewed card" not in p.read_text(encoding="utf-8")}
         open_prs = gate.gh_list(f"repos/{repo}/pulls", "{number, title}", "state=open", "per_page=100")
-        left = holds(task, [i for i in issues if i["number"] != task["number"]], log, present, open_prs)
+        lane = re.match(r"Lane (reader-\d+)\b", task["title"])
+        states = lane_states()[0].get(lane.group(1), collections.Counter()) if lane else collections.Counter()
+        left = holds(task, [i for i in issues if i["number"] != task["number"]], log, present, open_prs,
+                     sum(states.values()) - states["settled"])
         print("\n".join(f"- {x}" for x in left) or f"#{task['number']} holds nothing more: close it (its \"Done when\" on main is yours to check)")
         return 1 if left else 0
     if args.sample:

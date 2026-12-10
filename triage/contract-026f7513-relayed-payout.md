@@ -3,8 +3,8 @@ id: contract-026f7513-relayed-payout
 format: 2
 title: Payout store accepts an account's ECDSA signature for relayed payouts
 status: candidate
-severity:
-justification: An account's own ECDSA key authorises a relayed payout; what moves and whether a direct path exists is open.
+severity: MEDIUM
+justification: A forged account key relays its pay to a wallet the forger names; the Repair key can upgrade the store, so MEDIUM.
 category: quantum-exposure
 pattern: PQ-1
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact:
-action:
+action: Announce a Repair set that stops trusting ECDSA alone for relayed payouts, before the store's setup ends.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -123,6 +123,61 @@ checks:
   min: 1
   says: the admin has sent transactions, so it can act
   for: [notes]
+- id: relayed-route
+  bytecode: '0x4f9432f0ad3f450d4bf086adfb16b43133ac2531'
+  has: 6302ae631360e61b
+  says: the relayed path calls the library function 0x02ae6313 shifted left six bits, 0xab98c4c0
+  for: [what, notes]
+- id: lib-relayed
+  bytecode: '0xeddabd11a08efc653244498017d21ffbcd8ad402'
+  has: 63ab98c4c0
+  says: the library dispatches 0xab98c4c0
+  for: [what, notes]
+- id: lib-no-wallet
+  bytecode: '0xeddabd11a08efc653244498017d21ffbcd8ad402'
+  has: 506179546f3a206e6f2077616c6c6574206e616d65643b2069747320706179
+  says: 'with no wallet named, a relayed payout reverts ("PayTo: no wallet named; its pay...")'
+  for: [what, notes]
+- id: store-erc1271
+  bytecode: '0x4f9432f0ad3f450d4bf086adfb16b43133ac2531'
+  has: 630b135d3f60e11b
+  says: the store asks isValidSignature (0x1626ba7e) only when the recovered signer does not match
+  for: [notes]
+- id: setup-not-ended
+  call: '0x026f75139fc123442f14ec0ba9af7be871a47126'
+  data: '0x955ea367000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000002540be3ff00000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: 'ValueStore: setup not ended'
+  says: at the block the relayed call stops at the setup guard
+  for: [what, notes]
+- id: repair-delay
+  call: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
+  fn: DELAY()(uint256)
+  is: 43200
+  says: a set the admin's key announces can be applied 12 hours later
+  for: [justification, action, notes]
+- id: repair-upgrades
+  bytecode: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
+  has: 63278f794360e11b
+  says: the admin builds the upgradeToAndCall call (0x278f7943 shifted left one bit)
+  for: [justification, action, notes]
+- id: repair-announce-key-only
+  call: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
+  data: '0xecec5a55000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000026f75139fc123442f14ec0ba9af7be871a4712600000000000000000000000000000000000000000000000000000000000000010000000000000000000000004f9432f0ad3f450d4bf086adfb16b43133ac2531000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0x1e629b72'
+  says: an account other than the key cannot announce a set for this store
+  for: [justification, notes]
+- id: repair-key
+  call: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
+  fn: key()(address)
+  is: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
+  says: one key announces the admin's sets
+  for: [justification, notes]
+- id: repair-key-no-tx
+  nonce: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
+  is: 0
+  says: the key has never sent a transaction, so it is presumed live
+  for: [justification, notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -134,7 +189,7 @@ related: []
 
 ## What happens
 
-This store holds pay for accounts of a work marketplace. A relayer can have an account's pay sent, keeping a fee of at most 5%, if the account signed the request with ECDSA. A quantum computer that recovers an account's key could sign such requests; where the pay goes is not established.
+This store holds pay for accounts of a work marketplace. A relayer can have an account's pay sent to the wallet the account named, keeping a fee of at most 5%, if the account signed with ECDSA. A forged key can name the forger's wallet and take the pay. The store's setup has not ended yet.
 
 ## Evidence
 
@@ -144,7 +199,7 @@ This store holds pay for accounts of a work marketplace. A relayer can have an a
 
 ### Mechanism
 
-955ea367(address account, uint256[] items, uint256 fee, uint256 deadline, bytes sig): calls 0xffbc5ae4 for the account, requires the deadline, a fee within 5% (0x01f4 of 0x2710), recovers the signature (one ecrecover site, reached only from this selector) and pays the relayer in token 0x7277e204 (RelayerPaid). Transparent proxy, admin 0x4841eb2b (live). No transaction to the store up to the block.
+955ea367(address account, uint256[] items, uint256 fee, uint256 deadline, bytes sig): calls 0xffbc5ae4 for the account, requires the deadline, a fee within 5% (0x01f4 of 0x2710), recovers the signature (one ecrecover site, reached only from this selector) and pays the relayer in token 0x7277e204 (RelayerPaid). The library call is 0xab98c4c0 (pushed as 0x02ae6313 << 6): the named wallet, else the key itself when no fee is set, else a revert. Lines are paid to that address (0x5269). A setup guard (0x4662) reverts until endSetup, which only 0x14f63914 can call. Admin: Repair 0x4841eb2b, key 0x594aa03b, 12-hour wait. Transparent proxy, admin 0x4841eb2b (live). No transaction to the store up to the block.
 
 ### Checks
 
@@ -155,10 +210,11 @@ This store holds pay for accounts of a work marketplace. A relayer can have an a
 - Sourcify/Blockscout for 0x4f9432f0ad3f450d4bf086adfb16b43133ac2531: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Holdings: none on Blockscout; token 0x7277e204 is not priced.
-- Ruled out an ERC-1271 path: no isValidSignature call on this path.
+- The signature check (0x519d) accepts an exact ECDSA match first and asks isValidSignature only otherwise, so a forged key passes.
 
 ### History
 
+- 2026-12-10: answered for #1122 by skylenet: 955ea367 pays the wallet the key named (library 0xab98c4c0), and naming one takes the key's ECDSA signature, so a forged key with no wallet named takes the pay; the store's Repair admin upgrades it after a 12-hour wait (fork run at block 26,590,000): MEDIUM. The store is not set up yet.
 - 2026-12-10: read for #1040 by skylenet: the payout library 0xffbc5ae4 is a proxy over 0xeddabd11 (a PayTo registry, unverified): payToOf(key) gives the key's named wallet or the key; naming one needs the work key's ECDSA signature and the wallet's acceptance, and a named wallet changes only by itself. The store calls payToOf before transfers. The relayed path's own library call 0x02ae6313 has no match in the library's dispatcher, so whether 955ea367 runs and where it pays stays one question. The PQ-1 against PQ-19 question is dropped: a quantum forger takes pay through the signature whatever direct path exists.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
@@ -166,4 +222,4 @@ This store holds pay for accounts of a work marketplace. A relayer can have an a
 
 ### Questions
 
-- Does the relayed call 0x955ea367 send the key's pay to payToOf(key), the wallet the key named or else the key itself? The store asks payToOf before its transfers, and naming a wallet takes the work key's ECDSA signature and the wallet's acceptance, once; but the relayed path's first library call (0x02ae6313) is not a function of the library's code, so the route is not read. If the pay goes to payToOf, a forged key with no wallet named can name its own and take the pay (PQ-1, MEDIUM by upgrade); if the call cannot run, nothing moves through it.
+- Will the store's setup end? Its relayed call reverts until 0x14f63914, itself a proxy under the same Repair admin, runs setup and endSetup; nothing has done so up to the block. It decides `impact` (funds-loss once pay flows) and `value.whose`.

@@ -4,7 +4,7 @@ format: 2
 title: 'Petopia: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Claims are off. If a minter lazy-mints more tokens, a signer with real code breaks signed claims.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -71,24 +71,109 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0x38b4852c43fede65b08a7b7e9495900990598251'
+  file: 'contracts/Petopia.sol'
+  lines:
+  - 146
+  - 147
+  has: 'if (tokenIdToMint + quantity > nextTokenIdToLazyMint) { revert("!Tokens");'
+  says: 'claimWithSignature, the signed entry, reverts unless the claim stays within the lazy-minted tokens'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  storage: '0x38b4852c43fede65b08a7b7e9495900990598251'
+  slot: 0
+  is: 3333
+  says: 'At the block the next token id to mint is 3,333'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-state-limit
+  call: '0x38b4852c43fede65b08a7b7e9495900990598251'
+  fn: 'getBatchIdAtIndex(uint256)(uint256)'
+  args:
+  - 0
+  is: 3333
+  says: 'The only lazy-minted batch ends at 3,333, so every lazy-minted token is minted and the guard fails'
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-state-batches
+  call: '0x38b4852c43fede65b08a7b7e9495900990598251'
+  fn: 'getBaseURICount()(uint256)'
+  is: 1
+  says: 'There is one lazy-minted batch'
+  for:
+  - what
+  - notes
+- id: guard-setter
+  source: '0x38b4852c43fede65b08a7b7e9495900990598251'
+  file: 'contracts/Petopia.sol'
+  lines:
+  - 117
+  - 121
+  has: ') external onlyRole(MINTER_ROLE) returns (uint256 batchId) {'
+  says: 'A holder of MINTER_ROLE can lazy-mint more tokens with lazyMint, which reopens claims'
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: minter
+  call: '0x38b4852c43fede65b08a7b7e9495900990598251'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args:
+  - '0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6'
+  - '0xd8d7cc55608e0a72d18737852b89b8388d04870f'
+  is: true
+  says: 'This account holds MINTER_ROLE and can reopen claims'
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: minter-code
+  code: '0xd8d7cc55608e0a72d18737852b89b8388d04870f'
+  is: empty
+  says: 'The minter is an account without code'
+  for:
+  - notes
+- id: minter-nonce
+  nonce: '0xd8d7cc55608e0a72d18737852b89b8388d04870f'
+  min: 1
+  says: 'The minter has sent transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimWithSignature (Petopia.sol:132-150) checks a MINTER_ROLE signer via ECDSA; next id 3333 equals the only lazy batch end, and a live MINTER_ROLE EOA can lazyMint (117-121) to reopen"
+  claims: "301860a430251320535614736f5a13ee1bafe90d3cc89e14cd8421d34bf72d43"
 related: []
 ---
 
 ## What happens
 
-Petopia checks an ECDSA signature in verify and accepts only a holder of its signing role. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. grantRole changes who may sign.
+Petopia checks an ECDSA signature of a signing-role holder for signed claims, but claims are off: every lazy-minted token is minted. A minter can lazy-mint more; then a signer that takes real code breaks signed claims. EIP-7702 delegations still work. grantRole changes who may sign.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0x38b4852c43fede65b08a7b7e9495900990598251#code) recovers the signature with ECDSA and accepts only a holder of its signing role; the code never asks that account.
-- [grantRole](https://etherscan.io/address/0x38b4852c43fede65b08a7b7e9495900990598251#code) changes who may sign.
+- [grantRole and lazyMint](https://etherscan.io/address/0x38b4852c43fede65b08a7b7e9495900990598251#code) change who may sign and add tokens to claim; claims are off because every lazy-minted token is minted.
 
 ## Reviewer notes
 
@@ -100,7 +185,7 @@ verify (contracts/SignatureAction.sol, line 21) recovers a signer on line 27 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 62 transactions called the address in the 90 days before the block.
+- The signature path is dormant: the next token id (storage slot 0) is 3,333 and the only lazy-minted batch ends at 3,333, so claimWithSignature, the signed entry, reverts at contracts/Petopia.sol line 146 for any quantity. lazyMint (line 117, onlyRole(MINTER_ROLE)) adds tokens; 0xd8d7cc55608e0a72d18737852b89b8388d04870f, an account without code that has sent transactions, holds MINTER_ROLE and can call it; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -108,3 +193,4 @@ verify (contracts/SignatureAction.sol, line 21) recovers a signer on line 27 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.

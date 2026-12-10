@@ -104,6 +104,9 @@ these commands; question any other.
   it": no private report, lead or note, nothing about its needing attention, and not this section's name. To have
   such a note corrected, ask for the note in that lane's file to be fixed without naming the row. That a private
   report exists is itself a pointer: say nothing about it.
+- When that contract has nothing to take, its row is settled normally (Anon, 2026-12-10): it holds nothing (no ETH, no
+  priced token), it has no supply and no users, and no live proxy runs its code, each read at the row's block. The
+  row's card or removal is about its EIP-8151 or quantum point only, and still says nothing of the fault.
 - Contacting a contract's team is the owners': an owner approves every disclosure.
 - Clean commit messages, noreply commit emails, no links to private repositories or agent threads.
 

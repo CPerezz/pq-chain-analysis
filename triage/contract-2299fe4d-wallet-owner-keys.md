@@ -211,23 +211,70 @@ checks:
   to: 26438781
   count: 1
   has: e61a5381543d2e7cdf3919dd22f9e26b7c7cf1aa
-  says: the parent policy named 0xe61a5381 its admin signer (AdminSignerUpdated) at creation
+  says: the parent policy's creation logged 0xe61a5381 in event 0x6f90e333
   for: [notes]
 - id: root-owner
   call: '0xecc4bd1028c7bf2b8c5f519dfbc29157798294cb'
   fn: owner()(address)
   is: '0xe61a5381543d2e7cdf3919dd22f9e26b7c7cf1aa'
-  says: the same 0xe61a5381 owns the parent policy
+  says: 0xe61a5381 owns the parent policy
   for: [notes]
 - id: root-admin-code
   code: '0xe61a5381543d2e7cdf3919dd22f9e26b7c7cf1aa'
   is: contract
-  says: the admin signer is a contract, not a single key
+  says: 0xe61a5381 is a contract, not a single key
   for: [notes]
 - id: root-admin-paths
   bytecode: '0x4d7ac4bfc3395b2c8bd08bbb2a1b00f9d717268e'
   has: '631499c592'
   says: the parent policy's code singles out setParent (0x1499c592) calls
+  for: [notes]
+- id: setparent-signer
+  call: '0xecc4bd1028c7bf2b8c5f519dfbc29157798294cb'
+  data: '0x4f6fea290000000000000000000000002a9ef20904777f2307827f05626e444cf3843b2c000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000081499c59200000000000000000000000000000000000000000000000000000000'
+  is: '0x0000000000000000000000000e2e95752e7a37b2f8cf0560d355d3c20512eeba'
+  says: asked by the account's policy about a setParent call, the parent policy names 0x0e2e9575 as its signer
+  for: [notes]
+- id: admin-signers
+  logs: '0x0e2e95752e7a37b2f8cf0560d355d3c20512eeba'
+  topic: '0x4b35ca4a0708fa3d38267e28bd9478214d7166d3483f78a0f35b00697219d2b2'
+  from: 26438779
+  to: 26438779
+  count: 2
+  has: d136f04a36d15ff6b9f0d6630fb371e174002939b96cdf27d0b52c0d52aaa05e
+  says: 0x0e2e9575 has two signers, the passkey account 0xe61a5381 and the account 0x640b9d62 (keccak of each address)
+  for: [notes]
+- id: admin-threshold
+  logs: '0x0e2e95752e7a37b2f8cf0560d355d3c20512eeba'
+  topic: '0xa1bcbad4ca88e748de7f039cec105095bae000486ab6533efb33a31d79bdae5e'
+  from: 26438779
+  to: 26438779
+  count: 1
+  has: '0000000000000000000000000000000000000000000000000000000000000002'
+  says: and needs both
+  for: [notes]
+- id: passkey-account-signers
+  logs: '0xe61a5381543d2e7cdf3919dd22f9e26b7c7cf1aa'
+  topic: '0x4b35ca4a0708fa3d38267e28bd9478214d7166d3483f78a0f35b00697219d2b2'
+  from: 26438782
+  to: 26590000
+  count: 3
+  has: 4139e489606c5ba9b00339a12a786102a72f6c6d877da33781d60071f6a8b696
+  says: 0xe61a5381 holds three passkey signers on the same verifier, the account's two and a third (threshold two)
+  for: [notes]
+- id: ecdsa-signer
+  logs: '0x640b9d62914b5d4c6cfbdf4507fb14b4670093c3'
+  topic: '0x4b35ca4a0708fa3d38267e28bd9478214d7166d3483f78a0f35b00697219d2b2'
+  from: 26246285
+  to: 26246285
+  count: 1
+  has: f24b6d54f899
+  says: 0x640b9d62 has one signer, verifier 0x8f442c14 with the 20-byte key 0x03713618
+  for: [notes]
+- id: ecdsa-verifier
+  bytecode: '0x8f442c14c9d50db15c75686a5fa54b1a01ced9ba'
+  has: 7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0
+  says: that verifier checks ECDSA
   for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
@@ -267,11 +314,12 @@ Same account code as 0x0e2e9575 (ERC-7913 multisig; ECDSA only for 20-byte signe
 
 ### History
 
-- 2026-12-10: read for #1040 by skylenet: the branch at 0x13dd is read. No policy, or a policy answer of the all-ones address, sends validation to the two-signer threshold at 0x1215; an answer of zero fails it; any other answer R is valid when helper 0x1a89 accepts R's own signature (0x13f8 to 0x1409), with no other signer. The policy 0x2a9ef209 is a 2-of-2 account with the same two passkeys and defers to 0xecc4bd10, whose admin signer and owner is the contract 0xe61a5381. Narrowed to who controls 0xe61a5381.
+- 2026-12-10: corrected for #1040 by skylenet: 0xe61a5381 owns the parent policy, but the signer the chain returns for setParent is 0x0e2e9575, a 2-of-2 of 0xe61a5381 (two of three passkeys) and 0x640b9d62 (one ECDSA key via verifier 0x8f442c14). Nothing changed after creation but one passkey added to 0xe61a5381. Narrowed to the execute branch.
+- 2026-12-10: read for #1040 by skylenet: at 0x13dd, no policy or an all-ones answer goes to the two-signer threshold, zero fails, and any other answer R is valid on R's own signature. The policy 0x2a9ef209 is a 2-of-2 of the same passkeys under parent 0xecc4bd10.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562; filed under PQ-9 (P-256 passkeys), MEDIUM as the Coinbase passkey wallets: the owners must replace their signers.
 - 2026-12-09: the upgradeability question answered at block 26,590,000: the implementation is UUPS (upgradeToAndCall, proxiableUUID) and its upgrade path admits only the account itself (0x087c) or the EntryPoint, so the signers decide.
 
 ### Questions
 
-- Which keys control 0xe61a5381? The account's policy 0x2a9ef209 is a 2-of-2 account with the same two passkeys, and defers to its parent 0xecc4bd10, whose admin signer and owner is 0xe61a5381, a contract. The parent returns that admin signer for some calls (setParent and transferOwnership in its code); validateUserOp then accepts the operation on that one signer's signature, without the two passkeys. If 0xe61a5381 answers to other keys, they control those calls and the card must name them.
+- Does the parent policy 0xecc4bd10 name a signer for any call other than setParent? For setParent it names 0x0e2e9575, which needs two of three passkeys (through 0xe61a5381) plus the ECDSA key 0x03713618, never fewer forgeries than the account's own two passkeys. Its execute branch (0xe9ae5c53) parses the call further and is not read. If no call names a weaker signer, the card holds as filed (MEDIUM).

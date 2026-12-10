@@ -1,0 +1,56 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The USDT bridge pays out a withdrawal only when its single listed validator's ECDSA signature recovers to a listed address; if that validator gives its account real code, withdrawals stop until it is replaced.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless the validator key holder migrates; the owner can swap the validator first.",
+  "whose_money": "Users' bridged USDT, about $2 held.",
+  "what_can_the_team_do": "The validator contract's owner adds a new validator and removes the old one before the old key's account moves to code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Implementation 0xa740d5eb has the same runtime length and bytes as verified ForeignBridgeErcToErc 0x13bb76fe (only the trailing metadata differs, compared locally); executeSignatures (line 752) calls hasEnoughValidSignatures, which ecrecovers each signature (222) and requires isValidator (223), then onExecuteMessage transfers USDT (842). requiredSignatures is 1 and the only validator is 0x5951495c", "checks": ["impl-len", "twin-len", "isval-5951", "vcount", "init"]},
+  {"part": "what-2", "holds": true, "why": "Under EIP-8151 ecrecover returns zero for an account with real code, so isValidator fails and executeSignatures reverts; a 7702 delegation still recovers. Owner 0xd050 (live EOA) can add a new validator then remove the old one (removeValidator needs validatorCount > requiredSignatures, so add first)", "checks": ["rm-guard", "isval-5951"]},
+  {"part": "evidence-1", "holds": true, "why": "The linked twin's executeSignatures is the code that runs here (same length, same bytes except metadata); lines 222-223 recover and require a listed validator", "checks": ["impl-len", "twin-len"]},
+  {"part": "evidence-2", "holds": true, "why": "Validator contract implementation 0xf7f5c83b matches verified BridgeValidators 0x08aa27d9 except metadata; addValidator/removeValidator are onlyOwner", "checks": ["vimpl-len", "vtwin-len", "rm-guard"]},
+  {"part": "title", "holds": true, "why": "A USDT bridge (erc20token = USDT) with one validator; replacing it before the move is the remedy", "checks": []},
+  {"part": "justification", "holds": true, "why": "One validator (validatorCount 1, requiredSignatures 1); owner of the validator contract is a live EOA with 37 transactions", "checks": ["vcount"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if the validator key holder migrates; no fixed gas amount on the path (Solidity ecrecover builtin, caller sets gas), so INFORMATIONAL notice", "checks": []},
+  {"part": "pattern", "holds": true, "why": "Recovered address compared with a stored signer set (isValidator): PQ-17. A pending signed withdrawal is not voided for good: relayedMessages(txHash) is set only on execution (line 761), so a replacement validator can re-sign the same message, and same-family TokenBridge cards in findings/ are PQ-17", "checks": ["relayed"]},
+  {"part": "action", "holds": true, "why": "addValidator then removeValidator by owner 0xd050 works; removal alone would fail with one validator, the card names both", "checks": ["rm-guard"]},
+  {"part": "whose", "holds": true, "why": "USDT reaches the bridge through relayTokens deposits and claimTokens cannot take USDT (831); 1.99 USDT held", "checks": ["noclaim"]},
+  {"part": "facts", "holds": true, "why": "Slot 8 holds 0xa740d5eb and upgradeTo is gated by upgradeabilityOwner 0xd050: proxy_of and upgradeable yes hold", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No ERC-1271 selector in the implementation; only ecrecover + isValidator", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The address is the initialized proxy holding the USDT, not an implementation"},
+  "key-state": {"result": "tried-holds", "note": "0x5951495c is a listed validator and an EOA with no code; it is the key the code checks", "checks": ["isval-5951", "vcode"]},
+  "setter": {"result": "tried-holds", "note": "addValidator/removeValidator are onlyOwner; owner 0xd050 is a live EOA (nonce 37); removal needs a second validator first, which the card's 'add and remove' covers", "checks": ["rm-guard", "vowner-nonce"]},
+  "path-closed": {"result": "tried-holds", "note": "Bridge is initialized with nonzero execution limits (executionMaxPerTx 1.5e24), so executeSignatures is open", "checks": ["init", "execmax"]},
+  "direct-path": {"result": "tried-holds", "note": "No unsigned path releases the bridged token: claimTokens refuses erc20token", "checks": ["noclaim"]},
+  "rechecked-later": {"result": "tried-holds", "note": "A user's signed but unexecuted withdrawal is not lost by the validator migrating: relayedMessages is set only on execution, so after the live owner replaces the validator the new one re-signs the same message; the validator is the operator's own key", "checks": ["relayed"]},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "Implementation and twin are byte-identical over 11,059 bytes except the metadata tail (compared locally); same length", "checks": ["impl-len", "twin-len"]},
+  "value-whose": {"result": "tried-holds", "note": "1,986,677 USDT units (6 decimals) = about $2 at this address only; users' deposits", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "The check is in the bridge implementation; the validator contract only answers isValidator/requiredSignatures, both read"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "Recovery uses the Solidity ecrecover builtin with the caller's gas in an external function without a gas budget; the one listed validator has no code, so nothing fails with nobody migrating", "checks": ["ecr", "vcode"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-len", "code": "0xa740d5eb72f91db9adbd7250b30cfd8fac88889d", "is": "contract", "bytes": 11059, "says": "the bridge implementation is 11,059 bytes"},
+  {"id": "twin-len", "code": "0x13bb76fe2d6f25776a11ee9fd0e5beb55652b97e", "is": "contract", "bytes": 11059, "says": "the verified twin is the same length"},
+  {"id": "vimpl-len", "code": "0xf7f5c83bf4f7f5a8f51ff4cf4d2dfe0fc5e4a546", "is": "contract", "bytes": 4938, "says": "the validator contract implementation is 4,938 bytes"},
+  {"id": "vtwin-len", "code": "0x08aa27d9530699a40327a1257be7ad15dc43888e", "is": "contract", "bytes": 4938, "says": "the verified BridgeValidators twin is the same length"},
+  {"id": "isval-5951", "call": "0x23f267441a9b947d7cc8b7b7ad6b50565691933e", "fn": "isValidator(address)(bool)", "args": ["0x5951495c867914a0c8621f542aa1e41da17eb3c1"], "is": true, "says": "0x5951495c is a listed validator"},
+  {"id": "vcount", "call": "0x23f267441a9b947d7cc8b7b7ad6b50565691933e", "fn": "validatorCount()(uint256)", "is": "1", "says": "one validator"},
+  {"id": "vcode", "code": "0x5951495c867914a0c8621f542aa1e41da17eb3c1", "is": "empty", "says": "the validator has no code"},
+  {"id": "vowner-nonce", "nonce": "0xd050d300ff0db28b9229dde3ce12199b9828f470", "is": 37, "says": "the owner key has sent transactions"},
+  {"id": "init", "call": "0xf208fdab10503295e74c877a4d6b1d840deb8e4f", "fn": "isInitialized()(bool)", "is": true, "says": "the bridge is initialized"},
+  {"id": "execmax", "call": "0xf208fdab10503295e74c877a4d6b1d840deb8e4f", "fn": "executionMaxPerTx()(uint256)", "is": "1500000000000000000000000", "says": "withdrawals are not blocked by a zero limit"},
+  {"id": "rm-guard", "source": "0x08aa27d9530699a40327a1257be7ad15dc43888e", "file": "BridgeValidators.sol", "line": 243, "has": "require(validatorCount() > requiredSignatures());", "says": "removing needs more validators than required, so add first"},
+  {"id": "relayed", "source": "0x13bb76fe2d6f25776a11ee9fd0e5beb55652b97e", "file": "ForeignBridgeErcToErc.sol", "line": 761, "has": "require(!relayedMessages(txHash));", "says": "a message is marked relayed only when executed, so it can be re-signed"},
+  {"id": "noclaim", "source": "0x13bb76fe2d6f25776a11ee9fd0e5beb55652b97e", "file": "ForeignBridgeErcToErc.sol", "line": 831, "has": "require(_token != address(erc20token()));", "says": "claimTokens cannot take USDT"},
+  {"id": "ecr", "source": "0x13bb76fe2d6f25776a11ee9fd0e5beb55652b97e", "file": "ForeignBridgeErcToErc.sol", "line": 222, "has": "address recoveredAddress = ecrecover(hash, _vs[i], _rs[i], _ss[i]);", "says": "plain ecrecover builtin, no fixed gas"},
+  {"id": "bal", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0xf208fdab10503295e74c877a4d6b1d840deb8e4f"], "is": "1986677", "says": "the bridge holds 1.99 USDT"},
+  {"id": "no-1271", "bytecode": "0xa740d5eb72f91db9adbd7250b30cfd8fac88889d", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the implementation"}
+ ]
+}

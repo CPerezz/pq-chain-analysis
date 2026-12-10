@@ -15,8 +15,8 @@ contract:
   name: "PullSplit"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x7993c1c87c88a926cedce20535e7a52bac6d8aae#code
+  code: verified
+  code_url: https://etherscan.io/address/0x98254aedb6b2c30b70483064367f0ba24ca86244#code
   proxy_of: "0x98254aedb6b2c30b70483064367f0ba24ca86244"
   copies: 186
   family: "0x5d4e13e48656d23dc90eb39ccd604190b6a67dc53f64575e7b6e204d43299f1f"
@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature tries ECDSA on the owner then ERC-1271 (SplitWalletV2 131-132); execCalls takes a direct owner call; owner 0xa660 plain, all checks ok."
   claims: "723fbc4b7d093f7325ffed2c3fa1785e27e26fd60498f46735f67895d2ff3eff"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0x98254aed, verified on Sourcify or Blockscout (#1114)"
+  claims: "134fcdde7db6e6610dc248b31e3cd42a2ee29603b8a9147fb71dd46dc7f9e438"
 related: []
 ---
 
@@ -198,3 +204,4 @@ the owner moves funds or replaces itself without ever needing isValidSignature t
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #553, family F9 of the post-snapshot proxy rows).
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

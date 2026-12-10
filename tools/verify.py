@@ -18,9 +18,11 @@ Two things are re-run for each file:
            study's data); `whose` is a judgment a check may back.
   checks   every entry of `checks:` (CHECK_KINDS in tools/build.py). Each must give the result it states.
 
-A check proves a fact, not what the card concludes from it: that is the reviewer's part. A `replay` check needs the
-results of the study's fork engine (--replays: one JSON object per line, {"tx": hash, "runs": {run: true or false}});
-without them it is reported as not re-run. Exit code 1 if anything fails.
+A check proves a fact, not what the card concludes from it: that is the reviewer's part. A `replay` check is checked
+against the study's published record of its fork engine, `studies/eip-8151-impact/results/replays.tsv` by default (one
+line per transaction and run: `tx`, `run`, `ok`, `engine`, tab-separated); --replays names another file in that format,
+or JSON lines `{"tx": hash, "runs": {run: true or false}}`. A transaction or run the record does not hold is reported
+as not re-run. Exit code 1 if anything fails.
 """
 
 import argparse
@@ -39,6 +41,22 @@ import new_finding as nf  # noqa: E402
 
 OK, FAIL, SKIP = "ok", "FAIL", "skip"
 LOG_WINDOW = 10_000  # blocks per eth_getLogs request of a `logs` check (the node refuses more)
+REPLAYS_DEFAULT = Path(__file__).resolve().parents[1] / "studies/eip-8151-impact/results/replays.tsv"
+
+
+def load_replays(path: Path) -> dict:
+    """tx -> {run: ok}, from the study's tab-separated record (tx, run, ok, engine) or from --replays' JSON lines."""
+    out = {}
+    for line in path.read_text().splitlines():
+        if not line.strip() or line.startswith("tx\t"):
+            continue
+        if "\t" in line:
+            tx, run, ok, *_ = line.split("\t")
+            out.setdefault(tx.lower(), {})[run] = truth(ok)
+        else:
+            d = json.loads(line)
+            out.setdefault(d["tx"].lower(), {}).update(d["runs"])
+    return out
 
 
 def hexaddr(v) -> str:
@@ -213,7 +231,7 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
     if kind == "replay":
         runs = (ctx.get("replays") or {}).get(target.lower())
         if runs is None or c["run"] not in runs:
-            return SKIP, "not re-run: needs the fork engine's results (--replays)"
+            return SKIP, "not re-run: the published record has no run of this transaction (--replays overrides it)"
         return (OK if runs[c["run"]] == truth(c["ok"]) else FAIL), f"{c['run']}: {'succeeded' if runs[c['run']] else 'failed'}"
     if kind == "logs":  # one emitter, one event; fixed windows so a re-run asks the node the same questions
         last, topics = c.get("to") or block, [c["topic"]] + list(c.get("topics") or [])
@@ -264,9 +282,15 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
     same("admin", c.get("admin"), f["admin"])
     if ctx.get("names", True):
         same("name", c.get("name"), f["name"])
+        # the code that runs: at a proxy_of the tool does not read (a custom slot, #661) but the card backs with a check,
+        # the implementation's, as review.submit writes it; else the tool's (its proxy slots, delegation or own code)
+        stated = str(c.get("proxy_of") or "").lower()
+        at = stated if stated and stated != (f["proxy_of"] or "").lower() and any(
+            "proxy_of" in (k.get("for") or []) for k in head.get("checks") or []) else ""
+        verified = nf.verification(at)[0] if at else bool(f["verified"])
         claimed = c.get("code") == "verified"
-        out.append(("contract.code", OK if claimed == bool(f["verified"]) else FAIL,
-                    f"file {c.get('code')}, {'verified' if f['verified'] else 'not verified'} on Sourcify or Blockscout"))
+        out.append(("contract.code", OK if claimed == verified else FAIL,
+                    f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify or Blockscout{f' at {at}' if at else ''}"))
     usd = (head.get("value") or {}).get("usd")
     if ctx.get("value") and usd is not None and (head.get("value") or {}).get("basis") == "held":
         if (c.get("copies") or 1) > 1:
@@ -307,14 +331,15 @@ def main() -> int:
     ap.add_argument("--no-names", action="store_true", help="skip Sourcify and Blockscout: name and verified are not re-read")
     ap.add_argument("--no-facts", action="store_true", help="run the checks only")
     ap.add_argument("--no-node", action="store_true", help="no node: run only the source and ref checks")
-    ap.add_argument("--replays", type=Path, help="results of the fork engine, one JSON object per line")
+    ap.add_argument("--replays", type=Path, help="override the study's published record of the fork engine's results")
     ap.add_argument("--sources", type=Path, help="a folder to keep fetched source files in")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
     ctx = {"value": args.value, "names": not args.no_names, "no_facts": args.no_facts, "no_node": args.no_node,
            "sources": args.sources, "replays": {}}
-    if args.replays:
-        ctx["replays"] = {d["tx"].lower(): d["runs"] for d in map(json.loads, args.replays.read_text().splitlines()) if d}
+    replays_file = args.replays or (REPLAYS_DEFAULT if REPLAYS_DEFAULT.exists() else None)
+    if replays_file:
+        ctx["replays"] = load_replays(replays_file)
     bad = 0
     for path in args.files:
         rows = verify_file(path, ctx)

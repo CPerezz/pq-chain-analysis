@@ -1,0 +1,178 @@
+---
+id: contract-02b3a7a8-7702-own-key-only
+format: 2
+title: Account's batch logic accepts only its own key; real code would lock it
+status: confirmed
+severity: INFORMATIONAL
+justification: Breaks only if this account takes this logic as real code; keeping the EIP-7702 delegation avoids
+  it.
+category: migration-notice
+pattern: PQ-20
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x02b3a7a8f6eb526819e192de877a3d106b7a6755'
+  code: verified
+  code_url: https://etherscan.io/address/0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f#code
+  copies: 88
+  family: 25389f99c26b41da2a992d6b3ac72b77
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d: 0
+impact: funds-locked
+action: Keep the EIP-7702 delegation, or move the funds out, before this account takes this logic as real code.
+evidence_level: source
+checks:
+- id: deleg
+  code: '0x02b3a7a8f6eb526819e192de877a3d106b7a6755'
+  is: delegation
+  target: '0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f'
+  says: the account holds an EIP-7702 delegation to GiddyEoaDelegator
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+  - whose
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x02b3a7a8f6eb526819e192de877a3d106b7a6755'
+  is: '3551669178087'
+  says: the account holds 3,551,669,178,087 wei, about 0.0000036 ETH
+  for:
+  - evidence-2
+  - what
+- id: self
+  source: '0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f'
+  file: project/contracts/GiddyEoaDelegator.sol
+  line: 81
+  has: address signer = address(this);
+  says: the expected signer is the address the code runs at, the account itself
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+  - whose
+- id: recover
+  source: '0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f'
+  file: project/contracts/GiddyEoaDelegator.sol
+  line: 85
+  has: address recoveredSigner = digest.recover(signature);
+  says: the batch signature is recovered with ECDSA
+  for:
+  - evidence-1
+  - what
+- id: mismatch
+  source: '0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f'
+  file: project/contracts/GiddyEoaDelegator.sol
+  lines:
+  - 87
+  - 89
+  has: revert InvalidSignature();
+  says: the batch reverts unless the recovered address is the account
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: exec
+  source: '0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f'
+  file: project/contracts/GiddyEoaDelegator.sol
+  line: 112
+  has: '(bool success, bytes memory result) = txn.to.call{value: txn.value}('
+  says: executeBatch is where the account's calls and value transfers are made
+  for:
+  - action
+  - what
+- id: recv
+  source: '0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f'
+  file: project/contracts/GiddyEoaDelegator.sol
+  lines:
+  - 196
+  - 201
+  has: fallback() external payable {}
+  says: receive and fallback only accept ETH and do nothing else
+  for:
+  - what
+- id: tx
+  tx: '0x26ab83fd599bb6ab01cb943b557bc01aac47c66581ec92da751433794a8a0afd'
+  to: '0x02b3a7a8f6eb526819e192de877a3d106b7a6755'
+  ok: true
+  says: a relayed executeBatch to the account, with its delegation authorisation, succeeded
+  for:
+  - evidence-3
+- id: tnonce
+  call: '0xe944116bf2915fc11fcade53e210ce8af3fd75a2'
+  fn: nonces(address)(uint256)
+  args:
+  - '0x02b3a7a8f6eb526819e192de877a3d106b7a6755'
+  is: '1'
+  says: the account has used one signed batch nonce in the NonceTracker
+  for:
+  - evidence-3
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-02b3a7a8, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-42, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: An EOA delegated by EIP-7702 to GiddyEoaDelegator; executeBatch runs a batch only when the signature
+    recovers to the account itself (address(this)), with no ERC-1271 path and no direct path. As a delegation it
+    keeps working under EIP-8151; only if the account took this logic as real code would its own signatures stop
+    counting and its dust ETH stay. A migration notice: INFORMATIONAL PQ-20 (was LOW), impact funds-locked on the
+    account''s own 0.0000036 ETH. Fix: keep the delegation or move funds first. The 88 accounts delegating to the
+    same code are not covered by this card. No corrections by the reader; refuter agreed.'
+- who: "reader-42"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeBatch (GiddyEoaDelegator.sol:81-89) accepts only a signature recovering to address(this); node shows the 7702 delegation, balance, nonce 1 and the successful tx"
+  claims: "d0b9441a37ab4561c57f986384512f272be66bbb4fe9ed7acdfe68dde3e2b2a2"
+related: []
+---
+
+## What happens
+
+This account runs batch logic through an EIP-7702 delegation; a batch runs only when its signature recovers to the account's own address. As a delegation it keeps working. If the account takes this logic as real code, its signatures stop counting and the ETH it holds stays there.
+
+## Evidence
+
+- [executeBatch](https://etherscan.io/address/0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f#code) recovers the signature and reverts unless it is the account's own address.
+- [This account](https://etherscan.io/address/0x02b3a7a8f6eb526819e192de877a3d106b7a6755) holds a delegation to that code and about 0.0000036 ETH.
+- [A batch it signed](https://etherscan.io/tx/0x26ab83fd599bb6ab01cb943b557bc01aac47c66581ec92da751433794a8a0afd) was relayed through executeBatch and succeeded.
+
+## Reviewer notes
+
+### Mechanism
+
+The address is an externally owned account whose code is an EIP-7702 delegation to GiddyEoaDelegator. executeBatch (lines 71-101) checks the deadline, hashes the batch as EIP-712 with the account itself as verifying contract, recovers the signature with OpenZeppelin ECDSA and reverts with InvalidSignature unless the recovered address equals address(this), the account. It then consumes the account's nonce in the NonceTracker and makes each call of the batch with its value (lines 106-120). Under EIP-8151 a delegation still recovers, so nothing changes while the account keeps it. If the account held this logic as real code, the recovery of its own key would return nothing, every batch would revert, and the account could not send transactions itself, so what it holds would stay there. receive and fallback only take ETH.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 88 addresses run this code.
+- Ruled out: an ERC-1271 path or a stored key: the only recovery is compared with address(this) (lines 80-89); the contract keeps no storage.
+- Ruled out: a direct path without a signature: executeBatch is the only function that makes calls or moves value; receive and fallback are empty (lines 196-201).
+- Ruled out: a failure with nobody migrating: the ECDSA library forwards all gas to the recovery and the dossier lists no replays for this code.
+- Ruled out: other accounts that delegate to the same code (88 addresses in the study's family) are their own rows; this card covers this account only.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.

@@ -119,7 +119,8 @@ sources:
   verdict: reported
   rating: LOW
 reviews: []
-related: []
+related:
+- vault-e563ccd3-allocator-signed-orders-lost
 ---
 
 ## What happens

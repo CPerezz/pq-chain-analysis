@@ -220,11 +220,33 @@ def file_keeps_a_card_it_never_filed():
     assert Fi.overwrites(card, key, c, 26438999) is None, "the row's own card, filed before, may be filed again"
 
 
+def removal_by_recipe():
+    """A removal recipe's row (stamped.json names one of review.sheet.REMOVERS) is settled removed on its disproof and a
+    note, with no refuter, and review.file files it without one; a card recipe's stamp, or no note, settles nothing."""
+    from . import file as Fi
+    for recipe, note, expected in (("locked", "removed by the scratch recipe", ("settled", "removed")), ("locked", "", ("authored", None)),
+                                   ("signer", "a card recipe's stamp", ("authored", None))):
+        key = row(f"selftest-recipe-{recipe}-{bool(note)}")
+        submit(key, REMOVAL)
+        (S.out_dir(key) / "stamped.json").write_text(json.dumps({"recipe": recipe}))
+        try:
+            settle(key, "removed", note)
+        except SystemExit:
+            pass
+        assert state(key) == expected, f"{recipe} stamp, note {note!r}: row is {state(key)}, expected {expected}"
+    old, Fi.WORK = Fi.WORK, R.WORK
+    try:
+        assert Fi.ready(f"selftest-recipe-locked-True|{ADDRESS}", "removed", None, None) is None, "a recipe removal waits for refuters it never gets"
+    finally:
+        Fi.WORK = old
+
+
 def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
-                 clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed):
+                 clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
+                 removal_by_recipe):
         try:
             test()
             print(f"ok    {test.__name__}")
