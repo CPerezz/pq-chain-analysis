@@ -378,8 +378,10 @@ def main():
     if args.dry:
         print("no problems (dry run, nothing written)")
         return
-    if not R.hold(R.db(), args.key, args.who):  # a row is authored only by its holder: one nobody holds could never be settled (#818)
-        sys.exit(f"{args.key} is not a row {args.who} holds or may claim: take it first")
+    held = R.db().execute("SELECT who FROM rows WHERE key = ? AND state != 'settled'", (args.key,)).fetchone()
+    # a row nobody holds is authored only by a reader who may claim it (#818); a held row's authors keep their own names (README)
+    if not (held and held[0]) and not R.hold(R.db(), args.key, args.who):
+        sys.exit(f"{args.key} is held by nobody and {args.who} may not claim it: take it first")
     answer = out / "refute.json"
     if answer.exists() and R.db().execute(
             "SELECT step FROM ledger WHERE key = ? AND (step IN ('refuter', 'requeue') OR (step = 'reader' AND outcome = 'redo')) "

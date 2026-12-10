@@ -147,7 +147,8 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x2e13de8763a53a6a
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 92 of the post-snapshot proxy rows of #524).
+- 2026-12-10: read the delegate's dispatcher (parithosh:01a25b36-9d47): 13 selectors plus a fallback, and ten call sites jump to the one guard at 0x1d21, so the fixed signer's signature with a not-passed deadline gates every non-self call through it.
 
 ### Questions
 
-- Which functions the fixed signer authorises, and whether its signature alone can move an account's funds (a possible quantum-exposure issue of its own), was not read.
+- What each of the 13 selectors does after the guard, in particular whether any moves the account's funds, was not read (unverified code).

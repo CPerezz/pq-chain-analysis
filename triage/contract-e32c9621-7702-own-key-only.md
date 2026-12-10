@@ -148,6 +148,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xc92281bf741eeaab
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 41 of the post-snapshot proxy rows of #524).
+- 2026-12-10: judged not affected (parithosh:01a25b36-9d47, on #542): the fixed caller's sweep functions check CALLER, not a signature, and keep working after the account takes code, so nothing the holder moves depends on the account's own signature.
 
 ### Questions
 

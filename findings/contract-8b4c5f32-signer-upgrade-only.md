@@ -237,7 +237,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute needs ECDSA signatures from 2 listed signers; both constructor signers are in the mapping with no code; upgradeTo is self-only"
   claims: "e040c50e6c030cc59fb62d4ca6d3e7149d48291f922891d9ef248bc4ea9a449b"
-related: []
+related: [contract-8b4c5f32-rotate-signer-before-migrating]
 ---
 
 ## What happens

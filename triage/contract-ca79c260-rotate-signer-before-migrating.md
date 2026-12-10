@@ -90,6 +90,20 @@ checks:
   says: the owner is 0x6a9c...ff28
   for:
   - evidence-2
+- id: list-impl-1-no-ref
+  bytecode: '0x2270a342162a2c1a186eb6e5e67d6a67d1500c35'
+  has: ca79c2600079f555d7b02808b14a341f14714454
+  absent: true
+  says: the first registered address's implementation never embeds the heartbeat contract's address
+  for:
+  - notes
+- id: list-impl-2-no-ref
+  bytecode: '0x950032a28cc5d62be16d1b114dcd791b0f100055'
+  has: ca79c2600079f555d7b02808b14a341f14714454
+  absent: true
+  says: the second registered address's implementation never embeds the heartbeat contract's address
+  for:
+  - notes
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -140,7 +154,8 @@ recovered.
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode and a trace (task #558, row 108).
+- 2026-12-10: read the registered list (getter 0xd049bb53) and both implementations; no static reader of the heartbeat; question narrowed. parithosh:01a25b36-9d47 (Zhipu (GLM)).
 
 ### Questions
 
-- What reads lastHeartbeatBlock, and what happens when heartbeats stop? The two listed addresses 0x6274...1a3a and 0xfa67...da30 are small contracts; whether value depends on the heartbeat is not read.
+- What reads lastHeartbeatBlock, and what happens when heartbeats stop? The two registered addresses are proxies; neither their proxy code nor their implementations embed the heartbeat contract's address or its getter, so no static reader was found. Whether a reader passes the address in dynamically is unread.
