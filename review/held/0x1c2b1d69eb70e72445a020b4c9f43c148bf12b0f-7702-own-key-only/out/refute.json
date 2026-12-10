@@ -1,0 +1,54 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The account's EIP-7702 batch logic accepts a signed batch only when the signature recovers to the account itself; if the account ever took this logic as real code, its own signatures would stop counting.",
+  "how_bad": "A migration notice (INFORMATIONAL): nothing breaks while the account stays a delegation.",
+  "whose_money": "The account holder's own; the card says it holds no ETH and no priced tokens.",
+  "what_can_the_team_do": "Keep the delegation, or move to account logic that checks another key, before giving the account real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "eth_getCode is a 23-byte delegation to 0x9831fd65; the logic dispatches execute((address,uint256,bytes)[],bytes) 0x6171d1c9 and execute((address,uint256,bytes)[]) 0x3f707e6b; Multicall3 getEthBalance is 0", "checks": ["r-deleg", "r-eth", "r-sel-sig", "r-sel-unsig"]},
+  {"part": "what-2", "holds": true, "why": "Disassembly 0x4f4-0x526: the ecrecover result is compared with ADDRESS, else revert via the 'Invalid signature' string builder; 0x316-0x348: CALLER compared with ADDRESS, else 'Invalid authority'. The only other selectors are nonce() and ERC-165/721/1155 receiver hooks; the fallback is STOP", "checks": ["r-self-sig", "r-self-caller", "r-no-sponsor-store"]},
+  {"part": "what-3", "holds": true, "why": "No ERC-1271 selector and no stored key: the only SSTORE is the nonce at slot 0; under EIP-8151 a delegation still recovers, real code does not", "checks": ["r-no1271", "r-no1271-legacy", "r-slot0"]},
+  {"part": "evidence-1", "holds": true, "why": "Delegation to 0x9831fd65, whose source is not verified on Sourcify/Blockscout per the dossier", "checks": ["r-deleg"]},
+  {"part": "evidence-2", "holds": true, "why": "Recovered signer is compared with ADDRESS at 0x4f4-0x522 and the failing branch builds 'Invalid signature'", "checks": ["r-self-sig", "r-msg-sig"]},
+  {"part": "title", "holds": true, "why": "Batch-call logic, accepts only the account's own key: matches the selectors and the ADDRESS comparisons", "checks": ["r-self-sig"]},
+  {"part": "justification", "holds": true, "why": "Delegation present; breaks only if the account takes the logic as real code", "checks": ["r-deleg", "r-self-sig"]},
+  {"part": "severity", "holds": true, "why": "PQ-20 is a migration notice: INFORMATIONAL; nothing fails under EIP-8151 alone (the recovery STATICCALL forwards all gas)", "checks": ["r-allgas"]},
+  {"part": "pattern", "holds": true, "why": "Recovered address compared with the address the code runs at, no stored key or ERC-1271 path beside it: PQ-20's detection", "checks": ["r-self-sig", "r-no1271"]},
+  {"part": "action", "holds": true, "why": "The key holder of the account (the account itself) decides its delegation; no other key or 1271 path exists in this logic to fall back on", "checks": ["r-deleg", "r-no1271"]},
+  {"part": "whose", "holds": true, "why": "An EIP-7702 account is its key holder's own; the logic serves only that account", "checks": ["r-deleg", "r-self-sig"]},
+  {"part": "impact", "holds": true, "why": "liveness: the account holds 0 ETH and no priced tokens at the block, so no value is locked by an unprepared migration", "checks": ["r-eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "Neither 0x1626ba7e nor 0x20c13b0b in the logic; only selectors are the two executes, nonce, supportsInterface and token receiver hooks", "checks": ["r-no1271", "r-no1271-legacy"]},
+  "unused-implementation": {"result": "tried-holds", "note": "The card is about the account itself (a delegation, in use: logic nonce 4, account nonce 1 from its authorization), not the logic contract", "checks": ["r-deleg", "r-slot0", "r-acct-nonce"]},
+  "key-state": {"result": "tried-holds", "note": "The key checked is the account's own address; the account is a delegation, not real code, so it still recovers", "checks": ["r-deleg", "r-self-sig"]},
+  "setter": {"result": "does-not-apply", "note": "The card names no contract function; changing a 7702 delegation is the key holder's authorization, not a setter in this code"},
+  "path-closed": {"result": "tried-holds", "note": "No pause, flag or window: the only storage is the nonce at slot 0 (value 4); the delegation is in place at the block, so the signed path is open", "checks": ["r-slot0", "r-deleg"]},
+  "direct-path": {"result": "tried-holds", "note": "The unsigned execute exists but requires CALLER == ADDRESS, as the card says; an account with real code cannot originate that call (EIP-3607)", "checks": ["r-self-caller", "r-sel-unsig"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The signature is checked once inside execute and consumed by the nonce; no other party holds it for a later check"},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a PQ-15 rated finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The delegation target is 0x9831fd65 and the author's byte sequences are in that code, which I disassembled myself", "checks": ["r-deleg", "r-self-sig"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at this address alone; the old row's $165 was a family figure and the card does not use it", "checks": ["r-eth"]},
+  "children": {"result": "does-not-apply", "note": "The logic has no DELEGATECALL and deploys nothing; its only CALL runs the batch entries; recovery is the 0x01 precompile STATICCALL"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The recovery STATICCALL passes GAS (all remaining gas), so the 6,100 price fits within the sender's limit; delegations still recover under EIP-8151", "checks": ["r-allgas", "r-deleg"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-deleg", "code": "0x1c2b1d69eb70e72445a020b4c9f43c148bf12b0f", "is": "delegation", "target": "0x9831fd655b6bc18ea19ca91c85da8e85cf5302e4", "says": "the account is an EIP-7702 delegation to the batch logic"},
+  {"id": "r-eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x1c2b1d69eb70e72445a020b4c9f43c148bf12b0f"], "is": "0", "says": "the account holds no ETH"},
+  {"id": "r-sel-sig", "selector": "0x9831fd655b6bc18ea19ca91c85da8e85cf5302e4", "fn": "execute((address,uint256,bytes)[],bytes)", "says": "the signed batch execute exists"},
+  {"id": "r-sel-unsig", "selector": "0x9831fd655b6bc18ea19ca91c85da8e85cf5302e4", "fn": "execute((address,uint256,bytes)[])", "says": "the unsigned batch execute exists"},
+  {"id": "r-self-sig", "bytecode": "0x9831fd655b6bc18ea19ca91c85da8e85cf5302e4", "has": "3073ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff1614", "says": "the recovered address is compared with ADDRESS"},
+  {"id": "r-self-caller", "bytecode": "0x9831fd655b6bc18ea19ca91c85da8e85cf5302e4", "has": "3073ffffffffffffffffffffffffffffffffffffffff163373ffffffffffffffffffffffffffffffffffffffff1614", "says": "the unsigned path compares CALLER with ADDRESS"},
+  {"id": "r-msg-sig", "bytecode": "0x9831fd655b6bc18ea19ca91c85da8e85cf5302e4", "has": "496e76616c6964207369676e6174757265", "says": "the logic holds the revert text Invalid signature"},
+  {"id": "r-no1271", "bytecode": "0x9831fd655b6bc18ea19ca91c85da8e85cf5302e4", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "r-no1271-legacy", "bytecode": "0x9831fd655b6bc18ea19ca91c85da8e85cf5302e4", "has": "20c13b0b", "absent": true, "says": "no legacy isValidSignature selector"},
+  {"id": "r-no-sponsor-store", "selector": "0x9831fd655b6bc18ea19ca91c85da8e85cf5302e4", "fn": "owner()", "absent": true, "says": "the logic has no owner() function"},
+  {"id": "r-slot0", "storage": "0x1c2b1d69eb70e72445a020b4c9f43c148bf12b0f", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000004", "says": "the only stored state, the batch nonce, is 4: batches have run here"},
+  {"id": "r-acct-nonce", "nonce": "0x1c2b1d69eb70e72445a020b4c9f43c148bf12b0f", "min": 1, "says": "the account has a nonce of at least 1"},
+  {"id": "r-allgas", "bytecode": "0x9831fd655b6bc18ea19ca91c85da8e85cf5302e4", "has": "855afa", "says": "the recovery STATICCALL forwards all remaining gas"}
+ ]
+}
