@@ -298,8 +298,8 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   lane's status, a batch list, a verdict line) it is one of your question rows, with no reason beyond "a check cannot
   settle it".
   A row whose contract has nothing to take is settled normally instead (Anon, 2026-12-10): it holds nothing, has no
-  supply and no users, and no live proxy runs its code, each read at the row's block; its card or removal still says
-  nothing of the fault.
+  supply and no users, no live proxy runs its code, and it can spend no allowance, release no escrow and is trusted by no
+  other contract, each read at the row's block; its card or removal still says nothing of the fault.
 - **Facts come from the tools.** An agent never types an address, an owner or an amount it did not read through the
   gateway; `review.submit` re-runs every check and refuses what does not hold.
 
