@@ -199,7 +199,9 @@ submitBatch checks the supplied valset against state_lastValsetCheckpoint, then 
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: reviewed for #1273: a retired copy unless its unburned GB-UMEE supply counts as use; left a candidate with that question.
+- 2026-12-10: read again for #1403 from verified source: source checks pass; left a candidate with two narrower questions.
 
 ### Questions
 
-- Umee governance shut this bridge down, and it has had no event since block 17,478,703, which would make it a retired copy that is not affected. But it still holds almost the whole pre-minted GB-UMEE supply (token 0xc0a4df35568f116c370e6a6a6022ceb908eeddac), which the frozen 2023 validator set could release. Should it be removed as retired, or rewritten as a card about that supply?
+- In use or retired (a ruling): the bridge has had no event since block 17,478,703, but it still holds all of the GB-UMEE supply (0xc0a4df35) except the 188,980,205 tokens in circulation, which are redeemable only through it. Does that make it an address in use?
+- If it is kept, who can fix it: the code is immutable and only a logic call signed by the validator set stored in 2023 moves the tokens. Whether that set can still sign is not established; if not, step 4 of the rubric rates it above MEDIUM, which needs a reader of another model family.
