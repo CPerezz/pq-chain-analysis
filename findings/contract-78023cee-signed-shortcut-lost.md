@@ -112,7 +112,25 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-78023cee, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-21, the reader who settled the row (also its author)
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Moved to signed-shortcut-lost (PQ-19): the fixed key still calls the caller-gated delegatecall directly;
+    refuter agreed'
+- who: "reader-21"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All checks ok: isValidSignature recovers only the fixed key (rec65/rec64/magic), the key is a live 7702 delegation (keydeleg), and its direct calls remain (kill/dcall) \u2014 PQ-19 fits."
+  claims: "c91f2c0ad6bdd7fd3431df785bbc1ec081764d3da00510f684a7f68d9e2cf85b"
 related: []
 ---
 
@@ -146,4 +164,4 @@ Unverified bytecode. The dispatcher sends selector 0x1626ba7e (isValidSignature(
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.
