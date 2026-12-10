@@ -213,6 +213,14 @@ checks:
   says: the precompile is called with no fixed gas amount (GAS, STATICCALL)
   for:
   - notes
+- id: team
+  source: '0x95cc3a10636c5bdffe4045d7bf00efb787e1bbe1'
+  file: BicoTokenImplementation.sol
+  line: 958
+  has: _name = "Biconomy Token";
+  says: 'the verified source names the team: _name = "Biconomy Token";'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -234,6 +242,12 @@ reviews:
     and transferWithSig require the plain-ecrecover signer to equal the holder named (no ERC-1271), beside direct
     approve and transfer; not paused; 1B BICO outstanding. The trusted forwarder has its own card. INFORMATIONAL
     PQ-19, liveness, users. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team biconomy rests on `team`: BicoTokenImplementation.sol lines 958-958: _name = \"Biconomy Token\";"
+  claims: "8dec85a1456014b2b1d65fb7152e8d70f66c1ef2e0e4b8edef9efaabbcfd34f2"
 related: []
 ---
 

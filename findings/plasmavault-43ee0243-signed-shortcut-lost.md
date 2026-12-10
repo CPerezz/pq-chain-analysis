@@ -35,6 +35,7 @@ checks:
   is: IPOR USDC Ethereum Optimizer
   says: the vault's share token is named IPOR USDC Ethereum Optimizer
   for:
+  - project
   - what
 - id: usdc
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
@@ -212,6 +213,12 @@ reviews:
     run in the fixed base 0x7ef9...64d2 with ECDSA only (no ERC-1271); approve and delegate are direct calls; fuses
     run only through role-gated execute. 11,236.48 USDC held, 229,713.75 shares outstanding (users). LOW -> INFORMATIONAL
     PQ-19, liveness. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team ipor-fusion rests on `name`: IPOR USDC Ethereum Optimizer"
+  claims: "e9dd955ca73301b5a40ef76254e1fa2411bade93a42bac3d0415011136014800"
 related: []
 ---
 

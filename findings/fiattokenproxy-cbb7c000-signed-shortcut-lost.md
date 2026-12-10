@@ -80,6 +80,7 @@ checks:
   is: Coinbase Wrapped BTC
   says: the token's name on chain is Coinbase Wrapped BTC
   for:
+  - project
   - what
 - id: symbol
   call: '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'
@@ -267,6 +268,12 @@ reviews:
     and EIP-3009 transfer/receive authorizations recover by plain ecrecover against the named holder (no ERC-1271),
     beside approve and transfer with the same pause/blacklist gates. 53,148.14 cbBTC. LOW -> INFORMATIONAL PQ-19,
     liveness, users. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team coinbase rests on `name`: Coinbase Wrapped BTC"
+  claims: "78776a46cb98fc31f65a7ed139167bf400f9a95d2518306e141929aa22f9ff7f"
 related: []
 ---
 

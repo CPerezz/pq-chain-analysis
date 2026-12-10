@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'
   name: EntryPoint
-  project: eth-infinitism
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x4337084d9e255ff0702461cf8895ce9e3b5ff108#code
   copies: 1
@@ -264,6 +264,12 @@ reviews:
     warm) before the AA95 gas check; 6 of 63 bundles had 190-359 spare (author''s and refuter''s bisects); the replay
     reverts under EIP-8151; whose users as on its bundle-signer-code card. LOW PQ-18, liveness, candidate (no more-gas
     run). Refuter''s count and two-recovery fixes applied by the reader with its checks; resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; the team field is empty, as no verified line or call names one"
+  claims: "ecfb48f93bac853c4f155d4f2713a38431409c5c5397596ca1cfde89ffbb9744"
 related: []
 ---
 
@@ -295,10 +301,11 @@ handleOps validates each operation first: the account's validateUserOp, which fo
 
 ### Questions
 
-- No eip8151_more_gas run exists for 0x1ad06fd7, so that a higher bundle limit lets these bundles pass rests on the entry point forwarding gas() to innerHandleOp and gives no figure for the action.
+- No eip8151_more_gas run exists for 0x1ad06fd7: that a higher limit fixes it rests on gas() forwarding, with no figure.
 - How many recoveries each bundle with 213 to 541 spare makes (e.g. 0xb630896c, 0x2123f544, 0xb965f134, whose paymaster 0x7e526c2f may recover a stored signer) needs a trace.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-05: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: eth-infinitism emptied: no verified line or call names a team.

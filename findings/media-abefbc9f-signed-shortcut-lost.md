@@ -207,6 +207,14 @@ checks:
   says: Media's code holds no ERC-20 transfer selector
   for:
   - notes
+- id: team
+  source: '0xabefbc9fd2f806065b4f3c237d4b59d9a97bcac7'
+  file: Media.sol
+  line: 156
+  has: ERC721("Zora", "ZORA")
+  says: 'the verified source names the team: ERC721("Zora", "ZORA")'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -233,6 +241,12 @@ reviews:
     own mint) and permit recover ECDSA only, beside direct mint and approve; in use (32,128 minted, last mints 2026-11).
     INFORMATIONAL PQ-19, liveness, whose unset (USDT stuck at Media). Refuter''s title, action (mint needs an ERC-721
     receiver for code) and justification fixes applied by the reader; resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team zora rests on `team`: contracts/Media.sol lines 156-156: constructor(address marketContractAddr) public ERC721(\"Zora\", \"ZORA\") {"
+  claims: "783c554037ee06ecefde0697787471cec52a175380e8aae687cc7ef4d536bbe2"
 related: []
 ---
 

@@ -65,6 +65,7 @@ checks:
   says: the validator names its project OKX CEX Wallet
   for:
   - evidence-2
+  - project
   - what
 - id: vver
   call: '0xea93c8d93b053ba360dd720986147559f5550b38'
@@ -322,6 +323,12 @@ reviews:
     the pause wording, the missing second check, the action and the title; the author reworked the card; the same
     refuter agreed. The new card replaces contract-c3dace2f-wallet-link-groth16. Row added: the ECDSA validator
     0x98ab...dc40.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team okx rests on `vproj`: OKX CEX Wallet"
+  claims: "e735e5d64426bce0da9ff7c9e7a1ca7741757da091717390d9d348fef32b8582"
 related: []
 ---
 

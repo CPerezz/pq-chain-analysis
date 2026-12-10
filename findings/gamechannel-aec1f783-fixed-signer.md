@@ -132,6 +132,7 @@ checks:
   has: keccak256("Dicether"),
   says: the signing domain is named Dicether
   for:
+  - project
   - what
 - id: server
   call: '0xaec1f783b29aab2727d7c374aa55483fe299fefa'
@@ -307,6 +308,12 @@ reviews:
     and cancels need no signature, so the open game''s player stake is not locked; paused since 2022 with one open
     game. fixed-signer INFORMATIONAL PQ-17, liveness, whose mixed (was signed-shortcut-lost). Refuter''s what-1,
     what-2 and action fixes applied by the reader; resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team dicether rests on `domain`: GameChannel.sol lines 446-446: keccak256(\"Dicether\"),"
+  claims: "20cab4d07cbb80dac1826173e65b20e2eba82aeb9d8cbc600fdea149f3e5c2be"
 related: []
 ---
 

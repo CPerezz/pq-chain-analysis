@@ -178,6 +178,14 @@ checks:
   says: the runtime code has no legacy ERC-1271 selector
   for:
   - notes
+- id: team
+  source: '0x92d6c1e31e14520e676a687f0a93788b716beff5'
+  file: DydxToken.sol
+  line: 1195
+  has: '@author dYdX'
+  says: 'the verified source names the team: @author dYdX'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -200,6 +208,12 @@ reviews:
     beside approve, delegate and delegateByType; 6,242 calls in 90 days; real permits leave tens of thousands of
     gas spare; the $2,214 is USDC stuck at the token address (whose unset). LOW -> INFORMATIONAL PQ-19, liveness.
     Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team dydx rests on `team`: DydxToken.sol lines 1195-1195: * @author dYdX"
+  claims: "acdda09788ae84d7ace894d083352716e25f5811cf82c17708b7d58e5f79383b"
 related: []
 ---
 

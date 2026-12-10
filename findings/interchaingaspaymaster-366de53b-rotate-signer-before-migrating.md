@@ -144,6 +144,7 @@ checks:
   has: erc7201:hyperlane.storage.AbstractOffchainQuoter
   says: the verified source is Hyperlane's
   for:
+  - project
   - what
 - id: no1271
   source: '0x0bad2e5210a31716a922b8f71badcccde3e0a791'
@@ -223,6 +224,12 @@ reviews:
     only from stored quote signers by ECDSA; the set is empty but the live owner can fill it (dormant, not closed);
     fees fall back to the gas oracle; no direct call does the same act. INFORMATIONAL PQ-17, liveness, whose operator.
     Refuter agreed.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team hyperlane rests on `ns`: contracts/libs/AbstractOffchainQuoter.sol lines 48-48: /// @custom:storage-location erc7201:hyperlane.storage.AbstractOffchainQuoter"
+  claims: "a9e37819b645cdd886ba11af66f7957d3fcf32071091397da12ec195fe60acb2"
 related: []
 ---
 

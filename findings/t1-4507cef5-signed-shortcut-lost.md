@@ -174,6 +174,14 @@ checks:
   says: the owner's withdraw of even 1 unit of that USDT reverts at the block
   for:
   - notes
+- id: team
+  source: '0x4507cef57c46789ef8d1a19ea45f4216bae2b528'
+  file: T1.sol
+  line: 13
+  has: '@title Tokenfi token contract'
+  says: 'the verified source names the team: @title Tokenfi token contract'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -199,6 +207,12 @@ reviews:
     beside direct delegate; in use (50 transfers in the last 2,000 blocks). INFORMATIONAL PQ-19, liveness. Refuter
     agreed on everything but whose; whose stays unset under the reader''s ruling for money stuck at a token''s own
     address (the 131.83 USDT was mis-sent by a stranger in 2023 and the owner''s withdraw reverts).'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team tokenfi rests on `team`: contracts/T1.sol lines 13-13: * @title Tokenfi token contract"
+  claims: "137a39bfe0a5e94e8b60d404818656ed4dc850ba6c6476970d0aa1f1e5d949e0"
 related: []
 ---
 
