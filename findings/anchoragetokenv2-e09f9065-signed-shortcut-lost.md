@@ -2,7 +2,7 @@
 id: anchoragetokenv2-e09f9065-signed-shortcut-lost
 format: 2
 title: "AnchorageTokenV2 permits stop for holders whose accounts take real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -43,9 +43,9 @@ checks:
 - id: nuance-1271
   source: "0x936465db3c3526037ce273ff5d3f23868a5391fc"
   file: src/AnchorageTokenV2.sol
-  line: 529
-  has: "require(_isValidAuthorizationSignature(from, hash, signature), ERC3009InvalidSignature());"
-  says: the EIP-3009 transfer authorizations ask a code-bearing signer by ERC-1271 first
+  lines: [704, 711]
+  has: "if (codeLength == 0 || (codeLength == 23 && EIP7702Utils.fetchDelegate(signer) != address(0))) {"
+  says: ECDSA is tried first for an account without code or with a 7702 delegation, ERC-1271 otherwise
   for: [what]
 - id: permit-foreign
   call: "0xe09f90658889e16fc1343ff0987dbfd71fa8071f"
@@ -75,6 +75,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA only and holds no ERC-1271 branch; a foreign signature reverts while a direct approve returns true at the block, so only the signed approval is lost."
+  claims: "0066e00c097c73999a6eabc4235d695f5d6b746c90b8cf9047d942d2819897e1"
 ---
 
 ## What happens
@@ -90,7 +97,7 @@ This AnchorageTokenV2 token's permit lets a holder approve a spender with an ECD
 
 ### Mechanism
 
-The address is a proxy of AnchorageTokenV2, an ERC-20 with an EIP-2612 permit. permit builds the EIP-712 digest and recovers it with ecrecover; the recovered address must be the holder named in the call, and the code has no ERC-1271 check beside it. approve sets the caller's allowance directly. Under EIP-8151 a holder whose account takes real code is not recovered, so only its permits stop; transfers, deposits and withdrawals take no signature. The eip-3009 transfer authorizations ask a code-bearing signer by erc-1271 first.
+The address is a proxy of AnchorageTokenV2, an ERC-20 with an EIP-2612 permit. permit builds the EIP-712 digest and recovers it with ecrecover; the recovered address must be the holder named in the call, and the code has no ERC-1271 check beside it. approve sets the caller's allowance directly. Under EIP-8151 a holder whose account takes real code is not recovered, so only its permits stop; transfers, deposits and withdrawals take no signature. The eip-3009 transfer authorizations recover with ECDSA for a signer whose account has no code or carries an EIP-7702 delegation, and ask any other code-bearing account by erc-1271.
 
 ### Checks
 

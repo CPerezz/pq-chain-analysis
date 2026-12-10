@@ -1,8 +1,8 @@
 ---
 id: contract-33172793-signed-shortcut-lost
 format: 2
-title: "None permits stop for holders whose accounts take real code"
-status: candidate
+title: "ZERO permits stop for holders whose accounts take real code"
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x33172793f3437f37bd2b0a062514efd859f8bab9"
-  name:
+  name: ZERO
   project:
   label:
   code: bytecode
@@ -20,7 +20,7 @@ contract:
   proxy_of: "0xd82d1528020c35d4647aac3f555f5c0abf56d131"
   copies: 1
   family: "0x4d9797cbb2324321ea8e08bbb6ba4a1e361099175a56489b0034c908e765627f"
-  upgradeable:
+  upgradeable: "no"
   admin: "0x1556bbddde99e77e88a7e547c7f6567a77a7aa78"
 value:
   usd: 0
@@ -39,7 +39,7 @@ checks:
   from: "0x000000000000000000000000000000000000dead"
   reverts_with: "0xddafbaef"
   says: a permit with a foreign signature is refused
-  for: [what, justification]
+  for: [what, evidence-1, justification]
 - id: approve
   call: "0x33172793f3437f37bd2b0a062514efd859f8bab9"
   data: "0x095ea7b3000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
@@ -52,7 +52,30 @@ checks:
   has: 1626ba7e
   absent: true
   says: the code holds no ERC-1271 isValidSignature selector, so the holder's account is never asked
-  for: [what]
+  for: [what, evidence-1]
+- id: ecrecover-call
+  bytecode: "0xd82d1528020c35d4647aac3f555f5c0abf56d131"
+  has: 60208060805f60015afa
+  says: the runtime calls the ecrecover precompile (address 1) with all the gas it has
+  for: [what, evidence-1]
+- id: no-upgrade
+  code: "0x33172793f3437f37bd2b0a062514efd859f8bab9"
+  is: contract
+  bytes: 44
+  says: the account's whole code is the 44-byte fixed-target clone, with no upgrade function
+  for: [upgradeable]
+- id: no-impl-slot
+  storage: "0x33172793f3437f37bd2b0a062514efd859f8bab9"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0"
+  says: the EIP-1967 implementation slot is empty
+  for: [upgradeable]
+- id: contract-name
+  call: "0x33172793f3437f37bd2b0a062514efd859f8bab9"
+  data: "0x06fdde03"
+  is: "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000045a45524f00000000000000000000000000000000000000000000000000000000"
+  says: the token reports its name as ZERO
+  for: [name]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -72,11 +95,18 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the runtime calls the ecrecover precompile and holds no ERC-1271 selector; a foreign permit reverts while a direct approve returns true, so only the signed approval is lost."
+  claims: "e9de27027f8c04d57996893cd4555700ef1a0ea7507a32fbcbdd953405a53d70"
 ---
 
 ## What happens
 
-This token's permit lets a holder approve a spender with an ECDSA signature instead of a transaction. A holder whose account takes real code can no longer sign one; it can still approve directly.
+ZERO's permit lets a holder approve a spender with an ECDSA signature instead of a transaction. A holder whose account takes real code can no longer sign one; it can still approve directly.
 
 ## Evidence
 

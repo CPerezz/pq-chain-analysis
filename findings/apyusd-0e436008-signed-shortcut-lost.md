@@ -1,8 +1,8 @@
 ---
-id: apyusd-bc994c52-signed-shortcut-lost
+id: apyusd-0e436008-signed-shortcut-lost
 format: 2
 title: "ApyUSD permits stop for holders whose accounts take real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -11,15 +11,15 @@ study:
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: "0xbc994c52342872c377e3da6d700f90a0a5c9a0df"
+  address: "0x0e436008a0138019d27f6b2d34365323464c56bd"
   name: "ApyUSD"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xbc994c52342872c377e3da6d700f90a0a5c9a0df#code
-  proxy_of: "0x6b481a74f98bcd3e5172a84549bef2fda25ef2bf"
+  code_url: https://etherscan.io/address/0x0e436008a0138019d27f6b2d34365323464c56bd#code
+  proxy_of: "0x1d716f76aae988dde646e8d93c2c7dd3b55ecded"
   copies: 1
-  family: "0x3e1f542bb60ae9185d18f018619f8219b592f883c1b3f7875237e2a8d52e9f17"
+  family: "0xadfa03da943cb3b92e3b659095daecd15a1279ccaab568d50a95055a47c77f4d"
   upgradeable: "yes"
   admin:
 value:
@@ -34,28 +34,28 @@ action: "Holders whose accounts take real code approve with a direct call instea
 evidence_level: "source"
 checks:
 - id: permit-recover
-  source: "0x6b481a74f98bcd3e5172a84549bef2fda25ef2bf"
+  source: "0x1d716f76aae988dde646e8d93c2c7dd3b55ecded"
   file: dependencies/@openzeppelin-contracts-5.5.0/utils/cryptography/ECDSA.sol
   line: 190
   has: "address signer = ecrecover(hash, v, r, s);"
   says: the permit requires ecrecover to return the holder
   for: [what, evidence-1]
 - id: permit-foreign
-  call: "0xbc994c52342872c377e3da6d700f90a0a5c9a0df"
+  call: "0x0e436008a0138019d27f6b2d34365323464c56bd"
   data: "0xd505accf000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000000773593ff000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000000000000000000022"
   from: "0x000000000000000000000000000000000000dead"
   reverts_with: "0xf645eedf"
   says: a permit with a foreign signature is refused
   for: [what, justification]
 - id: approve
-  call: "0xbc994c52342872c377e3da6d700f90a0a5c9a0df"
+  call: "0x0e436008a0138019d27f6b2d34365323464c56bd"
   data: "0x095ea7b3000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x000000000000000000000000000000000000dead"
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: approve sets the caller's own allowance without a signature
   for: [evidence-2, action]
 - id: no-1271
-  bytecode: "0x6b481a74f98bcd3e5172a84549bef2fda25ef2bf"
+  bytecode: "0x1d716f76aae988dde646e8d93c2c7dd3b55ecded"
   has: 1626ba7e
   absent: true
   says: the code holds no ERC-1271 isValidSignature selector, so the holder's account is never asked
@@ -74,6 +74,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA only and holds no ERC-1271 branch; a foreign signature reverts while a direct approve returns true at the block, so only the signed approval is lost."
+  claims: "8bb607331bf42d03a8f4bf735684bb968063cad8923958b166fddf8dda08bcff"
 ---
 
 ## What happens
@@ -82,8 +89,8 @@ This ApyUSD token's permit lets a holder approve a spender with an ECDSA signatu
 
 ## Evidence
 
-- [permit](https://etherscan.io/address/0x6b481a74f98bcd3e5172a84549bef2fda25ef2bf#code) recovers the holder's signature with ecrecover; the code has no ERC-1271 check.
-- [The proxy](https://etherscan.io/address/0xbc994c52342872c377e3da6d700f90a0a5c9a0df#code) at the block: a permit with a foreign signature reverts; approve from any address returns true.
+- [permit](https://etherscan.io/address/0x1d716f76aae988dde646e8d93c2c7dd3b55ecded#code) recovers the holder's signature with ecrecover; the code has no ERC-1271 check.
+- [The proxy](https://etherscan.io/address/0x0e436008a0138019d27f6b2d34365323464c56bd#code) at the block: a permit with a foreign signature reverts; approve from any address returns true.
 
 ## Reviewer notes
 
@@ -93,7 +100,7 @@ The address is a proxy of ApyUSD, an ERC-20 with an EIP-2612 permit. permit buil
 
 ### Checks
 
-- Header facts at block 26,590,000; row 252 of the post-snapshot proxy rows (#524, task #559), family `0x3e1f542b`, 1 address of the sweep run this code.
+- Header facts at block 26,590,000; row 284 of the post-snapshot proxy rows (#524, task #559), family `0xadfa03da`, 1 address of the sweep run this code.
 
 
 ### History

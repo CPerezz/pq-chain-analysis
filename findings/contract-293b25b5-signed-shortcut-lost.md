@@ -2,7 +2,7 @@
 id: contract-293b25b5-signed-shortcut-lost
 format: 2
 title: "ERC20Asset permits stop for holders whose accounts take real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -17,10 +17,10 @@ contract:
   label:
   code: bytecode
   code_url: https://etherscan.io/address/0x293b25b53f6f28f2603e7fef7e32d6c68cdea66d#code
-  proxy_of:
+  proxy_of: "0x2bb625daa0a9dd2c69939cbd6c2dbae2ac6667ac"
   copies: 6
   family: "0x3c231301c1e3b348d417f2c2f9286877bd30c87f55db2d19761eda47a2b5629a"
-  upgradeable:
+  upgradeable: "no"
   admin: "0xcd69bcdc87b472dece2a67e5ae1bc869c866a0e8"
 value:
   usd: 0
@@ -60,6 +60,18 @@ checks:
   absent: true
   says: the code holds no ERC-1271 isValidSignature selector, so the holder's account is never asked
   for: [what]
+- id: no-upgrade
+  code: "0x293b25b53f6f28f2603e7fef7e32d6c68cdea66d"
+  is: contract
+  bytes: 44
+  says: the account's whole code is the 44-byte fixed-target clone, with no upgrade function
+  for: [upgradeable]
+- id: no-impl-slot
+  storage: "0x293b25b53f6f28f2603e7fef7e32d6c68cdea66d"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0"
+  says: the EIP-1967 implementation slot is empty
+  for: [upgradeable]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -86,6 +98,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the runtime calls the ecrecover precompile and holds no ERC-1271 selector; a foreign permit reverts while a direct approve returns true, so only the signed approval is lost."
+  claims: "a35bdc7c7e47829eb59bad67c11e15c9176899191fb1d0c526a8e4555f617b48"
 ---
 
 ## What happens

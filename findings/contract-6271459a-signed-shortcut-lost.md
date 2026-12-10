@@ -2,7 +2,7 @@
 id: contract-6271459a-signed-shortcut-lost
 format: 2
 title: "Account operations stop for the owner key once its account takes real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "The account validates its owner's operations by signature; only the owner's direct call rotates it."
 category: "migration-notice"
@@ -38,7 +38,7 @@ checks:
   fn: owner()(address)
   is: "0x0000000000000000000000002dc919de55cd30f00f35a6eafc823bb76ac58896"
   says: the account trusts one owner key
-  for: [what]
+  for: [what, evidence-1]
 - id: execute-direct
   call: "0x6271459a65f9711f6fbc198d523d1c409927a306"
   data: "0xb61d27f60000000000000000000000006271459a65f9711f6fbc198d523d1c409927a306000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
@@ -60,6 +60,18 @@ checks:
   reverts: true
   says: transferOwnership is refused to an outside caller, that is, it runs from the owner
   for: [action]
+- id: rotate-direct
+  call: "0x6271459a65f9711f6fbc198d523d1c409927a306"
+  data: "0xf2fde38b000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x2dc919de55cd30f00f35a6eafc823bb76ac58896"
+  is: "0x"
+  says: the owner rotates the account's key by a direct call, with no signature
+  for: [what, action, justification]
+- id: uups
+  selector: "0x0b1ddd6c7ff09f0c72ece9d28807f3af9e301543"
+  fn: upgradeToAndCall(address,bytes)
+  says: the implementation carries a UUPS upgrade entry, so the owner can replace the account's code
+  for: [upgradeable]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -74,6 +86,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the owner's direct execute returns 0x and a stranger's reverts, transferOwnership runs only from the owner, and the implementation carries upgradeTo and upgradeToAndCall."
+  claims: "178735eec39d80f13abd6d31e2fd4148b7d3e197aa4760d17a6b985103cc0a67"
 ---
 
 ## What happens
@@ -100,3 +119,4 @@ The address is an EIP-1967 proxy of an owner-based smart account: owner(), execu
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #559).
+- 2026-12-10: confirmed; added the owner's direct transferOwnership probe and the implementation's upgrade selector.
