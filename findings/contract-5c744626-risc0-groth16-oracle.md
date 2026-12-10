@@ -2,9 +2,9 @@
 id: contract-5c744626-risc0-groth16-oracle
 format: 2
 title: A main-chain state oracle accepts quantum-forgeable RISC Zero Groth16 proofs
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: MEDIUM
+justification: Forged proofs could settle unpaid withdrawals; with no users yet, the fix is a new deployment users move to.
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -24,13 +24,13 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: funds-loss
+action: Deploy the oracle and its payment contracts again with a post-quantum (hash-based) proof verifier before users hold BTCY.
 evidence_level: bytecode
 checks:
 - id: verifier
@@ -105,12 +105,13 @@ checks:
   says: 'the adapter''s code embeds the oracle''s address'
   for:
   - evidence-3
+  - what
 - id: policyreads
   bytecode: '0xdfe2a172caa389e5b45c7f38690c5e742f45676a'
   has: 5c7446264557b7e7eb279a772d75b3be1c75a7a9
   says: 'the policy contract 0xdfe2a172 embeds the oracle''s address'
   for:
-  - evidence-3
+  - notes
 - id: inclusion
   selector: '0x851e364287f1cd6ab08a593da1d5086721ce4791'
   fn: checkTxInclusion(bytes32,bytes32,bytes32[],uint256)
@@ -145,6 +146,90 @@ checks:
   says: 'the account that sends the updates is active'
   for:
   - notes
+- id: payments-adapter
+  bytecode: '0xd86505597015b858bbc760ba10ba1cfdcd0721d7'
+  has: 7f000000000000000000000000851e364287f1cd6ab08a593da1d5086721ce4791
+  says: 'the payment contract 0xd8650559 fixes the oracle''s adapter as a constant in its code'
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: payments-asks-inclusion
+  bytecode: '0xd86505597015b858bbc760ba10ba1cfdcd0721d7'
+  has: 63b0b728a1
+  says: 'the payment contract calls the adapter''s checkTxInclusion (selector 0xb0b728a1)'
+  for:
+  - what
+  - evidence-3
+- id: payments-asks-status
+  bytecode: '0xd86505597015b858bbc760ba10ba1cfdcd0721d7'
+  has: 638f657259
+  says: 'the payment contract calls the adapter''s getBlockStatus (selector 0x8f657259)'
+  for:
+  - notes
+- id: payments-settles
+  bytecode: '0xd86505597015b858bbc760ba10ba1cfdcd0721d7'
+  has: 638b670ef3
+  says: 'the payment contract calls settleWithdrawal(uint256) (selector 0x8b670ef3) after the inclusion check'
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: custody-set
+  tx: '0xa4c7f66b9215735d8e5351bd51ab2d4ef655e3596a243f5bcc013dec5b982377'
+  to: '0xd86505597015b858bbc760ba10ba1cfdcd0721d7'
+  ok: true
+  says: 'the deployer set the custody policy 0xad083319 on the payment contract (selector 0x682ef07a)'
+  for:
+  - notes
+- id: custody-settle-fn
+  selector: '0xad0833199dd7592da8ad066ba66a706353b453e7'
+  fn: settleWithdrawal(uint256)
+  says: 'the custody policy 0xad083319 has settleWithdrawal(uint256)'
+  for:
+  - what
+  - evidence-3
+- id: custody-mints-btcy
+  bytecode: '0xad0833199dd7592da8ad066ba66a706353b453e7'
+  has: f94e45d79384df125c8b33118188be9a754364c4
+  says: 'the custody policy embeds the BTCyield token 0xf94e45d7'
+  for:
+  - notes
+- id: custody-mint-call
+  bytecode: '0xad0833199dd7592da8ad066ba66a706353b453e7'
+  has: 6340c10f19
+  says: 'the custody policy calls mint(address,uint256)'
+  for:
+  - notes
+- id: custody-bitcoin
+  bytecode: '0xad0833199dd7592da8ad066ba66a706353b453e7'
+  has: 426974636f696e2072657365727665206f6e6c79
+  says: 'the custody policy carries the error text "Bitcoin reserve only"'
+  for:
+  - what
+- id: btcy-name
+  call: '0xf94e45d79384df125c8b33118188be9a754364c4'
+  fn: 'name()(string)'
+  is: 'BTCyield'
+  says: 'the token is named BTCyield'
+  for:
+  - what
+  - action
+- id: btcy-minter
+  bytecode: '0xf94e45d79384df125c8b33118188be9a754364c4'
+  has: ad0833199dd7592da8ad066ba66a706353b453e7
+  says: 'the token embeds the custody policy''s address'
+  for:
+  - notes
+- id: btcy-supply
+  call: '0xf94e45d79384df125c8b33118188be9a754364c4'
+  fn: 'totalSupply()(uint256)'
+  is: 0
+  says: 'no BTCyield exists yet at the block'
+  for:
+  - what
+  - justification
+  - whose
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -157,40 +242,42 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifier, g16 and pairing show the BN254 check; verifier-fixed, verifier-codehash and anyone-updates settle who updates and that it cannot change"
   claims: "551471dd14be8ed0b67d4e6dbd4a67b530a5546a2064729f2875696dd69aa0cf"
+- who: "casparschwa:T-01a26020-6207-7277-babc-141d8406a69a, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payments-adapter, payments-asks-inclusion and payments-settles show 0xd8650559 settling withdrawals on the oracle's answer; btcy-supply shows no users yet"
+  claims: "a731bbee4df16f22b9370e3742f3f7ec95fc8d1b01f12b9b68abad7939eeabba"
 related: []
 ---
 
 ## What happens
 
-This oracle records the state of another chain (its head and height) when a RISC Zero proof, wrapped in Groth16 over BN254, verifies. Contracts read it to check that chain's transactions. With the setup's secret, which a quantum computer could recover, a forged proof could record a false state.
+This oracle records a chain's head when a RISC Zero proof, wrapped in Groth16 over BN254, verifies. A payment contract checks Bitcoin payments against it to settle BTCyield withdrawals. With the setup's secret, which a quantum computer could recover, a forged proof could settle unpaid withdrawals.
 
 ## Evidence
 
 - [The oracle's verifier](https://etherscan.io/address/0xdd14913119cfbc20207b7dbb06ae21159e986101) has RISC Zero's verify and a Groth16 check ending in the BN254 pairing precompile.
 - [The oracle](https://etherscan.io/address/0x5c7446264557b7e7eb279a772d75b3be1c75a7a9) is live: its state has been updated 119 times and reports a main-chain height of 979,074.
-- [Its adapter](https://etherscan.io/address/0x851e364287f1cd6ab08a593da1d5086721ce4791), which answers transaction-inclusion queries, and another contract embed its address.
+- [The payment contract](https://etherscan.io/address/0xd86505597015b858bbc760ba10ba1cfdcd0721d7) asks the oracle's fixed adapter if a payment is included, then settles a withdrawal.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The oracle (unverified) is updated with selector 0xba053fe6; every update so far came from 0xf66458bb, but the function has no caller check. Each update calls `verify(seal, imageId, journalDigest)` on 0xdd149131, an unverified RISC Zero Groth16 verifier that the oracle deployed (its control root and BN254 control ID differ from the verified RiscZeroGroth16Verifier 0x1c41bfb0, which nothing calls and is not filed). That verifier folds the claim into five public signals and runs a Groth16 pairing on BN254. The proven journal gives the main chain's head and height (getMainchainHead, getMainchainHeight, getState, isFresh). The adapter 0x851e3642 (deployed by the oracle) answers checkTxInclusion and getBlockStatus from that state. Three contracts from one deployer, 0x46cbf096, read the oracle's configuration by staticcall when they were created: 0x95dcbdde (pool, deposits, payment, transfer functions), 0xdfe2a172 (a policy snapshot) and 0x31b4442d (federation routes). With the trapdoor, a forged proof records a main-chain state in which an invented transaction is included.
+The oracle (unverified) is updated with selector 0xba053fe6 by anyone with a valid proof; each update calls `verify(seal, imageId, journalDigest)` on 0xdd149131, an unverified RISC Zero Groth16 verifier the oracle deployed, which runs a BN254 pairing. The journal names `bitcoin-mainnet` and gives its head and height. The adapter 0x851e3642 answers checkTxInclusion and getBlockStatus from that state. The payment contract 0xd8650559 fixes the adapter as a constant; its proof function 0x9d15e4d3 asks getBlockStatus and checkTxInclusion, marks the payment proven, calls the backing registry 0xd9c6ad47 (0x193a2623, callable only by 0xd8650559), and for each covered request calls the request's token (0x26b49d92) and the request's owner, the custody policy 0xad083319, with settleWithdrawal(id); then it emits 0xdcc3ef2a. The custody policy (strings "Bitcoin reserve only", "issuance config") mints BTCyield (BTCY, 0xf94e45d7, created with the policy as its constructor argument). 0xd9c6ad47 also queries the adapter and records Bitcoin outputs as reserve backing. With the trapdoor, a forged update records a chain in which an invented payment is included, which settles a pending withdrawal no Bitcoin paid.
 
 ### Checks
 
-- Header facts: this address at block 26,590,000; unverified; not a proxy.
-- Value: the oracle holds nothing; its readers hold nothing and 0x95dcbdde has no transaction of its own yet.
-- Ruled out: a halted oracle: `halted()` is false at this block.
-- Who may update: anyone with a valid proof. The only state-changing function is 0xba053fe6 (journal, seal), with no caller check (read from the disassembly); the last update replayed from another address one block earlier is accepted. All 119 updates so far came from 0xf66458bb.
-- Can the verifier be replaced: no. Its address is a constant in the oracle's code, each update checks its code hash, the oracle has no setter or owner, and the verifier has no storage writes; the reader 0xdfe2a172 also pins the oracle's code hash.
-- Readers: 0xdfe2a172, 0x31b4442d and 0x95dcbdde read only its configuration, at their creation; the adapter's inclusion queries are embedded in 0xd8650559 and 0xd9c6ad47 (strings about Bitcoin deposits and mints), which called it only at creation. All hold nothing (Blockscout).
-- Project: not established. Its code carries SATOSHIFI_* domain tags, a lead, not a team's name.
-
-### Questions
-
-- What do the issuance contracts that query the adapter (0xd8650559, 0xd9c6ad47) release on its answer once they are live? None has acted on it yet, so severity, impact and action wait on it.
+- Value: the oracle holds nothing; BTCY has no supply at the block; 0xd8650559 and 0xd9c6ad47 have had only their deployer's configuration calls, so no payment was ever proven (Etherscan, XATU).
+- Who may update: anyone with a valid proof. All updates so far came from 0xf66458bb.
+- Can the verifier be replaced: no. Its address is a constant, each update checks its code hash, the oracle has no setter or owner. The payment contract fixes the adapter; its custody policy and callback registry are set once ("custody policy fixed", "callback registry fixed").
+- Rating (step 3): the verification cannot change, but no user holds BTCY or has a pending withdrawal, so a new deployment that users move to fixes it: MEDIUM, not CRITICAL.
+- Read from the disassembly (unverified): the call order in 0x9d15e4d3 and the request fields (owner, withdrawal id, token). What settleWithdrawal does inside the custody policy past closing the withdrawal is not established.
+- Project: not established. Strings SATOSHIFI_* and "satfi-m1-conf" are leads, not a team's name.
 
 ### History
 
-- 2026-12-10: checked by casparschwa (#1048): anyone with a valid proof may update, and the verifier cannot be replaced; what its readers release stays open. Stays a candidate.
-- 2026-12-09: created at block 26,479,481 (task #465: deployed after the study's snapshot). Filed as a candidate: the oracle trusts BN254 Groth16 (RISC Zero) proofs; what its readers move is open.
+- 2026-12-10: checked by casparschwa (#1217): the readers 0xd8650559 and 0xd9c6ad47 settle BTCY withdrawals and record reserve backing on the adapter's answer; rated MEDIUM (step 3: no users yet, a new deployment users move to). Confirmed.
+- 2026-12-10: checked by casparschwa (#1048): anyone with a valid proof may update, and the verifier cannot be replaced; what its readers release stayed open. Stayed a candidate.
+- 2026-12-09: created at block 26,479,481 (task #465: deployed after the study's snapshot). Filed as a candidate.

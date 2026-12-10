@@ -2,9 +2,9 @@
 id: contract-6815d23f-ed25519-certified-relay
 format: 2
 title: A cross-chain fact store trusts a committee of ECDSA keys
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: LOW
+justification: The check guards only a fact store no contract acts on, an auxiliary feature through which nothing can be taken.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last: 2026-12-07
-impact:
-action:
+impact: liveness
+action: Move the committee to post-quantum signatures before any contract acts on these facts.
 evidence_level: bytecode
 checks:
 - id: ed25519-lib
@@ -76,12 +76,14 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: bindings
   tx: "0x653125ab119f51fbcf46bcbe7dc3b981f4b9afdf2fc1dd26bce4338680092b1f"
   ok: true
   says: sixteen Ed25519 identities were bound to secp256k1 addresses in one transaction
   for:
   - what
+  - action
   - evidence-2
   - notes
 - id: facts-call
@@ -98,10 +100,18 @@ checks:
   says: the contract a certified fact names as its target has no code
   for:
   - notes
+  - justification
 - id: lyquor-tag
   bytecode: "0x6815d23f12d3fa2ddc0fccb95e0acbacab8ac6f2"
   has: 6c7971756f725f72656d6f74655f65766d5f7631
   says: the code carries the domain tag lyquor_remote_evm_v1
+  for:
+  - notes
+- id: sibling-wired
+  tx: "0x800fabde71e3e1326c08a9a1c49fa07fd026f99c7ad11dfefcdd69a1173e35e8"
+  to: "0x034e144322baace2d4461f420e88d07e4d03c6ff"
+  ok: true
+  says: the same team set up its sibling contract 0x034e1443 with this address and sixteen Ed25519 identities
   for:
   - notes
 sources:
@@ -116,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signer-check, bindings and facts-call show facts signed by a bound secp256k1 committee; ed25519 only binds identities; the consumer question stays open"
   claims: "44df1393645ea7d8af99c3006761981b04821655eedb05a8a55856fb00977a51"
+- who: "casparschwa:T-01a26020-6207-7277-babc-141d8406a69a, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer-check, bindings and facts-call show a secp256k1 committee check; it moves no value and target-empty shows no consumer, so LOW holds"
+  claims: "7b7a5595f9611382f6d1ff00ae99d13b3137f13cad6a2636a1b74c5fd19938c2"
 related: []
 ---
 
@@ -132,25 +148,19 @@ This contract stores "facts" from other chains once enough members of a committe
 
 ### Mechanism
 
-Unverified; read from heimdall 0.9.2 output and disassembly. 0xa7be2024 binds an Ed25519 identity to a secp256k1 address once, checked by the Ed25519 library 0x8508787a (Ed25519 is used only there). `facts` (0xeddfc069) recovers each signer with ecrecover and compares it with the bound address ("Signer address mismatch."); committee changes arrive as facts (epochs). `registerSource` (0xf660ab91), gated to the key 0x82144e00, only adds sources. The contract has no CALL opcode: it moves no value and calls nothing; `getConfig`, `getConfigHash` and `getEpoch` read facts back for whatever trusts them. The code carries Lyquor domain tags (lyquor_remote_evm_v1), a lead to the team, not a name.
+Unverified; read from heimdall 0.9.2 output and disassembly. 0xa7be2024 binds an Ed25519 identity to a secp256k1 address once, checked by the Ed25519 library 0x8508787a (Ed25519 is used only there). `facts` (0xeddfc069), open to any sender, recovers each signer with ecrecover and compares it with the bound address ("Signer address mismatch."); committee changes arrive as facts (epochs), so a forged quorum also replaces the committee. `registerSource` (0xf660ab91), gated to the key 0x82144e00, only adds sources. The contract has no CALL, DELEGATECALL, CREATE or SELFDESTRUCT: it moves no value and calls only ecrecover, the Ed25519 library and itself; `getConfig`, `getConfigHash` and `getEpoch` read facts back. The code carries Lyquor domain tags (lyquor_remote_evm_v1), a lead to the team, not a name.
 
 ### Checks
 
-
-- eth_getCode at block 26,590,000: 13,618 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,590,000: no answer (not a proxy); `registerSource` is gated to 0x82144e00… instead, backed by the `register-gate-admin`/`register-gate-stranger` checks
-- Sourcify/Blockscout for 0x6815d23f12d3fa2ddc0fccb95e0acbacab8ac6f2: not verified
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out: the contract holds no ETH and no priced token; it moves no value itself. The fact read in a sample names a target with no code, and Blockscout shows no contract reading this one.
+- Header facts at block 26,590,000: 13,618 bytes; not a proxy (no DELEGATECALL, no upgrade selector); `registerSource` is gated to 0x82144e00; unverified on Sourcify and Blockscout; holds no ETH and no priced token.
+- Readers: XATU traces from its creation (26,469,849) to 26,600,105 show only the 16 bindings (Multicall3), 5 `registerSource` calls, 1,563 `facts` calls from the relayer 0xf28f8a9a and 135 self-staticcalls; no contract calls or staticcalls it, and no contract created in that range embeds its address. The sampled fact names a target with no code.
+- Why it stays in scope: the team's sibling 0x034e1443 (string lyquor_sequence_backend) was set up with this address (tx 0x800fabde, block 26,469,854), and a committee-signed epoch payload sent to that sibling (tx 0x76aa9089, block 26,470,633) names it twice; the sibling executes committee-certified calls itself. Nothing on Ethereum acts on this store's facts today, so a forged quorum takes nothing through it: LOW, the row for a check that guards only an auxiliary feature.
+- A removal as not affected was refused by a refuter (#1217): whether anything calls an address decides neither whether it has a finding nor its rating.
 - The vote threshold is not established.
-
-### Questions
-
-- Which contract on Ethereum acts on these facts, if any? Without one, nothing moves value or gates a user action through this check; severity, impact and action wait on it.
+- Other addresses of the same registrar (0x06555306, 0x45cc82ca, 0x034e1443) are in use and are not filed.
 
 ### History
 
-- 2026-12-10: checked by casparschwa (#1048): facts are signed by a committee of secp256k1 keys (Ed25519 only binds identities), so PQ-4 became PQ-5 and the text was corrected; no consumer was found. Other addresses of the same registrar are in use (0x06555306, 0x45cc82ca, 0x034e1443) and are not filed. Stays a candidate.
+- 2026-12-10: checked by casparschwa (#1217): no Ethereum contract acts on its facts; rated LOW (step 3: the check guards only an auxiliary feature through which nothing can be taken). Confirmed.
+- 2026-12-10: checked by casparschwa (#1048): facts are signed by a committee of secp256k1 keys (Ed25519 only binds identities), so PQ-4 became PQ-5 and the text was corrected; no consumer was found. Stayed a candidate.
 - 2026-12-09: reported by CPerezz:01a257fe. Created at block 26,469,849, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
