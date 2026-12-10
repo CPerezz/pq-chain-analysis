@@ -1,8 +1,8 @@
 ---
-id: avocado-99e8e6dc-wallet-owner-keys
+id: contract-3b31f5ec-wallet-owner-keys
 format: 2
 title: Avocado wallet moves its funds on its owner's ECDSA signature alone
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the owner's key moves this wallet's funds; MEDIUM as the owner can add a contract signer or move out.
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: "0x99e8e6dc9405e67e61c33d9bc336d8cc52a54e6d"
+  address: "0x3b31f5ecc7b20620cb1406382096d27320822381"
   name: "Avocado"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x99e8e6dc9405e67e61c33d9bc336d8cc52a54e6d#code
+  code_url: https://etherscan.io/address/0x3b31f5ecc7b20620cb1406382096d27320822381#code
   proxy_of:
   copies: 1
   family:
   upgradeable:
-  admin: "0x354045fef6670b11bb7f4daabcd1ed76b21188bb"
+  admin: "0x4685a8d1f24304b16a334bb69a35133768e46f12"
 value:
-  usd: 0
+  usd: 95
   whose: users
   basis: held
 activity:
@@ -34,7 +34,7 @@ action: Add a post-quantum contract signer and raise required signers to two, or
 evidence_level: source
 checks:
 - id: impl
-  call: '0x99e8e6dc9405e67e61c33d9bc336d8cc52a54e6d'
+  call: '0x3b31f5ecc7b20620cb1406382096d27320822381'
   fn: _avoImpl()(address)
   is: '0xea4ebf3ec9f3be577a04b02782d8683b2304b614'
   says: the wallet delegates every other call to the AvocadoMultisig logic
@@ -105,24 +105,24 @@ checks:
   - what
   - notes
 - id: owner
-  call: '0x99e8e6dc9405e67e61c33d9bc336d8cc52a54e6d'
+  call: '0x3b31f5ecc7b20620cb1406382096d27320822381'
   fn: _owner()(address)
-  is: '0x354045fef6670b11bb7f4daabcd1ed76b21188bb'
+  is: '0x4685a8d1f24304b16a334bb69a35133768e46f12'
   says: the wallet's owner, fixed in the proxy's code
   for:
   - evidence-3
   - whose
 - id: signers
-  call: '0x99e8e6dc9405e67e61c33d9bc336d8cc52a54e6d'
+  call: '0x3b31f5ecc7b20620cb1406382096d27320822381'
   fn: signers()(address[])
   is:
-  - '0x354045fef6670b11bb7f4daabcd1ed76b21188bb'
+  - '0x4685a8d1f24304b16a334bb69a35133768e46f12'
   says: the wallet's allowed signers, the owner included
   for:
   - evidence-3
   - what
 - id: required
-  call: '0x99e8e6dc9405e67e61c33d9bc336d8cc52a54e6d'
+  call: '0x3b31f5ecc7b20620cb1406382096d27320822381'
   fn: requiredSigners()(uint8)
   is: 1
   says: 1 signature needed
@@ -131,7 +131,7 @@ checks:
   - what
   - action
 - id: code-owner
-  code: '0x354045fef6670b11bb7f4daabcd1ed76b21188bb'
+  code: '0x4685a8d1f24304b16a334bb69a35133768e46f12'
   is: empty
   says: 'the owner has no code: it signs with ECDSA'
   for:
@@ -141,11 +141,17 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the owner's single ECDSA key moves the wallet, the owner cannot be removed, and it can add a contract signer or move out"
+  claims: "2451f782d75523abfda04dca966c040f5587c592636f19dea1843e7445efa5c8"
 related:
 - avocado-1c48892f-wallet-owner-keys
-- contract-3b31f5ec-wallet-owner-keys
 - avocado-5c797d28-wallet-owner-keys
+- avocado-99e8e6dc-wallet-owner-keys
 - contract-bddfe5b9-wallet-owner-keys
 - avocado-d94a88bd-wallet-owner-keys
 - contract-eb11c9b0-wallet-owner-keys
@@ -160,7 +166,7 @@ This Avocado wallet runs any calls its owner signs, and one signature is enough.
 
 - [_verifySig](https://etherscan.io/address/0xea4ebf3ec9f3be577a04b02782d8683b2304b614#code) recovers a signer without code with ECDSA and asks a signer with code through ERC-1271.
 - [removeSigners](https://etherscan.io/address/0x50bde2dbf42172c85fe358f0603eed0b7ecbc2ef#code) refuses to remove the owner, so the owner's key always counts as a signer.
-- [signers](https://etherscan.io/address/0x99e8e6dc9405e67e61c33d9bc336d8cc52a54e6d#readProxyContract) is the owner alone and requiredSigners is 1; the owner's address has no code.
+- [signers](https://etherscan.io/address/0x3b31f5ecc7b20620cb1406382096d27320822381#readProxyContract) is the owner alone and requiredSigners is 1; the owner's address has no code.
 
 ## Reviewer notes
 
@@ -173,9 +179,9 @@ cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _ver
 - eth_getCode at block 26,590,000: 327 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() at block 26,590,000: 0x354045fef6670b11bb7f4daabcd1ed76b21188bb
-- Sourcify/Blockscout for 0x99e8e6dc9405e67e61c33d9bc336d8cc52a54e6d: verified, name Avocado
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- owner() at block 26,590,000: 0x4685a8d1f24304b16a334bb69a35133768e46f12
+- Sourcify/Blockscout for 0x3b31f5ecc7b20620cb1406382096d27320822381: not verified
+- value at block 26,590,000: 0.00 ETH + 1 priced token = $95
 - _avoImpl() gives the logic; the proxy keeps it in slot 0, outside EIP-1967, so proxy_of and upgradeable stay empty.
 - Ruled out under EIP-8151: a signer with code goes to ERC-1271, so moving to code does not lock this wallet.
 - Ruled out: a fixed gas amount on the recovery.
@@ -184,3 +190,4 @@ cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _ver
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from the verified source of the logic and the secondary, and the wallet's signer events.
+- 2026-12-09: confirmed at block 26,590,000: every check and header fact re-read on the archive node.

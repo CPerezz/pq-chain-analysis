@@ -2,7 +2,7 @@
 id: atokenvaultmerklrewardclaimer-0c6149d8-meta-tx-signature
 format: 2
 title: aToken vault passes only 65-byte signatures to smart-account owners
-status: candidate
+status: confirmed
 severity: LOW
 justification: Accounts with post-quantum keys lose only the signed deposit and withdraw paths; direct calls work. LOW.
 category: quantum-exposure
@@ -46,6 +46,7 @@ checks:
   - what
   - evidence-1
   - justification
+  - action
 - id: code-first
   source: '0xb09ca5716bd20a140294b04844541c9b5a9595f6'
   file: lib/aave-vault/src/libraries/MetaTxHelpers.sol
@@ -98,7 +99,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: an owner with code is asked through ERC-1271 with r, s and v packed into 65 bytes and the signature struct is v/r/s, so the signed paths alone are lost"
+  claims: "8dbc9901477810bad7b350a867a25472249522aa9ea7a168dd672107f85e3802"
 related: []
 ---
 
@@ -132,3 +139,4 @@ depositWithSig, mintWithSig, withdrawWithSig and redeemWithSig, and their aToken
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from verified source and the contract's event history.
+- 2026-12-09: confirmed at block 26,590,000: every check and header fact re-read on the archive node.

@@ -2,7 +2,7 @@
 id: cometwithextendedassetlist-207158a2-allow-by-sig
 format: 2
 title: Compound market grants withdrawal rights on a user's ECDSA signature only
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged user key lets an attacker withdraw that user's supply; MEDIUM as a proxy upgrade fixes it.
 category: quantum-exposure
@@ -130,7 +130,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowBySig recovers the signer with ecrecover, never asks ERC-1271, and an allowed manager can withdraw from the owner's account"
+  claims: "6b6b86591f81a46a4653e666c16420d2bc05bb826fa0de12470674bbd88a0094"
 related: []
 ---
 
@@ -164,3 +170,4 @@ The market proxy runs CometWithExtendedAssetList, whose fallback (lines 1540 to 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from verified source and the contract's event history.
+- 2026-12-09: confirmed at block 26,590,000: every check and header fact re-read on the archive node.
