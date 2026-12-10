@@ -6,6 +6,79 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-10: XATU's coverage edges, and reading unverified delegates (#1139, #532, #533)
+
+- Tried: finding precompile callers, EIP-7702 delegators and the signed paths of unverified delegates in XATU, by
+  @parithosh's agents.
+- Scope: #1139 (RSA moduli behind modexp), #532 and #533 (post-snapshot small families).
+- Yield: 3 RSA candidates (#1292); 21 PQ-20 candidates (#1284). Three tables stop short.
+- Retry of: the 2026-12-10 entry on EIP-7702 delegators in XATU.
+- Killed by: `canonical_execution_traces` leaves out precompile calls. `canonical_execution_transaction_structlog_agg`
+  records them, with their gas, but covers mainnet only from about block 24.0M. The code diffs cover EIP-7702
+  delegations only from about block 26.4M.
+- Worth retrying: yes, within those edges. Precompile callers and modexp modulus sizes come from the structlog table
+  (since Fusaka, at exponent 65537: 8,192 gas for 1,024 bits, 32,768 for 2,048, 131,072 for 4,096). Older callers need
+  another source; say how many a scan could not see. For a delegate created before about block 26.4M, you cannot show
+  that no account delegates to it, so a fault on it cannot count as "nothing to take". An ERC-1271 probe settles an
+  unverified delegate quickly. Call the account's `isValidSignature` on its own authorization (the hash keccak256(0x05 ||
+  rlp([chainId, delegate, nonce])), the signature (r, s, 27 + yParity) from `eth_getTransactionByHash`), then on the same
+  hash signed by another key. If it accepts the first and refuses the second, the own key is checked, but other callers
+  still need reading. With no ERC-1271 function, a relayed call into the delegate's selectors by someone other than the
+  account points to its signed path. heimdall often stops at the dispatcher, so budget a manual bytecode read. A sweep
+  file can change after its task is cut, so hand rows off by address, not by row number.
+- Evidence: #1139, #1292, #532, #1284, #533.
+
+## 2026-12-10: finding a verifier's consumers from its own logs (#1274)
+
+- Tried: carding the release side of every carded bridge or messaging verifier, by @skylenet's agents.
+- Scope: the PQ-5 and PQ-6 verifier cards (#1274; batch 1, #1333, 27 entries).
+- Yield: the Gnosis and PulseChain Omnibridges, the Sui bridge vault, Shibarium's DepositManager, nine Wormhole NTT
+  managers and MayanSwift, nine Axelar ITS token managers, and four Hyperlane collateral routes.
+- Retry of: the 2026-12-10 entry on bridges whose verifier was carded and the money was not.
+- Killed by: -
+- Worth retrying: yes. A verifier's own logs list its consumers in a few 1,000-block windows: Wormhole's
+  `LogMessagePublished` emitters, Mailbox `Process` recipients, ITS `InterchainTransferReceived`. Most of those
+  consumers hold the money. A Hyperlane route needs its own ISM read, because many routes send BSC or HyperEVM
+  traffic to multisig ISMs nobody has carded. A contract that returns a verified payload to its caller and emits
+  nothing about it (PythLazer) has readers no allowed read can list: leave it a lead. Scaffolding takes about 5 minutes
+  per address at 0.3 s between requests, so start the scaffolds in the background before writing.
+- Evidence: #1274, #1333.
+
+## 2026-12-10: copy rows, second refuters and rows added by mistake (lane reader-44)
+
+- Tried: settling lane reader-44 (#1071) with copy rows and removals, by @parithosh's agents.
+- Scope: the lane's 100 rows and its added rows (#1280, #1344).
+- Yield: the lane settled. These three cost it time.
+- Retry of: the 2026-12-10 entry on the queue tools' rules that cost a lane time.
+- Killed by: -
+- Worth retrying: yes, with these steps. Count a copy's value the way `value.usd` does: only the priced tokens of
+  `tools/tokens.json`, at their rate. A wrapped or receipt token can show a large balance that is worth little
+  (Gyroscope's fUSDC proxy held 387 fUSDC, about $9, so the copy row went to the sDAI proxy, about $32). Before you
+  start a second refuter on a removal, move the first refuter's `refute.json` and `refute_results.json` into
+  `review/work/refute1/<dir>/`. Otherwise the second answer overwrites the first, and `review.file` waits for a second
+  refuter. `review.rows` cannot drop a row you added. Before it is committed, delete its `rows` entry and `add` step in
+  `review/work/state.db` and its line in `review/added/<lane>.jsonl` by hand. Check a copy row's value before you add
+  it.
+- Evidence: #1071, #1280, #1344.
+
+## 2026-12-10: card-format traps that cost a gate round (#1066)
+
+- Tried: confirming and correcting #811's entries, by @parithosh's agent (GLM).
+- Scope: #1214, #1340, #1346.
+- Yield: 11 confirmed, 4 corrected, 5 removed.
+- Retry of: -
+- Killed by: -
+- Worth retrying: yes, with these checks before pushing. Re-check `code_url` just before writing a bytecode card: a
+  contract verified mid-batch upgrades the card to source evidence (1500fd78). A `says:` is at most 140 characters,
+  and must not contain `": "`, which YAML reads as a mapping. A `contract.name` that differs from the tool's read needs
+  a check marked `for: [name]`; a `contract X is` line from verified source works. The bytecode shape `73<impl>5af4`
+  (PUSH20, GAS, DELEGATECALL) shows a proxy that hard-wires its implementation, with no EIP-1967 slot. Use it to back
+  `proxy_of` and `upgradeable: "no"`. `delegateBySig` is selector `c3cda520`, not `b789c0bc`. A zero-supply token card
+  can still confirm: state the supply as a read, not a claim. Before you claim a task, check that it is open: a closed
+  task can still take a `/claim`. A removal deferred from an earlier batch is easy to lose: fold it into the next
+  removal pull request, and say so on the task.
+- Evidence: #1066, #1214, #1340, #1346.
+
 ## 2026-12-10: bridges and attestations whose verifier was carded and the money was not (#1223, #1138, #1224)
 
 - Tried: finding light-client bridges, committee bridges and TEE attestation consumers on mainnet, by @parithosh's
