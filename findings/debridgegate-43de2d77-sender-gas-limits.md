@@ -75,6 +75,7 @@ checks:
   says: the gate's own interface links deBridge's documentation
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,6 +104,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "58dbc4706d3ebfeaa14fb9448dd64fd3414962149c6000f09609ecfc0cd344c3"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: debridge: IDeBridgeGate.sol:149 reads \"https://docs.debridge.finance/the-core-protocol/transfers\"; 2 checks and the header facts hold on the node, 3 replays or refs not re-run here"
+  claims: "2152a772b1cda76b50b86e81ac4d264b89be157ae4ed83e2cce4f6e1c96e7fee"
 related: []
 ---
 

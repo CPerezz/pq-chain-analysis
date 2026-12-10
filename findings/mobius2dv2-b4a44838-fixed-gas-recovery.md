@@ -36,7 +36,7 @@ checks:
   lines: [4, 6]
   has: MOBIUS 2D
   says: the contract's own header names MOBIUS 2D and links its m2d.win website
-  for: [notes]
+  for: [notes, project]
 - id: gas
   source: '0xb4a448387403554616eb5b50aa4c48f75243a015'
   file: Mobius2Dv2.sol
@@ -398,6 +398,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mobius2Dv2.sol:4-6 names Mobius 2D; 843 fixes recovery gas, 913-925 clears pending on proof failure, and 1540-1591 retries without moving the draw timer; pinned checks hold."
   claims: "8f6ba81673c64b5c0c663c167d3bbd1ac612690f1972cc6b1eeb7d96462aac60"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mobius2d: Mobius2Dv2.sol:4 reads \"MOBIUS 2D\"; all 40 checks and the header facts hold on the node"
+  claims: "c766d30df3662533c17ec08774d686bfb73d2628fed6416f9fe9663088bc771c"
 related: []
 ---
 

@@ -171,6 +171,7 @@ checks:
   says: the PAXG source's security contact is at Paxos
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -206,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "fcdf92b56c54c8586fb234673a0fe1bc6b69affaf8052b96e1eb04e36f63b7d2"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paxos: PAXG.sol:26 reads \"@custom:security-contact smart-contract-security@paxos.com\"; 16 checks and the header facts hold on the node, 1 replays or refs not re-run here"
+  claims: "54529d25b5badc7cb7e88d72601d0ec1144dbf42d0491dd2dffa0d5d4bc6d56f"
 related: []
 ---
 

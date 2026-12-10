@@ -35,7 +35,7 @@ checks:
   line: 1213
   has: https://github.com/raiden-network/raiden-contracts/issues/188
   says: the channel-settlement documentation links the Raiden Network contracts repository
-  for: [notes]
+  for: [notes, project]
 - id: raiden
   source: '0xea92bd481e54bbb9bb6c927970a54e82ee26c6b4'
   file: data/source/raiden/TokenNetwork.sol
@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: TokenNetwork.sol:1213 links Raiden's repository; 534-543 and 635-642 recheck balance proofs, ECVerify rejects zero, and 1468-1474 settles absent proofs as zero; pinned checks hold."
   claims: "7efe549e2d571ac6588ae4b98c3e9835e79bb1663b50d0266eb8badf252f4119"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: raiden-network: TokenNetwork.sol:1213 reads \"https://github.com/raiden-network/raiden-contracts/issues/188\"; all 15 checks and the header facts hold on the node"
+  claims: "be3f5fa26a0ac851075eba95d8d2e824d7cb1351b09a3d8f457b779dfd53e1e8"
 related: []
 ---
 

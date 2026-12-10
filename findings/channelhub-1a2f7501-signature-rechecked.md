@@ -147,6 +147,7 @@ checks:
   says: the source names the Nitrolite state channel protocol
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -174,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Project nitrolite: src/ChannelHub.sol line 31 names the Nitrolite state channel protocol it implements; all other checks pass."
   claims: "f1cc415ddf93d1f668564e1a068b70a595a82768f513346929ecf0f3dc950d34"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: nitrolite: ChannelHub.sol:31 reads \"Main contract implementing the Nitrolite state channel protocol\"; all 13 checks and the header facts hold on the node"
+  claims: "f14a1f03d875613c5e3a28c290f3e73d0053fb8602fdef4377f4377a6689796a"
 related: []
 ---
 

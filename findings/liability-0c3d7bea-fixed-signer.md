@@ -164,6 +164,7 @@ checks:
   says: the Liability code is verified with the Robonomics contracts
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -201,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the Liability code at 0xebe4a283 is verified together with the Robonomics contracts; line 1282 of its Factory."
   claims: "76066677ee08362201eac895987af06e4b747304552878390df0168e8afce382"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: robonomics: Factory.sol:1282 reads \"@title Robonomics liability factory interface\"; all 15 checks and the header facts hold on the node"
+  claims: "1caf2939ba126e616b2a20a2713d498dcd6ac9e2e08fb420b78352df12aa67dd"
 related: []
 ---
 

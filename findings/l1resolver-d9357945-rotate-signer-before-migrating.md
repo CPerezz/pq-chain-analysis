@@ -129,6 +129,7 @@ checks:
   says: the source says WoCo rebuilt this resolver
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -159,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 42 of src/durin/L1Resolver.sol in the verified source reads \"VENDORED FROM DURIN, REBUILT BY WOCO FOR v2\""
   claims: "9452d11ee236a5bc1ad0d4b1bb5968780bfa2d6626cd99257cbdb2456aa3cb36"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: woco: L1Resolver.sol:42 reads \"REBUILT BY WOCO\"; all 12 checks and the header facts hold on the node"
+  claims: "2a8bad593ee29b55afae402eb6971452bf688c3595c8353335ac5732475e349b"
 related: []
 ---
 

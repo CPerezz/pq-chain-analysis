@@ -110,6 +110,7 @@ checks:
   says: the source's copyright line names Special Mechanisms Group
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -141,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team special-mechanisms-group: src/PaymentChannels.sol line 24 reads Copyright (c) 2023 Special Mechanisms Group; other checks pass."
   claims: "f9de653340f70ddeb3144ebaddf9e716e6317aa855ead9a125474b999cba82a4"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: special-mechanisms-group: PaymentChannels.sol:24 reads \"Copyright (c) 2023 Special Mechanisms Group\"; all 10 checks and the header facts hold on the node"
+  claims: "0ca71e02fdd9de5fa6828f0af53b14430e8f9d2f067ea8bda560922a3ccb432b"
 related: []
 ---
 

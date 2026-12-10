@@ -74,6 +74,7 @@ checks:
   says: 'the contract''s author line names curve.fi'
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -101,6 +102,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team curve: PythReportBank.vy line 30 of the verified source reads \"@author curve.fi\"; the card's other checks still hold on the node."
   claims: "1918dd41a34d00bd3597bfa93f5df45b72d7e0ab2fe1dec97e5e864211f08890"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: curve: PythReportBank.vy:30 reads \"@author curve.fi\"; 2 checks and the header facts hold on the node, 3 replays or refs not re-run here"
+  claims: "9009a7b6fe47a609aa8545e03010ca674b126a2af2da844ea9894917fb5d312a"
 related: []
 ---
 

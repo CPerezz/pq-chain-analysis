@@ -332,13 +332,18 @@ class Src:
             s = t.strip()
             if stop is None and s.startswith("_;"):
                 break
+            sh = shielded(s)  # string literals blanked: a `;`, a brace or a guard word inside one is no statement
+            seen = set()  # offsets in s of the guard words read below; any other `require(`, `assert(` or `if (` of the line is not followed
             if re.match(r"(require|assert)\s*\(", s):
-                st = self.stmt(f, ln, head=t)
-                inner = st[st.find("(") + 1:]
-                inner = top_split(inner, ",")[0] if len(top_split(inner, ",")) > 1 else inner.rsplit(")", 1)[0]
-                add("require", inner, f, ln, fn)
+                seen.add(0)
+                cond = first_arg(self.stmt(f, ln, head=t))
+                if cond is None:
+                    add("unread", UNBALANCED, f, ln, fn)
+                else:
+                    add("require", cond, f, ln, fn)
             im = re.match(r"(\}\s*)?(else\s+)?if\s*\(", s)
             if im:
+                seen.add(re.search(r"\bif\s*\(", s).start())
                 st = self.stmt(f, ln, head=t)
                 after = st[st.find("if") + 2:].lstrip()
                 cond = balanced(after)
@@ -346,9 +351,12 @@ class Src:
                 nxt = next((L[k].strip() for k in range(ln + 1, min(ln + 4, len(L))) if L[k].strip()), "")
                 # an early return gates the path only in a function on it: in a callee (depth > 0) it ends the callee, and
                 # the caller goes on (OpenZeppelin's EIP712._domainSeparatorV4 returns its cached separator that way)
-                ends = r"(revert|throw)\b" if depth else r"(revert|throw|return)\b"
+                ends = stops(depth)
                 if cond is not None and (re.match(r"\{?\s*" + ends, rest) or (rest.startswith("{") and len(rest) < 2 and re.match(ends, nxt))):
                     add("revert", cond, f, ln, fn)
+                    word = revert_word(sh, re.search(r"\bif\s*\(", s).start(), cond)
+                    if word is not None:
+                        seen.add(word)
                 elif cond is not None and rest.startswith("{"):
                     negs = (closed[0] + [closed[1]]) if im.group(2) and closed else []
                     pending = ("if", " && ".join([f"!({n})" for n in negs] + [f"({cond})"]), negs + [cond])
@@ -356,6 +364,28 @@ class Src:
                 pending = ("if", " && ".join(f"!({n})" for n in closed[0] + [closed[1]]), None)
             if s and not re.match(r"\}?\s*else\b", s) and not im:
                 closed = None if not s.startswith("}") else closed
+            for o in later(sh):  # `x = 1; require(p);`: a statement after a `;` that no brace precedes, read as a statement of its own
+                u = s[o:]
+                if re.match(r"(require|assert)\s*\(", u):
+                    seen.add(o)
+                    cond = first_arg(self.stmt(f, ln, head=u))
+                    if cond is None:
+                        add("unread", UNBALANCED, f, ln, fn)
+                    else:
+                        add("require", cond, f, ln, fn)
+                elif re.match(r"if\s*\(", u):
+                    seen.add(o)
+                    after = self.stmt(f, ln, head=u)[2:].lstrip()
+                    cond = balanced(after)
+                    if cond is not None and re.match(r"\{?\s*" + stops(depth), after[len(cond) + 2:].strip()):
+                        add("revert", cond, f, ln, fn)
+                        word = revert_word(sh, o, cond)
+                        if word is not None:
+                            seen.add(word)
+                    else:
+                        add("unread", NOT_FOLLOWED, f, ln, fn)
+            if any(m.start() not in seen and not RECOVERY.search(statement(sh, m.start())) for m in GUARD_WORD.finditer(sh)):
+                add("unread", NOT_FOLLOWED, f, ln, fn)  # a guard after a brace, under an `if (c)` or a loop: whether it holds for the call is not followed
             for m in CALL_STMT.finditer(s):
                 h, argtext = m.group(1), m.group(2)
                 if h in KEYWORDS:
@@ -393,6 +423,73 @@ def cond_line(L, fn, cond):
     """The line of the if that opened a block: the last `if (` line whose text holds the block's own condition."""
     own = re.sub(r"\s", "", cond[2][-1]) if cond[2] else ""
     return next((k for k in range(fn[4], fn[2] - 1, -1) if re.search(r"\bif\s*\(", L[k]) and own[:20] in re.sub(r"\s", "", L[k])), fn[2])
+
+GUARD_WORD = re.compile(r"(?<![\w.])(?:require|assert|if)\s*\(")
+UNBALANCED = "the arguments of a require or assert do not balance on its lines"
+NOT_FOLLOWED = "a guard shares its line with a brace, a loop or an `if (c)`, or follows a statement the walk does not split: whether it holds for the call is not followed"
+
+
+def stops(depth):
+    """The statements an `if (c)` may end in for the walk to read c as a requirement that c does not hold: a revert, `require(false`
+    and `assert(false` (the same, written as `if (to == address(0)) require(false, \"zero\")`), and in the function the
+    recovery is in, a return (a callee's return only ends the callee)."""
+    return r"(revert|throw|require\s*\(\s*false|assert\s*\(\s*false" + ("" if depth else "|return") + r")\b"
+
+
+def shielded(s):
+    """S with the text inside string literals blanked to x, the same length: a `;` or a guard word in a message is no statement."""
+    return re.sub(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'', lambda m: m.group(0)[0] + "x" * (len(m.group(0)) - 2) + m.group(0)[-1], s)
+
+
+def later(s):
+    """Offsets in S, a line with its strings blanked, where a statement starts after a `;` outside parentheses with no brace
+    before it: the later statements of `x = 1; require(p);`. After a brace the statement is inside a block."""
+    out, depth, brace = [], 0, False
+    for i, ch in enumerate(s):
+        depth += ch in "(["
+        depth -= ch in ")]"
+        brace = brace or ch in "{}"
+        if ch == ";" and depth <= 0 and not brace:
+            j = i + 1
+            while j < len(s) and s[j] in " \t":
+                j += 1
+            if j < len(s):
+                out.append(j)
+    return out
+
+
+def first_arg(st):
+    """The condition of the `require(` or `assert(` that the statement text ST starts with: its first argument, found by
+    balanced parentheses, so that a second statement on the line is no part of it. None when they do not balance."""
+    args = balanced(st[st.find("("):])
+    return None if args is None else top_split(args, ",")[0]
+
+
+def revert_word(sh, at, cond):
+    """The offset in the line SH of the `require` or `assert` that follows the `if (COND)` starting at AT, when it follows
+    directly (`if (c) require(false, m)`: the walk read it as the revert it is), else None."""
+    m = re.compile(r"\s*(require|assert)\s*\(").match(sh, sh.index("(", at) + len(cond) + 2)
+    return m.start(1) if m else None
+
+
+def statement(sh, at):
+    """The statement of the line SH (strings blanked) that holds offset AT: the text between the nearest `;`, `{` or `}` before
+    it and the next one after it."""
+    a = max(sh.rfind(c, 0, at) for c in ";{}") + 1
+    b = min((j for j in (sh.find(c, at) for c in ";{}") if j >= 0), default=len(sh))
+    return sh[a:b]
+
+
+def apart(src, f, ln, expr, recovered):
+    """Whether the guard EXPR, read on the line LN that holds the recovery, stands in a statement that holds neither the
+    recovery nor a local it set: such a guard is read, not skipped with the line (`require(a); require(b); recover(..)` on
+    one line). False when EXPR is not found in the line, a guard that runs on to the next line: it is skipped with the line."""
+    line = re.sub(r"\s+", " ", src.lines[f][ln])
+    want = re.sub(r"\s+", " ", expr).strip()
+    sh = shielded(line)
+    found = [m.start() for m in re.finditer(re.escape(want), line)] if want else []
+    holds = [bool(RECOVERY.search(statement(sh, at))) or any(re.search(rf"\b{re.escape(r)}\b", statement(sh, at)) for r in recovered) for at in found]
+    return bool(found) and not all(holds)
 
 
 KEYWORDS = {"require", "assert", "revert", "emit", "return", "if", "for", "while", "delete", "unchecked", "do"}
@@ -691,8 +788,8 @@ def walk(files, file, line, address, block, skip=(), call=None, time=None):
                 for m in [re.search(r"(\w+)\s*=\s*[^=;]*" + RECOVERY.pattern, src.lines[g[0]][k])] if m}
         path = {"entry": fn[1], "file": fn[0], "first": fn[2] + 1, "last": fn[4] + 1, "head": fn[5], "state": "open", "guards": [], "why": ""}
         for kind, expr, gf, gl, gx in dict.fromkeys(gs):
-            if (gf, gl) in skip:
-                continue
+            if (gf, gl) in skip and not ((gf, gl) == (file, ln) and (kind == "unread" or apart(src, gf, gl, expr, rec))):
+                continue  # the signature check's own lines; on the recovery's line only its own statement (a guard before it on a one-line function is read)
             h = src.host(gf, gl)
             if kind == "unread":
                 path["state"], path["why"] = "unread", f"{expr} ({gf}, line {gl + 1})"
@@ -1059,6 +1156,80 @@ contract Flawed {
     why = walk("capped", ones)
     assert why[0] is None and "shut" in why[2], why  # a stored variable named max is no number (#807)
     assert walk("fixedCap", ones)[0] is None, "a constant guard names no input: it is read, not skipped (#807)"
+    positions = """pragma solidity ^0.8.0;
+contract Positions {
+    uint256 public paused;
+    uint256 public stopped;
+    uint256 public x;
+    function afterStmt(uint8 v) external {
+        x = 1; require(paused == 0, "p");
+        address s = ecrecover(0, v, 0, 0);
+    }
+    function _two() internal view { require(stopped == 0, "s"); require(paused == 0, "p"); }
+    function calleeLine(uint8 v) external {
+        _two();
+        address s = ecrecover(0, v, 0, 0);
+    }
+    function revertAfter(uint8 v) external {
+        x = 1; if (paused == 1) revert();
+        address s = ecrecover(0, v, 0, 0);
+    }
+    function afterBrace(uint8 v) external {
+        if (x == 5) { x = 6; } require(paused == 0, "p");
+        address s = ecrecover(0, v, 0, 0);
+    }
+    function underIf(uint8 v) external {
+        if (x == 0) require(paused == 0, "p");
+        address s = ecrecover(0, v, 0, 0);
+    }
+    function wrapped(uint8 v) external {
+        unchecked { require(paused == 0, "p"); }
+        address s = ecrecover(0, v, 0, 0);
+    }
+    function falseRevert(uint8 v) external {
+        if (paused == 1) require(false, "p");
+        address s = ecrecover(0, v, 0, 0);
+    }
+    function tokenIdiom(address to, uint8 v) external {
+        if (to == address(0)) require(false, "zero");
+        address s = ecrecover(0, v, 0, 0);
+    }
+    modifier live() { require(stopped == 0); require(paused == 0); _; }
+    function modifiers(uint8 v) external live {
+        address s = ecrecover(0, v, 0, 0);
+    }
+    function oneLine(uint8 v) external { require(stopped == 0); require(paused == 0, "p"); address s = ecrecover(0, v, 0, 0); }
+    function oneLineArgs(uint8 v) external { require(v == 27 || v == 28); address s = ecrecover(0, v, 0, 0); }
+    function oneLineOwn(uint8 v, address o) external { require(ecrecover(0, v, 0, 0) == o); }
+    function oneLineBrace(uint8 v) external { if (x == 5) { x = 6; } require(paused == 0); address s = ecrecover(0, v, 0, 0); }
+    function loopOwn(uint8 v, address o) external { for (uint i; i < 2; i++) { require(ecrecover(0, v, 0, 0) == o); } }
+    function messages(uint8 v) external {
+        require(stopped == 0, "a; require(paused == 0)");
+        address s = ecrecover(0, v, 0, 0);
+    }
+}
+"""
+    P = positions.split("\n")
+    rp = lambda name: next(i + 1 for i in range(next(i for i, x in enumerate(P) if f"function {name}(" in x), len(P)) if "ecrecover(" in P[i])
+    only = lambda *names: (lambda to, data: (1 if data in {nf.sel(f"{n}()") for n in names} else 0).to_bytes(32, "big"))
+    walkp = lambda name, call: read([("Positions.sol", P)], "Positions.sol", rp(name), a, a, 1, call=call, time=clock)
+    for name, call, want, why in (  # a guard is read wherever it stands on its line (#807): after a `;`, in a one-line function, as `require(false` under an if
+            ("afterStmt", only("paused"), "shut", "paused == 0"), ("afterStmt", zeros, "open", ""),
+            ("calleeLine", only("paused"), "shut", "paused == 0"), ("calleeLine", only("stopped"), "shut", "stopped == 0"), ("calleeLine", zeros, "open", ""),
+            ("revertAfter", only("paused"), "shut", "paused == 1"), ("revertAfter", zeros, "open", ""),
+            ("afterBrace", zeros, "unread", "shares its line"), ("underIf", zeros, "unread", "shares its line"), ("wrapped", zeros, "unread", "shares its line"),
+            ("falseRevert", only("paused"), "shut", "paused == 1"), ("falseRevert", zeros, "open", ""),
+            ("tokenIdiom", ones, "open", ""),  # `if (to == address(0)) require(false, ..)` is a check of the caller's own input: read as the revert it is, not as unread
+            ("modifiers", only("stopped"), "shut", "stopped == 0"), ("modifiers", only("paused"), "shut", "paused == 0"), ("modifiers", zeros, "open", ""),
+            ("oneLine", only("stopped"), "shut", "stopped == 0"), ("oneLine", only("paused"), "shut", "paused == 0"), ("oneLine", zeros, "open", ""),
+            ("oneLineArgs", ones, "open", ""),  # a guard on the recovery's line that reads only the caller's input is read, and passes
+            ("oneLineOwn", ones, "open", ""),  # the recovery's own statement is skipped, as before
+            ("oneLineBrace", zeros, "unread", "shares its line"),
+            ("loopOwn", ones, "open", ""),  # a guard word in the statement that holds the recovery is the signature check itself, not a guard the walk skips
+            ("messages", only("stopped"), "shut", "stopped == 0"), ("messages", only("paused"), "open", "")):  # a `;` and a `require(` in a message are no statement
+        got = walkp(name, call)
+        seen_state = "open" if got[0] else "shut" if "shut" in got[2] else "unread"
+        assert seen_state == want and why in (got[2] or why), (name, want, seen_state, got[2])
     twice = [("A.sol", ["pragma solidity ^0.8.0;", "contract X {", "    function f() external {}", "}"]),
              ("B.sol", ["pragma solidity ^0.8.0;", "contract X {", "    function g() external {}", "}"])]
     assert scope(twice, "X") is None and scope(twice[:1], "X"), "a contract name declared in two files is for a reader"

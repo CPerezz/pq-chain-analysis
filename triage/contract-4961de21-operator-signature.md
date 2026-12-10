@@ -3,8 +3,8 @@ id: contract-4961de21-operator-signature
 format: 2
 title: Adapter executor accepts calls co-signed by listed keys checked with ECDSA
 status: candidate
-severity:
-justification: A listed key co-signs calls with ECDSA; what those calls can move and who holds the keys is not established.
+severity: MEDIUM
+justification: A forged listed key co-signs a call the executor runs; the fix is a scheduled upgrade with a guardian, so MEDIUM.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: funds-loss
+action: Upgrade the adapter's signature check to a post-quantum scheme before a listed key is used in a live call.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -77,6 +77,32 @@ checks:
   says: a restricted mode was set at deployment
   for:
   - what
+- id: upgrade-path
+  selector: '0xc6118362b2a96e80919cb4102e0360be8e395901'
+  fn: scheduleUpgrade(address)
+  says: an upgrade must be scheduled first
+  for:
+  - justification
+  - action
+- id: proxiable
+  selector: '0xc6118362b2a96e80919cb4102e0360be8e395901'
+  fn: proxiableUUID()
+  says: the implementation is UUPS
+  for:
+  - notes
+- id: restricted-on
+  call: '0x4961de219e36f0dd09b3934aaa0cdecb8e2bf307'
+  fn: restricted()(bool)
+  is: 'true'
+  says: the signed path is switched on at the block
+  for:
+  - notes
+- id: owner-code
+  code: '0x3684e3a73b23019142339738c29b3b1558747481'
+  is: empty
+  says: the owner has no code, and it moves only its own tokens
+  for:
+  - whose
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -117,7 +143,5 @@ Calldata suffix: 4-byte marker 0x54525347, a block deadline and a compact signat
 
 ### Questions
 
-- Is the implementation 0xc6118362b2a96e80919cb4102e0360be8e395901 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- When is the signature required (restricted mode only?) and who is on the list?
-- What execute() can move: the contract's own tokens only, or users' approvals?
-- Severity, impact and whose: open until those are read.
+- Which keys are on the stored list the recovered signer must appear in? The setter 0x4340f44b emits Event_8f0721fe for a pair of addresses, and the flags live in the namespaced mapping 0x64aa2f22, so the holders are read from the setter's logs, not yet done.
+- 2026-12-09: at block 26,590,000 restricted() is true, so the signed path is on; the implementation is UUPS with scheduleUpgrade and a guardian, so the fix is a scheduled upgrade — rated MEDIUM, funds-loss on the executor's own tokens. The signer list is still unread.

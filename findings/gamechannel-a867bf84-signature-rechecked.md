@@ -139,6 +139,7 @@ checks:
   says: the source names dicether as its author
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -172,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team dicether: GameChannelBase.sol line 15 reads @author dicether; all other checks pass."
   claims: "8de1472545cedc16768dd8d475dfff17c13a55aae40ba307c3a566c87166ce4d"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: dicether: GameChannelBase.sol:15 reads \"@author dicether\"; all 12 checks and the header facts hold on the node"
+  claims: "b3d1a84debdabbd50e8e564e2e2016ed25509fe780dd2cb3b79b2f0f9a31d526"
 related: []
 ---
 

@@ -75,6 +75,7 @@ checks:
   says: 'the contract''s file is copyright Lido'
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,6 +104,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team lido: WithdrawalQueueERC721.sol line 1 of the verified source reads \"SPDX-FileCopyrightText: 2023 Lido <info@lido.fi>\"; the card's other checks still hold on the node."
   claims: "2198d5e67b58a457447f3d260cef0c49432b3618354b48a442931817b6d1a588"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: lido: WithdrawalQueueERC721.sol:1 reads \"SPDX-FileCopyrightText: 2023 Lido <info@lido.fi>\"; 2 checks and the header facts hold on the node, 3 replays or refs not re-run here"
+  claims: "4118594fb9284a64c64c4495377dfe13d9a42b51bdd6421d22ad8a20412aed84"
 related: []
 ---
 

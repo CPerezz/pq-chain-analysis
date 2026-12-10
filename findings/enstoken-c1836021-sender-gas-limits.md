@@ -137,6 +137,7 @@ checks:
   says: the token's name is Ethereum Name Service
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -165,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "637ea6457b89650555054ca0cf912305c45667a8640b2f6bbe420495a5455525"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ens: ENSToken.sol:44 reads \"ERC20(\"Ethereum Name Service\", \"ENS\")\"; 10 checks and the header facts hold on the node, 2 replays or refs not re-run here"
+  claims: "da43568c6eb38686e53d75f7396838a7c532765b17262ed495eb63dbf781c552"
 related: []
 ---
 
