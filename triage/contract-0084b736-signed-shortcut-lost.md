@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x0084b7361470997098f8bbaf8fb1fcf47bbb6a7f"
-  name:
+  name: "tokenv3"
   project:
   label:
-  code: decompiled
+  code: verified
   code_url: code/dfffd041d30a215f315d415a0ecef7e789f55cef141fe6e415e4b5ff1cf9df1d.sol
   proxy_of: "0xd160b23b6f8fb94c46dadf084f39681db3a02dec"
   copies: 6
