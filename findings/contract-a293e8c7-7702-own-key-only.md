@@ -132,6 +132,12 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
+- who: reader-28 (lane #830; author a-a293e8c7, refuter r-a293e8c7)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  pattern: PQ-20
 reviews:
 - who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
   date: 2026-12-09
