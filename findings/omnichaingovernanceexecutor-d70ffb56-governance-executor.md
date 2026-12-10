@@ -2,7 +2,7 @@
 id: omnichaingovernanceexecutor-d70ffb56-governance-executor
 format: 2
 title: Venus's Ethereum markets obey governance messages a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged DVN signatures queue upgrades of every Venus market on Ethereum; the fix needs DVNs and Venus governance.
 category: quantum-exposure
@@ -115,6 +115,13 @@ checks:
   says: the executor is the admin of the Fast-track timelock
   for:
   - notes
+- id: delay-fast
+  call: '0x8764f50616b62a99a997876c2deaaa04554c5b2e'
+  fn: delay()(uint256)
+  is: 21600
+  says: the Fast-track timelock's delay is six hours
+  for:
+  - notes
 - id: admin-critical
   call: '0xeb9b85342c34f65af734c7bd4a149c86c472bc00'
   fn: admin()(address)
@@ -193,6 +200,13 @@ checks:
   says: the Normal timelock also owns the comptroller beacon
   for:
   - notes
+- id: owner-owner
+  call: '0x87ed3fd3a25d157637b955991fb1b41b566916ba'
+  fn: owner()(address)
+  is: '0xd969e79406c35e80750aaae061d402aab9325714'
+  says: the executor's owner is itself owned by the Normal timelock
+  for:
+  - notes
 - id: guardian-safe
   call: '0x285960c5b22fd66a736c7136967a3eb15e93cc67'
   fn: getThreshold()(uint256)
@@ -210,14 +224,20 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26175-2539-760f-a485-88c5929eb6bd, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds: lzReceive queues trusted-remote proposals into the three timelocks it administers, four ECDSA DVNs are required, the Normal timelock owns the vToken and comptroller beacons, and the guardian cancel path matches the source. No other card covers this address."
+  claims: "2b15770b640f8610db0569975a7746bc5f431dedca0d72ffcaf48b1606dbc16b"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 ---
 
 ## What happens
 
-Venus governs its Ethereum markets from BNB Chain: this executor queues each proposal LayerZero delivers into timelocks that can upgrade every market. LayerZero accepts it once four ECDSA-signing verifier networks attest it. Forging their keys queues an upgrade that drains the markets.
+Venus governs its Ethereum markets from BNB Chain: this executor queues each proposal LayerZero delivers into timelocks, one of which can upgrade the markets. LayerZero accepts it once four ECDSA-signing verifier networks attest it. Forging their keys queues an upgrade that drains the markets.
 
 ## Evidence
 
@@ -228,7 +248,7 @@ Venus governs its Ethereum markets from BNB Chain: this executor queues each pro
 
 ### Mechanism
 
-The LayerZero v1 endpoint 0x66a71dce calls lzReceive after its receive library, ReceiveUln301 0x245b6e8f, has the message verified; for this executor and chain 102 the config requires all of 4 DVNs (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433), each of which checks an ECDSA signer quorum and has its own card. LzApp then requires the source address to equal the trusted sender 0x36a69de6 on BNB Chain (lines 46-47), and _blockingLzReceive requires srcChainId 102. _nonblockingLzReceive decodes targets, values, signatures and calldatas with a proposal type, checks the daily command limit (maxDailyReceiveLimit 100) and queues every call in that type's timelock (line 447), with eta = now + the timelock's delay: Normal 2 days, Fast-track 6 hours, Critical 1 hour. After the eta anyone calls execute, which runs executeTransaction on the timelock (line 217). The executor is admin of all three timelocks; the Normal timelock owns the vToken beacon 0xfc08aadc and the comptroller beacon, so an upgrade of either replaces the code of every Venus market on Ethereum. The one human check is the guardian 0x285960c5, a 3-of-n Safe, which can cancel a queued proposal (line 240) within the delay. The executor is not upgradeable; its owner (OmnichainExecutorOwner, owned by the Normal timelock) can change the source chain, timelocks and LayerZero config.
+The LayerZero v1 endpoint 0x66a71dce calls lzReceive after its receive library, ReceiveUln301 0x245b6e8f, has the message verified; for this executor and chain 102 the config requires all of 4 DVNs (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433), each of which checks an ECDSA signer quorum and has its own card. LzApp then requires the source address to equal the trusted sender 0x36a69de6 on BNB Chain (lines 46-47), and _blockingLzReceive requires srcChainId 102. _nonblockingLzReceive decodes targets, values, signatures and calldatas with a proposal type, checks the daily command limit and queues every call in that type's timelock (line 447), with eta = now + the timelock's delay: Normal 2 days, Fast-track 6 hours, Critical 1 hour. After the eta anyone calls execute, which runs executeTransaction on the timelock (line 217). The executor is admin of all three timelocks; the Normal timelock owns the vToken beacon 0xfc08aadc and the comptroller beacon, so an upgrade of either replaces the code of every market that runs on it, vWETH among them. The one human check is the guardian 0x285960c5, a 3-of-n Safe, which can cancel a queued proposal (line 240) within the delay. The executor is not upgradeable; its owner 0x87ed3fd3, a contract owned by the Normal timelock, can change the source chain, timelocks and LayerZero config, so a fix also passes through this executor.
 
 ### Checks
 
@@ -240,11 +260,12 @@ The LayerZero v1 endpoint 0x66a71dce calls lzReceive after its receive library, 
 - Sourcify/Blockscout for 0xd70ffb56e4763078b8b814c0b48938f35d83be0c: verified, name OmnichainGovernanceExecutor
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 
-- Value: the header is 0 because the executor holds nothing; what it administers at the block includes vWETH Core 201.1 WETH and vUSDT Core 266,230 USDT in cash (getCash), plus every other market of Venus's Ethereum pools (Venus isolated-pools deployment file at 4fac7eeb).
-- The four DVNs have PQ-5 cards; this card covers the executor that runs governance on their verdict. A guardian cancel is a second check only while someone watches: a forged Critical proposal runs after one hour.
+- Value: the header is 0 because the executor holds nothing; what it administers at the block includes vWETH 201.1 WETH and vUSDT 266,230 USDT in cash (getCash); other markets were not read one by one.
+- The four DVNs have PQ-5 cards; this card covers the executor that runs governance on their verdict. A guardian cancel is a second check only while someone watches. A forged beacon upgrade goes through the Normal timelock, so it waits two days; a forged Critical proposal runs after one hour, with whatever powers that timelock holds (not read).
 - Rated MEDIUM by step 2: the fix is a LayerZero config change by Venus governance to post-quantum verifiers, once DVNs offer them (several parties).
 - No card or review row on this address before (find.py: no hit).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: second reading for #1404; MEDIUM kept. "Every market" narrowed to the markets on the beacon; the timelock delays and the executor's owner backed by reads.

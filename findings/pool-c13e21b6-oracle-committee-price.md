@@ -2,7 +2,7 @@
 id: pool-c13e21b6-oracle-committee-price
 format: 2
 title: "Spark lends its reserves on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging two of three oracle networks' reports lets a borrower take the reserves; Spark governance can switch the feed."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26600000
 contract:
   address: "0xc13e21b648a5ee794902342038ff3adab66be987"
   name: "Pool"
-  project:
+  project: spark
   label:
   code: verified
   code_url: https://etherscan.io/address/0xc13e21b648a5ee794902342038ff3adab66be987#code
@@ -74,6 +74,13 @@ checks:
   is: "0x2750e4cb635af1fccfb10c0ea54b5b5bfc2759b6"
   says: "WETH is priced by the aggregated ETH / USD feed 0x2750e4cb"
   for: [evidence-1, evidence-2, notes]
+- id: wsteth-src
+  call: "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9"
+  fn: "getSourceOfAsset(address)(address)"
+  args: ["0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"]
+  is: "0xe98d51fa014c7ed68018dbfe6347de9c3f39ca39"
+  says: "wstETH is priced by 0xe98d51fa"
+  for: [notes]
 - id: wsteth-eth
   call: "0xe98d51fa014c7ed68018dbfe6347de9c3f39ca39"
   fn: "ethSource()(address)"
@@ -206,12 +213,40 @@ checks:
   is: 100000000
   says: "which answers a fixed 1.00 (a FixedPriceOracle)"
   for: [notes]
+- id: registry
+  ref: "https://github.com/sparkdotfi/spark-address-registry/blob/494f592c4522ec6571164416a1f1828f345b1a58/src/SparkLend.sol"
+  says: "Spark's own address registry lists this address as SparkLend's POOL, and 0x8105f69d as its AAVE_ORACLE"
+  for: [project]
+- id: spark-proxy
+  ref: "https://github.com/sparkdotfi/spark-address-registry/blob/494f592c4522ec6571164416a1f1828f345b1a58/src/Ethereum.sol"
+  says: "Spark's registry lists 0x3300f198 as SPARK_PROXY and 0xbe8e3e36 as Sky's PAUSE_PROXY"
+  for: [notes]
+- id: pause-ward
+  call: "0x3300f198988e4c9c63f75df86de36421f06af8c4"
+  fn: "wards(address)(uint256)"
+  args: ["0xbe8e3e3618f7474f8cb1d074a26affef007e98fb"]
+  is: 1
+  says: "Sky's pause proxy, as Spark's registry names it, is a ward of the Spark proxy"
+  for: [notes]
+- id: subproxy
+  source: "0x3300f198988e4c9c63f75df86de36421f06af8c4"
+  file: "src/SubProxy.sol"
+  line: 74
+  has: "function exec(address target, bytes calldata args) external payable auth returns (bytes memory out) {"
+  says: "the provider's owner is a SubProxy that acts for whoever its wards are"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26074-f93c-7500-b60e-dcbc2f01b310"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26175-2539-760f-a485-88c5929eb6bd, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds: the pool values collateral at AaveOracle prices, WETH and wstETH read the immutable median feed of Chronicle, Chainlink and RedStone, each signing with secp256k1 keys, and a pool admin can repoint sources. Team named from Spark's own registry. No other card covers this address."
+  claims: "7ded444a83740967c4b0853011b9136002d7de48829b8fb8d5d83ff67c98b3d4"
 related: []
 ---
 
@@ -228,13 +263,13 @@ Spark's lending pool values WETH and wstETH collateral at the median ETH price o
 
 ### Mechanism
 
-Pool.borrow (Pool.sol line 241) passes AaveOracle 0x8105f69d to the borrow logic; ValidationLogic (line 572) requires the health factor that GenericLogic computes from getAssetPrice (line 119). AaveOracle returns source.latestAnswer() (line 112). WETH's source and wstETH's ethSource are the aggregated feed 0x2750e4cb, which reads Chronicle_ETH_USD_3 (Schnorr over aggregated secp256k1 keys, Scribe.sol line 212), Chainlink's OCR2 aggregator 0x7d4e7420 (ECDSA, line 677) and RedStone's adapter 0xd72a6ba4 (ECDSA data packages), and returns the median of those that answer (line 71). The stablecoins borrowed against them are priced at a fixed value. A forged high ETH price from two networks, or from one while another goes stale, overvalues the collateral and lets a borrower draw the stablecoin reserves.
+Pool.borrow (Pool.sol line 241) passes AaveOracle 0x8105f69d to the borrow logic; ValidationLogic (line 572) requires the health factor that GenericLogic computes from getAssetPrice (line 119). AaveOracle returns source.latestAnswer() (line 112). WETH's source and wstETH's ethSource are the aggregated feed 0x2750e4cb, which reads Chronicle_ETH_USD_3 (Schnorr over aggregated secp256k1 keys, Scribe.sol line 212), Chainlink's OCR2 aggregator 0x7d4e7420 (ECDSA, line 677) and RedStone's adapter 0xd72a6ba4 (ECDSA data packages), and returns the median of those that answer (line 71). USDC, which can be borrowed against them, is priced at a fixed 1.00. A forged high ETH price from two networks, or from one while another goes stale, overvalues the collateral and lets a borrower draw the stablecoin reserves.
 
 ### Checks
 
 - Value basis escrow: the priced underlying tokens held by the aTokens of the pool's reserves at block 26,600,000, read with getReserveData and balanceOf and priced as the scaffold prices a holding: $2,736,030,382. The largest are wstETH and WETH (checks v-wsteth, v-weth).
-- The median is the bound: one forged network alone does not move it while the other two answer. The feed has no admin (line 19); the provider's owner 0x3300f198 is a pool admin and can call setAssetSources (AaveOracle line 64). Each network's signers must move to post-quantum keys first.
-- Only the ETH feed was followed; the BTC aggregated feed and the other sources were not read one by one. contract.project is left empty: no verified line names the team.
+- The median is the bound: one forged network alone does not move it while the other two answer. The feed has no admin (line 19); the provider's owner 0x3300f198, a SubProxy that Spark's registry names SPARK_PROXY, is a pool admin and can call setAssetSources (AaveOracle line 64); Sky's pause proxy 0xbe8e3e36 is one of its wards. Each network's signers must move to post-quantum keys first.
+- Only the ETH feed was followed; the BTC aggregated feed and the other sources were not read one by one. contract.project from Spark's own address registry at a full commit.
 - The proxy keeps its admin in an immutable: admin() called from the PoolAddressesProvider returns the provider.
 - eth_getCode at block 26,600,000: 2,400 bytes
 - EIP-1967 implementation slot at block 26,600,000: 0x5ae329203e00f76891094dcfedd5aca082a50e1b
@@ -247,7 +282,4 @@ Pool.borrow (Pool.sol line 241) passes AaveOracle 0x8105f69d to the borrow logic
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
-
-### Questions
-
-- Who controls 0x3300f198, and does it act for Sky's governance?
+- 2026-12-10: second reading for #1404; MEDIUM kept, since the fix needs the oracle networks' signers and a Spark admin whoever acts through its proxy. Team set from Spark's registry; wstETH's source backed by a read.
