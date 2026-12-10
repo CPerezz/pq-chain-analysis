@@ -1,0 +1,110 @@
+[
+ {
+  "id": "callpath",
+  "says": "every upgradeMint call checks the signature before burning attributes",
+  "status": "ok",
+  "found": "src/DePunk.sol lines 378-388: function upgradeMint( uint256 dePunkTokenId, uint256[] calldata attributeIds, string calldata newMetadataURI, uint256 pr"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored signerAddress",
+  "status": "ok",
+  "found": "src/DePunk.sol lines 423-423: if (_recoverSigner(ethSignedMessageHash, signature) != signerAddress) {"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recovery is Solidity's ecrecover, which gives the precompile all remaining gas",
+  "status": "ok",
+  "found": "src/DePunk.sol lines 1100-1100: return ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "proxy-gas",
+  "says": "the proxy forwards all gas to the implementation, keeping back 1/64",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/proxy/Proxy.sol lines 31-31: let result := delegatecall(gas(), implementation, 0, calldatasize(), 0, 0)"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer at the block is the key recovered in the real transactions",
+  "status": "ok",
+  "found": "0x1d19b2f358cf27eb0b7adb9d924db47addfd7197"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer has no code, so EIP-8151 changes only the price of its recovery",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "lock",
+  "says": "lockTime is unset, so beforeLock passes",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the owner who can upgrade and set the signer is the admin the tool read",
+  "status": "ok",
+  "found": "0xfe93d561a66c7f71862219bbd640bddb9f7eb1be"
+ },
+ {
+  "id": "rotate",
+  "says": "the owner can replace the signer key",
+  "status": "ok",
+  "found": "src/DePunk.sol lines 530-533: function setSignerAddress(address _signerAddress) external onlyOwner { require(_signerAddress != address(0), \"DePunk: In"
+ },
+ {
+  "id": "tx",
+  "says": "the upgrade mint was a direct call to this address and succeeded",
+  "status": "ok",
+  "found": "block 26,362,497, to 0xce7a61d155623f5eb867a322100a5a6e2c917311, succeeded"
+ },
+ {
+  "id": "tx2",
+  "says": "a second upgrade mint was a direct call to this address and succeeded",
+  "status": "ok",
+  "found": "block 26,355,861, to 0xce7a61d155623f5eb867a322100a5a6e2c917311, succeeded"
+ },
+ {
+  "id": "replay-today",
+  "says": "the engine reproduces the real receipt",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "replay-8151",
+  "says": "under EIP-8151 the same upgrade mint, with its own gas limit, reverts",
+  "status": "ok",
+  "found": "eip8151: failed"
+ },
+ {
+  "id": "replay-delegated",
+  "says": "it fails the same way with a 7702 delegation at the signer: the price fails it, not code",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: failed"
+ },
+ {
+  "id": "replay2-today",
+  "says": "the engine reproduces the second real receipt",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "replay2-8151",
+  "says": "under EIP-8151 the second upgrade mint, with its own gas limit, reverts",
+  "status": "ok",
+  "found": "eip8151: failed"
+ },
+ {
+  "id": "spec",
+  "says": "EIP-8151 at the study's commit: a successful recovery costs 200 gas more warm, 3,100 more cold",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

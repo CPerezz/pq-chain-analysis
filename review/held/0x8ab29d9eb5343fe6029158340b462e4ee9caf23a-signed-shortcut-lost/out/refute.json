@@ -1,0 +1,55 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The dEURO token's permit and EIP-3009 signed transfers check only an ECDSA signature, so a holder whose account gets real code can no longer use them.",
+  "how_bad": "A notice (INFORMATIONAL): nothing breaks unless a holder moves to real code, and direct approve and transfer stay open; this deployment has no tokens in circulation.",
+  "whose_money": "Holders' own tokens; the address itself holds $0 and its supply is zero.",
+  "what_can_the_team_do": "Tell holders that move to real code to approve and transfer directly instead of signing."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "ERC20Permit.sol lines 61-62 recover the signer with ECDSA and compare it to owner; ERC3009.sol line 164 (transfer/receiveWithAuthorization) and line 138 (cancelAuthorization) compare ECDSA.recover to the authorizer; no isValidSignature anywhere in the source or bytecode", "checks": ["permit-src", "auth-src", "cancel-src", "no-1271"]},
+  {"part": "what-2", "holds": true, "why": "ECDSA.tryRecover line 148 calls the ecrecover builtin; under EIP-8151 it returns zero for an account with real code, so recover reverts; a 7702-delegated EOA still recovers; ERC20.sol transfer and approve use _msgSender() and need no signature", "checks": ["ecdsa-src", "transfer-sel", "approve-sel"]},
+  {"part": "what-3", "holds": true, "why": "totalSupply() is 0 at block 26438999; its reserve (Equity) also has supply 0", "checks": ["supply", "reserve-supply"]},
+  {"part": "evidence-1", "holds": true, "why": "Same lines as what-1: permit recovers and requires the owner, transferWithAuthorization requires the payer", "checks": ["permit-src", "auth-src"]},
+  {"part": "evidence-2", "holds": true, "why": "totalSupply() returns 0 at the block", "checks": ["supply"]},
+  {"part": "title", "holds": true, "why": "Permit and signed transfers are lost for holders with real code; the contract is the dEURO token (symbol dEURO in the constructor)", "checks": ["permit-src", "auth-src"]},
+  {"part": "justification", "holds": true, "why": "Only a holder that migrates to code is affected, and transfer/approve by direct call remain", "checks": ["transfer-sel", "approve-sel"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if a key holder moves its own account to code: INFORMATIONAL per the migration-notice rule; no gas constant breaks with nobody acting", "checks": ["ecdsa-src"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19, a signed shortcut lost while the direct call stays, matches permit/ERC-3009 with direct approve/transfer", "checks": []},
+  {"part": "action", "holds": true, "why": "Advice to approve and transfer directly is possible: approve and transfer exist and need no signature", "checks": ["transfer-sel", "approve-sel"]},
+  {"part": "whose", "holds": true, "why": "The signed paths move holders' own balances; the address holds no ETH and no own tokens", "checks": ["eth", "supply"]},
+  {"part": "facts", "holds": true, "why": "Not a proxy (no EIP-1967 implementation), verified source matches the name DecentralizedEURO, code present at the address", "checks": ["code", "impl-slot"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the runtime code and no ERC-1271 branch in ECDSA.recover; only ECDSA is accepted", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is a standalone token deployed with its own constructor, not a proxy implementation; dossier scan.implementation_of is empty and the EIP-1967 slot is empty"},
+  "key-state": {"result": "does-not-apply", "note": "no stored key is checked: each signature is compared with the holder named in the call (owner, from, authorizer)"},
+  "setter": {"result": "does-not-apply", "note": "the card names no setter, upgrade or exit function; its action is advice to holders to use direct calls, which exist"},
+  "path-closed": {"result": "tried-holds", "note": "no pause or disable switch guards permit or the ERC-3009 functions; supply is zero (the card states it), but initialize and minters can still create tokens, so the path is not closed for good", "checks": ["permit-sel", "auth-sel", "supply"]},
+  "direct-path": {"result": "tried-holds", "note": "transfer and approve are in the code and act for msg.sender, so the direct path the card claims exists", "checks": ["transfer-sel", "approve-sel"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a permit or authorization is used once at submission; no other party relies on a later on-chain check of a stored signature"},
+  "taken-back": {"result": "does-not-apply", "note": "this is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source is this address's own (DecentralizedEURO, code of 10866 bytes) and holds the cited lines", "checks": ["code", "permit-src"]},
+  "value-whose": {"result": "tried-holds", "note": "$0 is this address's own: no ETH, and no tokens exist; not a family figure", "checks": ["eth", "supply"]},
+  "children": {"result": "tried-holds", "note": "the constructor deploys the Equity reserve, which has its own permit/ERC-3009 and supply 0; that is a separate address and its own card, it does not change this card's claims about this token", "checks": ["reserve-supply"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover is called through the Solidity builtin with all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ECDSA.tryRecover calls ecrecover with no gas amount fixed in code, so the higher price breaks nothing with nobody migrating; dossier lists no replays", "checks": ["ecdsa-src"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "permit-src", "source": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "file": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol", "lines": [61, 62], "has": "if (signer != owner) {", "says": "permit recovers the signer with ECDSA and reverts unless it is the owner"},
+  {"id": "auth-src", "source": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "file": "contracts/impl/ERC3009.sol", "line": 164, "has": "require(ECDSA.recover(hash, v, r, s) == from, _INVALID_SIGNATURE_ERROR);", "says": "signed transfers require the recovered address to be the payer"},
+  {"id": "cancel-src", "source": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "file": "contracts/impl/ERC3009.sol", "line": 138, "has": "require(ECDSA.recover(hash, v, r, s) == authorizer, _INVALID_SIGNATURE_ERROR);", "says": "cancelAuthorization also accepts only an ECDSA signature"},
+  {"id": "ecdsa-src", "source": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 148, "has": "address signer = ecrecover(hash, v, r, s);", "says": "recovery uses the ecrecover builtin with no fixed gas"},
+  {"id": "no-1271", "bytecode": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "permit-sel", "selector": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "permit is in the runtime code"},
+  {"id": "auth-sel", "selector": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "fn": "transferWithAuthorization(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32)", "says": "transferWithAuthorization is in the runtime code"},
+  {"id": "transfer-sel", "selector": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "fn": "transfer(address,uint256)", "says": "direct transfer is in the runtime code"},
+  {"id": "approve-sel", "selector": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "fn": "approve(address,uint256)", "says": "direct approve is in the runtime code"},
+  {"id": "supply", "call": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "fn": "totalSupply()(uint256)", "args": [], "is": "0", "says": "no dEURO exists at the block"},
+  {"id": "reserve-supply", "call": "0xb247139170fa51ceb0b397793282c7b0ed51d684", "fn": "totalSupply()(uint256)", "args": [], "is": "0", "says": "the Equity reserve this token deployed has no shares either"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8ab29d9eb5343fe6029158340b462e4ee9caf23a"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "code", "code": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "is": "contract", "bytes": 10866, "says": "the token's own code runs at the address"},
+  {"id": "impl-slot", "storage": "0x8ab29d9eb5343fe6029158340b462e4ee9caf23a", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "no EIP-1967 implementation: not a proxy"}
+ ]
+}
