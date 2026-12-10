@@ -184,7 +184,8 @@ its forks never do (the site's lookup shows them their family's card). The lead 
 `data/copies.tsv.gz` (`$R review.rows copies`, the lead's command: it reads every filed card), in wave 5, the wave of
 copies; they reach the lanes through `cut` like any open row. `take` leaves wave 5 alone unless asked: `$R
 review.rows take --who reader-1 --n 5 --wave 5`. Start one author per row with the AUTHOR brief (it reads the card
-named in `copy_of` first), read the sheet, and settle `trusted` with a note, or `removed` on the author's disproof.
+named in `copy_of` first), read the sheet, and settle `trusted` with a note, or `removed` on the author's disproof, or
+`question` with a note when the author's draft cannot settle it (a copy has no refuter to wait for).
 Each such card is checked with `tools/verify_card.py` like any other before it is filed.
 
 ## Filing and committing

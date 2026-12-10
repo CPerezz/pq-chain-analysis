@@ -282,12 +282,32 @@ def set_aside_unreviewed():
     assert state(key) == ("settled", "unreviewed"), f"the recipe's stamp and a note leave the row {state(key)}"
 
 
+def copy_question():
+    """A copy (review.rows copies) has no refuter: once its author's draft exists it settles as a question with a note,
+    as it settles trusted or removed; with no draft or no note it settles nothing, and a row that is no copy still waits
+    for its refuter."""
+    for name, copy, draft, note, expected in (("copy", True, True, "Not settled here; released unsettled.", ("settled", "question")),
+                                              ("copy-no-note", True, True, "", ("authored", None)),
+                                              ("copy-no-draft", True, False, "a scratch note", ("taken", None)),
+                                              ("not-a-copy", False, True, "a scratch note", ("authored", None))):
+        key = row(f"selftest-question-{name}")
+        if copy:
+            R.rows()[key]["copy_of"] = "scratch-parent"
+        if draft:
+            submit(key, REMOVAL)
+        try:
+            settle(key, "question", note)
+        except SystemExit:
+            pass
+        assert state(key) == expected, f"{name}: row is {state(key)}, expected {expected}"
+
+
 def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
-                 removal_by_recipe, set_aside_unreviewed):
+                 removal_by_recipe, set_aside_unreviewed, copy_question):
         try:
             test()
             print(f"ok    {test.__name__}")
