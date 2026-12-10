@@ -16,7 +16,7 @@ contract:
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x0048f7b6aff606abe117d365e02e7f47487d755e#code
+  code_url: https://etherscan.io/address/0xf0d400089d5b9faca64e3422ad6614546587cffb#code
   proxy_of: "0xf0d400089d5b9faca64e3422ad6614546587cffb"
   copies: 92
   family: "0x3e6be401fb9a27051205a571dca17b393cc7ac7253b000bd6a0254faab2e9fc0"
@@ -121,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: executeHooks checks the owner ERC-1271-first once it has code, trustedExecuteHooks takes the owner directly, and the owner has no code."
   claims: "39999f16cd44b497bc05947bcfa8619a62b74754640ab694c3e2876cd3636949"
+- who: "skylenet:T-01a26047-4b23-77e1-8498-a99fa98a3df9, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check holds on the node: executeHooks checks ERC-1271 for an owner with code else ECDSA; trustedExecuteHooks accepts the plain-address owner directly and refuses another caller"
+  claims: "3da5c0be1a7ea688b0a658c57e27fc7e7211e9e3deaf81b7238151f80bc05253"
 related: []
 ---
 
@@ -159,3 +165,4 @@ owner's migration (its account taking code), not EIP-8151's change to ecrecover,
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #554, family 12 of the post-snapshot proxy rows).
+- 2026-12-10: code_url points at the implementation's Etherscan page, where its verified source is; Etherscan has no source for the proxy (task #1249).
