@@ -2,9 +2,9 @@
 id: contract-216a5540-signature-rechecked
 format: 2
 title: Dispute court recovers a seller's signed receipt only when a buyer accuses
-status: candidate
-severity:
-justification: A receipt the buyer relied on is recovered later; who signs it and what a failed recovery changes are open.
+status: confirmed
+severity: LOW
+justification: A receipt the buyer relied on is recovered by ECDSA when it accuses; one live admin upgrades the court, so LOW.
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -24,13 +24,13 @@ contract:
   admin: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: funds-loss
+action: Upgrade the receipt check to ask the seller's account code, or settle open disputes, before a seller migrates.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -74,12 +74,25 @@ checks:
   says: the court reads the escrow at 0xc05fe83f
   for:
   - what
+- id: admin-nonce
+  nonce: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
+  min: 1
+  says: the proxy admin has sent transactions, so it can upgrade the proxy
+  for:
+  - justification
+  - action
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the court recovers the seller's 65-byte receipt signature with ECDSA when the buyer accuses, and the proxy admin is live with nonce 62 so one upgrade fixes it"
+  claims: "24b90f9e6ec813f940f99463b9c0218a406c2b3d433a242db80c4bb8b1370994"
 related: []
 ---
 
@@ -112,9 +125,4 @@ This court settles disputes for an escrow of a work marketplace. A buyer accuses
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
-
-### Questions
-
-- Who signs the receipt (seller or its seat key) and does the buyer rely on it before the court checks it? Decides between voided-by-migration and a migration notice.
-- What a failed recovery changes: does the seller escape a penalty, or can the buyer accuse another way?
-- Severity: with the live admin able to upgrade, the protocol-change rubric would give LOW if the pattern holds.
+- 2026-12-09: rated and confirmed at block 26,590,000: the court re-checks the seller's signed receipt when the buyer accuses, so a migrated seller voids it; the proxy admin 0x4841eb2b is live (nonce 62), so one upgrade fixes it — LOW, funds-loss.

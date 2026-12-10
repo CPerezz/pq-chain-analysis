@@ -68,6 +68,25 @@ checks:
   for:
   - what
   - evidence-1
+- id: pay-lib
+  bytecode: '0x4f9432f0ad3f450d4bf086adfb16b43133ac2531'
+  has: ffbc5ae49541ae5404c85c7ecdc9e68e9655e87e
+  says: the payout is made through the library at 0xffbc5ae4
+  for:
+  - what
+- id: fee-token
+  bytecode: '0x4f9432f0ad3f450d4bf086adfb16b43133ac2531'
+  has: 7277e20423d62b5bc0511c2546b168a80c0b4633
+  says: the relayer's fee is paid in token 0x7277e204
+  for:
+  - what
+  - notes
+- id: relayer-paid
+  bytecode: '0x4f9432f0ad3f450d4bf086adfb16b43133ac2531'
+  has: e7f44ff900251fd9310d18af3d3f560baad17f3eec9b266de09a70365bdf269f
+  says: it emits RelayerPaid for each relayed payout
+  for:
+  - notes
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -109,6 +128,6 @@ This store holds pay for accounts of a work marketplace. A relayer can have an a
 
 ### Questions
 
-- Who receives the pay on this path: the signing account, or an address the request names?
-- Is there a direct function for the account to take the same pay without a signature (a signed shortcut)?
-- Severity, impact and whose: open until those are read.
+- Who receives the value this call pays: the signing account itself, or an address the items name? The decompiled 955ea367 passes the first argument (the account) to the payout library 0xffbc5ae4, but what that library does with it, and whether the items list names another recipient, is unread.
+- Is there a direct function that pays the same value to the account without a signature? That decides PQ-1 (a user's signature is the only way) against PQ-19 (a signed shortcut beside a direct call, which a migrated signer merely loses). The impl exposes many payout-shaped selectors (60642a1b, 9da29fdd, a9a9f65c, 0dd1ee42, 307a62b2), and which of them pays without a signature is unread.
+- 2026-12-09: three facts added from the impl bytecode at block 26,590,000 (payout library, fee token, RelayerPaid); the question narrowed to the recipient and to whether a direct payout exists, which decides PQ-1 against PQ-19.

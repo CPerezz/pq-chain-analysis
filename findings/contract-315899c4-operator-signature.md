@@ -2,9 +2,9 @@
 id: contract-315899c4-operator-signature
 format: 2
 title: Account takes a signed time window from one ECDSA key held in a registry
-status: candidate
-severity:
-justification: One ECDSA key read from a registry authorises the change; what the window unlocks is not established.
+status: confirmed
+severity: LOW
+justification: A forged registry key sets buyFrom's year-long window; the key is unset today and one role sets another, so LOW.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: liveness
+action: Have a CONFIG_MANAGER_ROLE holder set a post-quantum key, or retire the signed window, before any key is set.
 evidence_level: bytecode
 checks:
 - id: lib-call
@@ -105,18 +105,50 @@ checks:
   says: the registry's implementation is verified as BittyV1Guard with a keyed getAddress
   for:
   - notes
+- id: registry-key
+  call: '0x000000000f5fcd35885bfe4c700042ce7cb39554'
+  fn: getAddress(bytes32)(address)
+  args:
+  - '0x42cfb1d770ab564d12981722bc0b87960b916fdd6fa0c54a5335ba8302c46b60'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the registry returns no address for the key, so no signature can match it
+  for:
+  - notes
+  - justification
+- id: setter-role
+  source: '0x08a3f3761e42c7a5abaa1748dcbc86c7d4651d9f'
+  file: BittyV1Guard.sol
+  line: 257
+  has: function setAddress(bytes32 key, address value) external override onlyRole(CONFIG_MANAGER_ROLE)
+  says: one role holder sets the key
+  for:
+  - justification
+  - action
+- id: buyfrom-window
+  bytecode: '0xb391851b863fc1c90dae91696076896f81596f7d'
+  has: 6301e13380
+  says: buyFrom extends the window by 31,536,000 seconds, a year
+  for:
+  - what
+  - notes
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyFrom extends the window by a year for a token fee, the registry returns no address for the key so the signed path is dormant, and one CONFIG_MANAGER_ROLE holder sets the key"
+  claims: "6b480286249447c0d0e8f7252ba75fe8fe9d05fc2c611766bb8638e66e1fccf7"
 related: []
 ---
 
 ## What happens
 
-This account calls a library function that takes a signed start and end time and writes them into the account's storage. The signer must be the address a registry returns for one fixed key, recovered with ECDSA. A quantum computer that recovers that key could set the window; what it unlocks is open.
+This account takes a signed start and end time and writes it into its storage after an ECDSA recovery. The signer must equal the address a registry returns for one fixed key. buyFrom reads the window as a year-long subscription. A quantum computer could set it for free; the key is unset today.
 
 ## Evidence
 
@@ -145,10 +177,4 @@ Account selector 0x27ebc623(uint64,uint64,bytes) reads an address from its stora
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
-
-### Questions
-
-- What the window gates: is it the coverage or premium period buyFrom checks, and does anything of value move with it?
-- Node read: getAddress(bytes32 0x42cfb1d770ab564d12981722bc0b87960b916fdd6fa0c54a5335ba8302c46b60) on the registry; who can set it (registry roles).
-- Does 0x27ebc623 have a caller check before the delegatecall? The disassembly shows none, but this is a lead.
-- Severity, impact and whose: not established until the window's effect is known.
+- 2026-12-09: the questions answered at block 26,590,000: buyFrom checks the window and extends it by a year while taking a token fee, the registry returns no address for the key so the signed path is dormant, and one CONFIG_MANAGER_ROLE holder sets the key (BittyV1Guard.sol:257). Rated LOW, liveness, and confirmed.
