@@ -2,7 +2,7 @@
 id: etherpredicateproxy-8484ef72-checkpoint-validator-keys
 format: 2
 title: 'Polygon''s ether bridge pays exits signed by keys a quantum computer could forge'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged checkpoint signatures prove fake exits that drain the locked ether; the fix is an upgrade by the Timelock.
 category: quantum-exposure
@@ -161,6 +161,91 @@ checks:
   for:
   - what
   - evidence-1
+- id: rc-impl
+  call: '0x86e4dc95c7fbdbf52e33d563bbdb00823894c287'
+  fn: implementation()(address)
+  is: '0x536c55cfe4892e581806e10b38dfe8083551bd03'
+  says: the RootChain proxy runs the RootChain code whose lines the rc-call check cites
+  for:
+  - what
+  - evidence-1
+- id: rc-registry
+  storage: '0x86e4dc95c7fbdbf52e33d563bbdb00823894c287'
+  slot: '0x6'
+  is: '0x00000000000000000000000033a02e6cc863d393d6bf231b697b82f6e499ca71'
+  says: RootChain reads its stake manager from Polygon's registry
+  for:
+  - what
+  - evidence-1
+- id: sm-reg
+  call: '0x33a02e6cc863d393d6bf231b697b82f6e499ca71'
+  fn: getStakeManagerAddress()(address)
+  is: '0x5e3ef299fddf15eaa0432e6e66473ace8c13d908'
+  says: the registry names the stake manager proxy that checks checkpoint signatures
+  for:
+  - what
+  - evidence-1
+- id: sm-impl
+  call: '0x5e3ef299fddf15eaa0432e6e66473ace8c13d908'
+  fn: implementation()(address)
+  is: '0x1d9ee26f794676acf56bac9a479f766403d0f5cc'
+  says: the stake manager proxy runs the code whose lines sm-ecdsa and sm-quorum cite
+  for:
+  - what
+  - evidence-1
+- id: mindelay
+  call: '0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef'
+  fn: getMinDelay()(uint256)
+  is: '0'
+  says: the Timelock has no minimum delay
+  for:
+  - notes
+- id: proposer
+  call: '0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0xfa7d2a996ac6350f4b56c043112da0366a59b74c'
+  is: 'true'
+  says: Safe 0xfa7d…b74c holds the Timelock's proposer role
+  for:
+  - notes
+  - action
+- id: threshold
+  call: '0xfa7d2a996ac6350f4b56c043112da0366a59b74c'
+  fn: getThreshold()(uint256)
+  is: '5'
+  says: the Safe needs 5 of its 9 owners
+  for:
+  - notes
+- id: live
+  tx: '0x0a5b24c94d3c8080c713833ce130c44f402a585ab78154f48de8aae7f9d4d12e'
+  to: '0xfa7d2a996ac6350f4b56c043112da0366a59b74c'
+  ok: true
+  says: the Safe executed a Timelock call at block 26532440, so the party that can fix is live
+  for:
+  - notes
+  - action
+- id: registered
+  call: '0xa0c68c638235ee32657e8f720a23cec1bfc77c77'
+  fn: typeToPredicate(bytes32)(address)
+  args:
+  - '0xa234e09165f88967a714e2a476288e4c6d88b4b69fe7c300a03190b858990bfc'
+  is: '0x8484ef722627bf18ca5ae6bcf031c23e6e922b30'
+  says: RootChainManager routes ether exits to this predicate
+  for:
+  - what
+  - evidence-2
+- id: admin-role
+  call: '0x8484ef722627bf18ca5ae6bcf031c23e6e922b30'
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - 0
+  is: '0xfa7d2a996ac6350f4b56c043112da0366a59b74c'
+  says: the Timelock's proposer Safe also holds this predicate's admin role directly
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -173,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: exit, headers, cpm, manager and pay show exits proven into checkpoints that sm-ecdsa and sm-quorum accept pay out ether; owner and upgrade back the fix"
   claims: "b7f9ed95f11729540089bb89d7edd0abd998fcd8089279ccb5a84eff5b9cbafa"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 23 checks pass: exit and headers prove burns into RootChain checkpoints, which sm-ecdsa and sm-quorum accept on 2/3 ECDSA stake; pay sends ether; owner and upgrade back the Timelock fix"
+  claims: "dc2e58c31bfb58c9967eea4685b6e11e7e6e265361de1139c9b2b77c58dca48f"
 related:
 - stakemanagerproxy-5e3ef299-checkpoint-validator-keys
 - erc20predicateproxy-40ec5b33-checkpoint-validator-keys
@@ -184,7 +275,7 @@ This predicate holds the ether users bridge to Polygon PoS and pays it back on a
 
 ## Evidence
 
-- [RootChain](https://etherscan.io/address/0x536c55cfe4892e581806e10b38dfe8083551bd03#code) stores a checkpoint once the [stake manager](https://etherscan.io/address/0x5e3ef299fddf15eaa0432e6e66473ace8c13d908#code) has recovered two thirds of the stake's signatures with ECDSA.
+- [RootChain](https://etherscan.io/address/0x86e4dc95c7fbdbf52e33d563bbdb00823894c287#code), the checkpoint contract the bridge reads, stores a checkpoint once the [stake manager](https://etherscan.io/address/0x5e3ef299fddf15eaa0432e6e66473ace8c13d908#code) has recovered two thirds of the stake's signatures with ECDSA.
 - [RootChainManager](https://etherscan.io/address/0xf0235dca8fb0d3999685724dcbb9dd00c5d62dfa#code) proves an exit into a checkpoint, then this [predicate](https://etherscan.io/address/0xeb185ed8f664d105903ef434e5becd214a8ac874#code) pays the amount to the withdrawer.
 - The [proxy](https://etherscan.io/address/0x8484ef722627bf18ca5ae6bcf031c23e6e922b30#code) is owned by Polygon's [Timelock](https://etherscan.io/address/0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef), which can replace its code.
 
@@ -192,7 +283,7 @@ This predicate holds the ether users bridge to Polygon PoS and pays it back on a
 
 ### Mechanism
 
-RootChainManager.exit (proxy 0xa0c6…7c77) decodes the exit payload, checks the receipt proof against the block's receiptRoot, proves the block (number, time, txRoot, receiptRoot) into the header root RootChain stored for that checkpoint (_checkBlockMembershipInCheckpoint, headerBlocks), marks the exit processed, and calls exitTokens on the token's predicate with the burn log. EtherPredicate.exitTokens is only(MANAGER_ROLE), held by the RootChainManager proxy alone, and sends the logged amount of ether to the withdrawer. RootChain.submitCheckpoint is open to anyone and stores a header root after StakeManager.checkSignatures recovers each signature with ecrecover and finds two thirds of the stake plus one. Validators rotate only to another secp256k1 key (updateSigner). The predicate proxy, RootChainManager, RootChain and StakeManager proxies are all owned by the Timelock 0xcaf0…8cef, so a post-quantum checkpoint scheme is an upgrade plus new keys for every validator.
+RootChainManager.exit (proxy 0xa0c6…7c77) decodes the exit payload, checks the receipt proof against the block's receiptRoot, proves the block (number, time, txRoot, receiptRoot) into the header root RootChain stored for that checkpoint (_checkBlockMembershipInCheckpoint, headerBlocks), marks the exit processed, and calls exitTokens on the token's predicate with the burn log. EtherPredicate.exitTokens is only(MANAGER_ROLE), held by the RootChainManager proxy alone, and sends the logged amount of ether to the withdrawer. RootChain.submitCheckpoint is open to anyone and stores a header root after StakeManager.checkSignatures recovers each signature with ecrecover and finds two thirds of the stake plus one. Validators rotate only to another secp256k1 key (updateSigner). The predicate proxy, RootChainManager, RootChain and StakeManager proxies are all owned by the Timelock 0xcaf0…8cef, so a post-quantum checkpoint scheme is an upgrade plus new keys for every validator. The Timelock has no minimum delay (getMinDelay 0); its only proposer and executor is Safe 0xfa7d…b74c (5 of 9, last executed at block 26532440), which also holds DEFAULT_ADMIN_ROLE on this predicate and on RootChainManager (setCheckpointManager) directly.
 
 ### Checks
 
@@ -210,3 +301,4 @@ RootChainManager.exit (proxy 0xa0c6…7c77) decodes the exit payload, checks the
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: reviewed for #1273: the checkpoint contract it trusts named (RootChain proxy), with checks; MEDIUM kept.
