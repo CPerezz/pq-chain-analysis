@@ -4,7 +4,7 @@ format: 2
 title: 'SwapHTLC: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: New locks are paused. If the owner unpauses, a signer with real code breaks locks with a commission plan.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -99,6 +99,59 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: guard-condition
+  source: '0x67f5d96f7bc92d391d34a5e9d77283994826949d'
+  file: 'project/contracts/SwapHTLC.sol'
+  line: 198
+  has: ') external whenNotPaused nonReentrant {'
+  says: 'lockWithCommission, the signed entry, runs only while the contract is not paused'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x67f5d96f7bc92d391d34a5e9d77283994826949d'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'At the block the contract is paused, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-setter
+  source: '0x67f5d96f7bc92d391d34a5e9d77283994826949d'
+  file: 'project/contracts/SwapHTLC.sol'
+  line: 403
+  has: 'function unpause() external onlyOwner {'
+  says: 'The owner can unpause the contract with unpause'
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner
+  call: '0x67f5d96f7bc92d391d34a5e9d77283994826949d'
+  fn: 'owner()(address)'
+  is: '0xb9d9bda2a8604ee6b9331f3195977f7f26355298'
+  says: 'The owner is 0xb9d9…5298, who can reopen it'
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner-code
+  code: '0xb9d9bda2a8604ee6b9331f3195977f7f26355298'
+  is: empty
+  says: 'The owner is an account without code'
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0xb9d9bda2a8604ee6b9331f3195977f7f26355298'
+  min: 1
+  says: 'The owner has sent transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -106,18 +159,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: lockWithCommission is whenNotPaused (line 198) and paused() is true at the block; unpause and setCommissionSigner are onlyOwner, owner is a live EOA (nonce 47)"
+  claims: "9ab26bc940bdc048b44043989354e03ec78654b44f6d920c6dfca2e05cd19cb9"
 related: []
 ---
 
 ## What happens
 
-SwapHTLC checks an ECDSA signature in _requireSignedPlan and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setCommissionSigner changes the signer.
+SwapHTLC checks the signer's ECDSA signature for locks with a commission plan, but the contract is paused. The owner can unpause it; then a signer that takes real code breaks those locks. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_requireSignedPlan](https://etherscan.io/address/0x67f5d96f7bc92d391d34a5e9d77283994826949d#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setCommissionSigner](https://etherscan.io/address/0x67f5d96f7bc92d391d34a5e9d77283994826949d#code) changes the signer; only the owner can call it.
+- [setCommissionSigner and unpause](https://etherscan.io/address/0x67f5d96f7bc92d391d34a5e9d77283994826949d#code) change the signer and unpause new locks, which are off; only the owner can call them.
 - The signer at the block is [0xb9d9…5298](https://etherscan.io/address/0xb9d9bda2a8604ee6b9331f3195977f7f26355298), an account without code.
 
 ## Reviewer notes
@@ -130,7 +189,7 @@ _requireSignedPlan (project/contracts/SwapHTLC.sol, line 220) recovers a signer 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-09-29, recovering 0xb9d9…5298; 17 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused() is true, so lockWithCommission, the signed entry, reverts through whenNotPaused at line 198. The owner, an account without code that has sent transactions, can unpause with unpause (line 403, onlyOwner); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +197,4 @@ _requireSignedPlan (project/contracts/SwapHTLC.sol, line 220) recovers a signer 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.
