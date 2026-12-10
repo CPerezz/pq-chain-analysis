@@ -2,7 +2,7 @@
 id: contract-f8ec8f7f-7702-own-key-only
 format: 2
 title: Batch-executor account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -110,7 +110,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26178-5252-76dd-9d41-c404533f382c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BatchExecuter.sol:102 accepts only recovered == address(this); line 84 lets execute run only for the account itself; the account delegates to it"
+  claims: "ed441fa02fd2ab2e380245a617ba4347ad75187370062567d734d96e132fc4ee"
 related: []
 ---
 

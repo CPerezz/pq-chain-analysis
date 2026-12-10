@@ -2,11 +2,11 @@
 id: bluebuycallback-f4d7504b-fixed-signer
 format: 2
 title: This Morpho helper's signed authorizations stop if its owner key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner key takes real code; the owner keeps its direct setAuthorization call.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study:
 as_of: 2026-12-09
 block: 26590000
@@ -47,6 +47,13 @@ checks:
   fn: BLUE()(address)
   is: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
   says: BLUE() is the Morpho Blue singleton
+  for:
+  - what
+- id: midnight
+  call: "0xf4d7504b33f697ac9f50b5520d3a3794f75b50d8"
+  fn: MIDNIGHT()(address)
+  is: "0x471686c42792f93528b000bef54bc10e3aa2045f"
+  says: MIDNIGHT() is the Midnight contract this helper serves
   for:
   - what
 - id: selsig
@@ -168,7 +175,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26178-5252-76dd-9d41-c404533f382c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setAuthorizationWithSig needs the recovered OWNER, an immutable key with no code; setAuthorization runs for OWNER only and stays (checks direct, cmp, owner-code)"
+  claims: "97955bb3264010007e7b2e002d55dd6de162d944b9cc606f0f8529a6cc605048"
 related: []
 ---
 
@@ -196,8 +209,10 @@ OWNER(), BLUE() (Morpho Blue 0xbbbb...ffcb) and MIDNIGHT() (0x4716...045f) are i
 - Sourcify/Blockscout for 0xf4d7504b33f697ac9f50b5520d3a3794f75b50d8: verified, name BlueBuyCallback
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: an ERC-1271 path to the owner's code (the recovered address is compared directly); a fixed gas amount (the recovery forwards GAS).
+- Sourcify for 0x471686c42792f93528b000bef54bc10e3aa2045f (MIDNIGHT()): verified, name Midnight
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the bytecode (task #533, rows 101-200 of the post-snapshot rows of #527).
+- 2026-12-10: pattern PQ-17 to PQ-19 on review: the owner keeps the same act by a direct setAuthorization call (patterns.md, choosing step 3).
