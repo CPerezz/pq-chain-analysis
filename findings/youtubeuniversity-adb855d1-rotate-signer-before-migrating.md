@@ -4,7 +4,7 @@ format: 2
 title: 'YouTubeUniversity: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The signature check is off at the block. The owner or developer can turn it on; a signer with real code breaks mints.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -80,7 +80,7 @@ checks:
   says: The signer it keeps in storage is 0x70b1be4eb9f0ee28e66e1199d83619fae2f25295 at the block
   for:
   - action
-  - evidence-3
+  - notes
   - what
 - id: signer-code
   code: '0x70b1be4eb9f0ee28e66e1199d83619fae2f25295'
@@ -88,9 +88,112 @@ checks:
   says: 'the signer''s account has no code: an ECDSA key controls it'
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
+- id: sig-condition
+  source: '0xadb855d1b107af999999efe40e7323ab72e90a50'
+  file: contract/src/YouTubeUniversity.sol
+  line: 72
+  has: require(!signatureRequired || validateSignature(_signature, _to));
+  says: mint checks the signature only when signatureRequired is set
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: sig-off
+  call: '0xadb855d1b107af999999efe40e7323ab72e90a50'
+  fn: signatureRequired()(bool)
+  is: false
+  says: the signature check is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: sale-state
+  call: '0xadb855d1b107af999999efe40e7323ab72e90a50'
+  fn: saleState()(uint8)
+  is: 2
+  says: the sale is public at the block, so mint runs without a signature
+  for:
+  - what
+  - notes
+- id: sig-setter
+  source: '0xadb855d1b107af999999efe40e7323ab72e90a50'
+  file: contract/src/YouTubeUniversity.sol
+  lines:
+  - 107
+  - 111
+  has: function setSignatureRequired(bool _signatureRequired) public onlyAuthorized { signatureRequired = _signatureRequired;
+  says: setSignatureRequired turns the check on or off
+  for:
+  - what
+  - action
+  - evidence-2
+  - justification
+  - notes
+- id: authorized
+  source: '0xadb855d1b107af999999efe40e7323ab72e90a50'
+  file: contract/src/YouTubeUniversity.sol
+  lines:
+  - 162
+  - 165
+  has: function checkAuthorized() private view { require( _msgSender() == owner() || _msgSender() == developer,
+  says: only the owner or the developer passes onlyAuthorized
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xadb855d1b107af999999efe40e7323ab72e90a50'
+  fn: owner()(address)
+  is: '0x0eb13144843d8399a9a1f4edf8a97f43edd915df'
+  says: the owner at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x0eb13144843d8399a9a1f4edf8a97f43edd915df'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0x0eb13144843d8399a9a1f4edf8a97f43edd915df'
+  min: 1
+  says: the owner's account has sent transactions, so it can turn the check on
+  for:
+  - what
+  - action
+  - notes
+- id: developer
+  call: '0xadb855d1b107af999999efe40e7323ab72e90a50'
+  fn: developer()(address)
+  is: '0x73765d2afb34033f8376ed93fc7c0f9bb89c0b81'
+  says: the developer at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: developer-code
+  code: '0x73765d2afb34033f8376ed93fc7c0f9bb89c0b81'
+  is: empty
+  says: the developer is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: developer-live
+  nonce: '0x73765d2afb34033f8376ed93fc7c0f9bb89c0b81'
+  min: 1
+  says: the developer's account has sent transactions
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -98,19 +201,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint (YouTubeUniversity.sol:72) checks the stored signer's ECDSA signature only when signatureRequired is set; it is false at the block, and owner/developer can set it and setMintSigner"
+  claims: "63fdf5ba335f63f0124ac7946647fc40fce84b2a2de533ac7c710bec9c904d2c"
 related: []
 ---
 
 ## What happens
 
-YouTubeUniversity checks an ECDSA signature in validateSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setMintSigner changes the signer.
+YouTubeUniversity can require the stored signer's ECDSA signature for mints, but at the block it does not: signatureRequired is off, so mint takes no signature. The owner or developer can turn it on; then a signer that takes real code breaks mints. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [validateSignature](https://etherscan.io/address/0xadb855d1b107af999999efe40e7323ab72e90a50#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setMintSigner](https://etherscan.io/address/0xadb855d1b107af999999efe40e7323ab72e90a50#code) changes the signer (through _setMintingSigner).
-- The signer at the block is [0x70b1…5295](https://etherscan.io/address/0x70b1be4eb9f0ee28e66e1199d83619fae2f25295), an account without code.
+- [mint](https://etherscan.io/address/0xadb855d1b107af999999efe40e7323ab72e90a50#code) checks a signature only when signatureRequired is set, then recovers it with ECDSA against the stored signer; the code never asks that account.
+- [setSignatureRequired and setMintSigner](https://etherscan.io/address/0xadb855d1b107af999999efe40e7323ab72e90a50#code) turn the check on and replace the signer; only the owner or the developer can call them.
+- signatureRequired is false at the block; the owner [0x0eb1…15df](https://etherscan.io/address/0x0eb13144843d8399a9a1f4edf8a97f43edd915df) and the developer [0x7376…0b81](https://etherscan.io/address/0x73765d2afb34033f8376ed93fc7c0f9bb89c0b81) have no code.
 
 ## Reviewer notes
 
@@ -122,7 +231,7 @@ validateSignature (contract/src/SignedMinting/SignedMinting.sol, line 30) recove
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-16, recovering 0x70b1…5295; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: mint requires !signatureRequired || validateSignature(_signature, _to) (line 72), and signatureRequired() is false at the block while saleState() is 2 (public), so mint runs without a signature. The owner and the developer, accounts without code that have sent transactions, can set it with setSignatureRequired (line 107, onlyAuthorized: owner or developer, line 162); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -130,3 +239,4 @@ validateSignature (contract/src/SignedMinting/SignedMinting.sol, line 30) recove
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#520) states the signature check that is off and the owner's or developer's way to turn it on; migration notice and rating stand.
