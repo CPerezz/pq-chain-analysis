@@ -236,7 +236,7 @@ reviews:
     and refuter''s bisects); claim replays revert under EIP-8151; claims still possible (WETH and token 0x712b).
     LOW PQ-18, liveness, candidate (no more-gas run). Refuter''s cancellation objection applied by the reader with
     its checks; its whose=operator suggestion declined (Guard withdraw shows control).'
-related: []
+related: [contract-35009e41-rotate-signer-before-migrating]
 ---
 
 ## What happens
