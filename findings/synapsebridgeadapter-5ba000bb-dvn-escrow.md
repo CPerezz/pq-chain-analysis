@@ -2,7 +2,7 @@
 id: synapsebridgeadapter-5ba000bb-dvn-escrow
 format: 2
 title: Synapse's LayerZero adapter releases bridge funds on forgeable DVN signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged keys of two DVNs release the Synapse bridge's funds; a Safe can switch DVNs once post-quantum ones exist.
 category: quantum-exposure
@@ -75,7 +75,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all five pathways need DVNs 0x589dedbd and 0xa59ba433, both ECDSA multisigs (MultiSig.sol 91); the adapter holds NODEGROUP_ROLE on the unpaused SynapseBridge; a 2-of-3 Safe delegate can change DVNs"
+  claims: "9a76bc05eb729fe1cf89aca55276529d526bb80b14c4311ce3bfac97a7f21341"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
@@ -83,7 +89,7 @@ related:
 
 ## What happens
 
-This LayerZero adapter is how Synapse's bridge takes transfers from other chains: on a delivered message it has the Synapse bridge withdraw a held token or mint SYN to the recipient. Every pathway needs two DVNs that check ECDSA signer keys, which a quantum computer could forge.
+This LayerZero adapter brings Synapse bridge transfers in: on a delivered message the live, unpaused Synapse bridge withdraws a held token or mints SYN to the recipient. Every pathway needs two DVNs that check ECDSA signer keys, which a quantum computer could forge.
 
 ## Evidence
 
@@ -113,3 +119,4 @@ The endpoint calls lzReceive once ReceiveUln302 has committed a packet, which ne
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judgment written for issue #1435; proposed MEDIUM.
+- 2026-12-10: confirmed for #1502 (parithosh:01a257ba-645f); What happens now states the path is live (the bridge is not paused); MEDIUM kept.

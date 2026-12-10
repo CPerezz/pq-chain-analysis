@@ -2,7 +2,7 @@
 id: gatewayupgradeable-86dfc31d-validator-signatures
 format: 2
 title: Paused Router Protocol gateway trusts forgeable ECDSA validator signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged validator keys could pass any message to the apps it serves; an admin can upgrade the gateway.
 category: quantum-exposure
@@ -56,7 +56,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: iReceive checks ECDSA validator signatures against a 2/3 power threshold (GatewayUpgradeable.sol 362, 390; SignatureUtils.sol 18) and calls the named handler; paused; one EOA admin can upgrade"
+  claims: "6d7967201fd088c6d46979a0803855c09ea82289c29df02a145965645015aada"
 related: []
 ---
 
@@ -92,3 +98,4 @@ The ERC1967 proxy runs GatewayUpgradeable (UUPS). iReceive (369-468), behind whe
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judgment written for issue #1435; proposed MEDIUM.
+- 2026-12-10: confirmed for #1502 (parithosh:01a257ba-645f); the gateway paused at the block; MEDIUM kept.
