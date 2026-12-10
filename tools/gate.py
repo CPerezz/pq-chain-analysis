@@ -56,7 +56,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import new_finding as nf  # noqa: E402
 import verify  # noqa: E402
-from verify_card import FLAKY, TRANSIENT, checked, claims, split, stamped  # noqa: E402
+from verify_card import checked, claims, flaky, split, stamped  # noqa: E402
 
 WORK = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "pq-gate"
 # what a pull request may change and still merge without an owner: cards, the queue, decompiled code
@@ -360,7 +360,7 @@ def facts(new: dict[str, str], tries: int = TRIES) -> dict[str, str]:
     """Path -> why, for every card and triage entry whose facts or checks the node contradicts, or that could still not
     be read after TRIES rounds (the reason then starts with "not checked"). Each round reads again only the files whose
     reads could not run, after one pause for all of them."""
-    folder = WORK / "files"
+    folder = WORK / f"files-{os.getpid()}"  # its own: two gates run at once in two clones (CPerezz:01a257f1, #920)
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     ctx = {"value": False, "names": True, "no_facts": False, "sources": WORK / "sources", "replays": {}}
@@ -375,7 +375,7 @@ def facts(new: dict[str, str], tries: int = TRIES) -> dict[str, str]:
             except Exception as e:  # the node did not answer while the file's facts were read
                 rows = [("its facts", verify.FAIL, f"could not run: {type(e).__name__}: {str(e)[:100]}")]
             fails = [(w, x) for w, s, x in rows if s == verify.FAIL]
-            stuck = [(w, x) for w, x in fails if TRANSIENT.search(x) or w in FLAKY]
+            stuck = [(w, x) for w, x in fails if flaky(w, x)]
             out.pop(path, None)
             if stuck:
                 again.append(path)
