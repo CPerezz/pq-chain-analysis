@@ -117,13 +117,27 @@ class GhError(RuntimeError):
     reason in the job log and in tools/lead.py's traceback (#210)."""
 
 
+TRANSIENT = re.compile(r"HTTP 5\d\d|No server is currently available")  # GitHub's answers during an outage
+RETRY_PAUSE = 30  # seconds before a read is asked again, doubled each time
+
+
 def gh(*args: str, body: dict | None = None) -> str:
-    try:
-        return subprocess.run(["gh", *args] + (["--input", "-"] if body is not None else []), check=True, capture_output=True,
-                              text=True, input=json.dumps(body) if body is not None else None).stdout
-    except subprocess.CalledProcessError as e:
-        tail = "\n".join((e.stderr or "").strip().splitlines()[-5:])
-        raise GhError(f"gh {' '.join(args)}: {tail or f'exit {e.returncode}'}") from e
+    """`gh ARGS`. A read (`gh api` with no body, GET) that GitHub answers with an outage is asked up to three times: one
+    outage at 12:00 on 2026-12-10 crashed two gate runs on a read and left #1212 without a verdict for two hours. A write
+    is asked once, since GitHub may have done it."""
+    read = body is None and args[:1] == ("api",) and (args[args.index("-X") + 1] == "GET" if "-X" in args
+                                                      else not {"-f", "-F"} & set(args))
+    tries = 3 if read else 1
+    for n in range(tries):
+        try:
+            return subprocess.run(["gh", *args] + (["--input", "-"] if body is not None else []), check=True,
+                                  capture_output=True, text=True, input=json.dumps(body) if body is not None else None).stdout
+        except subprocess.CalledProcessError as e:
+            if n + 1 < tries and TRANSIENT.search(e.stderr or ""):
+                time.sleep(RETRY_PAUSE * 2 ** n)
+                continue
+            tail = "\n".join((e.stderr or "").strip().splitlines()[-5:])
+            raise GhError(f"gh {' '.join(args)}: {tail or f'exit {e.returncode}'}") from e
 
 
 def gh_list(path: str, jq: str, *fields: str) -> list:
@@ -812,7 +826,8 @@ def selftest() -> int:
             pass
     finally:
         shutil.rmtree(d, ignore_errors=True)
-    real_run = subprocess.run
+    real_run, real_pause = subprocess.run, RETRY_PAUSE
+    globals()["RETRY_PAUSE"] = 0
     def fail_run(*a, **k):
         raise subprocess.CalledProcessError(1, a[0], output="", stderr="one\ntwo\nTHREE\nfour\nfive\nsix\nHTTP 503: rate limited")
     subprocess.run = fail_run
@@ -824,6 +839,29 @@ def selftest() -> int:
             wrong.append(f"gh() error message does not carry the last lines of stderr: {e}")
     finally:
         subprocess.run = real_run
+    tries = []
+    def flaky_run(cmd, **k):
+        tries.append(cmd)
+        if len(tries) < 3 or "POST" in cmd or "nope" in cmd:
+            raise subprocess.CalledProcessError(1, cmd, output="", stderr="HTTP 404: Not Found" if "nope" in cmd else
+                                                "gh: No server is currently available to service your request.")
+        return subprocess.CompletedProcess(cmd, 0, stdout="ok", stderr="")
+    subprocess.run = flaky_run
+    try:
+        if gh("api", "-X", "GET", "repos/o/r/issues", "-f", "state=open") != "ok" or len(tries) != 3:
+            wrong.append(f"gh() did not ask a read again through GitHub's outage answers: {len(tries)} tries")
+        for args, what in ((("api", "-X", "POST", "repos/o/r/issues/1/comments"), "a write"),
+                           (("api", "repos/o/r/issues/1", "-f", "state=closed"), "a write by fields"),
+                           (("api", "nope"), "a read GitHub refused")):
+            tries.clear()
+            try:
+                gh(*args)
+                wrong.append(f"gh() did not raise on {what}")
+            except GhError:
+                if len(tries) != 1:
+                    wrong.append(f"gh() asked {what} {len(tries)} times, not once")
+    finally:
+        subprocess.run, globals()["RETRY_PAUSE"] = real_run, real_pause
     calls, fresh_main = {}, "d" * 40
     real_fetch, real_gh2, real_merge_tree = fetch, gh, merge_tree
     globals()["fetch"] = lambda ref: {"main": fresh_main, "pull/7/head": "c" * 40}[ref]
