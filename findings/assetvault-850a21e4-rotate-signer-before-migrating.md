@@ -2,7 +2,7 @@
 id: assetvault-850a21e4-rotate-signer-before-migrating
 format: 2
 title: Vault withdrawals stop if a validator's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a validator key takes real code; the validator manager can add a set without that key first.
 category: migration-notice
@@ -118,6 +118,12 @@ checks:
   has: "f29cc2e03da7aea7036f44ddc423644028d8ce6f"
   says: ValidatorsAdded names the three validators of the set
   for: [what, evidence-3]
+- id: not-paused
+  call: "0x850a21e4fccbe844d809b270e29b05239c157bda"
+  fn: paused()(bool)
+  is: "false"
+  says: the vault is not paused at the block
+  for: [notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -131,7 +137,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a261f3-1b6f-7282-a4be-f9fc8308d10e, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifyValidatorSignature (src/AssetVault.sol:706-723) counts only stored-set signers; set needs 60 of 60; VALIDATOR_ROLE holder replaces sets (247, 301)"
+  claims: "8c4468c83e348a53fc6ec526f49482d161030d85fdd9b587b585e88c2aebedb6"
 related: []
 ---
 
@@ -169,3 +181,4 @@ The address is an ERC-1967 proxy of AssetVault 0xbee121b1. requestWithdraw (line
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified implementation and its event logs (task #561).
+- 2026-12-10: second reading (#1449): pause state backed by a read.

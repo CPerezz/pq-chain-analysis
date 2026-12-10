@@ -2,7 +2,7 @@
 id: universalescrowupgradeable-c396c538-signed-shortcut-lost
 format: 2
 title: Escrow manager loses signed issuance approvals if its account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the manager key takes real code; it can still whitelist tokens directly for plain issuances.
 category: migration-notice
@@ -13,7 +13,7 @@ block: 26590000
 contract:
   address: "0xc396c538343c5aaceeae693bd4ab40de7ad400d5"
   name: "UniversalEscrowUpgradeable"
-  project:
+  project: brickken
   label:
   code: verified
   code_url: https://etherscan.io/address/0xc396c538343c5aaceeae693bd4ab40de7ad400d5#code
@@ -82,6 +82,13 @@ checks:
   reverts: true
   says: anyone else is refused
   for: [justification]
+- id: team
+  source: "0x415a0b6ab8720e2fd858587e583cedfd9a4cf3ae"
+  file: contracts/universal-escrow/UniversalEscrowUpgradeable.sol
+  line: 14
+  has: "/// @custom:security-contact tech@brickken.com"
+  says: the verified source names Brickken as its security contact
+  for: [project]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -95,7 +102,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a261f3-1b6f-7282-a4be-f9fc8308d10e, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signed newIssuance needs a manager's ECDSA signature (EscrowIssuance.sol:164-165); the manager's configPaymentTokens and the plain newIssuance do it directly"
+  claims: "ff34ffabdaae98b39743ea0c568ffa16bffcfb77415b5c97f0f2cacf3772997c"
 related: []
 ---
 
@@ -117,7 +130,7 @@ The address is an ERC-1967 proxy of UniversalEscrowUpgradeable 0x415a0b6a. The s
 ### Checks
 
 - Header facts at block 26,590,000; row 432 of the post-snapshot proxy rows (#524), family `0x6ef2f827`, alone in its family.
-- RoleGranted and RoleRevoked logs from creation (block 26,456,257) to the block: 0xb8912c44 got ESCROW_MANAGER_ROLE at creation, nothing revoked; it has no code. configPaymentTokens is checked with USDC.
+- RoleGranted and RoleRevoked logs from creation (block 26,456,257) to the block: 0xb8912c44 got ESCROW_MANAGER_ROLE at creation, nothing revoked; it has no code. configPaymentTokens is checked with USDC. The verified source names Brickken (security contact).
 - eth_getCode at block 26,590,000: 76 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0x415a0b6ab8720e2fd858587e583cedfd9a4cf3ae
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,590,000: no answer
@@ -130,3 +143,4 @@ The address is an ERC-1967 proxy of UniversalEscrowUpgradeable 0x415a0b6a. The s
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified implementation and its role logs (task #561).
+- 2026-12-10: second reading (#1449): team named from the verified source.

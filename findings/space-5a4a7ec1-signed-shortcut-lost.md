@@ -2,7 +2,7 @@
 id: space-5a4a7ec1-signed-shortcut-lost
 format: 2
 title: Space admins lose signed user operations if their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an admin moves its account to real code; the admin can still call execute directly.
 category: migration-notice
@@ -67,6 +67,12 @@ checks:
   is: ["0x4aef36e8a2e907113b00e03f66f6015390490f88"]
   says: the account has one admin
   for: [what]
+- id: no-signers
+  call: "0x5a4a7ec1eb844e85df55e927a044ee1e8bdd6196"
+  data: "0x8b52d723"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  says: getAllActiveSigners returns no signer besides the admin, so nobody depends on the signed path alone
+  for: [what, notes]
 - id: admin-eoa
   code: "0x4aef36e8a2e907113b00e03f66f6015390490f88"
   is: empty
@@ -101,7 +107,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a261f3-1b6f-7282-a4be-f9fc8308d10e, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers with ECDSA (AccountCore.sol:215); execute admits an admin directly (Space.sol:373); no active signer besides the admin"
+  claims: "656b17bf710b5c06afdcc580303ec4d96341455551d40e862994e26f6ec392e2"
 related: []
 ---
 
@@ -123,7 +135,7 @@ The address is an ERC-1967 proxy of Space 0xe126dda0, a thirdweb-style account. 
 ### Checks
 
 - Header facts at block 26,590,000; row 443 of the post-snapshot proxy rows (#524), family `0x8687c666`, alone in its family.
-- The admin has no code (nonce 3). The account holds no ETH.
+- The admin has no code (nonce 3). The account holds no ETH. getAllActiveSigners is empty at the block: no non-admin signer, which could act only by a signed operation, is registered.
 - eth_getCode at block 26,590,000: 141 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0xe126dda0717e11ba687461f12657202c294d17e7
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,590,000: no answer
@@ -135,3 +147,4 @@ The address is an ERC-1967 proxy of Space 0xe126dda0, a thirdweb-style account. 
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified implementation (task #561).
+- 2026-12-10: second reading (#1449): active signers read; only the admin signs.

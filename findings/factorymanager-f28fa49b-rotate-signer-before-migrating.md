@@ -2,7 +2,7 @@
 id: factorymanager-f28fa49b-rotate-signer-before-migrating
 format: 2
 title: New tokenizations stop if the factory's report signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the reporter key takes real code; the factory's admin can grant the role to another key first.
 category: migration-notice
@@ -13,7 +13,7 @@ block: 26590000
 contract:
   address: "0xf28fa49b40411028292517f5131d6861277f562b"
   name: "FactoryManager"
-  project:
+  project: brickken
   label:
   code: verified
   code_url: https://etherscan.io/address/0xf28fa49b40411028292517f5131d6861277f562b#code
@@ -88,6 +88,19 @@ checks:
   reverts: true
   says: anyone else is refused
   for: [justification]
+- id: team
+  source: "0x7bf4bb1ed81e63ebe209b0662ad1ede569d76474"
+  file: contracts/factory/FactoryManager.sol
+  line: 17
+  has: "/// @custom:security-contact tech@brickken.com"
+  says: the verified source names Brickken as its security contact
+  for: [project]
+- id: not-paused
+  call: "0xf28fa49b40411028292517f5131d6861277f562b"
+  fn: paused()(bool)
+  is: "false"
+  says: the factory is not paused at the block
+  for: [notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -101,7 +114,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a261f3-1b6f-7282-a4be-f9fc8308d10e, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: newTokenization requires an ECDSA report from a reporter-role holder (Factory.sol:190-191, SignatureAuth.sol:52); the admin's grantRole goes through at the block"
+  claims: "34c25bab52607c778eeff66120a62b4f5457fb5eb8fa3fe843304ac02a12e0ff"
 related: []
 ---
 
@@ -123,7 +142,7 @@ The address is an ERC-1967 proxy of FactoryManager 0x7bf4bb1e. newTokenization (
 ### Checks
 
 - Header facts at block 26,590,000; row 423 of the post-snapshot proxy rows (#524), family `0x6c07481b`, alone in its family.
-- RoleGranted and RoleRevoked logs from creation (block 26,456,219) to the block: 0xb8912c44 got the reporter role at creation, nothing revoked; the default admin is the contract 0xfa7578ce.
+- RoleGranted and RoleRevoked logs from creation (block 26,456,219) to the block: 0xb8912c44 got the reporter role at creation, nothing revoked; the default admin is the contract 0xfa7578ce. The factory is not paused. The verified source names Brickken (security contact).
 - eth_getCode at block 26,590,000: 76 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0x7bf4bb1ed81e63ebe209b0662ad1ede569d76474
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,590,000: no answer
@@ -136,3 +155,4 @@ The address is an ERC-1967 proxy of FactoryManager 0x7bf4bb1e. newTokenization (
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified implementation and its role logs (task #561).
+- 2026-12-10: second reading (#1449): team named from the verified source; pause state read.

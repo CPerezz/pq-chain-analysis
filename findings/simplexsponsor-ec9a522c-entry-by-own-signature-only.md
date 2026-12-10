@@ -2,7 +2,7 @@
 id: simplexsponsor-ec9a522c-entry-by-own-signature-only
 format: 2
 title: Name buyers with real code cannot register while public sales are closed
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a buyer moves to code without ERC-1271; the controller's owner can open direct sales.
 category: migration-notice
@@ -93,7 +93,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a261f3-1b6f-7282-a4be-f9fc8308d10e, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: registerWithCredit needs the owner's signature (SimplexSponsor.sol:79-80, 166-167); the controller's direct register reverts while publicSalesOpen is false"
+  claims: "2874d438b12658079c30b62a5c1f6dd7aa553c9b7b994eb67efe0ffb78c752ba"
 related: []
 ---
 
