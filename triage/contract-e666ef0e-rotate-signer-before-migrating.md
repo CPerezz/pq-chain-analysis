@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
-  name:
+  name: DepositVault
   project:
   label:
   code: bytecode
@@ -27,8 +27,8 @@ value:
   whose:
   basis: held
 activity:
-  txs_90d:
-  last:
+  txs_90d: 141
+  last: 2026-12-08
 impact: "funds-locked"
 action: "Rotate the settlement keys through the committee's signed operations before their accounts take real code."
 evidence_level: "bytecode"
@@ -125,6 +125,80 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: vault-registered
+  call: "0x1d5fb20464cb4265f78058bf9559e8d2e7cb0f77"
+  fn: getVault(uint8,uint64)((uint8,uint64,bytes32,(uint64,uint8,uint8,uint8,uint8)))
+  args: [0, 1]
+  is: [0, 1, "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7000000000000000000000000", [12000, 4, 4, 4, 0]]
+  says: the credential manager the vault names records this address as its vault for chain 1
+  for: [name]
+- id: manifest-abi
+  ref: https://github.com/tpluslabs/tpluspy/blob/43dc93b136653ea7b7cc9e27aa76cf76512e2e56/tplus/evm/manifests/tplus-contracts.json
+  says: the team's published contract manifest gives DepositVault an ABI whose 52 selectors are exactly the 52 the implementation dispatches
+  for: [name]
+- id: sdk-vaults
+  ref: https://github.com/tpluslabs/tpluspy/blob/43dc93b136653ea7b7cc9e27aa76cf76512e2e56/tplus/evm/contracts.py#L1522-L1537
+  says: the team's SDK turns each vault record of the credential manager's getVaults into a DepositVault
+  for: [name]
+- id: event-count
+  call: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
+  fn: eventCount()(uint256)
+  is: "0"
+  says: the vault's event counter (the getter beside DEPOSITED_KIND, WITHDREW_KIND and SETTLED_KIND) is 0
+  for: [notes]
+- id: depositor
+  call: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
+  fn: canDeposit(address)(bool)
+  args: ["0x0718006b3b8b5959538c4e1318f85e1fe26a5a3d"]
+  is: true
+  says: the one depositor the settlement admin approved may deposit
+  for: [notes]
+- id: usdc-held
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"]
+  is: "0"
+  says: the vault holds no USDC
+  for: [notes]
+- id: usdt-held
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: balanceOf(address)(uint256)
+  args: ["0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"]
+  is: "0"
+  says: the vault holds no USDT
+  for: [notes]
+- id: weth-held
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: balanceOf(address)(uint256)
+  args: ["0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"]
+  is: "0"
+  says: the vault holds no WETH
+  for: [notes]
+- id: snapshot-logs
+  logs: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
+  topic: "0xf319a88b8f8c840a6b2452ffe78bff6d22fdebaf2dbeab0c9679c26c28f8e87b"
+  from: 26588001
+  count: 4
+  says: in the last 2,000 blocks to the block, 4 GovernanceSnapshotSet events, the last in block 26,588,159
+  for: [notes]
+- id: last-tx
+  tx: "0xb623e51c212961f01d35dbb0b698826893475bd2a24414f2b25870689d0e51d9"
+  to: "0x1d5fb20464cb4265f78058bf9559e8d2e7cb0f77"
+  ok: true
+  says: the last transaction that calls the vault before the block, in block 26,588,159 (2026-12-08)
+  for: [notes]
+- id: depositor-tx
+  tx: "0xa613ac78320e63b4376bbdc5e0b0a7c64efe906f60270577b930f3a406a51515"
+  to: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
+  ok: true
+  says: the one transaction sent to the vault directly, setDepositorStatus, which logs nothing
+  for: [notes]
+- id: static-tx
+  tx: "0x2af513c7ce679b1e2c93b2f8dfac44086cf6e3679bd8c2ff3e7bbaf9f56a6426"
+  to: "0x4f742547dde9c7270ef7d84413bc047f65d042f8"
+  ok: true
+  says: the one transaction that only reads the vault (two staticcalls from the depositor)
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b90-7e03-75cb-81d4-1962b0139171"
   date: 2026-12-09
@@ -157,22 +231,29 @@ This deposit vault settles balances and releases withdrawals only against commit
 
 ### Mechanism
 
-The address is an EIP-1967 proxy of a Tplus DepositVault, the contract that holds deposited tokens and settles them through approved settlers (the team's docs). The implementation 0xa2dc2e98 is 23,778 bytes of unverified code with 52 dispatcher selectors and one ecrecover site (pc 20,754, a shared helper); storage was read through the proxy at the block.
+EIP-1967 proxy of a Tplus DepositVault; the implementation 0xa2dc2e98 is 23,778 bytes of unverified code, 52 selectors, one ecrecover site (pc 20,754, a shared helper). Storage read through the proxy.
 
-State: slot 0 is the settlement admin (0xa71d501c); slot 1 is the credential manager (0x1d5fb204), the only caller allowed to set the governance snapshot directly; slot 9 packs the thresholds as uint16s — governance nonce 115, committee threshold 2, security-council threshold 3, withdrawal quorum 2; slot 10 counts 2 administrator records, each two slots at keccak256(uint256(10)) + 2i (aux) and +2i+1 (administrator): 0x8b63ce6f and 0xe87ab952, matching administrators(0) and (1). The membership walker (isAdministrator via a helper at pc 0x49f6) compares the recovered signer against the +2i+1 slot; the single ecrecover helper serves the batch-settlement, withdrawal and security-council paths, which read the slot-9 thresholds.
+Slot 0: settlement admin (0xa71d501c). Slot 1: credential manager (0x1d5fb204), the only direct caller of setGovernanceSnapshot. Slot 9 packs uint16s: nonce 115, committee 2, security council 3, withdrawal 2. Slot 10 counts 2 records of two slots at keccak256(uint256(10))+2i, the key at +2i+1: 0x8b63ce6f, 0xe87ab952 (= administrators(0), (1)). isAdministrator (helper pc 0x49f6) compares the recovered signer with that slot; the one ecrecover helper serves batch settlement, withdrawal and security council, which read slot 9.
 
-Key replacement is on-chain and committee-signed: setGovernanceSnapshot((uint64,uint16,uint16,uint16,(address,address)[],address[])) (selector 0x34c414ba, dispatcher entry at pc 0x39d5) takes the new record pairs and writes them through the same keccak layout; its direct path requires the caller to be the slot-1 credential manager, with a signed-alternative branch. The settlement admin rotates through scheduleSettlementAdminChange(address,uint256,uint256,address[],bytes[]) (0x96587b04) and executeSettlementAdminChange(bytes32,address,address[],bytes[]) (0x7da53faf), which read the slot-9 thresholds and slot 0.
+Rotation is on chain and committee-signed: setGovernanceSnapshot (0x34c414ba, entry pc 0x39d5) writes new records in that layout (direct path: the credential manager; else signed); the settlement admin rotates through scheduleSettlementAdminChange (0x96587b04) and executeSettlementAdminChange (0x7da53faf), which read slots 9 and 0.
 
-Under EIP-8151 a committee key whose account has real code stops verifying; once fewer keys than the thresholds can sign, settlements and withdrawals stop and deposited funds cannot move. Because the replacement operations themselves recover against the current keys, the rotation must happen before the migration.
+These recover against the current keys, so rotation must precede migration; once fewer keys than a threshold can sign, settlements and withdrawals stop.
 
 ### Checks
 
-- The team that has to act, read from its own documentation only (docs.gvnr.xyz for UCD/Diamond Hands, docs.tplus.cx for the deposit vault), is named on the task, not on the card.
-- Header facts at block 26,590,000; row 231 of the post-snapshot proxy rows (#524, task #559), family `0xfc9a6957`, 1 address of the sweep run this code.
-- The second reader disassembled the implementation from the node, decoded all 52 selectors with 4byte, and read the thresholds, credential manager, administrator records and their derived slots through the proxy at the block.
+- The team is named on the task from its docs (docs.tplus.cx), not on the card.
+- Header facts at block 26,590,000; row 231 of the post-snapshot proxy rows (#524, #559), family `0xfc9a6957`, 1 address.
+- Name: no name getter, no name in the domain separator. The credential manager registers this address as the chain-1 vault; the team's SDK at a pinned commit makes each record a DepositVault, and its manifest's DepositVault ABI has exactly the 52 selectors dispatched (CredentialManager, Registry: 12).
+- Holdings: no ETH, USDC, USDT or WETH; event counter 0; Etherscan and Blockscout list no token transfer. One approved depositor, 0x0718006b, a 61-byte proxy.
+- Activity: deployed in block 26,452,535 (2026-11-19). Blockscout's internal transactions (read 2026-12-10) give 140 transactions calling it: the deployment (the factory calls it), 138 from the credential manager, 1 with two staticcalls; Etherscan's txlist to the block adds setDepositorStatus. A node scan in 2,000-block reads found 139 transactions with GovernanceSnapshotSet (the deployment and the 138). 141 in all, last 2026-12-08.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #559).
-- 2026-12-10: second reader answered the question — setGovernanceSnapshot (0x34c414ba) replaces the committee records at keccak256(uint256(10))+2i+1; settlement entries compare against those slots; thresholds verified in slot 9 (task #1043).
+- 2026-12-10: second reader answered the question: setGovernanceSnapshot replaces the committee records; thresholds verified in slot 9 (task #1043).
+- 2026-12-10: whose, name and activity read by fradamt-agent:01a25d0c-d6be (#1089).
+
+### Questions
+
+- Whose money will it hold? It holds nothing, and the one approved depositor is a proxy whose owner was not read: users' or the operator's deposits is not established.
