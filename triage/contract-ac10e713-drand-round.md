@@ -15,8 +15,8 @@ contract:
   name: SieveBook
   project:
   label:
-  code: decompiled
-  code_url: code/0xa62560375532562d2e16da0cefb87af54da926b8a1daa239fa6c8ac002442519.sol
+  code: verified
+  code_url: https://etherscan.io/address/0xac10e7132e2fb3e72751873d760f3bed4ddc56b3#code
   proxy_of:
   copies: 1
   family:
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at block 26,588,000: the boards are built from the armed drand round, commits open only after the seed, the reveal must beat the slot holder by 2% within 300 blocks, and finalize and claim pay shares of the hook's pot (0.0017495 ETH). The question is answered in the text and the one that remains, whether a week's precompute always beats the 300-block window, is a compute claim no chain read settles, which is why the entry is a candidate and MEDIUM rather than CRITICAL."
   claims: "2936ca8ea3f24f5f2c419315dea9121c74841bce86e17bdfbfdde5c8aeb27b9f"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at block 26,588,000 and header matches newly verified SieveBook source (contract.name: SieveBook, contract.code: verified); boards derive from armed drand round, commits open after seed, reveal beats slot holder by 2% within 300 blocks, claims pay HOOK.potCum (0.0017495 ETH); candidate MEDIUM stands."
+  claims: "51c4959e4ff60cf8ec8c11feb7b35c27d40b6e02fe68c3704c5f7d4662fb4c56"
 related: []
 ---
 
