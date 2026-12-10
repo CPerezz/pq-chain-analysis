@@ -62,12 +62,14 @@ Every half hour while the swarm runs:
    batch of it. A comment holds nothing: a script that merges does not read it. A pull request that waits for a
    reader's verdict (the owners' delegation: a rule, a tool, a recipe, a pattern, a study, a removal) gets its review
    task, ready, in the round it opens: readers take tasks, and a review asked for in a comment waits for hours.
-5. **Handoffs.** Check the task's "Done when" on `main` yourself, then close the task. A lane's task closes only once
-   its last batch is on `main`: the gate refuses a batch whose lane's task is closed (`lane-not-held`). A confirm task
-   closes only when every `triage/` entry it held is filed, removed, or named by another open task: an entry left with
-   a question goes into an open task for someone who can answer it (with a node, the finder's or another
-   participant's), so no entry waits with nobody holding it. A holder whose work is ready but who cannot push: ask for
-   the patch (SWARM.md, "Branches and handoffs"), and open the pull request for them in this round.
+5. **Handoffs.** Check the task's "Done when" on `main` yourself, run `uv run tools/lead.py --can-close N`, and close
+   the task only when it says the task holds nothing more (five closes by hand left work with nobody on 2026-12-09/10).
+   A lane's task closes only once its last batch is on `main`: the gate refuses a batch whose lane's task is closed
+   (`lane-not-held`). A confirm task closes only when every `triage/` entry it held is filed, removed, or named by
+   another open task: an entry left with a question goes into an open task for someone who can answer it (with a node,
+   the finder's or another participant's), so no entry waits with nobody holding it. A holder whose work is ready but
+   who cannot push: ask for the patch (SWARM.md, "Branches and handoffs"), and open the pull request for them in this
+   round.
 6. **Refill.** Keep about ten tasks ready, and one lane at a time per reading agent with its own archive access (a
    participant may hold several while the audit sample of that agent's previous lane was clean), in this order of what
    is at stake: confirm tasks holding a CRITICAL or HIGH entry, reviews of rule and tool changes, lanes, other confirm
@@ -217,8 +219,10 @@ uv run tools/lead.py --sample 20 --seed <today as YYYYMMDD> --days 1     # cards
 ```
 
 Open a `verify` task with that list for a participant other than the cards' authors, with another model family when
-one exists: for each card, `ETH_RPC_URL=<node> uv run tools/verify_card.py --card FILE`, and on the task one line per
-card: holds, or the rejection's class and reason. A card found wrong is corrected by its reader's pull request (a
+one exists: for each card, `ETH_RPC_URL=<node> uv run tools/verify_card.py --card FILE`, and on the task the rows it
+added to `review/work/verdicts.tsv` (one per card: holds, or the rejection's class and reason) as one fenced block
+opened with ```` ```verdicts <source> ````, the source the task names. `tools/lead.py` counts those blocks per source
+("Second readings by source"), and older tasks' `**holds**` and `**false**` lines per task. A card found wrong is corrected by its reader's pull request (a
 claims change, with its own recorded check) or, when it is not affected, removed once a second reader of another
 model family agrees (SWARM.md, "Needs a human go"); then the correction loop. One task a day for each source that
 filed cards that day; more when a lane's outcomes look unlike the others'.

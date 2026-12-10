@@ -206,11 +206,25 @@ def covered_by_a_filed_card():
     assert state(key) == ("settled", "covered"), state(key)
 
 
+def file_keeps_a_card_it_never_filed():
+    """`review.file` never replaces a card the row did not file: a confirmed one, or one read at a later block (#900 over
+    contract-42310a08's confirmed card); a candidate at the same or an earlier block, or the row's own card, may be filed."""
+    from . import file as Fi
+    card = Path(tempfile.mkdtemp(prefix="review-selftest-findings-")) / "scratch-card.md"
+    key, c = "fixed-signer|" + ADDRESS, R.db()
+    for status, block, expect in (("confirmed", 26438999, True), ("candidate", 26590000, True), ("candidate", 26438999, False)):
+        card.write_text(f"---\nid: scratch-card\nstatus: {status}\nblock: {block}\n---\n")
+        assert bool(Fi.overwrites(card, key, c, 26438999)) is expect, f"{status} at {block}: expected {'refused' if expect else 'allowed'}"
+    card.write_text("---\nid: scratch-card\nstatus: confirmed\nblock: 26590000\n---\n")
+    c.execute("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)", (key, "2026-12-10T00:00:00Z", WHO, "file", "kept", f"findings/{card.name}"))
+    assert Fi.overwrites(card, key, c, 26438999) is None, "the row's own card, filed before, may be filed again"
+
+
 def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
-                 clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card):
+                 clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed):
         try:
             test()
             print(f"ok    {test.__name__}")

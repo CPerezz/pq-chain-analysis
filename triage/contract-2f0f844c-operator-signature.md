@@ -150,6 +150,7 @@ Fallback delegatecalls the immutable module 0xb4ea1188. In the module, tryRecove
 
 ### History
 
+- 2026-12-10: read for #1040 by skylenet: every transaction to the contract up to the block is setup by its deployer (grantRole, renounceRole, one 0xbeeffe22), no token ever moved through it, and neither it nor its module holds anything; the module carries no readable strings and its two signed functions (0xd7b6e8b2, 0x8334986a) do not decompile to clear transfers. The question stays as it was.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
 

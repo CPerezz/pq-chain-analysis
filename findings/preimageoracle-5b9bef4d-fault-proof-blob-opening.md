@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: "0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b"
   name: "PreimageOracle"
-  project:
+  project: hashkey
   label:
   code: verified
   code_url: https://etherscan.io/address/0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b#code
@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the oracle stores a blob opening once 0x0a accepts it; the OP Stack source names no team, so the project is emptied and the registry refs stay written records"
   claims: "9aff507f83e5608e91f1d9879377b4d475519af63ddfc54f1fb6114b343c9ef2"
+- who: "CPerezz:01a25b21 (a fresh Claude reader), Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: 0x0a-gated store at PreimageOracle.sol:291-338, HashKey game->VM->this oracle; registry addresses.json:250 lists it as chain 177 (hashkeychain.toml: HashKey Chain)"
+  claims: "074f4bec04df221bc0a535953745df29ba356a3b73776fa1bf111996f3163102"
 related: [preimageoracle-5b9bef4d-fault-proof-precompile]
 ---
 
@@ -194,13 +200,12 @@ Separate root issue from [[preimageoracle-5b9bef4d-fault-proof-precompile]]: tha
 - Value: HashKey Chain's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
 - Rating: a dispute can only be won on a forged opening while the batcher is still posting blobs for the period in question; the batcher is one known, already-identified operator, and can post calldata instead with no contract change. LOW, matching the OP Mainnet card on the same mechanism.
 - Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
-- Team: the superchain-registry lists this address as chain 177's PreimageOracle, but neither the verified source nor
-  a call names a team, so `project` is empty (#926).
+- Team: the superchain-registry lists this address as chain 177's PreimageOracle; its refs back `project`. No
+  source line or call names a team.
 
 ### History
 
-- 2026-12-09: `contract.project` emptied for #926: the verified source (OP Stack PreimageOracle, copied here) and the
-  contract's calls name no team — no author, copyright or repository line, and version() is only a semver —
-  so the name `hashkey` the merge recorded is not established by a re-run check.
+- 2026-12-09: `contract.project` emptied for #926 (no source line names the team); 2026-12-10: restored to `hashkey`, which
+  the Superchain Registry refs `project-registry` and `project-chain` back (#934's brief allowed no `ref`).
 - 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
 - 2026-12-09: team name checked for #582.

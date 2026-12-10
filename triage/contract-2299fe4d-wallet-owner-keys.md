@@ -171,6 +171,64 @@ checks:
   says: a policy contract 0x2a9ef209 was set at deployment
   for:
   - notes
+- id: policy-threshold
+  call: '0x2a9ef20904777f2307827f05626e444cf3843b2c'
+  fn: threshold()(uint64)
+  is: 2
+  says: the policy is itself a multisig account with a threshold of two
+  for: [notes]
+- id: policy-signer-1
+  logs: '0x2a9ef20904777f2307827f05626e444cf3843b2c'
+  topic: '0x4b35ca4a0708fa3d38267e28bd9478214d7166d3483f78a0f35b00697219d2b2'
+  from: 26438783
+  to: 26438783
+  count: 2
+  has: f54a4777e9661044c19d80adb13f2cece9ae6317eba8b4978b322c75f3e7bbe0
+  says: the policy was created with the account's first passkey signer
+  for: [notes]
+- id: policy-signer-2
+  logs: '0x2a9ef20904777f2307827f05626e444cf3843b2c'
+  topic: '0x4b35ca4a0708fa3d38267e28bd9478214d7166d3483f78a0f35b00697219d2b2'
+  from: 26438783
+  to: 26438783
+  count: 2
+  has: 38906c936ee425f43c92c7de053574569c7ec403d250fd6dad806d636e7b3d19
+  says: and with its second passkey signer
+  for: [notes]
+- id: policy-parent
+  logs: '0x2a9ef20904777f2307827f05626e444cf3843b2c'
+  topic: '0x568b4c9b7f3c071a59f53a2a5cd1f35ffa1590ab05142c43dcdeaa9c519becc5'
+  from: 26438783
+  to: 26438783
+  count: 1
+  has: ecc4bd1028c7bf2b8c5f519dfbc29157798294cb
+  says: the policy itself defers to a parent policy 0xecc4bd10
+  for: [notes]
+- id: root-admin-signer
+  logs: '0xecc4bd1028c7bf2b8c5f519dfbc29157798294cb'
+  topic: '0x6f90e3333b36a43e9473b1faf6286d9e81782ed8df1110323511fbbc67a1e610'
+  from: 26438781
+  to: 26438781
+  count: 1
+  has: e61a5381543d2e7cdf3919dd22f9e26b7c7cf1aa
+  says: the parent policy named 0xe61a5381 its admin signer (AdminSignerUpdated) at creation
+  for: [notes]
+- id: root-owner
+  call: '0xecc4bd1028c7bf2b8c5f519dfbc29157798294cb'
+  fn: owner()(address)
+  is: '0xe61a5381543d2e7cdf3919dd22f9e26b7c7cf1aa'
+  says: the same 0xe61a5381 owns the parent policy
+  for: [notes]
+- id: root-admin-code
+  code: '0xe61a5381543d2e7cdf3919dd22f9e26b7c7cf1aa'
+  is: contract
+  says: the admin signer is a contract, not a single key
+  for: [notes]
+- id: root-admin-paths
+  bytecode: '0x4d7ac4bfc3395b2c8bd08bbb2a1b00f9d717268e'
+  has: '631499c592'
+  says: the parent policy's code singles out setParent (0x1499c592) calls
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -193,7 +251,7 @@ This ERC-4337 account needs both of its two signers. Each signer is a 64-byte pu
 
 ### Mechanism
 
-Same account code as 0x0e2e9575 (ERC-7913 multisig; ECDSA only for 20-byte signers without code). The two signers from creation tx 0xc2c0d5fe are 84 bytes each: verifier 0x34d5ff14 plus a 64-byte key, so the account calls verifier.verify; the verifier uses SHA-256 (0x02) and the P-256 precompile (0x100), as a WebAuthn check does. Threshold 2. A policy contract 0x2a9ef209 (ERC1967Proxy, implementation 0x3dae2c0e, itself UUPS) is consulted in validateUserOp: the account STATICCALLs policy.0x4f6fea29(address(this)) at 0x13a9 to 0x13cd and reverts if that call fails, and the address it returns is branched on at 0x13dd to 0x0f11, where one branch returns true for the operation and the other falls through to the signature threshold. The implementation is UUPS (upgradeToAndCall and proxiableUUID), and its upgrade path compares the caller with the account's own address and implementation (0x087c), so only the account itself, through its own validated call, can upgrade it.
+Same account code as 0x0e2e9575 (ERC-7913 multisig; ECDSA only for 20-byte signers without code). The two signers from creation tx 0xc2c0d5fe are 84 bytes each: verifier 0x34d5ff14 plus a 64-byte key, so the account calls verifier.verify; the verifier uses SHA-256 (0x02) and the P-256 precompile (0x100), as a WebAuthn check does. Threshold 2. validateUserOp STATICCALLs policy 0x2a9ef209 (0x4f6fea29, at 0x13cd) and branches on the address it returns (History, 2026-12-10). The implementation is UUPS (upgradeToAndCall and proxiableUUID), and its upgrade path compares the caller with the account's own address and implementation (0x087c), so only the account itself, through its own validated call, can upgrade it.
 
 ### Checks
 
@@ -209,10 +267,11 @@ Same account code as 0x0e2e9575 (ERC-7913 multisig; ECDSA only for 20-byte signe
 
 ### History
 
+- 2026-12-10: read for #1040 by skylenet: the branch at 0x13dd is read. No policy, or a policy answer of the all-ones address, sends validation to the two-signer threshold at 0x1215; an answer of zero fails it; any other answer R is valid when helper 0x1a89 accepts R's own signature (0x13f8 to 0x1409), with no other signer. The policy 0x2a9ef209 is a 2-of-2 account with the same two passkeys and defers to 0xecc4bd10, whose admin signer and owner is the contract 0xe61a5381. Narrowed to who controls 0xe61a5381.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562; filed under PQ-9 (P-256 passkeys), MEDIUM as the Coinbase passkey wallets: the owners must replace their signers.
+- 2026-12-09: the upgradeability question answered at block 26,590,000: the implementation is UUPS (upgradeToAndCall, proxiableUUID) and its upgrade path admits only the account itself (0x087c) or the EntryPoint, so the signers decide.
 
 ### Questions
 
-- What the address a policy returns authorises: validateUserOp branches on it at 0x13dd (bytecode `6001600160a01b03848116908114611413`) into a path that returns true and one that falls through to the signature threshold at 0x1215, and one branch calls the ERC-1271 helper 0x1a89; whether the policy's address can pass validation without the two signers is not read.
-- 2026-12-09: the upgradeability question answered at block 26,590,000: the implementation is UUPS (upgradeToAndCall, proxiableUUID) and its upgrade path admits only the account itself (0x087c) or the EntryPoint, so the signers decide; the second question narrowed to which branch of the policy result returns true.
+- Which keys control 0xe61a5381? The account's policy 0x2a9ef209 is a 2-of-2 account with the same two passkeys, and defers to its parent 0xecc4bd10, whose admin signer and owner is 0xe61a5381, a contract. The parent returns that admin signer for some calls (setParent and transferOwnership in its code); validateUserOp then accepts the operation on that one signer's signature, without the two passkeys. If 0xe61a5381 answers to other keys, they control those calls and the card must name them.

@@ -164,7 +164,9 @@ For each row you hold:
      `not-affected` or `duplicate`, settle `redo` with the verdict in `feedback.md` (a removal needs an author's
      disproof), or `covered --by` the row that carries the card; `sensitive`, settle `question` with a note that says
      nothing of the fault, and report it as SWARM.md says. `review.file` refuses to write a card with no accepted
-     verdict for its current text, and records the accepted check in the card it files, which the gate asks for.
+     verdict for its current text, and records the accepted check in the card it files, which the gate asks for. It
+     also never replaces a card your row did not file that is already confirmed or read at a later block: settle the
+     row `covered --by` that card's id, or correct that card in a pull request of its own.
 5. **Copies in use.** When an author shows this address is not in use but other addresses running its code are,
    settle this one `removed` and add one row for the copy in use that holds the most, counting priced tokens as
    `value.usd` does (`$R review.rows add 'ISSUE|0xADDRESS' --from 'KEY' --who reader-1 --note "..."`). Its card is the
@@ -206,6 +208,10 @@ git push -u origin HEAD                           # origin: your fork (gh repo f
 gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:work/<issue number>-batch-N --fill
 ```
 
+- **A PQ-14 card with copies above 1 should have its family's list of copies** (`studies/<study>/results/copies/<family>.txt`, the
+  addresses that run the code at the card's block). Building one needs the study's alive table, which the lead holds, so `check`
+  only reports a missing list (and fails a wrong one); you need not make it. Say on your task that the card has copies, and
+  the lead publishes the list.
 - **One open pull request at a time.** Start the next batch's branch after the previous one is merged. Keep reviewing
   meanwhile; only filing waits.
 - **Merge main, then `review.rows sync`, before `review.file` and `review.rows save`.** `sync` refuses a clone that

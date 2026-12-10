@@ -7,7 +7,8 @@
     uv run tools/lead.py [--days 2]                 the report: who waits for the lead or an owner, main, the gate's
                                                     answers by kind, how fast pull requests merge, the lanes and their
                                                     pace, cards changed after they were filed, the teams cards newly
-                                                    name, and what is due
+                                                    name, second readings' wrong cards per source (the ```verdicts
+                                                    blocks tasks post), and what is due
     uv run tools/lead.py --post [--file]            the lead, every round: the same, also kept in one issue labeled
                                                     swarm:health for the owners, with a comment when something new is due;
                                                     --file: each new friction signal also opens a stream:tools issue
@@ -15,6 +16,8 @@
                                                     for a second reading by someone else (LEAD.md, "Audit"); one source
                                                     instead: --prs N,M (the cards those pull requests added or changed,
                                                     any date) or --lane reader-N (the cards that lane filed)
+    uv run tools/lead.py --can-close N              before closing task N: what it still holds (entries in triage/ no
+                                                    other open task names; a lane's open batch); exit 1 while any
     uv run tools/lead.py --selftest
 
 Friction is what slows or misleads the swarm whoever works in it: one reason that fails many pull requests, the gate
@@ -54,6 +57,7 @@ ASK_HOURS, STALE_HOURS, UNTAKEN_HOURS, UNPUSHED_HOURS = 3, 6, 12, 0.5  # SWARM.m
 UNCONFIRMED_MINUTES = 30  # LEAD.md, "Refill": a confirm task for every merged pull request that adds triage/ entries, the next round
 UNPUSHED = re.compile(r"\b(can ?not|can't|could not|unable to) push\b|pull request (follows|to follow)|as soon as I can push", re.I)
 DEFECT = re.compile(r"\*\*(?:verdict:? )?defect\*\*", re.I)  # a reader's verdict as written on #804, #832, #861
+ACCEPT = re.compile(r"\*\*(?:verdict:? )?accept\*\*", re.I)
 REPEATS, PEOPLE = 3, 2  # the same refusal this many times, by this many authors: the rule is unclear, not the authors
 MIN_SETTLED, KEPT_SHARE, QUESTION_SHARE = 20, 0.6, 0.3  # a lane worth a look: far from the review's base rates (LESSONS.md: 24 % kept)
 BENIGN = {"moved", "main-moved", "draft", "no-merge"}  # answers that are no mistake of the author
@@ -69,6 +73,10 @@ CAUSES = {  # what a second reading's `false` verdict says went wrong, by the re
     "upgrade": r"upgrad|UUPS|authorizeUpgrade|ProxyAdmin",
     "value": r"value\.usd|\bheld\b|escrow|priced|market-cap",
 }
+ROWS = ("card", "verdict", "class", "reason", "family", "model")  # tools/verify_card.py's verdict rows, in its order
+ROWS_BLOCK = re.compile(r"^```verdicts[ \t]*([^\n`]*)\n(.*?)^```", re.M | re.S)  # a reading task's rows; the info string names its source
+PROSE = re.compile(r"\*\*(holds|accept(?:ed)?|false|unproven|not[- ]affected|duplicate|sensitive)\*\*", re.I)  # before the rows
+WRONG = {"false", "unproven", "not-affected"}  # what an audit counts as wrong, of a verdict's classes (LEAD.md, "Audit")
 REFUSED = re.compile(r"safety (filter|system)|content (policy|filter)|usage polic|refus\w* (to|by|from) (the )?(model|openai|gpt|codex|claude|gemini)|"
                      r"declined to (answer|continue|help)|policy violation", re.I)
 SUGGESTS = re.compile(r"\b(I suggest|suggestion:|we should|proposal:|propose that|for LESSONS\.md|for the tools|tool bug|it would help)\b", re.I)
@@ -148,21 +156,56 @@ def left_behind(ahead: dict[int, tuple[str, int]]) -> list[dict]:
             for n, (b, k) in sorted(ahead.items()) if k]
 
 
+def verdicts(comments: list[dict], window: str, readings: set[int] | None = None) -> list[dict]:
+    """Second readings' verdicts in WINDOW, one per card read: {issue, source, card, verdict, class, reason, family,
+    model}. A comment's fenced `verdicts <source>` blocks hold tools/verify_card.py's TSV rows (ROWS); a comment with
+    none, from before them, gives one verdict per line that says `**holds**`, `**false**` and so on, its source the
+    task, but only on an issue of READINGS (the `stream:verify` tasks) when given: a health report or a tool review
+    that quotes a verdict is no reading. The gate's own comments are no reading."""
+    out = []
+    for c in comments:
+        if c["at"] < window or c["login"] == "github-actions[bot]" or BY_LEAD.search(c["body"] or ""):
+            continue
+        body, issue = c["body"] or "", c["issue"]
+        blocks = ROWS_BLOCK.findall(body)
+        for source, text in blocks:
+            for line in text.splitlines():
+                cells = line.split("\t")
+                if line.strip() and cells[0] != ROWS[0]:
+                    out.append({"issue": issue, "source": source.strip() or f"#{issue}",
+                                **dict(zip(ROWS, [x.strip() for x in cells] + [""] * len(ROWS)))})
+        for line in [] if blocks or (readings is not None and issue not in readings) else body.splitlines():
+            if m := PROSE.search(line):
+                cls = "" if m.group(1).lower() in ("holds", "accept", "accepted") else m.group(1).lower().replace(" ", "-")
+                card = re.search(r"`([^`]+)`", line)
+                out.append({"issue": issue, "source": f"#{issue}", "card": card.group(1) if card else line.strip()[:80],
+                            "verdict": "reject" if cls else "accept", "class": cls, "reason": line.strip(), "family": "", "model": ""})
+    return out
+
+
+def rates(said: list[dict]) -> list[str]:
+    """One table row per source of second readings: cards read (the last verdict per card), how many were wrong (a
+    claim false, unproven or not affected: LEAD.md, "Audit"), the share, and the readers' families."""
+    last = {(v["source"], v["card"]): v for v in said}
+    by = collections.defaultdict(list)
+    for (source, _), v in last.items():
+        by[source].append(v)
+    return [f"| {s} | {len(vs)} | {sum(v['class'] in WRONG for v in vs)} | {sum(v['class'] in WRONG for v in vs) / len(vs):.0%} | "
+            f"{', '.join(sorted({v['family'] for v in vs if v['family']})) or '-'} |" for s, vs in sorted(by.items())]
+
+
 def audit_causes(comments: list[dict], window: str) -> list[dict]:
     """Second readings' `false` verdicts in WINDOW, grouped by the read their reason says was skipped: SAME_CAUSE or
     more cards with one cause are a recipe or a tool that skips that read (#372: a paused path written live, 24 in 100;
     #318: an overridden function cited; #345: an upgrade hook that always reverts). Not a lead's own words: its
     report quotes a verdict, and counting it grew the count by one each round (19 for 2 cards, 2026-12-09)."""
     hits = collections.defaultdict(list)
-    for c in comments:
-        if c["at"] < window or BY_LEAD.search(c["body"] or ""):
-            continue
-        for line in (c["body"] or "").splitlines():
-            if re.search(r"\*\*false\*\*", line):
-                for cause, rx in CAUSES.items():
-                    if re.search(rx, line, re.I):
-                        hits[cause].append((c["issue"], line.strip()[:120]))
-                        break
+    for v in verdicts(comments, window):
+        if v["class"] == "false":
+            for cause, rx in CAUSES.items():
+                if re.search(rx, v["reason"], re.I):
+                    hits[cause].append((v["issue"], v["reason"][:120]))
+                    break
     return [signal(f"audit-{cause}", f"second readings found {len(h)} cards false for one cause ({cause}), e.g. #{h[0][0]}: "
                    f"\"{h[0][1]}\": the recipe or tool behind them skips that read; make it read it, with a check per read")
             for cause, h in sorted(hits.items()) if len(h) >= SAME_CAUSE]
@@ -224,7 +267,9 @@ def stalled(issues: list[dict], comments: list[dict], prs: dict, now: dt.datetim
         if theirs and DONE_SAID.search(theirs[-1]["body"] or ""):
             continue
         said = {int(x) for x in re.findall(r"(?:#|/pull/)(\d+)", theirs[-1]["body"] or "")} - {n} if theirs else set()
-        mine = [(k, p) for k, p in prs.items() if (p["author"] in i["assignees"] and re.search(rf"#{n}\b", p["title"])) or k in said]
+        lane = re.match(r"Lane (reader-\d+)\b", i.get("title") or "")  # 27 of 52 lane pull requests name only the lane (2026-12-10)
+        names = (lambda t: re.search(rf"#{n}\b", t) or (lane and re.search(rf"\b{lane.group(1)}\b", t)))
+        mine = [(k, p) for k, p in prs.items() if (p["author"] in i["assignees"] and names(p["title"])) or k in said]
         if any(p["state"] == "open" for _, p in mine):
             continue  # its work waits in a pull request: the gate's answer or untasked() says on whom
         acts = [c["at"] for c in theirs] + [p["created_at"] for k, p in mine if k not in said]
@@ -251,6 +296,12 @@ def idle_refusal(n: int, author: str, kinds: list[str], hours: float) -> str:
     step = ("quote the fix on the pull request and @mention the author" if hours < ASK_HOURS else
             "its task's lease applies (SWARM.md, \"Lease\"): ask on the task, then mark it stale")
     return f"- #{n} by @{author}: refused ({', '.join(kinds)}) {hours:.1f} h ago, no push since: {step}"
+
+
+def is_defect(body: str, login: str, author: str) -> bool:
+    """A comment that gives a defect verdict: by someone other than the pull request's author, and not a request that
+    names both outcomes ("**accept**, or **defect** with the line": #952's 03:01 request read as a defect)."""
+    return login != author and bool(DEFECT.search(body)) and not ACCEPT.search(body)
 
 
 def after_defect(n: int, author: str, defects: list[str], pushed: str) -> str | None:
@@ -291,6 +342,31 @@ def untasked_entries(log: str, present: set[str], issues: list[dict], now: float
                 when[pr] = at
     return [f"#{n} merged {int((now - when[n]) // 60)} min ago with {k} `triage/` entr{'y' if k == 1 else 'ies'} and no open task "
             "names it: open its confirm task, for someone other than the finder (LEAD.md, \"Refill\")" for n, k in sorted(count.items())]
+
+
+def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict]) -> list[str]:
+    """What TASK (an open issue: number, title, body) still holds, so that closing it would leave work with nobody: each
+    `triage/` entry in PRESENT that its pull requests added (those it names by number, in title or body) or that its body
+    names, and that no issue of OTHERS names the same way; and, for a lane, each pull request of OPEN_PRS naming the lane
+    or the task. LOG as for untasked_entries. Five closes by hand left entries or a batch with nobody on 2026-12-09/10
+    (#669, #671, #675, #946, #670; lane #875 before #1041)."""
+    mine = {int(x) for x in re.findall(r"#(\d+)", f"{task['title']}\n{task.get('body') or ''}")} - {task["number"]}
+    titled = {int(x) for i in others for x in re.findall(r"#(\d+)", i["title"])}
+    bodies = "\n".join(i.get("body") or "" for i in others)
+    added, pr = {}, None
+    for line in log.splitlines():
+        if line.startswith("@"):
+            m = re.match(r"Merge pull request #(\d+) ", line[1:].split("\t", 1)[-1])
+            pr = int(m.group(1)) if m else None
+        elif line.strip():
+            added.setdefault(line.strip(), pr)
+    out = [f"`{p}` (#{added.get(p)}) is still in triage/ and no other open task names it"
+           for p in sorted(present) if (added.get(p) in mine or Path(p).stem in (task.get("body") or ""))
+           and added.get(p) not in titled and Path(p).stem not in bodies]
+    lane = re.match(r"Lane (reader-\d+)\b", task["title"])
+    out += [f"#{p['number']} is open and files this lane" for p in open_prs
+            if lane and (re.search(rf"\b{lane.group(1)}\b", p["title"]) or re.search(rf"#{task['number']}\b", p["title"]))]
+    return out
 
 
 def owners() -> list[str]:
@@ -579,7 +655,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
             if pushed < last[0]["at"]:  # a push that draws the same refusal posts nothing new: the head's date tells
                 waiting.append(idle_refusal(n, p["author"], sorted(set(last[0]["kinds"]) - BENIGN), age(last[0]["at"]) * 24))
     for n in list(reader):
-        defects = [c["at"] for c in comments if c["issue"] == n and DEFECT.search(c["body"] or "")]
+        defects = [c["at"] for c in comments if c["issue"] == n and is_defect(c["body"] or "", c["login"], prs[n]["author"])]
         line = defects and after_defect(n, prs[n]["author"], defects, gate.gh("api", f"repos/{repo}/commits/{prs[n]['sha']}", "--jq",
                                                                                 ".commit.committer.date").strip())
         if line:
@@ -667,6 +743,10 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     signals = (same_reason(reasons) + gate_side(said, recent) + collisions({n: a for n, a in added.items() if a}, on_main)
                + left_behind(ahead) + audit_causes(comments, window) + reader_refusals(comments, window))
     tracked = file_signals(repo, signals, agent if file else None) if signals else {}
+    tasks = {i["number"] for i in gate.gh_list(f"repos/{repo}/issues", "{number}", "state=all", "labels=stream:verify", "per_page=100")}
+    read = rates(verdicts(comments, window, tasks))
+    out += ["", "## Second readings by source", ""]
+    out += ["| Source | Cards read | Wrong | Share | Readers |", "|---|---|---|---|---|", *read] if read else ["- none"]
     out += ["", "## Friction", ""]
     out += [f"- {s['text']}" + (f" (#{tracked[s['key']]})" if s["key"] in tracked else "") for s in signals] or ["- none found"]
     due += [f"{s['text']}" + (f" (#{tracked[s['key']]})" if s["key"] in tracked else "") for s in signals]
@@ -790,14 +870,35 @@ def selftest() -> int:
     two = same_reason({n: [bad.format(30 + n), "selftest: a new pattern: " + bad.format(30 + n)] for n in (1, 2, 3)})
     assert len(two) == 1, f"one cause printed as two lines on the same pull requests is named once: {two}"
     assert [s["key"] for s in left_behind({406: ("work/388", 3), 7: ("x", 0)})] == ["left-behind-406"], "only a branch with commits main lacks (#410)"
-    verdicts = [{"issue": 347, "at": day(2, 0), "login": "p", "body": "- `a`: **false**: the mint is paused at the block\n- `b`: **holds**: fine"},
+    readings = [{"issue": 347, "at": day(2, 0), "login": "p", "body": "- `a`: **false**: the mint is paused at the block\n- `b`: **holds**: fine"},
                 {"issue": 347, "at": day(2, 0), "login": "p", "body": "- `c`: **false**: presaleActive is off, written as live"},
                 {"issue": 335, "at": day(2, 0), "login": "p", "body": "- `d`: **false**: _authorizeUpgrade always reverts"}]
-    got = audit_causes(verdicts, day(1, 0))
+    got = audit_causes(readings, day(1, 0))
     assert [s["key"] for s in got] == ["audit-guard"], "two false cards with one skipped read are a signal; one is not (#372)"
-    quoted = verdicts[:1] + [{"issue": 209, "at": day(2, 0), "login": "CPerezz", "body": f"Newly due:\n\n- {got[0]['text']}\n\nagent: CPerezz:lead-0"}]
+    rows = ("```verdicts reader-10\ncard\tverdict\tclass\treason\tfamily\tmodel\n"
+            "e\taccept\t\tevery claim holds\tgoogle\tcursor-agent:gemini\n"
+            "f\treject\tfalse\tthe mint is paused at the block\topenai\tcodex\n"
+            "e\treject\tunproven\tno check backs the admin\topenai\tcodex\n```\n- `x`: **false**: prose beside rows is not counted")
+    tsv = [{"issue": 700, "at": day(2, 0), "login": "p", "body": "Rows:\n\n" + rows},
+           {"issue": 701, "at": day(2, 0), "login": "p", "body": "```verdicts\ng\treject\tduplicate\tsame as h\txai\tgrok\nh\treject\tfalse\tpresale window shut\txai\tgrok\n```"},
+           {"issue": 702, "at": day(2, 0), "login": "github-actions[bot]", "body": rows}]
+    said = verdicts(tsv + readings, day(1, 0))
+    assert [(v["source"], v["card"], v["class"]) for v in said] == [
+        ("reader-10", "e", ""), ("reader-10", "f", "false"), ("reader-10", "e", "unproven"), ("#701", "g", "duplicate"), ("#701", "h", "false"),
+        ("#347", "a", "false"), ("#347", "b", ""), ("#347", "c", "false"), ("#335", "d", "false")], said
+    health = [{"issue": 209, "at": day(2, 0), "login": "lead", "body": "- `z`: **false**: a reader's line, quoted in the health report"},
+              {"issue": 797, "at": day(2, 0), "login": "q", "body": "Review verdict: **false** for `tools/gate.py` line 9"}]
+    scoped = verdicts(health + tsv + readings, day(1, 0), {347, 335})
+    assert [v["card"] for v in scoped] == [v["card"] for v in said], \
+        f"prose on an issue that is not a reading task (a health report, a tool review) is not counted; rows count anywhere: {scoped}"
+    assert said[1]["reason"] == "the mint is paused at the block" and said[1]["family"] == "openai", "the row's columns, by name"
+    assert rates(said) == ["| #335 | 1 | 1 | 100% | - |", "| #347 | 3 | 2 | 67% | - |", "| #701 | 2 | 1 | 50% | xai |",
+                           "| reader-10 | 2 | 2 | 100% | openai |"], \
+        f"per source, the last verdict per card; a duplicate is not counted wrong: {rates(said)}"
+    assert [s["key"] for s in audit_causes(tsv, day(1, 0))] == ["audit-guard"], "two rows false for one cause are a signal, as two prose lines are"
+    quoted = readings[:1] + [{"issue": 209, "at": day(2, 0), "login": "CPerezz", "body": f"Newly due:\n\n- {got[0]['text']}\n\nagent: CPerezz:lead-0"}]
     assert audit_causes(quoted, day(1, 0)) == [], "a lead's report quoting a verdict, a predecessor's too, is not a second verdict"
-    named_lead = verdicts[:1] + [{"issue": 347, "at": day(2, 0), "login": "p", "body": "- `e`: **false**: paused, as lead-in to lead-01a252b1's note"}]
+    named_lead = readings[:1] + [{"issue": 347, "at": day(2, 0), "login": "p", "body": "- `e`: **false**: paused, as lead-in to lead-01a252b1's note"}]
     assert [s["key"] for s in audit_causes(named_lead, day(1, 0))] == ["audit-guard"], "a reader's verdict that mentions a lead is still counted"
     stopped = [{"issue": 202, "at": day(2, 0), "login": "p", "body": "The GPT reader stopped: OpenAI's safety filter blocked it after 120 cards."}]
     assert reader_refusals(stopped, day(1, 0)) and not reader_refusals(stopped, day(2, 1)), "a reader stopped by its provider's policy (Pari, 2026-12-09)"
@@ -838,6 +939,12 @@ def selftest() -> int:
     assert "swarm:stale" in got[6], "unpushed work quiet six hours reaches stale and release like any other (parithosh's reading of #835)"
     assert "nobody took it" in got[7], "a ready task nobody took in 12 hours; one 2 hours old is not due; one created long ago but " \
         "readied an hour ago is not due (parithosh's reading of #835); a pull request the holder names or opened, still open, waits elsewhere"
+    lane9 = [{"number": 90, "title": "Lane reader-32: 100 rows of review/", "labels": ["swarm:claimed"], "assignees": ["p"], "created_at": hour(8)}]
+    talk9 = [{"issue": 90, "login": "p", "at": hour(9), "body": "Working the lane."}]
+    assert not stalled(lane9, talk9, {97: {"author": "p", "title": "review: reader-32 batch 3, 40 rows", "created_at": hour(19), "state": "open"}},
+                       now9), "a lane's open batch that names only the lane (reader-32) is its holder's work, not silence"
+    assert "#98 is merged" in stalled(lane9, talk9, {98: {"author": "p", "title": "review: reader-32 batch 2", "created_at": hour(13),
+                                                          "state": "closed", "merged_at": hour(14)}}, now9)[0], "a merged batch naming the lane: close or ask"
     assert untasked([700, 715], [{"number": 777, "title": "Review #700 (PQ-24) from another model family"}]) == [
         "#715 waits for a reader's verdict and no open task names it: open its review task, ready, this round (LEAD.md, \"The round\", 4)"], \
         "a pull request waiting for a reader with no task naming it is due (#700, #715)"
@@ -848,6 +955,9 @@ def selftest() -> int:
         "a defect verdict newer than the head waits on the author; a push after it, or no verdict, waits on a reader"
     assert all(DEFECT.search(x) for x in ("**defect**", "**Verdict: defect** — one blocking", "verdict **Defect**")) and \
         not DEFECT.search("no defect found; **accept**"), "a verdict of defect, in the forms readers write it (#861: \"**Verdict: defect**\")"
+    assert is_defect("**Verdict: defect**: line 3", "qu0b", "CPerezz") and not is_defect("**defect**: x", "CPerezz", "CPerezz") and \
+        not is_defect("A second look, please: **accept**, or **defect** with the line.", "lead", "CPerezz"), \
+        "a reader's defect counts; the author's own comment, or a request naming both outcomes, does not (#952)"
     e = lambda k: f"triage/card{k}-0000000{k}-issue.md"
     tl = (f"@7200\tMerge pull request #900 from x/y\n{e(3)}\n\n@3600\tMerge pull request #769 from s/a\n{e(1)}\n{e(2)}\n{e(9)}\n\n"
           f"@3000\tMerge pull request #700 from s/b\n{e(4)}\n@2000\ta direct commit\n{e(5)}\n")
@@ -859,6 +969,16 @@ def selftest() -> int:
         f"entries still in triage/ from a merge 30 minutes old with no task are due; a fresh merge, one with a task (by title, or by the entry's name in its body), a moved entry are not: {got}"
     assert done_open(tasks, words, {60, 61}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"], \
         "a handoff whose pull requests are all merged leaves a task to close; one still open does not"
+    task = {"number": 670, "title": "Confirm the triage entries of #523, #526 (27)", "body": "and `crisp-1-x` too"}
+    tl = "@1\tMerge pull request #523 from a/b\ntriage/a-1-x.md\ntriage/b-2-x.md\n@1\tMerge pull request #526 from a/c\ntriage/c-3-x.md\n"
+    got = holds(task, [{"number": 1048, "title": "Answer the questions", "body": "- `b-2-x`"}], tl,
+                {"triage/a-1-x.md", "triage/b-2-x.md", "triage/crisp-1-x.md"}, [])
+    assert got == ["`triage/a-1-x.md` (#523) is still in triage/ and no other open task names it",
+                   "`triage/crisp-1-x.md` (#None) is still in triage/ and no other open task names it"], \
+        f"a confirm task holds its pull requests' entries left in triage and the entries its body names, unless another open task names them: {got}"
+    lane = {"number": 875, "title": "Lane reader-32: 100 rows of review/", "body": ""}
+    assert holds(lane, [], "", set(), [{"number": 1041, "title": "review: reader-32, 11 added rows"}]) == ["#1041 is open and files this lane"], \
+        "a lane holds while a batch naming it is open (#875 closed before #1041)"
     print("selftest passed")
     return 0
 
@@ -873,12 +993,28 @@ def main() -> int:
     ap.add_argument("--prs", metavar="N,M", help="with --sample: from the cards these pull requests added or changed, evenly across them")
     ap.add_argument("--lane", metavar="reader-N", help="with --sample: from the cards this lane filed (its ledger)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--can-close", type=int, metavar="N", help="what task N still holds; exit 1 while anything")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
     repo = os.environ.get("GITHUB_REPOSITORY") or re.search(r"github\.com[:/](.+?)(?:\.git)?$", gate.git(
         "remote", "get-url", "upstream" if "upstream" in gate.git("remote").split() else "origin").strip()).group(1)
+    if args.can_close:
+        issues = gate.gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {number, title, body}", "state=open", "per_page=100")
+        task = next((i for i in issues if i["number"] == args.can_close), None) or json.loads(
+            gate.gh("api", f"repos/{repo}/issues/{args.can_close}", "--jq", "{number, title, body, pr: (.pull_request != null)}"))
+        if task.get("pr"):
+            print(f"#{args.can_close} is a pull request, not a task: give the task's number")
+            return 2
+        log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", "--diff-filter=A", "--name-only", "--format=@%ct\t%s",
+                              "--", "triage"], capture_output=True, text=True, check=True).stdout
+        present = {f"triage/{p.name}" for p in (ROOT / "triage").glob("*.md")
+                   if "Written by script from the reviewed card" not in p.read_text(encoding="utf-8")}
+        open_prs = gate.gh_list(f"repos/{repo}/pulls", "{number, title}", "state=open", "per_page=100")
+        left = holds(task, [i for i in issues if i["number"] != task["number"]], log, present, open_prs)
+        print("\n".join(f"- {x}" for x in left) or f"#{task['number']} holds nothing more: close it (its \"Done when\" on main is yours to check)")
+        return 1 if left else 0
     if args.sample:
         if args.prs:
             by = pr_cards([int(n) for n in args.prs.split(",")], lambda n: [tuple(x.split("\t")) for x in gate.gh(

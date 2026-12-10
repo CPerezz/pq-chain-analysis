@@ -96,6 +96,21 @@ checks:
   says: the proxy answers implementation() only to its admin, as a transparent proxy does
   for:
   - notes
+- id: claim-looks-up-signer
+  bytecode: '0xc999be490f5993a39e443865686951aab172c45a'
+  has: 614438565b6159ec565b5090936001600160a01b038516915081156110725785926001600160a01b03610e8a613dd0565b168452600360205260408420835f5260205260405f20
+  says: after recovering the receipt, claim reads the record kept under the buyer and the recovered signer (slot 3)
+  for: [what, evidence-1, notes]
+- id: settle-records-caller
+  bytecode: '0xc999be490f5993a39e443865686951aab172c45a'
+  has: 3389614d91565b905b82855260036020526040852060018060a01b0333165f52
+  says: a seller's voucher function (0x38969482) checks the voucher with the caller and records it under the buyer and the caller
+  for: [what, notes]
+- id: admin-repair
+  bytecode: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
+  has: 5265706169723a20616c726561647920616e6e6f756e636564
+  says: 'the admin is a Repair contract that announces a new implementation before it applies it ("Repair: already announced")'
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -107,7 +122,7 @@ related: []
 
 ## What happens
 
-This escrow locks a buyer's deposit for a seller's work in a marketplace. A buyer's claim carries a signed receipt that the escrow recovers with ECDSA at claim time and uses to find the payment. If that signer has moved its account to real code by then, the claim fails.
+This escrow locks a buyer's deposit for a seller's work. A seller who redeems the buyer's voucher gets a record under the buyer and the seller. A buyer's claim carries the seller's signed receipt, recovered with ECDSA to find that record; if the seller's account has real code, the claim fails.
 
 ## Evidence
 
@@ -133,8 +148,9 @@ One tryRecover (0x59ec), called at pc 3679 in c23ef28b after require(buyer == CA
 
 ### History
 
+- 2026-12-10: read for #1040 by skylenet: the receipt is the seller's. The implementation recovers ECDSA in one place, the claim (0x0e5f), which then reads slot 3 [buyer][recovered][id]; settle (0xc7b8f490) and 0x38969482 pass CALLER into the voucher check 0x4d91, and 0x38969482 records under [buyer][CALLER] (0x2d29, 0x2da0), so the recovered signer must be the seller who settled. PQ-15 stands. The proxy admin is a Repair contract (announce, wait, make); who drives it is the one question left, and it decides the rating.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
 ### Questions
 
-- Who signs the receipt the buyer submits: if the seller (or another party) signed it and the buyer relies on it, a migration voids the buyer's claim (voided by migration); if it is the buyer's own signature, the same migration is a notice. The recovery the claim runs lives in the linked library, and the marketplace that records the payment is not reachable from this address, so this one fact still decides the pattern and the rating.
+- Who can make the Repair admin 0x4841eb2b upgrade this proxy, and after what wait? The seller signs the receipt the buyer relies on, so a seller who migrates voids the claim; if the owners can upgrade the escrow before the fork, the fix is a simple update (LOW), otherwise the rating follows what the failed claim leaves locked.

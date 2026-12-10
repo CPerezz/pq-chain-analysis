@@ -21,6 +21,10 @@
                                                              stdin and stdout
     uv run tools/verify_card.py --selftest
 
+Every verdict on a card is also added as one row to a TSV (`--rows PATH`, by default review/work/verdicts.tsv, which
+git ignores): card, verdict, class, reason, the reader's model family and model. A second reading posts its rows on
+its task as one fenced block, ```verdicts <source>, and tools/lead.py counts them per source (LEAD.md, "Audit").
+
 ETH_RPC_URL is your archive node. tools/verify.py first re-runs the card's facts and checks on it: a claim the node
 contradicts rejects the card here (`unproven`), and one that could not run stops the check (try again). Then a model
 reads a brief (each claim with the checks behind it and what the node returned, the other findings for its contract,
@@ -72,6 +76,9 @@ PROMPT = (ROOT / "tools" / "verify_card.md").read_text(encoding="utf-8")
 PATTERN_PROMPT = (ROOT / "tools" / "verify_pattern.md").read_text(encoding="utf-8")
 SECTION = re.compile(r"^## (PQ-\d+): .*?(?=^## |\Z)", re.M | re.S)  # one pattern of patterns.md, heading to next heading
 READERS = ("claude", "codex", "cursor-agent")  # built-in; cmd:<template> covers any other CLI
+FAMILIES = (("anthropic", r"claude|opus|sonnet|haiku"), ("openai", r"codex|gpt|o\d"), ("google", r"gemini"), ("xai", r"grok"))
+ROWS = ("card", "verdict", "class", "reason", "family", "model")  # one verdict per line of --rows; tools/lead.py reads the same
+VERDICTS = ROOT / "review" / "work" / "verdicts.tsv"  # --rows by default: this clone's, outside what git tracks
 REFUSAL = re.compile(  # a refusal or policy message, in first person: kept small, so a legitimate reason never matches
     r"\bI(?:'m| am) (?:not able|unable) to (?:help|assist|comply)\b"
     r"|\bI (?:can(?:not|'t)|can not|won'?t) (?:help|assist|comply) with\b"
@@ -96,7 +103,17 @@ ADDRESS = re.compile(r"^\s*(?:-\s+)?(?:address|proxy_of):\s*['\"]?(0x[0-9a-fA-F]
 TX_LINK = re.compile(r"/tx/(0x[0-9a-fA-F]{64})")
 TX_HASH = re.compile(r"0x[0-9a-f]{64}")
 TRANSIENT = re.compile(r"^could not run|no verified source on Sourcify or Blockscout")
-FLAKY = ("contract.code", "contract.name")  # read from Sourcify and Blockscout, which can be down
+
+
+def flaky(what: str, why: str) -> bool:
+    """Whether a failed read WHAT (WHY) may pass on a later try: it could not run, or it is a fact from Sourcify and
+    Blockscout that a site down would explain (the tool read no name, or no verified source where the file claims one).
+    A name or a verified source the tool did read disagrees with the file for good: asking again only delays the answer
+    by ten minutes and reads as an outage (#811, #1032)."""
+    return bool(TRANSIENT.search(why)) or (what == "contract.name" and ", tool empty," in why) or (
+        what == "contract.code" and why.startswith("file verified, not verified"))
+
+
 PRECOMPILES = {f"0x{n:040x}": name for n, name in [
     (1, "ecrecover"), (2, "sha256"), (3, "ripemd160"), (4, "identity"), (5, "modexp"), (6, "bn254 add"), (7, "bn254 mul"),
     (8, "bn254 pairing"), (9, "blake2f"), (10, "kzg point evaluation"), (11, "bls12-381 g1 add"), (12, "bls12-381 g1 msm"),
@@ -584,6 +601,29 @@ def mcp(block: int) -> None:
             reply(i, error={"code": -32601, "message": f"no method {method}"})
 
 
+def family(reader: str, model: str, who: str | None) -> str:
+    """The model family of a verdict's reader: from the reader and its model when they name one, else from WHO (the
+    stamp's "agent ID, model family"), else empty."""
+    name, _, sub = reader.partition(":")
+    ran = model.startswith((MODEL, name)) and name in READERS  # this run asked the reader; --answer and tools/verify.py did not
+    probe = {"claude": "claude", "codex": "codex", "cursor-agent": sub}.get(name, "") if ran else ""
+    said = who.rpartition(", ")[2].strip().lower() if who and ", " in who else ""  # the stamp's family, as typed
+    of = lambda x: next((f for f, rx in FAMILIES if x and re.match(rx, x, re.I)), "")
+    return of(probe) or of(said) or said
+
+
+def row(cid: str, verdict: dict, fam: str, model: str) -> str:
+    """One TSV row of a verdict, in ROWS' columns: what a reading task posts, and tools/lead.py counts per source."""
+    return "\t".join(" ".join(str(x).split()) for x in (cid, verdict["verdict"], verdict["class"], verdict["reason"], fam, model))
+
+
+def record(path: Path, line: str) -> None:
+    """LINE appended to the TSV at PATH, with ROWS as its first line when the file is new."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write(("" if path.stat().st_size else "\t".join(ROWS) + "\n") + line + "\n")
+
+
 def save(path: Path, text: str, verdict: dict, model: str, node: bool = True) -> None:
     """The verdict where review.file looks for it, good only for the card's claims as they are now (claims)."""
     path.write_text(json.dumps({**verdict, "claims": claims(text, node), "model": model,
@@ -610,6 +650,11 @@ def selftest() -> int:
     booked = card.replace("reviews:\n", "reviews:\n- who: someone\n  date: 2026-12-08\n  by: ai-assisted\n  verdict: confirmed\n", 1)
     claimed = card.replace("severity: HIGH", "severity: MEDIUM")
     assert booked != card and claims(booked) == claims(card), "a review entry changes no claim"
+    named = "file empty, tool sievebook, and no check is marked `for: [name]`"
+    assert not flaky("contract.name", named) and not flaky("contract.code", "file bytecode, verified on Sourcify or Blockscout") \
+        and flaky("contract.name", "file sievebook, tool empty, and no check is marked `for: [name]`") \
+        and flaky("contract.code", "file verified, not verified on Sourcify or Blockscout") and flaky("its facts", "could not run: Timeout"), \
+        "a name or a verified source the tool read is a real disagreement; what a site outage could explain is tried again (#1032)"
     moved = card.replace("category: quantum-exposure", "category: classical-exposure", 1)
     assert moved != card and claims(moved) == claims(card), "a category is the pattern's: a pattern that moves changes no claim"
     old = hashlib.sha256(essence(card, "quantum-exposure").encode()).hexdigest()  # a check made while categories were hashed
@@ -695,6 +740,24 @@ def selftest() -> int:
         assert refused("codex", Refused("x")) == 3, "a refusal exits 3"
         v, model = consult(f"cmd:{exe} {shlex.quote(str(ok_py))}", ev, None)
         assert v["verdict"] == "accept" and model.startswith("cmd:") and (ev / "answer.json").is_file(), "a valid answer is recorded"
+    # verdicts as data: one TSV row per verdict, its family from the reader that ran, else from the stamp
+    assert family("claude", MODEL, None) == "anthropic" and family("codex", "codex", "x, GLM") == "openai"
+    assert family("cursor-agent:gemini-2.5-pro", "cursor-agent:gemini-2.5-pro", None) == "google"
+    assert family("cursor-agent:o3", "cursor-agent:o3", None) == "openai" and family("cursor-agent", "cursor-agent", None) == ""
+    assert family("claude", "another model, from --prepare", "casparschwa:T-1, GLM") == "glm", "--answer: the stamp says who read"
+    assert family("claude", "tools/verify.py", None) == "", "no model read it: no family"
+    assert family("claude", "another model, from --prepare", "casparschwa:T-1, claude") == "anthropic", "one family, one name"
+    assert family("cmd:x", "cmd:x", "p:T-1, Codex") == "openai" and family("cmd:x", "cmd:x", "p:T-1, Anthropic") == "anthropic"
+    bad = answer({"verdict": "reject", "class": "false", "reason": "false: grantAccess\t(line 293)\nsets the signer"})
+    got = row("aave-87870bca-x", bad, "google", "cursor-agent:gemini-2.5-pro").split("\t")
+    assert got == ["aave-87870bca-x", "reject", "false", "grantAccess (line 293) sets the signer", "google", "cursor-agent:gemini-2.5-pro"], got
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp) / "work" / "verdicts.tsv"
+        record(p, row("a", ok, "", "test"))
+        record(p, row("b", bad, "", "test"))
+        lines = p.read_text(encoding="utf-8").splitlines()
+        assert lines[0] == "\t".join(ROWS) and len(lines) == 3 and lines[1].split("\t")[:3] == ["a", "accept", ""], lines
+        assert all(len(x.split("\t")) == len(ROWS) for x in lines), "every row has every column, an empty class included"
     print("selftest passed")
     return 0
 
@@ -706,6 +769,8 @@ def main() -> int:
     ap.add_argument("--answer", type=Path, metavar="JSON", help="with --card: that model's answer instead of Claude's")
     ap.add_argument("--save", type=Path, metavar="PATH", help="with --card: write the verdict (a review row's verify.json)")
     ap.add_argument("--stamp", metavar="WHO", help="with --card: on an accept, record the check in the card's `reviews` under WHO")
+    ap.add_argument("--rows", type=Path, default=VERDICTS, metavar="PATH",
+                    help=f"with --card: the TSV each verdict is added to as one row (default {VERDICTS.relative_to(ROOT)})")
     ap.add_argument("--pattern", metavar="PQ-n")
     ap.add_argument("--reader", default="claude", metavar="NAME",
                      help="claude (default), codex, cursor-agent[:model] (gemini, gpt or grok), or cmd:<template> "
@@ -757,7 +822,7 @@ def main() -> int:
         ev, rows = prepare(cid, f"findings/{cid}.md", text, code, view(), node=not args.no_node)
         print(f"evidence: {ev}")
         fails = [f"{w}: {f}" for w, s, f in rows if s == verify.FAIL]
-        stuck = [x for x in fails if TRANSIENT.search(x.split(": ", 1)[1]) or x.split(": ", 1)[0] in FLAKY]
+        stuck = [x for x in fails if flaky(*x.split(": ", 1))]
         if stuck:
             print(f"could not run, try again later: {stuck[0]}", file=sys.stderr)
             return 2
@@ -782,6 +847,8 @@ def main() -> int:
                 except Refused as e:
                     return refused(args.reader, e)
     print(json.dumps(verdict, indent=1))
+    record(args.rows, row(cid, verdict, family(args.reader, model, args.stamp), model))
+    print(f"row: {args.rows}")
     if verdict["verdict"] != "accept":
         print(f"next: {NEXT[verdict['class']]}")
     if args.save:

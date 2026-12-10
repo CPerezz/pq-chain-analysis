@@ -175,7 +175,7 @@ reviews:
     node estimate; smallest passing 138,151; 645 spare) reverts in the EIP-8151 replay and with a delegation at
     the validator (gas, not the signature). Still in use, not paused; 14,002.18 USDC. LOW PQ-18, liveness, candidate
     (no more-gas run). Refuter agreed with no objection.'
-related: []
+related: [contract-ef4a8acb-rotate-signer-before-migrating]
 ---
 
 ## What happens
