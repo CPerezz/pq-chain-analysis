@@ -150,7 +150,7 @@ checks:
   has: 'Copyright 2025 Diffuse.'
   says: 'The vault''s verified source is Diffuse''s.'
   for:
-  - notes
+  - project
 - id: asset
   call: "0xf7aaac6e2554c1bb2e5f825c7adf86d5c0529937"
   fn: asset()(address)
