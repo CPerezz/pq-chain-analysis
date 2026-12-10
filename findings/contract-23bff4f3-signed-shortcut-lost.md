@@ -111,7 +111,28 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-23bff4f3, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-31, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: CharterSwap UNI/WETH pair (unverified, Uniswap V2-style LP token): permit reverts unless the
+    signature recovers to the owner named in the call, and the holder can call approve directly. No ERC-1271 path.
+    Re-rated LOW -> INFORMATIONAL PQ-19, liveness. No holder is affected today (the only LP tokens are the 1,000
+    locked at the zero address), but anyone can add liquidity, so the path is not closed. Candidate on bytecode
+    evidence. The refuter agreed.'
+- who: "reader-31"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit reverts INVALID_SIGNATURE unless ecrecover gives the owner and approve from the holder succeeds on the node; no ERC-1271; supply is only the 1,000 locked units"
+  claims: "93e9b793e19e321e80cc3096a5c7437c37a201b485bc5cee470c2f6a9be18516"
 related: []
 ---
 
