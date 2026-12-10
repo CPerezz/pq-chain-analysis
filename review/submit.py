@@ -378,6 +378,8 @@ def main():
     if args.dry:
         print("no problems (dry run, nothing written)")
         return
+    if not R.hold(R.db(), args.key, args.who):  # a row is authored only by its holder: one nobody holds could never be settled (#818)
+        sys.exit(f"{args.key} is not a row {args.who} holds or may claim: take it first")
     answer = out / "refute.json"
     if answer.exists() and R.db().execute(
             "SELECT step FROM ledger WHERE key = ? AND (step IN ('refuter', 'requeue') OR (step = 'reader' AND outcome = 'redo')) "
