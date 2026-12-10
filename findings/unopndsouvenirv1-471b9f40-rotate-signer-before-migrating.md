@@ -4,7 +4,7 @@ format: 2
 title: 'UnopndSouvenirV1: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Mint is shut at the block (its window ended). The owner can open a new one; then a signer with real code breaks mints.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,88 @@ checks:
   - evidence-3
   - justification
   - what
+- id: window-condition
+  source: '0x471b9f40fd746290e988a28e53a20a3ede69aef1'
+  file: contracts/UnopndSouvenirV1.sol
+  line: 23
+  has: require(mintableUntil[id] > block.timestamp, "Not mintable");
+  says: mint reverts unless the token id's mint window ends after the block's time
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: windows-count
+  storage: '0x471b9f40fd746290e988a28e53a20a3ede69aef1'
+  slot: '8'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the mintableUntil array holds one window at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: window-0
+  call: '0x471b9f40fd746290e988a28e53a20a3ede69aef1'
+  fn: mintableUntil(uint256)(uint256)
+  args:
+  - '0'
+  is: '1640962800'
+  says: the window of token id 0 ended at 1640962800 (2021-12-31), before the block's time
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: window-1
+  call: '0x471b9f40fd746290e988a28e53a20a3ede69aef1'
+  fn: mintableUntil(uint256)(uint256)
+  args:
+  - '1'
+  reverts: true
+  says: there is no second window at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: window-setter
+  source: '0x471b9f40fd746290e988a28e53a20a3ede69aef1'
+  file: contracts/UnopndSouvenirV1.sol
+  lines:
+  - 35
+  - 41
+  has: function registerNew(string memory uri_, uint256 timestamp) public onlyOwner { require(timestamp > block.timestamp, "This is not mintable"); _uri.push(uri_); mintableUntil.push(timestamp);
+  says: the owner can register a new token id with a mint window that ends in the future
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x471b9f40fd746290e988a28e53a20a3ede69aef1'
+  fn: owner()(address)
+  is: '0x03844b1bf51729a3e9f56a27883f6abcddba29a6'
+  says: the owner at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x03844b1bf51729a3e9f56a27883f6abcddba29a6'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0x03844b1bf51729a3e9f56a27883f6abcddba29a6'
+  min: 1
+  says: the owner's account has sent transactions, so it can open a new window
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,18 +180,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint checks only redeemCode.recover(sig) against the stored redeemCodeSigner (line 60). The onlyOwner setRedeemCodeSigner (line 31) rotates it, and signer 0x7323\u20267de1 has no code at the block."
   claims: "b7939aa1c767e9adcc861d0b68bfcbfa1f4065bc2dbb95c5616e4baa769340ce"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint (line 60) compares redeemCode.recover(sig) with stored redeemCodeSigner, no 1271; onlyOwner setRedeemCodeSigner (31) rotates it; registerNew (35-41) lets the live owner reopen the ended window"
+  claims: "fdbd07f60ca6e527f52be4157b78099e87b6b5e946ec44846785c1ab6ebfb4c7"
 related: []
 ---
 
 ## What happens
 
-UnopndSouvenirV1 accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setRedeemCodeSigner changes the signer.
+UnopndSouvenirV1 checks the stored signer's ECDSA signature for mints, but mint is shut at the block: its only mint window ended in 2021. The owner can open a new one with registerNew; then a signer that takes real code breaks mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0x471b9f40fd746290e988a28e53a20a3ede69aef1#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setRedeemCodeSigner](https://etherscan.io/address/0x471b9f40fd746290e988a28e53a20a3ede69aef1#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x7323…7de1](https://etherscan.io/address/0x7323da74928deaba84106f3d1574b526d1c97de1), an account without code.
+- [mint](https://etherscan.io/address/0x471b9f40fd746290e988a28e53a20a3ede69aef1#code) requires the token's mint window to be open, then recovers the signature with ECDSA against the stored signer.
+- [registerNew and setRedeemCodeSigner](https://etherscan.io/address/0x471b9f40fd746290e988a28e53a20a3ede69aef1#code) open a new mint window and replace the signer; only the owner can call them.
+- The one window ended on 2021-12-31; the signer is [0x7323…7de1](https://etherscan.io/address/0x7323da74928deaba84106f3d1574b526d1c97de1) and the owner [0x0384…29a6](https://etherscan.io/address/0x03844b1bf51729a3e9f56a27883f6abcddba29a6), accounts without code.
 
 ## Reviewer notes
 
@@ -121,7 +209,7 @@ mint (contracts/UnopndSouvenirV1.sol, line 53) recovers a signer on line 60 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: mint requires mintableUntil[id] > block.timestamp (line 23); the array holds one entry (slot 8 is 1) and mintableUntil(0) is 1640962800, before the block's time. The owner, an account without code that has sent transactions, can push a new id with a future window through registerNew (lines 35 to 41); the path is not closed for good. No signature recovery by this address is on record.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +217,4 @@ mint (contracts/UnopndSouvenirV1.sol, line 53) recovers a signer on line 60 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#518) states the ended mint window and the owner's way to open a new one; migration notice and rating stand.
