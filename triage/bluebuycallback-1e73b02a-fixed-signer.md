@@ -1,5 +1,5 @@
 ---
-id: contract-1e73b02a-fixed-signer
+id: bluebuycallback-1e73b02a-fixed-signer
 format: 2
 title: This Morpho helper's signed authorizations stop if its owner key takes real code
 status: candidate
@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
-  name:
+  name: "BlueBuyCallback"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x1e73b02a916a82abe96a4a09c4a6d8be80191cac#code
   proxy_of:
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 action: Keep owner 0x2bf5...f67c free of real code while signed authorizations are needed, or use setAuthorization directly.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: owner
   call: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
@@ -123,6 +123,34 @@ checks:
   says: the owner key has sent 510 transactions
   for:
   - evidence-2
+- id: src-sig
+  source: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  file: BlueBuyCallback.sol
+  line: 59
+  has: require(signer != address(0) && signer == authorization.authorizer && signer == OWNER, InvalidSignature());
+  says: setAuthorizationWithSig requires the recovered signer to be OWNER
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: src-direct
+  source: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  file: BlueBuyCallback.sol
+  line: 44
+  has: require(msg.sender == OWNER, NotOwner());
+  says: setAuthorization requires the caller to be OWNER
+  for:
+  - justification
+  - evidence-1
+- id: src-ctor
+  source: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  file: BlueBuyCallback.sol
+  line: 40
+  has: IMorpho(BLUE).setAuthorization(OWNER, true);
+  says: the constructor authorizes OWNER on Morpho Blue for this contract
+  for:
+  - justification
+  - notes
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -150,8 +178,8 @@ This contract parks funds on Morpho Blue for a Midnight buy offer. Its owner, an
 
 ## Evidence
 
-- The [contract's bytecode](https://etherscan.io/address/0x1e73b02a916a82abe96a4a09c4a6d8be80191cac#code) compares the ecrecover result of an authorization signature with the fixed owner 0x2bf5...f67c.
-- That [key](https://etherscan.io/address/0x2bf5d9a2326ad3c5ef8208f91af79c3ca1f0f67c) has no code and has sent 510 transactions; only it can call setAuthorization, and no signed authorization has run.
+- The [contract's bytecode](https://etherscan.io/address/0x1e73b02a916a82abe96a4a09c4a6d8be80191cac#code) recovers the authorization signature with ecrecover and compares it with the fixed owner 0x2bf5...f67c.
+- That [key](https://etherscan.io/address/0x2bf5d9a2326ad3c5ef8208f91af79c3ca1f0f67c) has no code and has sent 510 transactions; setAuthorization reverts for any other caller, and no signed authorization has run.
 
 ## Reviewer notes
 
@@ -165,7 +193,7 @@ OWNER(), BLUE() (Morpho Blue 0xbbbb...ffcb) and MIDNIGHT() (0x4716...045f) are i
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,590,000: no answer
-- Sourcify/Blockscout for 0x1e73b02a916a82abe96a4a09c4a6d8be80191cac: not verified
+- Sourcify/Blockscout for 0x1e73b02a916a82abe96a4a09c4a6d8be80191cac: verified, name BlueBuyCallback
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: an ERC-1271 path to the owner's code (the recovered address is compared directly); a fixed gas amount (the recovery forwards GAS).
 
