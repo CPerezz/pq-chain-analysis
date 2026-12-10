@@ -18353,6 +18353,7 @@ family	address	why
 8f8e691102c82d666b6650c33f4e0693	0xccb6f923f5062093f3ac403ee8e5d655f9736b29	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
 8f8e691102c82d666b6650c33f4e0693	0xceff73c4f49278bc392d0f0cb2534ba71b3c814e	with this copy's own values, What happens is 301 characters
 8f8e691102c82d666b6650c33f4e0693	0xd3d2e9e4596af0229c5b2fff00d69526cf4422b4	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0xdbc2f780b051a8ff763ae4f45f080854454515c1	its text names the card's balance (0.268 ETH), which this copy holds differently
 8f8e691102c82d666b6650c33f4e0693	0xf40d30f2f895ae8199748c996d5b59c508af2a45	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
 8f8e691102c82d666b6650c33f4e0693	0xf75a81d8eda2b9d9efe65347eb43e2802d0d9f54	with this copy's own values, What happens is 301 characters
 93941d18ad05cecc9065126740fec48e	0x72af5c4933a77866aaaf097433412ebb786c938d	check entries gives FAIL: 0 here, and the card's what rest on it
@@ -18361,7 +18362,6 @@ family	address	why
 a6a478278c0c7743438833db7e04beac	0x5b4a7801badcfe985ac3b5a18d38d6f88e2269ad	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 a6a478278c0c7743438833db7e04beac	0xcc34aabbcbb69dbd5170a5100ec07954d82e8a52	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 cb29fcb8dd7349d673c30c44f906496d	0xc25bd2d532cc424af60e631acc292b3142ccf197	check hourlypot gives FAIL: 0 here, and the card's what rest on it
-cb74eed3c5a8d79fc97559dd179a9eb0	0xb94466cf2023f1c27ff3b61c4be1252ab9069ac4	copy card in a later pull request (tools/copies.py, #528)
 cb74eed3c5a8d79fc97559dd179a9eb0	0xb979390ba585762a8d5612ef454bc3ebe764e5c7	copy card in a later pull request (tools/copies.py, #528)
 cb74eed3c5a8d79fc97559dd179a9eb0	0xba2582a21918087d49818a9252374d7933d66beb	copy card in a later pull request (tools/copies.py, #528)
 cb74eed3c5a8d79fc97559dd179a9eb0	0xbb2a15b091032de7331e37f5c999b01817a32593	copy card in a later pull request (tools/copies.py, #528)
