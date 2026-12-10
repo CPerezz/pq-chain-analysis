@@ -3,6 +3,8 @@ family	address	why
 04cf3c8fd6db8947cf769ef8d03763ac	0x2579358bb6f2339b2b059f0e7a501831828b0a3f	the study lists it as a copy (constant delegate, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 0675208310e19f313b26dd32db48d319	0x95dd2d11d85ebe7fcfad4f06d1cd45220ab2c48d	check cbtx gives FAIL: block 8,595,652, to 0x442c5fda097715dd2dd3a026157dbc76 here, and the card's what rest on it
 07ca3dcc7061edfbfbf90c8ca3fa5d97	0xb53791d60a3b95a4e0de1bc979b51fe31bd9d6f4	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0d09fa87ec8dca89e131c7df8a900820	0x66a774d9e95b7e492c838e94be59bc2867bcd915	no copy card yet: tools/copies.py has not asked this copy the card's checks
+1aad1a8a5155e2016b363631b90865e6	0xf4061630645f15bd1122614bcd71403c1f53a10f	no copy card yet: tools/copies.py has not asked this copy the card's checks
 1ab8a524d80fff349ff9eb286a2362cb	0x0f09c13aa657af7a9f2374380b8dc56bf791e2b7	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
 1b2c32515b31c3ed06bd9188714e765e	0x006ca6ab3b2181701d8aeb42170007ea55b92c65	copy card in a later pull request (tools/copies.py, #528)
 1b2c32515b31c3ed06bd9188714e765e	0x00f9e356469f5d4f1cf01ad792bf61727fd76c9e	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
@@ -19704,6 +19706,7 @@ dff94c2a6246d4f784fb55b68c6f26f7	0x809fbbd44d3109822d2fe0aa93687c290b08b484	chec
 dff94c2a6246d4f784fb55b68c6f26f7	0x83b6d0ab164eb7556a47ea5f85818cbcf9d05616	check spin gives FAIL: Line.sol lines 1356-1362: function() payable public {  here, and the card's what rest on it
 ed3fae7663c765ee37ed68310ace6d65	0xd1dead7078d01cc84059614e03c19dba2e8d18db	no copy card yet: tools/copies.py has not asked this copy the card's checks
 f35f7b70d038850f0d0d149b26e00b7c	0xfb0653304f711bd34eb6817cb1c0af10d0a8bf1d	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
+f5c28441f86a048ab5477d29dfd9fb43	0xea9cbdfa7c34a5e327ce95b5412c67357ff7d818	no copy card yet: tools/copies.py has not asked this copy the card's checks
 f64ec9dc7ee4a1b1d99cb88f1a3f38d9	0xdcbdb0cf3d8cbe61716c9c74d57aaeed9197d0f2	upgradeable None, the card 'no'
 f6982e5d3e11d169ba5b1f42f713978b	0x0848e6daa36a515005b1e0b45732212ca4a6efaa	no copy card yet: tools/copies.py has not asked this copy the card's checks
 f6982e5d3e11d169ba5b1f42f713978b	0xc5ea3080090feb02003f0fa6343f78d6fa980923	no copy card yet: tools/copies.py has not asked this copy the card's checks
