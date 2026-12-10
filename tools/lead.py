@@ -301,10 +301,11 @@ def owners() -> list[str]:
 
 def repeated(refusals: list[tuple[str, str]]) -> list[str]:
     """What is due from (author, kind) pairs, one per refusal: a kind many authors hit asks for a rule or a check; an
-    author who hits one kind again and again asks for a word on their task."""
+    author who hits one kind again and again asks for a word on their task. A refusal that is the rules working (OWNER_KINDS:
+    a pull request waiting for an owner's merge) asks for nothing: it is the owner's queue, as the per-pull-request reasons say."""
     by_kind, by_author = collections.defaultdict(list), collections.Counter()
     for author, k in refusals:
-        if k not in BENIGN:
+        if k not in BENIGN | OWNER_KINDS:
             by_kind[k].append(author)
             by_author[(author, k)] += 1
     due = [f"{len(a)} refusals of kind `{k}` by {len(set(a))} authors: the project's side, fix it or tell an owner" for k, a in by_kind.items()
@@ -714,6 +715,8 @@ def selftest() -> int:
                     {"issue": 5, "login": "someone", "at": "t", "body": f"{mark}\n- it is a draft"}])
     assert [(a["merged"], a["kinds"]) for a in said] == [(False, ["draft", "not-listed"]), (True, [])], said
     assert not repeated([("a", "fact-or-check")] * 2 + [("b", "moved")] * 5), "two refusals, and answers that are no mistake, ask for nothing"
+    assert not repeated([("a", "owner-files")] * 5 + [("b", "owner-files")] * 5 + [("c", "removal")] * 5 + [("d", "removal")] * 5), "an owner's queue is not friction"
+    assert [d.split(" refusals")[0] for d in repeated([("a", "owner-files")] * 9 + [("a", "ci-failed"), ("b", "ci-failed"), ("c", "ci-failed")])] == ["3"], "and it hides nothing else"
     assert any("check, a rule or a lesson" in d for d in repeated([("a", "fact-or-check"), ("a", "fact-or-check"), ("b", "fact-or-check")]))
     assert any(d.startswith("@a: 3") for d in repeated([("a", "no-check-record")] * 3)), "one author, one kind, three times: a word on their task"
     assert any("project's side" in d for d in repeated([("a", "node-down"), ("b", "node-down"), ("c", "node-down")]))

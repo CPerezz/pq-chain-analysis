@@ -13,7 +13,7 @@ block: 26588000
 contract:
   address: "0xd54f502e184b6b739d7d27a6410a67dc462d69c8"
   name: "Proxy"
-  project:
+  project: dydx
   label:
   code: verified
   code_url: https://etherscan.io/address/0xd54f502e184b6b739d7d27a6410a67dc462d69c8#code
@@ -135,12 +135,50 @@ checks:
   says: the exchange can be unfrozen only from 2025-10-30 (slot 5, unFreezeTime)
   for:
   - notes
+- id: governor-team
+  source: '0xa306989ba6bcacdeccf3c0614fff2b8c668e3cae'
+  file: PriorityExecutor.sol
+  line: 1
+  has: Contracts by dYdX Foundation.
+  says: the governor that can upgrade this proxy is the dYdX Foundation's governance executor
+  for:
+  - project
+  - notes
+- id: admin-live
+  call: '0xd54f502e184b6b739d7d27a6410a67dc462d69c8'
+  fn: isUserAdmin(address)(bool)
+  args:
+  - '0xa061d096f156ceff748a55e28b317bd26cd0a2a5'
+  is: true
+  says: 0xa061d096 is a user admin at the block
+  for:
+  - notes
+- id: admin-signed-tx
+  tx: '0x794d95329be017e24f60dcd809805aec6084a39d9ef2b1cf9e5ff271bb5ac27f'
+  to: '0xd54f502e184b6b739d7d27a6410a67dc462d69c8'
+  ok: true
+  says: a registerUser call in block 21,141,556 succeeded, carrying a user admin's signature in its calldata
+  for:
+  - notes
+- id: admin-signature
+  call: '0x0000000000000000000000000000000000000001'
+  data: '0x8b53c125bb9066b2ef0db51203c6604edcb9dd9c6ab339f596b89352c4f803b3000000000000000000000000000000000000000000000000000000000000001b9cb004172fdaa8a8558d90fc7ef85d49448c1b609121a0e50912b80d4df69f763aec8356a3fec33f8872dc10d45cbc22edd15472e0e55ca81b8c5135d744252d'
+  is: '0x000000000000000000000000a061d096f156ceff748a55e28b317bd26cd0a2a5'
+  says: the signature in that call, over its ("UserRegistration:", ethKey, starkKey) hash, recovers to 0xa061d096, so its public key is on chain
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a25d61-1e56-72e4-bef2-9c8d7d98af13, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: registerUser links an unlinked Stark key on one user admin's ecrecover signature (Users.sol 88, 104-105); isFrozen is true; tx 0x794d9532's signature recovers to that admin"
+  claims: "bc1324ee8e5aca978666f86edcda8d12f05cb2a0e0a42b0d94e5691f1a0921f1"
 related:
 - proxy-d54f502e-rotate-signer-before-migrating
 ---
@@ -170,14 +208,16 @@ The dispatcher's subcontract 2 (storage) is 0x3fed7bf5, which holds registerUser
 - Sourcify/Blockscout for 0xd54f502e184b6b739d7d27a6410a67dc462d69c8: verified, name Proxy
 - value at block 26,588,000: 0.00 ETH + 1 priced token = $453,175
 - Read at the block: the implementation, the subcontract slot, isFrozen, the governor and the upgrade delay (checks); registerEthAddress is not routed (NO_CONTRACT_FOR_FUNCTION), so the Stark-curve path of other StarkEx exchanges does not exist here.
+- User admins: XATU logs since block 11,000,000 hold one LogUserAdminAdded (0xa061d096, block 11,834,295) and no removal. It never sent a transaction, but its signatures ride in users' registerUser calls: the one in block 21,141,556 recovers to it, so its public key is on chain.
+- The governor 0xa306989b is dYdX's PriorityExecutor, so the fix is a dYdX governance vote.
+- Escaped balances: summing LogWithdrawalAllowed less LogWithdrawalPerformed from block 20,900,000 (the freeze is in block 21,079,005) leaves four Stark keys with a pending balance, all linked. What is still held in vaults not yet escaped, and under which keys, is in the exchange's off-chain state, not in this contract's storage.
 
 ### History
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #267.
+- 2026-12-10: open questions answered for #960 by casparschwa: one user admin, whose key a registration exposes on chain; the team is dYdX (its governor's source). Held funds under unlinked keys stay open, so the entry stays a candidate; MEDIUM unchanged.
 
 ### Questions
 
-- Who are the user admins at the block (LogUserAdminAdded and LogUserAdminRemoved over the contract's life), and has each signed on chain, which exposes its public key?
-- How much is held under keys not yet linked is not established.
-- Which team runs it: not established from source or chain.
+- Does any Stark key with no linked address still hold funds here? Every escaped balance pending at the block sits on a linked key; the rest is in vaults not yet escaped, whose owners only the exchange's state (rebuilt from its on-chain data) shows.

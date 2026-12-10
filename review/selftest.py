@@ -62,8 +62,9 @@ def run(main, *argv: str) -> None:
 
 
 def submit(key: str, draft: dict) -> None:
+    """An author submits under a name of its own, not its reader's (README's loop)."""
     (S.out_dir(key) / "draft.json").write_text(json.dumps(draft))
-    run(S.main, key, "--who", WHO)
+    run(S.main, key, "--who", "a-selftest")
 
 
 def answer(key: str, verdict: str) -> dict:
@@ -178,11 +179,38 @@ def clean_leaves_no_pointer():
         assert "disclosures" not in out and "-lead.md" not in out and " md" not in out and "private" not in out, f"{note!r} -> {out!r}"
 
 
+def submit_needs_the_row_held():
+    """A row nobody holds is not authored: authored with no holder, it could never be claimed or settled (#818)."""
+    key = row("signed-4337-gas-limits")
+    R.db().execute("UPDATE rows SET state = 'todo', who = NULL WHERE key = ?", (key,))
+    try:
+        submit(key, finding_draft("signed-4337-gas-limits", "PQ-18"))
+    except SystemExit as e:
+        assert "take it first" in str(e), e
+    else:
+        raise AssertionError("submit authored a row nobody holds")
+    assert state(key) == ("todo", None), state(key)
+
+
+def covered_by_a_filed_card():
+    """A row settles as covered by a card already filed for its address, by another lane or study, named by its id (#818)."""
+    key = row("custody-wallets-fixed-signers")
+    reg = Path(tempfile.mkdtemp(prefix="review-selftest-registry-"))
+    (reg / "findings").mkdir()
+    (reg / "findings" / "scratch-card.md").write_text(f"---\ncontract:\n  address: '{ADDRESS}'\n---\n")
+    old, T.REGISTRY = T.REGISTRY, reg
+    try:
+        run(T.main, "settle", key, "--as", "covered", "--who", WHO, "--by", "scratch-card", "--note", "the filed card carries this fault")
+    finally:
+        T.REGISTRY = old
+    assert state(key) == ("settled", "covered"), state(key)
+
+
 def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
-                 clean_leaves_no_pointer):
+                 clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card):
         try:
             test()
             print(f"ok    {test.__name__}")
