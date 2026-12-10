@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x403f8367d6a00218c9d966da65adc37e06a188d4"
-  name:
+  name: "pcemainnettoken"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x9a38929ad09922ba09198cc2806f38267a130b71#code
   proxy_of: "0x9a38929ad09922ba09198cc2806f38267a130b71"
   copies: 1
