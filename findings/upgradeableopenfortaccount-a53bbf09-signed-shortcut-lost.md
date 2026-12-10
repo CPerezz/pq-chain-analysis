@@ -15,7 +15,7 @@ contract:
   address: '0xa53bbf092ab7ea0a6ffb8aa5a9f59c9396b0455c'
   name: UpgradeableOpenfortAccount
   code: verified
-  code_url: https://etherscan.io/address/0x6e4a235c5f72a1054abfeb24c7ee6b48acde90ab#code
+  code_url: https://eth.blockscout.com/address/0x6e4a235c5f72a1054abfeb24c7ee6b48acde90ab?tab=contract
   proxy_of: '0x6e4a235c5f72a1054abfeb24c7ee6b48acde90ab'
   copies: 42
   family: c25e286c547eff130dedd882739f959b
@@ -192,3 +192,4 @@ The proxy runs UpgradeableOpenfortAccount (implementation 0x6e4a235c...). _valid
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: `code_url` points at the implementation's Blockscout page, where its source is verified; Etherscan shows none (#1335).
