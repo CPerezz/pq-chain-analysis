@@ -12,7 +12,7 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0xac10e7132e2fb3e72751873d760f3bed4ddc56b3"
-  name:
+  name: SieveBook
   project:
   label:
   code: decompiled
