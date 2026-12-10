@@ -342,3 +342,75 @@ at	key	who	step	outcome	detail
 2026-12-10T09:41:27Z	signed-shortcut-lost|0x026c19cfe0f8230f635829be34161812ede408e5	a46-026c19cf	author	finding	confirmed INFORMATIONAL PQ-19 as waveportal7-026c19cf-signed-shortcut-lost
 2026-12-10T09:42:23Z	rotate-signer-before-migrating|0xb7cfe05915ef0c040c6dde2007c9ddab26259e04	r46-b7cfe059	refuter	agree	
 2026-12-10T09:44:09Z	signed-shortcut-lost|0x005cc11d2613669f1ff07bf896d864084180b07c	r46-005cc11d	refuter	agree	
+2026-12-10T09:44:59Z	signed-shortcut-lost|0x0b35dd0696ee6c6338f2f08967891feb04183805	r46-0b35dd06	refuter	agree	
+2026-12-10T09:45:09Z	rotate-signer-before-migrating|0xc226bb0a5ebb944df0b18e85e9800d463c5afe3f	r46-c226bb0a	refuter	agree	
+2026-12-10T09:45:27Z	signed-shortcut-lost|0x026c19cfe0f8230f635829be34161812ede408e5	r46-026c19cf	refuter	disagree	children/pattern: the ECDSA recovery and the lost relayed path are in the forwarder 0xa4abb2bf, which has its own row; this address does no recovery (no execute/verify, no ecrecover), so it should stay removed as not affected, with the CryptoMarry functions named on the forwarder's card instead
+2026-12-10T09:46:24Z	signed-shortcut-lost|0x005cc11d2613669f1ff07bf896d864084180b07c	r46-005cc11d-2	refuter	agree	
+2026-12-10T09:47:13Z	rotate-signer-before-migrating|0xb7cfe05915ef0c040c6dde2007c9ddab26259e04	r46-b7cfe059-2	refuter	agree	
+2026-12-10T09:47:50Z	signed-shortcut-lost|0x026c19cfe0f8230f635829be34161812ede408e5	a46-026c19cf	author	not-affected	not-affected
+2026-12-10T09:48:44Z	signed-shortcut-lost|0x35dfcc8e337c0ad6247dec561b3bd74e9faa08ef	a46-35dfcc8e	author	finding	candidate INFORMATIONAL PQ-19 as contract-35dfcc8e-signed-shortcut-lost
+2026-12-10T09:49:48Z	signed-shortcut-lost|0x96b82b65acf7072efeb00502f45757f254c2a0d4	a46-96b82b65	author	not-affected	not-affected
+2026-12-10T09:50:48Z	signed-shortcut-lost|0x026c19cfe0f8230f635829be34161812ede408e5	r46-026c19cf-b	refuter	agree	
+2026-12-10T09:50:59Z	signed-shortcut-lost|0x4a4929036fdad5bfb88cb8556ae79d13229c0c74	a46-4a492903	author	finding	candidate INFORMATIONAL PQ-21 as contract-4a492903-entry-by-own-signature-only
+2026-12-10T09:51:59Z	signed-shortcut-lost|0x5bbbf0418b56d781ff94287df5dba24644447154	a46-5bbbf041	author	finding	candidate INFORMATIONAL PQ-19 as contract-5bbbf041-signed-shortcut-lost
+2026-12-10T09:52:50Z	rotate-signer-before-migrating|0xd006f6792b2a272dda979f3f0e5c046cae204c8f	reader-46	release		
+2026-12-10T09:52:50Z	signed-shortcut-lost|0x286ea118a17ed323e24d5ff8a3b0406a79975908	reader-46	release		
+2026-12-10T09:52:51Z	rotate-signer-before-migrating|0xb7cfe05915ef0c040c6dde2007c9ddab26259e04	reader-46	reader	removed	Not affected: the Molly proxy has no stored key; its only recovery is a recipient's consent in transferRestrictedTokens, whose lock-ups ended at fixed dates, so a plain transfer does the same act. Two refuters agree.
+2026-12-10T09:52:52Z	signed-shortcut-lost|0x005cc11d2613669f1ff07bf896d864084180b07c	reader-46	reader	removed	Not affected: whitelistMint and the open mint both end in _mintTokens(msg.sender, amount, true); mint's only extra gate, the whitelist deadline, is 0 and only initialize writes it. Two refuters agree.
+2026-12-10T09:52:53Z	signed-shortcut-lost|0x0b35dd0696ee6c6338f2f08967891feb04183805	reader-46	reader	re-rated	IDEX v1 Exchange copy: admin-sent trades and withdrawals need users' ECDSA signatures; a direct withdraw stays open after the idle wait. PQ-19, INFORMATIONAL from LOW, impact funds-locked (2,300-gas send). Refuter agrees.
+2026-12-10T09:52:54Z	rotate-signer-before-migrating|0xc226bb0a5ebb944df0b18e85e9800d463c5afe3f	reader-46	reader	moved	SimpleWallet: isValidSignature checks the owner's ECDSA for Seaport listings; the owner can list without signing through execute and Seaport validate. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL. Refuter agrees.
+2026-12-10T09:55:16Z	signed-shortcut-lost|0x35dfcc8e337c0ad6247dec561b3bd74e9faa08ef	r46-35dfcc8e	refuter	agree	
+2026-12-10T09:55:25Z	signed-shortcut-lost|0x026c19cfe0f8230f635829be34161812ede408e5	r46-026c19cf-c	refuter	agree	
+2026-12-10T09:55:56Z	signed-shortcut-lost|0x5bbbf0418b56d781ff94287df5dba24644447154	r46-5bbbf041	refuter	agree	
+2026-12-10T09:55:57Z	signed-shortcut-lost|0xa7b29a49840ba72caed95bcdda786b2f1ac8401a	a46-a7b29a49	author	finding	confirmed INFORMATIONAL PQ-19 as payethdao-a7b29a49-signed-shortcut-lost
+2026-12-10T09:57:47Z	signed-shortcut-lost|0x4a4929036fdad5bfb88cb8556ae79d13229c0c74	r46-4a492903	refuter	agree	
+2026-12-10T10:09:58Z	signed-shortcut-lost|0x96b82b65acf7072efeb00502f45757f254c2a0d4	r46-96b82b65	refuter	agree	
+2026-12-10T10:10:33Z	signed-shortcut-lost|0x35dfcc8e337c0ad6247dec561b3bd74e9faa08ef	reader-46	reader	re-rated	MetaverseDAO LP pair (unverified Pancake-style): permit is ECDSA-only, approve direct. PQ-19, INFORMATIONAL from LOW; bytecode, candidate. Refuter agrees.
+2026-12-10T10:10:35Z	signed-shortcut-lost|0x026c19cfe0f8230f635829be34161812ede408e5	reader-46	reader	removed	Not affected: WavePortal7 recovers no signature; its fixed trusted forwarder 0xa4abb2bf does, and that forwarder has its own row. Three refuters back it (the first argued it, two agreed with the revised draft).
+2026-12-10T10:10:36Z	signed-shortcut-lost|0x5bbbf0418b56d781ff94287df5dba24644447154	reader-46	reader	re-rated	EtherDelta-style exchange (unverified): trade fills orders stored by order() or signed by the maker; order() needs no signature. PQ-19, INFORMATIONAL from LOW; bytecode, candidate. Refuter agrees.
+2026-12-10T10:10:37Z	signed-shortcut-lost|0x4a4929036fdad5bfb88cb8556ae79d13229c0c74	reader-46	reader	moved	Exchange (unverified): trade requires the maker's own signature, no on-chain order path. Moved to entry-by-own-signature-only, PQ-21, INFORMATIONAL, funds-locked (2,300-gas withdraw). Refuter agrees.
+2026-12-10T10:12:52Z	signed-shortcut-lost|0xa7b29a49840ba72caed95bcdda786b2f1ac8401a	r46-a7b29a49	refuter	disagree	what-2: the sale is called open without saying who can change it; it should say nobody can close or change it (saleState is computed, no admin), it ends only at 2,000 ETH or 28 days after 700 ETH
+2026-12-10T10:14:11Z	signed-shortcut-lost|0xf2e33ac2bbf4ca9d8a57e3b8f410cfffb90213e0	a46-f2e33ac2	author	finding	candidate INFORMATIONAL PQ-19 as ensstrategy-f2e33ac2-signed-shortcut-lost
+2026-12-10T10:14:47Z	signed-shortcut-lost|0xec568fffba86c094cf06b22134b23074dfe2252c	a46-ec568fff	author	finding	confirmed INFORMATIONAL PQ-19 as aavegovernancev2-ec568fff-signed-shortcut-lost
+2026-12-10T10:18:06Z	signed-shortcut-lost|0xc634ea67c44a24c9407e265f6087fe6833f4e60d	a46-c634ea67	author	finding	candidate INFORMATIONAL PQ-19 as contract-c634ea67-signed-shortcut-lost
+2026-12-10T10:32:45Z	signed-shortcut-lost|0x96b82b65acf7072efeb00502f45757f254c2a0d4	r46-96b82b65-2	refuter	agree	
+2026-12-10T10:33:32Z	signed-shortcut-lost|0x96b82b65acf7072efeb00502f45757f254c2a0d4	reader-46	reader	removed	Not affected: Superfluid SuperToken logic contract, locked as initialized, no supply; while the factory used it as logic no token was created, and the host moved none to it. Two refuters agree.
+2026-12-10T10:34:16Z	signed-shortcut-lost|0xa7b29a49840ba72caed95bcdda786b2f1ac8401a	a46-a7b29a49	author	finding	confirmed INFORMATIONAL PQ-19 as payethdao-a7b29a49-signed-shortcut-lost
+2026-12-10T10:35:14Z	signed-shortcut-lost|0xec568fffba86c094cf06b22134b23074dfe2252c	r46-ec568fff	refuter	disagree	what-3: the long executor 0x61910ecd7e8e942136ce7fe7943f956cea1cc2f7 is still authorized and still answers to this governance (queueTransaction from it succeeds), so votes here can still be carried out; drop the sentence or say only the short executor and 0x79426a1c moved to other admins
+2026-12-10T10:35:32Z	signed-shortcut-lost|0xf2e33ac2bbf4ca9d8a57e3b8f410cfffb90213e0	r46-f2e33ac2	refuter	agree	
+2026-12-10T10:35:41Z	signed-shortcut-lost|0xf2e33ac2bbf4ca9d8a57e3b8f410cfffb90213e0	r46-f2e33ac2	refuter	agree	
+2026-12-10T10:36:02Z	signed-shortcut-lost|0xc634ea67c44a24c9407e265f6087fe6833f4e60d	r46-c634ea67	refuter	disagree	evidence-2 and action: the author's checks (selector, non-reverting order() simulation) do not show trade fills an order stored by order() without a signature; unproven as written. The bytecode does show it: add bytecode checks like trade-or-sig and order-stores
+2026-12-10T10:40:15Z	signer-upgrade-only|0x21b004f88a71fa8184523f07c56636b960d03baa	a46-21b004f8	author	finding	candidate INFORMATIONAL PQ-19 as contract-21b004f8-signed-shortcut-lost
+2026-12-10T10:40:41Z	signed-shortcut-lost|0xa7b29a49840ba72caed95bcdda786b2f1ac8401a	reader-46	reader	re-rated	PayETHDAO: permit and delegateBySig are ECDSA-only; approve and delegate are direct. PQ-19, INFORMATIONAL from LOW. The refuter's one point (nobody can close the sale) is now stated with source checks.
+2026-12-10T10:40:42Z	signed-shortcut-lost|0xf2e33ac2bbf4ca9d8a57e3b8f410cfffb90213e0	reader-46	reader	re-rated	ENSStrategy (unverified Solady-style ERC20): permit is ECDSA-only, approve direct. PQ-19, INFORMATIONAL from LOW; bytecode, candidate. Refuter agrees.
+2026-12-10T10:41:04Z	signed-shortcut-lost|0xf921798598877baf6808b944413d9a4d6ee15087	reader-46	release		
+2026-12-10T10:41:38Z	signed-shortcut-lost|0xec568fffba86c094cf06b22134b23074dfe2252c	a46-ec568fff	author	finding	confirmed INFORMATIONAL PQ-19 as aavegovernancev2-ec568fff-signed-shortcut-lost
+2026-12-10T10:41:58Z	signed-shortcut-lost|0xec568fffba86c094cf06b22134b23074dfe2252c	reader-46	reader	re-rated	Aave Governance V2: submitVoteBySignature recovers with ecrecover; submitVote is the direct path. PQ-19, INFORMATIONAL from LOW. The refuter's one objection (a dormancy sentence contradicted by the long executor 0x61910ecd) is removed with its checks.
+2026-12-10T10:42:35Z	signed-shortcut-lost|0xc634ea67c44a24c9407e265f6087fe6833f4e60d	a46-c634ea67	author	finding	candidate INFORMATIONAL PQ-19 as contract-c634ea67-signed-shortcut-lost
+2026-12-10T10:43:19Z	rotate-signer-before-migrating|0x00000000301515a5410e0d768af4f53c416edf19	a46-301515a5	author	not-affected	not-affected
+2026-12-10T10:44:39Z	signer-upgrade-only|0x21b004f88a71fa8184523f07c56636b960d03baa	r46-21b004f8	refuter	agree	
+2026-12-10T10:45:01Z	rotate-signer-before-migrating|0x5e22b190ba005bdec74e00fa98a144ed544fb5b7	a46-5e22b190	author	finding	candidate INFORMATIONAL PQ-17 as reservation-5e22b190-rotate-signer-before-migrating
+2026-12-10T10:45:57Z	rotate-signer-before-migrating|0xefc496d4d0e4b2e4071eb4079f7b5fbec8d0b511	a46-efc496d4	author	finding	candidate INFORMATIONAL PQ-17 as contract-efc496d4-rotate-signer-before-migrating
+2026-12-10T10:46:40Z	signed-shortcut-lost|0xc634ea67c44a24c9407e265f6087fe6833f4e60d	reader-46	reader	re-rated	EtherDelta-style exchange (unverified): trade skips the signature for orders stored by order(), which takes none; a maker with real code loses only signed orders. PQ-19, INFORMATIONAL from LOW; bytecode, candidate. The refuter's point (prove the order() path) is now backed by its two bytecode checks.
+2026-12-10T10:46:41Z	signer-upgrade-only|0x21b004f88a71fa8184523f07c56636b960d03baa	reader-46	reader	moved	GSN v1 relay hub proxy (unverified implementation): canRelay requires the from user's own ECDSA signature; the recipient's deployWallet can be called directly by the user. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL; candidate. Refuter agrees.
+2026-12-10T10:46:42Z	signature-rechecked|0x21b004f88a71fa8184523f07c56636b960d03baa	reader-46	add		Second issue on the GSN v1 relay hub, found by its author and refuter: penalizeRepeatedNonce and penalizeIllegalTransaction recover the relays' own transaction signatures, so a relay that moves to real code could no longer be penalized. Not yet judged.
+2026-12-10T10:48:30Z	rotate-signer-before-migrating|0x00000000301515a5410e0d768af4f53c416edf19	r46-301515a5	refuter	agree	
+2026-12-10T10:48:45Z	rotate-signer-before-migrating|0x5e22b190ba005bdec74e00fa98a144ed544fb5b7	r46-5e22b190	refuter	agree	
+2026-12-10T10:49:19Z	rotate-signer-before-migrating|0xefc496d4d0e4b2e4071eb4079f7b5fbec8d0b511	r46-efc496d4	refuter	agree	
+2026-12-10T10:49:46Z	rotate-signer-before-migrating|0xb7cfe05915ef0c040c6dde2007c9ddab26259e04	reader-46	file	removed	
+2026-12-10T10:49:46Z	rotate-signer-before-migrating|0xc226bb0a5ebb944df0b18e85e9800d463c5afe3f	reader-46	file	moved	findings/simplewallet-c226bb0a-signed-shortcut-lost.md
+2026-12-10T10:49:46Z	signed-shortcut-lost|0x005cc11d2613669f1ff07bf896d864084180b07c	reader-46	file	removed	triage/eip-8151-signed-shortcut-lost.md
+2026-12-10T10:49:46Z	signed-shortcut-lost|0x026c19cfe0f8230f635829be34161812ede408e5	reader-46	file	removed	
+2026-12-10T10:49:46Z	signed-shortcut-lost|0x0b35dd0696ee6c6338f2f08967891feb04183805	reader-46	file	re-rated	findings/exchange-0b35dd06-signed-shortcut-lost.md
+2026-12-10T10:49:46Z	signed-shortcut-lost|0x35dfcc8e337c0ad6247dec561b3bd74e9faa08ef	reader-46	file	re-rated	findings/contract-35dfcc8e-signed-shortcut-lost.md
+2026-12-10T10:49:46Z	signed-shortcut-lost|0x4a4929036fdad5bfb88cb8556ae79d13229c0c74	reader-46	file	moved	findings/contract-4a492903-entry-by-own-signature-only.md
+2026-12-10T10:49:46Z	signed-shortcut-lost|0x5bbbf0418b56d781ff94287df5dba24644447154	reader-46	file	re-rated	findings/contract-5bbbf041-signed-shortcut-lost.md
+2026-12-10T10:49:46Z	signed-shortcut-lost|0x96b82b65acf7072efeb00502f45757f254c2a0d4	reader-46	file	removed	findings/supertoken-96b82b65-signed-shortcut-lost.md
+2026-12-10T10:49:46Z	signed-shortcut-lost|0xa7b29a49840ba72caed95bcdda786b2f1ac8401a	reader-46	file	re-rated	findings/payethdao-a7b29a49-signed-shortcut-lost.md
+2026-12-10T10:49:46Z	signed-shortcut-lost|0xc634ea67c44a24c9407e265f6087fe6833f4e60d	reader-46	file	re-rated	findings/contract-c634ea67-signed-shortcut-lost.md
+2026-12-10T10:49:46Z	signed-shortcut-lost|0xec568fffba86c094cf06b22134b23074dfe2252c	reader-46	file	re-rated	findings/aavegovernancev2-ec568fff-signed-shortcut-lost.md
+2026-12-10T10:49:46Z	signed-shortcut-lost|0xf2e33ac2bbf4ca9d8a57e3b8f410cfffb90213e0	reader-46	file	re-rated	findings/ensstrategy-f2e33ac2-signed-shortcut-lost.md
+2026-12-10T10:49:46Z	signer-upgrade-only|0x21b004f88a71fa8184523f07c56636b960d03baa	reader-46	file	moved	findings/contract-21b004f8-signed-shortcut-lost.md
+2026-12-10T10:50:00Z	signed-shortcut-lost|0xd7bebfa4ecf5df8bf92fca35d0ce7995db2e2e96	a46-d7bebfa4	author	finding	confirmed INFORMATIONAL PQ-19 as fakeradworks-d7bebfa4-signed-shortcut-lost
+2026-12-10T10:50:50Z	signed-shortcut-lost|0x1292463b22ed4cb340c737fbc046258fb428f27c	a46-1292463b	author	finding	confirmed INFORMATIONAL PQ-19 as dexpayments-1292463b-signed-shortcut-lost
+2026-12-10T10:51:02Z	rotate-signer-before-migrating|0x00000000301515a5410e0d768af4f53c416edf19	r46-301515a5-2	refuter	disagree	disproof: Solady's checker tries ECDSA first and falls back to ERC-1271 only on mismatch, so a verifying signer whose new code does not answer isValidSignature (64/65-byte only) stops all quotes; keep the PQ-17 notice: rotate the signer with setSigner before migrating; recoveries-seen: 39 real recoveries of the stored signer 0xc6da...4e73 by this address; the signed path is in use
