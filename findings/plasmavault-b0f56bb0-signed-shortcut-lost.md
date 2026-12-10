@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0xb0f56bb0bf13ee05fef8cd2d8df5ffdfcac7a74f'
   name: PlasmaVault
-  project: ipor-fusion
+  project:
   code: verified
   code_url: https://etherscan.io/address/0xb0f56bb0bf13ee05fef8cd2d8df5ffdfcac7a74f#code
   copies: 1
@@ -219,6 +219,12 @@ reviews:
   note: 'kept: Row added in this review (richest PlasmaVault copy in use of the removed unused vault 0xc192...3b5d).
     permit and delegateBySig run in base 0x9781...b37b with ECDSA only; approve and delegate are direct calls; 13,668.22
     USDC idle backing users'' shares (65 holders). INFORMATIONAL PQ-19, liveness. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; the team field is empty, as no verified line or call names one"
+  claims: "5ce9b147c9d0a867366d7e1b31291c305f9f396fc359a6beb6276b92b0888f59"
 related: []
 ---
 
@@ -251,3 +257,4 @@ PlasmaVault (PLASMA_VAULT_BASE is an immutable) sends every call it does not def
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: project ipor-fusion emptied: the code is IPOR Fusion's, but the vault's operator is not established; nothing shows IPOR controls it.

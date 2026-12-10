@@ -142,6 +142,14 @@ checks:
   says: the code holds no legacy isValidSignature selector
   for:
   - what
+- id: team
+  source: '0x767fe9edc9e0df98e07454847909b5e959d7ca0e'
+  file: IlluviumERC20.sol
+  line: 9
+  has: '@title Illuvium (ILV) ERC20 token'
+  says: 'the verified source names the team: @title Illuvium (ILV) ERC20 token'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -168,6 +176,12 @@ reviews:
   note: 're-rated: IlluviumERC20 (ILV): no permit; delegateWithSig (ECDSA only, no ERC-1271) beside delegate, both
     features on; 9.18M ILV with holders; the $3,025 is stuck at the token address (whose unset). LOW -> INFORMATIONAL
     PQ-19, liveness. Refuter objected only to whose users; the reader unset it and resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team illuvium rests on `team`: /Users/pedrobergamini/Illuvium/illuvium-contracts/contracts/token/IlluviumERC20.sol lines 9-9: * @title Illuvium (ILV) ERC20 token"
+  claims: "01f71381905a9b001a348e3a77f03af3a0de50a0b072b63a345f8ac44d93ffdf"
 related: []
 ---
 

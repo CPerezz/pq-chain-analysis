@@ -136,6 +136,14 @@ checks:
   says: the code holds no legacy isValidSignature selector
   for:
   - what
+- id: team
+  source: '0xa12cc123ba206d4031d1c7f6223d1c2ec249f4f3'
+  file: contracts/ZamaERC20.sol
+  line: 14
+  has: contract ZamaERC20 is
+  says: 'the verified source names the team: contract ZamaERC20 is'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -157,6 +165,12 @@ reviews:
     beside approve and approveAndCall; pause gates only mint; 11.39B ZAMA outstanding. INFORMATIONAL PQ-19, liveness.
     Refuter agreed with no objection; the reader unset whose because the header''s $999 is USDT stuck at the token
     address.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team zama rests on `team`: contracts/ZamaERC20.sol lines 14-14: contract ZamaERC20 is ERC20, ERC20Permit, ERC1363, ERC20Burnable, AccessControl, Pausable {"
+  claims: "acd1c047822a5a70c599b6599aaf7cfa16d51f039195386ac64a29709192e8dd"
 related: []
 ---
 

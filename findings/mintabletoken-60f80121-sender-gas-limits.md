@@ -63,6 +63,7 @@ checks:
   is: Rarible
   says: the token's name is Rarible
   for:
+  - project
   - what
 - id: tx
   tx: '0x3238b6918f3f9a46eed71e84e0ce4e8813ba6ba51b916d8cdf1e4e863eea3b62'
@@ -148,6 +149,12 @@ reviews:
     no fixed gas; both mints found in the window (from one plain sender) had limits equal to the least that passes;
     the replay runs out of gas under EIP-8151. LOW PQ-18, liveness, candidate (no more-gas run). Refuter agreed
     with no objection; the reader unset whose because the card''s $663 is USDC stuck at the token address.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team rarible rests on `name`: Rarible"
+  claims: "5d89596b7c977e4ffaef71cd271197c3391db5a18b8d3c31a7ffb1e4e474901d"
 related: []
 ---
 

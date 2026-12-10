@@ -83,6 +83,7 @@ checks:
   has: '@author Ensuro'
   says: the verified source names Ensuro as its author
   for:
+  - project
   - what
 - id: proxy-gate
   source: '0xa551285b49a29cbdbae7fc5c6a61fadc918ad224'
@@ -317,6 +318,12 @@ reviews:
     held by a 2-of-4 Safe (already code; not the access manager''s admin), so the notice reaches holders without
     code (users). INFORMATIONAL PQ-19, liveness. Refuter objected to whose and the holders wording; the reader applied
     the fixes with the refuter''s checks and resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team ensuro rests on `author`: contracts/interfaces/IEToken.sol lines 7-7: * @author Ensuro"
+  claims: "27fd4f016dab23949309b4105bd1c25b0a626f8c98f5fac1c4c5fa5d2617d395"
 related: []
 ---
 
