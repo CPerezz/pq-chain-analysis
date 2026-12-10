@@ -241,12 +241,53 @@ def removal_by_recipe():
         Fi.WORK = old
 
 
+def set_aside_unreviewed():
+    """The unreviewed recipe sets aside only an idle row whose code both source sites say has no verified source (an
+    outage is not read as no source), and only its stamp, with a note, settles a row unreviewed."""
+    from . import recipes as RC
+    key = row("selftest-unreviewed")
+    d, folder, old, old_get = {"scan": {}, **ROWS[key]}, S.out_dir(key), RC.no_source, RC.nf.http_get
+    try:
+        unverified, verified = (200, {"deployed_bytecode": "0x00"}), (200, {"deployed_bytecode": "0x00", "is_verified": True})
+        for sourcify, blockscout, expected in (((404, {"match": None}), unverified, True), ((200, {"match": "match"}), None, False),
+                                               ((404, {"match": None}), verified, False), ((429, None), unverified, None),
+                                               ((404, {"match": None}), (502, None), None), ((404, {"match": None}), (200, {}), None),
+                                               ((404, {"match": None}), TimeoutError("scratch"), None)):
+            def get(url, s=sourcify, b=blockscout):
+                if isinstance(answer := s if "sourcify" in url else b, Exception):
+                    raise answer
+                return answer
+            RC.nf.http_get = get
+            assert RC.no_source(ADDRESS) is expected, f"Sourcify {sourcify}, Blockscout {blockscout}: no source is {RC.no_source(ADDRESS)}"
+        for answer, fits in ((True, True), (None, False), (False, False)):
+            RC.no_source = lambda a, answer=answer: answer
+            assert bool(RC.unreviewed(key, d, folder)[0]) == fits, f"source sites answer {answer}: set aside is {not fits}"
+        RC.no_source = lambda a: True
+        for change in ({"use": {"calls_in_90_days": {"transactions": 2}}}, {"facts": {**d["facts"], "eth": 1}},
+                       {"facts": {**d["facts"], "tokens_held": ["0x" + "ab" * 20]}}, {"row": {**d["row"], "src": "review"}},
+                       {"use": {"recoveries_to_block_24_7m": {"last_block": 20_000_000}}}):
+            assert RC.unreviewed(key, {**d, **change}, folder)[0] is None, f"set aside although {change}"
+    finally:
+        RC.no_source, RC.nf.http_get = old, old_get
+    for stamp, note in ((None, "set aside"), ("locked", "set aside"), ("unreviewed", "")):
+        (S.out_dir(key) / "stamped.json").unlink(missing_ok=True)
+        if stamp:
+            (S.out_dir(key) / "stamped.json").write_text(json.dumps({"recipe": stamp}))
+        try:
+            settle(key, "unreviewed", note)
+        except SystemExit:
+            pass
+        assert state(key) == ("taken", None), f"settled unreviewed with stamp {stamp} and note {note!r}"
+    settle(key, "unreviewed", "set aside by the scratch recipe")
+    assert state(key) == ("settled", "unreviewed"), f"the recipe's stamp and a note leave the row {state(key)}"
+
+
 def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
-                 removal_by_recipe):
+                 removal_by_recipe, set_aside_unreviewed):
         try:
             test()
             print(f"ok    {test.__name__}")

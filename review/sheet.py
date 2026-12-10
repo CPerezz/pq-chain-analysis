@@ -15,7 +15,9 @@ same address carries the card; this row is filed with it, like a removal), trust
 written by a recipe (review.recipes): the draft is accepted with every check re-run, and no refuter is sent). A copy
 the author finds not affected is removed on the author's disproof and the reader's note, also without a refuter; so is a
 row a removal recipe settles (REMOVERS, review.recipes: a shape qualified against the rows readers removed, the owner's
-go of 2026-12-10), on its disproof and note.
+go of 2026-12-10), on its disproof and note. unreviewed: a row review.recipes unreviewed read (no verified source
+anywhere, no sign of use at the block: the owner, 2026-12-10) is set aside with no reader, on that recipe's stamp and a
+note; it is listed in the study's results/not-reviewed.tsv, never filed, and requeued once its code has verified source.
 Nothing is filed into the registry here.
 
 A card the reader corrected after its refuter answered keeps that answer as refute-before-edit.json and is settled
@@ -30,7 +32,7 @@ from . import REGISTRY
 from . import rows as R
 from .submit import dossier, out_dir
 
-OUTCOMES = ("kept", "re-rated", "moved", "removed", "question", "redo", "covered", "trusted")
+OUTCOMES = ("kept", "re-rated", "moved", "removed", "question", "redo", "covered", "trusted", "unreviewed")
 REMOVERS = {"locked"}  # the recipes that settle a row as removed, with no refuter (review/README.md, "Recipes")
 
 
@@ -185,6 +187,12 @@ def main():
                     sys.exit("--by must name a row of the same address whose draft is a finding, or a filed card's id, with --note saying why it covers this row")
             R.advance(args.key, "settled", args.who, "reader", "covered", f"by {args.by}. {args.note}")
             return print("settled as covered")
+        if args.outcome == "unreviewed":
+            stamp = out / "stamped.json"
+            if not (stamp.exists() and json.loads(stamp.read_text()).get("recipe") == "unreviewed" and args.note):
+                sys.exit("unreviewed is only for a row the unreviewed recipe read (review.recipes unreviewed), with --note")
+            R.advance(args.key, "settled", args.who, "reader", "unreviewed", args.note)
+            return print("settled as unreviewed")
         copy = R.row(args.key).get("copy_of")
         if args.outcome == "trusted":
             # the owner's rules: the first study's findings are taken as valid, a copy of a filed card gets one author
