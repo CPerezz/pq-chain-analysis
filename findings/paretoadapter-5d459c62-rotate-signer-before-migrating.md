@@ -4,7 +4,7 @@ format: 2
 title: 'ParetoAdapter: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Redeeming is shut at the block. If the vault''s owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,111 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-path
+  source: '0x5d459c6281c50339486ccd1ae392ba43bcfefde9'
+  file: 'src/unwind/euler/adapters/ParetoAdapter.sol'
+  line: 131
+  has: 'i_writeOffEscrow.createWriteOffRequest(_shares, underlyingsRequested);'
+  says: 'requestRedeem, after the signature check, files a write-off request in the escrow'
+  for: [what, notes]
+- id: shut-path-escrow
+  call: '0x5d459c6281c50339486ccd1ae392ba43bcfefde9'
+  fn: 'getWriteOffEscrow()(address)'
+  is: '0xc3c9b18efaf05ad94ec1867a677cd8b1eaf50086'
+  says: 'the escrow it calls'
+  for: [notes]
+- id: shut-path-escrow-impl
+  storage: '0xc3c9b18efaf05ad94ec1867a677cd8b1eaf50086'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x2b914f5e396b0017a866c7e36af9fbba46c2d887'
+  says: 'the escrow is a proxy running this implementation'
+  for: [notes]
+- id: shut-path-vault
+  call: '0xc3c9b18efaf05ad94ec1867a677cd8b1eaf50086'
+  fn: 'idleCDOEpoch()(address)'
+  is: '0x95ae17a364ed1db3e98524439ba7940c2fe8cf5b'
+  says: 'the Pareto vault the escrow asks'
+  for: [notes]
+- id: shut-path-vault-impl
+  storage: '0x95ae17a364ed1db3e98524439ba7940c2fe8cf5b'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x49fc162c08a0ebddb00d7876fe435b9d479ebe6c'
+  says: 'the vault is a proxy running this implementation'
+  for: [notes]
+- id: shut-condition
+  source: '0x2b914f5e396b0017a866c7e36af9fbba46c2d887'
+  file: 'contracts/IdleCreditVaultWriteOffEscrow.sol'
+  line: 89
+  has: 'if (!IdleCDOEpochVariant(idleCDOEpoch).isEpochRunning()) revert EpochNotRunning();'
+  says: 'createWriteOffRequest reverts unless the vault''s epoch is running'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x95ae17a364ed1db3e98524439ba7940c2fe8cf5b'
+  fn: 'isEpochRunning()(bool)'
+  is: false
+  says: 'the vault''s epoch is stopped at the block: requestRedeem is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x49fc162c08a0ebddb00d7876fe435b9d479ebe6c'
+  file: 'IdleCDOEpochVariant.sol'
+  lines: [4179, 4180]
+  has: 'function startEpoch() external { _checkOnlyOwnerOrManager();'
+  says: 'the vault''s owner or manager starts an epoch with startEpoch'
+  for: [what, evidence-2, notes]
+- id: shut-setter-run
+  call: '0x95ae17a364ed1db3e98524439ba7940c2fe8cf5b'
+  data: '0xa2c8b177'
+  from: '0xfb3bd022d5dacf95ee28a6b07825d4ff9c5b3814'
+  is: '0x'
+  says: 'startEpoch called by the owner succeeds at the block'
+  for: [what, evidence-2, notes]
+- id: shut-condition-2
+  source: '0x2b914f5e396b0017a866c7e36af9fbba46c2d887'
+  file: 'contracts/IdleCreditVaultWriteOffEscrow.sol'
+  line: 94
+  has: '_checkAllowed(msg.sender);'
+  says: 'createWriteOffRequest also checks its caller'
+  for: [what, justification, notes]
+- id: shut-condition-2-body
+  source: '0x2b914f5e396b0017a866c7e36af9fbba46c2d887'
+  file: 'contracts/IdleCreditVaultWriteOffEscrow.sol'
+  line: 185
+  has: 'if (!IdleCDOEpochVariant(idleCDOEpoch).isWalletAllowed(wallet)) revert NotAllowed();'
+  says: 'the caller must be allowed by the vault'
+  for: [what, justification, notes]
+- id: shut-flag-2
+  call: '0x95ae17a364ed1db3e98524439ba7940c2fe8cf5b'
+  fn: 'isWalletAllowed(address)(bool)'
+  args: ['0x5d459c6281c50339486ccd1ae392ba43bcfefde9']
+  is: false
+  says: 'the vault does not allow this adapter at the block: requestRedeem is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter-2
+  source: '0x49fc162c08a0ebddb00d7876fe435b9d479ebe6c'
+  file: 'IdleCDOEpochVariant.sol'
+  lines: [4152, 4154]
+  has: 'function setKeyringParams(address _keyring, uint256 _keyringPolicyId, bool _keyringAllowWithdraw) external { _checkOnlyOwnerOrManager(); keyring = _keyring;'
+  says: 'the vault''s owner or manager changes the wallet check with setKeyringParams'
+  for: [what, evidence-2, notes]
+- id: shut-setter-2-run
+  call: '0x95ae17a364ed1db3e98524439ba7940c2fe8cf5b'
+  data: '0xb3a1f032000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xfb3bd022d5dacf95ee28a6b07825d4ff9c5b3814'
+  is: '0x'
+  says: 'setKeyringParams called by the owner succeeds at the block'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x95ae17a364ed1db3e98524439ba7940c2fe8cf5b'
+  fn: 'owner()(address)'
+  is: '0xfb3bd022d5dacf95ee28a6b07825d4ff9c5b3814'
+  says: 'the vault''s owner'
+  for: [what, evidence-2, notes]
+- id: shut-owner-threshold
+  call: '0xfb3bd022d5dacf95ee28a6b07825d4ff9c5b3814'
+  fn: 'getThreshold()(uint256)'
+  is: 3
+  says: 'the owner is a Safe that needs 3 signatures'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -107,17 +212,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: ParetoAdapter.sol:267-268 compares ECDSA.recover with s_signer, setSigner (line 98) replaces it, no 1271 selector, and getSigner 0x6747\u20269c69 has no code."
   claims: "429e9d5e828eaf95e2e06b126c52a6de904c081ab629d9baacb4a4e95412fe70"
+- who: "fradamt-agent:01a25ac4-782a"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _decodeAuthorization (ParetoAdapter.sol:267-268) requires the stored EOA signer 0x6747\u20269c69; setSigner is admin-only; epoch stopped and adapter not allowed, both reopenable by the vault owner"
+  claims: "b87c5893ea5185d2f8c2f3e6306e247484e51ebb0e5e33718dbdca913846ab0e"
 related: []
 ---
 
 ## What happens
 
-ParetoAdapter checks an ECDSA signature in _decodeAuthorization and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+ParetoAdapter's requestRedeem accepts only an ECDSA signature of the signer it keeps in storage. At the block it is shut: the Pareto vault's epoch is stopped and the vault does not allow the adapter. Its owner can reopen it; then a signer with real code breaks it. setSigner changes the signer.
 
 ## Evidence
 
 - [_decodeAuthorization](https://etherscan.io/address/0x5d459c6281c50339486ccd1ae392ba43bcfefde9#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x5d459c6281c50339486ccd1ae392ba43bcfefde9#code) changes the signer.
+- [setSigner](https://etherscan.io/address/0x5d459c6281c50339486ccd1ae392ba43bcfefde9#code) changes the signer. Redeeming is shut: the vault's epoch is stopped and it does not allow the adapter; its owner can reopen it with [startEpoch and setKeyringParams](https://etherscan.io/address/0x95ae17a364ed1db3e98524439ba7940c2fe8cf5b#code).
 - The signer at the block is [0x6747…9c69](https://etherscan.io/address/0x6747a8b7a0361e2363c85d7173d97640a8179c69), an account without code.
 
 ## Reviewer notes
@@ -130,7 +241,7 @@ _decodeAuthorization (src/unwind/euler/adapters/ParetoAdapter.sol, line 254) rec
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: requestRedeem files a write-off request in the escrow 0xc3c9…0086 (line 131), whose createWriteOffRequest reverts unless the vault 0x95ae…cf5b has isEpochRunning (false at the block; escrow implementation line 89) and allows the caller (line 94, line 185; isWalletAllowed for this adapter is false). The vault's owner, Safe 0xfb3b…3814 with threshold 3, can reopen it with startEpoch (vault implementation line 4179) and setKeyringParams (line 4152); both succeed as calls from the owner at the block. The path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +249,4 @@ _decodeAuthorization (src/unwind/euler/adapters/ParetoAdapter.sol, line 254) rec
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#510) states the shut signed path and how it reopens; migration notice and rating stand.
