@@ -136,7 +136,28 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-d9ab5096, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-55, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: ZeroDev Kernel ECDSAValidator (verified): it accepts a user operation or signature only when ECDSA
+    recovers the account''s stored owner, with no ERC-1271 path, while validCaller lets the stored owner call its
+    account directly (a live Kernel 0.2.3 account ran its owner''s execute, and another sender was refused). Moved
+    from PQ-17 to INFORMATIONAL PQ-19: an owner whose account takes real code loses signing and keeps direct calls.
+    This address''s signed-shortcut-lost row is covered by this card. Refuter agreed; no correction by the reader.'
+- who: "reader-55"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed paths compare only ECDSA recoveries (ECDSAValidator.sol:36-57); validCaller (line 60) and the owner's direct execute call (ok, other sender reverts 0x7046c88d) keep the direct path"
+  claims: "747173bae47f9fe17cfcfcc244d0636ee067c1ec7517ee14da985e0e8d1da85a"
 related: []
 ---
 
