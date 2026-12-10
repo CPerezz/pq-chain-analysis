@@ -2,9 +2,9 @@
 id: contract-0223b345-fixed-signer
 format: 2
 title: This vault's CoW orders stop if its fixed order signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the fixed signer takes real code; the admin, the same key, keeps its direct calls.
+justification: Breaks only if the fixed signer takes real code; the admin can still move the vault's funds out.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -32,6 +32,7 @@ activity:
 impact: liveness
 action: Keep signer 0xa9d6...2392 free of real code while its CoW orders are needed; an EIP-7702 delegation still signs.
 evidence_level: bytecode
+primitive: ecrecover
 checks:
 - id: sel1271
   selector: "0x0223b3452bc68ba5d9268c2030d16ac7212ac79e"
@@ -67,16 +68,46 @@ checks:
   has: 3373ffffffffffffffffffffffffffffffffffffffff7f000000000000000000000000a9d635ef85bc37eb9ff9d6165481ea230ed323921614
   says: the admin-only functions require CALLER to be the same address 0xa9d635ef
   for:
+  - what
   - justification
   - whose
   - evidence-2
+  - notes
 - id: lighter
   selector: "0x0223b3452bc68ba5d9268c2030d16ac7212ac79e"
   fn: depositToLighter(uint256)
   says: the admin's direct depositToLighter moves the vault's USDC out without a signature
   for:
+  - what
   - justification
   - whose
+  - notes
+- id: rescue
+  selector: "0x0223b3452bc68ba5d9268c2030d16ac7212ac79e"
+  fn: rescue(address,uint256,address)
+  says: the vault has an admin rescue(address,uint256,address) that moves a token to a recipient
+  for:
+  - justification
+  - notes
+- id: settlement
+  bytecode: "0x0223b3452bc68ba5d9268c2030d16ac7212ac79e"
+  has: 7f0000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab41
+  says: the CoW settlement 0x9008d19f is a constant in the code
+  for:
+  - what
+  - notes
+- id: bridger
+  bytecode: "0x0223b3452bc68ba5d9268c2030d16ac7212ac79e"
+  has: 7f000000000000000000000000ba2ceed10dbb21552d806f222da80d0ad82f9dd6
+  says: the bridger 0xba2ceed1 is a constant in the code
+  for:
+  - notes
+- id: collect
+  selector: "0x0223b3452bc68ba5d9268c2030d16ac7212ac79e"
+  fn: collect(address,uint256)
+  says: the vault has a collect function
+  for:
+  - notes
 - id: signer-deleg
   code: "0xa9d635ef85bc37eb9ff9d6165481ea230ed32392"
   is: delegation
@@ -108,7 +139,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a260ee-9989-72f0-8608-486b3fa339b8, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the ERC-1271 check compares the recovered signer with the fixed constant, the admin can move the five tokens, and the signer has a 7702 delegation; no other card covers it."
+  claims: "174a1232f6621dd581631e54f752a2762abcc59178a9d948e796e90e567948a4"
 related: []
 ---
 
@@ -125,18 +162,16 @@ This unverified vault lets CoW Protocol settle orders it owns by answering ERC-1
 
 ### Mechanism
 
-isValidSignature (0x1626ba7e) decodes a CoW order, checks it against the digest ("Order does not match digest"), proceeds to this vault, zero fee and a bounded validity, then recovers the signer through the precompile with all remaining gas (0x13b3) and compares it with the PUSH20 constant 0xa9d635ef85bc37eb9ff9d6165481ea230ed32392 (0x04cf). The same address is the immutable admin that gates depositToLighter and approveCowVaultRelayer (0x1067); a second immutable, 0xba2ceed10dbb21552d806f222da80d0ad82f9dd6, gates the bridger's collect, which sends ETH to the CoW settlement 0x9008d19f. The order signer has no setter: replacing it needs a new vault.
+isValidSignature (0x1626ba7e) decodes a CoW order, checks it against the digest ("Order does not match digest"), proceeds to this vault, zero fee and a bounded validity, then recovers the signer through the precompile with all remaining gas (0x13b3) and compares it with the PUSH20 constant 0xa9d635ef85bc37eb9ff9d6165481ea230ed32392 (0x04cf). The same address is the immutable admin that gates depositToLighter, approveCowVaultRelayer and rescue (0x1051); depositToLighter approves and deposits USDC to Lighter, and rescue moves any token to a recipient. A second immutable, 0xba2ceed10dbb21552d806f222da80d0ad82f9dd6, gates the bridger's collect, which sends ETH to the CoW settlement 0x9008d19f. The order signer has no setter: replacing it needs a new vault.
 
 ### Checks
 
-- Header facts at block 26,590,000: 6,485 bytes, not a proxy, no answer from owner() or admin(), not verified; 0.00 ETH and five priced tokens worth $23,726 (563.36 USDC among them).
+- Header facts at block 26,590,000: 6,485 bytes, not a proxy, no answer from owner() or admin(), not verified; 0.00 ETH and five priced tokens worth $23,726: USDC 563.36, WETH 6.3446, WBTC 0.2004, AAVE 21.6806 and PAXG 0.7758.
+- A decompile shows depositToLighter approves and deposits USDC only, and rescue(address,uint256,address) jumps to the same admin check; the other four tokens stay movable by the admin.
 - Ruled out: an ERC-1271 fallback to the signer's code (the recovered address is compared directly); a fixed gas amount (the recovery forwards GAS).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the bytecode (task #533, row 101-200 range of the post-snapshot rows of #527).
-
-### Questions
-
-- Which five priced tokens make up the $23,726, and whether depositToLighter covers each of them, was not read.
+- 2026-12-10: confirmed for #1341 after re-reading at the block; the five tokens are named and the admin's rescue covers the four that depositToLighter does not.

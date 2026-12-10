@@ -2,9 +2,9 @@
 id: contract-5ebd115a-fixed-signer
 format: 2
 title: This CoW vault's orders stop if its fixed order signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the fixed signer takes real code; the owner still withdraws the funds by a direct call.
+justification: Breaks only if the fixed signer takes real code; the owner can still withdraw the funds by a direct call.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -32,6 +32,7 @@ activity:
 impact: liveness
 action: Keep signer 0x5753...6d80 free of real code while its CoW orders are needed; an EIP-7702 delegation still signs.
 evidence_level: bytecode
+primitive: ecrecover
 checks:
 - id: sel1271
   selector: "0x5ebd115aac8ea395f6e05aadd877f093235f0da8"
@@ -61,16 +62,40 @@ checks:
   fn: withdraw(address,uint256)
   says: the vault has a withdraw function
   for:
+  - what
   - justification
   - whose
+  - notes
 - id: owner-gate
   bytecode: "0x5ebd115aac8ea395f6e05aadd877f093235f0da8"
   has: 73213c268539277c1b5d07abeb187478b0c850e33a33
   says: withdraw, addToken and removeToken compare CALLER with the constant owner 0x213c2685
   for:
+  - what
   - justification
   - whose
   - evidence-2
+  - notes
+- id: safe
+  call: "0x213c268539277c1b5d07abeb187478b0c850e33a"
+  fn: masterCopy()(address)
+  is: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  says: the owner is a SafeProxy over the Safe singleton 0x41675c09
+  for:
+  - notes
+- id: cow
+  bytecode: "0x5ebd115aac8ea395f6e05aadd877f093235f0da8"
+  has: 739008d19f58aabd9ed0d60971565aa8510560ab41
+  says: the CoW settlement 0x9008d19f is a constant in the code
+  for:
+  - what
+  - notes
+- id: origin
+  bytecode: "0x5ebd115aac8ea395f6e05aadd877f093235f0da8"
+  has: 7362cef54503869413073b1999d69fb44883e042d5
+  says: the tx.origin 0x62cef545 is a constant in the code
+  for:
+  - notes
 - id: signer-code
   code: "0x5753ab452fda8d29adbe0b3bd5462bbaf98e6d80"
   is: empty
@@ -101,7 +126,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a260ee-9989-72f0-8608-486b3fa339b8, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the ERC-1271 check compares the recovered signer with the fixed constant, the Safe owner can withdraw any token, and open and swap accept only the CoW settlement; no other card covers it."
+  claims: "2cbef23187bef6af20a67d2f241dc5b86d07f6207b9b42684359127c88d6a57d"
 related: []
 ---
 
@@ -118,18 +149,17 @@ This unverified vault trades through CoW Protocol: the settlement calls it, and 
 
 ### Mechanism
 
-isValidSignature (0x1626ba7e) checks the order layout, recovers the signer through the precompile with all remaining gas (0x0afc) and compares it with the PUSH20 constant 0x5753ab452fda8d29adbe0b3bd5462bbaf98e6d80; a match returns the magic value. open and swap accept only the CoW settlement 0x9008d19f as caller and refuse tx.origin 0x62cef545; withdraw, addToken and removeToken accept only the constant owner 0x213c268539277c1b5d07abeb187478b0c850e33a, a contract, and withdraw pays the owner. No function replaces the order signer.
+isValidSignature (0x1626ba7e) checks the order layout, recovers the signer through the precompile with all remaining gas (0x0afc) and compares it with the PUSH20 constant 0x5753ab452fda8d29adbe0b3bd5462bbaf98e6d80; a match returns the magic value. open and swap accept only the CoW settlement 0x9008d19f as caller and refuse tx.origin 0x62cef545; withdraw, addToken and removeToken accept only the constant owner 0x213c268539277c1b5d07abeb187478b0c850e33a, a SafeProxy over Safe 0x41675c09, and withdraw pays the owner the token it names, so all seven tokens are withdrawable. No function replaces the order signer.
 
 ### Checks
 
-- Header facts at block 26,590,000: 4,564 bytes, not a proxy, no answer from owner() or admin(), not verified; 0.00 ETH and seven priced tokens worth $6,839.
+- Header facts at block 26,590,000: 4,564 bytes, not a proxy, no answer from owner() or admin(), not verified; 0.00 ETH and seven priced tokens worth $6,839: USDT 1,010, USDC 1,002, WETH 0.6627, wstETH 0.5325, WBTC 0.02067, DAI 1,001.45 and cbBTC 0.02065.
+- The owner 0x213c... is a SafeProxy over Safe 0x41675c09; withdraw(address,uint256) transfers the named token to the owner, so it covers all seven.
+- A decompile shows open and swap require the CoW settlement and refuse tx.origin 0x62cef545; withdraw, addToken and removeToken require the owner.
 - Ruled out: an ERC-1271 fallback to the signer's code (the recovered address is compared directly); a fixed gas amount (the recovery forwards GAS).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the bytecode (task #533, rows 101-200 of the post-snapshot rows of #527).
-
-### Questions
-
-- Whether withdraw covers each of the seven tokens, and what the owner contract 0x213c...e33a is, was not read.
+- 2026-12-10: confirmed for #1341 after re-reading at the block; the seven tokens are named and withdraw pays the owner any of them.
