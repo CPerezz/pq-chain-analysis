@@ -1,0 +1,44 @@
+[
+ {
+  "id": "pool-tokens",
+  "says": "the pool's tokens are USDC and USDT, 1 wei each",
+  "status": "ok",
+  "found": "('0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', '0xdac17f958d2ee523a2206206994597c13d831ec7'), (1, 1), 26080930"
+ },
+ {
+  "id": "permit-ok",
+  "says": "a permit ECDSA-signed by a test key (7702-delegated account) for its own address executes",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "permit-bad-owner",
+  "says": "the same signature for another owner reverts invalid signature: only ecrecover equal to owner counts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: BAL#504', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000)"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "approve-from-contract",
+  "says": "an account with code can approve by direct call",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth-bal",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "gas-all",
+  "says": "the ecrecover staticcall forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 16,803 bytes"
+ }
+]

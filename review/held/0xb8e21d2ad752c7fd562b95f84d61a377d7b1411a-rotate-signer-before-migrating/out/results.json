@@ -1,0 +1,170 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "each price message is recovered with ecrecover over the value, age and WBTCUSD",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 191-195: function recover(uint256 val_, uint256 age_, uint8 v, bytes32 r, bytes32 s) internal pure override returns (address) { r"
+ },
+ {
+  "id": "orcl",
+  "says": "the recovered address must be in the stored oracle set",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 106-108: address signer = recover(val_[i], age_[i], v[i], r[i], s[i]); // Check that signer is an oracle require(orcl[signer] == "
+ },
+ {
+  "id": "barlen",
+  "says": "poke takes exactly bar signed prices",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 98-98: require(val_.length == bar, \"BaseValue/bar-too-low\");"
+ },
+ {
+  "id": "bar",
+  "says": "bar is 5 at the block",
+  "status": "ok",
+  "found": "5"
+ },
+ {
+  "id": "onlypoke",
+  "says": "poke is where the price is written; no other function sets val",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 120-121: val = uint128(val_[val_.length >> 1]); age = uint32(block.timestamp);"
+ },
+ {
+  "id": "lift",
+  "says": "an authorized ward adds oracle keys",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 126-135: function lift(address[] calldata a) external auth { for (uint i = 0; i < a.length; i++) { require(a[i] != address(0), \"B"
+ },
+ {
+  "id": "drop",
+  "says": "an authorized ward removes oracle keys",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 137-143: function drop(address[] calldata a) external auth { for (uint i = 0; i < a.length; i++) { orcl[a[i]] = 0; slot[uint8(uin"
+ },
+ {
+  "id": "ward",
+  "says": "the pause proxy 0x045a1b4c is a ward of this oracle",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "proxyowner",
+  "says": "the pause 0xdfb2d51f owns the pause proxy",
+  "status": "ok",
+  "found": "0xdfb2d51f02738a96b13bead58efc91447bfb8af8"
+ },
+ {
+  "id": "settl",
+  "says": "a Safe transaction through the pause set this oracle's ttl on 2026-09-29, so the admin path is in use",
+  "status": "ok",
+  "found": "block 26,080,666, to 0x532af15add2ea5f092116a08e4ce6e4245be61f9, succeeded"
+ },
+ {
+  "id": "ttl",
+  "says": "a price counts as fresh for 86,401 seconds",
+  "status": "ok",
+  "found": "86401"
+ },
+ {
+  "id": "age",
+  "says": "the last poke was at 1780696727, 2026-06-05",
+  "status": "ok",
+  "found": "1780696727"
+ },
+ {
+  "id": "peek",
+  "says": "peek reports the price as invalid once it is older than ttl",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 84-84: return (bytes32(uint256(val)), val > 0 && block.timestamp - age <= ttl);"
+ },
+ {
+  "id": "eth",
+  "says": "the oracle holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "slot15",
+  "says": "oracle key 0x0F0C5274F9a275Df809B346B2Dcdbf5Dabfb98d2 is in the set",
+  "status": "ok",
+  "found": "0x0f0c5274f9a275df809b346b2dcdbf5dabfb98d2"
+ },
+ {
+  "id": "code15",
+  "says": "oracle key 0x0F0C5274F9a275Df809B346B2Dcdbf5Dabfb98d2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "slot16",
+  "says": "oracle key 0x100b7f2907629068a1C889cCF3F91a523E976081 is in the set",
+  "status": "ok",
+  "found": "0x100b7f2907629068a1c889ccf3f91a523e976081"
+ },
+ {
+  "id": "code16",
+  "says": "oracle key 0x100b7f2907629068a1C889cCF3F91a523E976081 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "slot50",
+  "says": "oracle key 0x32ae10DbD2A1E26F2adc1dDa1bee2CC7319a578A is in the set",
+  "status": "ok",
+  "found": "0x32ae10dbd2a1e26f2adc1dda1bee2cc7319a578a"
+ },
+ {
+  "id": "code50",
+  "says": "oracle key 0x32ae10DbD2A1E26F2adc1dDa1bee2CC7319a578A has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "slot59",
+  "says": "oracle key 0x3b02137c1051904a30542C12806dE6B6E09407f7 is in the set",
+  "status": "ok",
+  "found": "0x3b02137c1051904a30542c12806de6b6e09407f7"
+ },
+ {
+  "id": "code59",
+  "says": "oracle key 0x3b02137c1051904a30542C12806dE6B6E09407f7 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "slot69",
+  "says": "oracle key 0x453B22245b057Ea8AF2aD610121c9b16Be9D4589 is in the set",
+  "status": "ok",
+  "found": "0x453b22245b057ea8af2ad610121c9b16be9d4589"
+ },
+ {
+  "id": "code69",
+  "says": "oracle key 0x453B22245b057Ea8AF2aD610121c9b16Be9D4589 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "slot170",
+  "says": "oracle key 0xAA983c5b6A8b9D89A06EADB98f59459CFd5c94c8 is in the set",
+  "status": "ok",
+  "found": "0xaa983c5b6a8b9d89a06eadb98f59459cfd5c94c8"
+ },
+ {
+  "id": "code170",
+  "says": "oracle key 0xAA983c5b6A8b9D89A06EADB98f59459CFd5c94c8 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "slot185",
+  "says": "oracle key 0xb9B4357F9D788a3E9Bf27165884B5cd558E0598A is in the set",
+  "status": "ok",
+  "found": "0xb9b4357f9d788a3e9bf27165884b5cd558e0598a"
+ },
+ {
+  "id": "code185",
+  "says": "oracle key 0xb9B4357F9D788a3E9Bf27165884B5cd558E0598A has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

@@ -1,0 +1,46 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Unused oracle: ECDSA validators whose accounts take real code stop counting",
+ "justification": {"text": "Nothing breaks unless an ECDSA validator moves to real code; the ward can replace that key, and none is set today.", "checks": ["ecdsa", "compare", "liftecdsa", "dropecdsa", "noval", "ward", "wardeoa"]},
+ "whose": null,
+ "action": {"text": "Replace an ECDSA validator through the ward, or add its key to the Schnorr set, before its account takes real code.", "checks": ["liftecdsa", "dropecdsa", "liftschnorr", "ward", "wardeoa"]},
+ "what": [
+  {"text": "This price oracle takes an update signed by a quorum of stored ECDSA validators, or one Schnorr signature of stored validator keys.", "checks": ["pokeecdsa", "ecdsa", "compare", "pokeschnorr", "schnorr"]},
+  {"text": "An ECDSA validator whose account takes real code stops counting; Schnorr keys and EIP-7702 delegations still work.", "checks": ["ecdsa", "compare", "schnorr", "schnorrcmp"]},
+  {"text": "No validator is set and no update was ever accepted.", "checks": ["noval", "novals", "poke"]}
+ ],
+ "evidence": [
+  {"text": "The [verified source](https://eth.blockscout.com/address/0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd?tab=contract) recovers each ECDSA signer with ecrecover and requires it to be the stored validator for its id.", "checks": ["ecdsa", "compare"]}
+ ],
+ "mechanism": "poke(uPokeData, ecdsas) calls __verifyECDSASignatures (UScribe.sol 154, 167): each signature is recovered with ecrecover (306) and must equal the validator stored for the id given by the address's first byte (311). Under EIP-8151 a validator whose account has real code recovers to nothing and the poke fails. poke(uPokeData, schnorr) (122, 135) aggregates stored Schnorr public keys and verifies one signature (269); LibSchnorr uses ecrecover only to compute the address of [s]G - [e]P and compares it with the signer-supplied commitment (104, 109), so a validator's own account code does not matter there. liftECDSA, dropECDSA and liftSchnorr are auth (380, 397, 334); the only ward is an externally owned account with nonce 1578. At the block both validator sets are empty, both bars are 255 and latestPoke is 0.",
+ "ruled_out": [
+  "a fixed gas amount: both recoveries are called with all remaining gas (GAS before STATICCALL to address 1).",
+  "an ERC-1271 path for ECDSA validators with code: the recovered address is only compared with the stored validator (line 311).",
+  "the family's replay (tx 0xf4fe3a4d…): it runs on another address of the same code family (0x9a3bf392…), not on this one, which has never accepted an update.",
+  "closed for good: the ward is a live externally owned account and can lift validators and lower the bars, so the path can open.",
+  "the Schnorr path as a second break: its ecrecover output is the address of a computed curve point compared with the commitment, not a validator's account."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "pokeecdsa", "source": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "file": "dependencies/uscribe-1.3.0/src/UScribe.sol", "lines": [154, 167], "has": "err = __verifyECDSASignatures(message, ecdsas);", "says": "the ECDSA poke verifies a list of ECDSA signatures"},
+  {"id": "ecdsa", "source": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "file": "dependencies/uscribe-1.3.0/src/UScribe.sol", "line": 306, "has": "signer = ecrecover(message, ecdsa.v, ecdsa.r, ecdsa.s);", "says": "each ECDSA signer is recovered with ecrecover"},
+  {"id": "compare", "source": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "file": "dependencies/uscribe-1.3.0/src/UScribe.sol", "line": 311, "has": "if (signer == address(0) || __ecdsaStorage.validators[id] != signer) {", "says": "the recovered signer must be the stored validator for its id, else the signature is invalid"},
+  {"id": "pokeschnorr", "source": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "file": "dependencies/uscribe-1.3.0/src/UScribe.sol", "lines": [122, 135], "has": "err = __verifySchnorrSignature(message, schnorr);", "says": "the Schnorr poke verifies one Schnorr signature"},
+  {"id": "schnorr", "source": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "file": "dependencies/uscribe-1.3.0/src/UScribe.sol", "line": 269, "has": "bool ok = aggPubKey.toAffine().verifySignature(", "says": "the Schnorr signature is checked against the aggregate of stored validator public keys"},
+  {"id": "schnorrcmp", "source": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "file": "dependencies/uscribe-1.3.0/src/libs/LibSchnorr.sol", "lines": [104, 109], "has": "return commitment == recovered;", "says": "the Schnorr check compares the ecrecover output with the signature's commitment, not with a validator's account"},
+  {"id": "liftecdsa", "source": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "file": "dependencies/uscribe-1.3.0/src/UScribe.sol", "line": 380, "has": "function liftECDSA(address[] calldata validators) external auth {", "says": "a ward can add ECDSA validators"},
+  {"id": "dropecdsa", "source": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "file": "dependencies/uscribe-1.3.0/src/UScribe.sol", "line": 397, "has": "function dropECDSA(uint8[] calldata ids) external auth {", "says": "a ward can remove ECDSA validators"},
+  {"id": "liftschnorr", "source": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "file": "dependencies/uscribe-1.3.0/src/UScribe.sol", "line": 334, "has": "function liftSchnorr(LibSecp256k1.Point[] calldata pubKeys) external auth {", "says": "a ward can add Schnorr validator keys"},
+  {"id": "noval", "call": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "fn": "validatorsECDSA()(address[])", "is": [], "says": "no ECDSA validator is set at the block"},
+  {"id": "novals", "call": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "fn": "validatorsSchnorr()(address[])", "is": [], "says": "no Schnorr validator is set at the block"},
+  {"id": "bar", "call": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "fn": "barECDSA()(uint8)", "is": "255", "says": "the ECDSA quorum is 255"},
+  {"id": "poke", "call": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "fn": "latestPoke()(uint48)", "is": "0", "says": "no update has ever been accepted"},
+  {"id": "ward", "call": "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd", "fn": "authed()(address[])", "is": ["0x74258a92611e029b748f79c50024dd851339db15"], "says": "one ward can manage the validators"},
+  {"id": "wardeoa", "nonce": "0x74258a92611e029b748f79c50024dd851339db15", "min": 1578, "says": "the ward is a live account that has sent transactions"}
+ ]
+}

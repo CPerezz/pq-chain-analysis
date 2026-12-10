@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "mint recovers only via ecrecover against the stored signer (line 107, no ERC-1271), setSigner is owner-only, signer set and code-less at block; replays taken as stated",
+ "notes": [
+  "replay-code/replay-deleg not re-run here; taken as stated per the no-node policy",
+  "cited mint tx untraced (gateway lacks debug_traceTransaction); its ok:true check settles the real-mint claim"
+ ],
+ "claims": "5f5369ba3e595fe052aaff12ad5a601bef1890f07b1a203123eed051ab51a922",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-10T18:31:07Z"
+}

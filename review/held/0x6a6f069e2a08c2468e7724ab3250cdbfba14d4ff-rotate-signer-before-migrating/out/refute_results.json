@@ -1,0 +1,86 @@
+[
+ {
+  "id": "stored",
+  "says": "the key is the calling wallet's stored key",
+  "status": "ok",
+  "found": "src/ECDSASigner.sol lines 20-20: address owner = signer[id][msg.sender];"
+ },
+ {
+  "id": "recover",
+  "says": "recovered by ECDSA and compared",
+  "status": "ok",
+  "found": "src/ECDSASigner.sol lines 22-22: if (owner == ECDSA.recover(userOpHash, sig)) {"
+ },
+ {
+  "id": "fallback",
+  "says": "the second path is also ECDSA",
+  "status": "ok",
+  "found": "src/ECDSASigner.sol lines 26-26: address recovered = ECDSA.recover(ethHash, sig);"
+ },
+ {
+  "id": "recover1271",
+  "says": "message signatures are ECDSA only",
+  "status": "ok",
+  "found": "src/ECDSASigner.sol lines 40-40: if (owner == ECDSA.recover(hash, sig)) {"
+ },
+ {
+  "id": "install",
+  "says": "install writes the caller's key",
+  "status": "ok",
+  "found": "src/ECDSASigner.sol lines 51-55: function _signerOninstall(bytes32 id, bytes calldata _data) internal override { require(signer[id][msg.sender] == addres"
+ },
+ {
+  "id": "uninstall",
+  "says": "uninstall deletes the caller's key",
+  "status": "ok",
+  "found": "src/ECDSASigner.sol lines 57-61: function _signerOnUninstall(bytes32 id, bytes calldata) internal override { require(signer[id][msg.sender] != address(0)"
+ },
+ {
+  "id": "key",
+  "says": "the wallet stores this key",
+  "status": "ok",
+  "found": "0xa53835d3eb7a8a6666c4771c29bc4db546137b56"
+ },
+ {
+  "id": "keycode",
+  "says": "the key's account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "perm-signer",
+  "says": "the wallet's permission 0x07ce3484 uses this module as signer",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006a6f069e2a08c2468e7724ab3250cdbfba14d4ff00000000"
+ },
+ {
+  "id": "perm-installed",
+  "says": "the permission validation is installed",
+  "status": "ok",
+  "found": "1, 0x0000000000000000000000000000000000000001"
+ },
+ {
+  "id": "eth",
+  "says": "the module holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "replay-8151",
+  "says": "EIP-8151 alone breaks nothing",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "replay-code",
+  "says": "with code at the signer the operation reverts",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-deleg",
+  "says": "a delegated signer still works",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ }
+]

@@ -1,0 +1,9 @@
+{
+ "verdict": "reject",
+ "class": "unproven",
+ "reason": "fails on the node: contract.name: file empty, tool chroniclevao_centrifuge_acrdx_consumer_4, and no check is marked `for: [name]`",
+ "notes": [],
+ "claims": "fd4c80bbf19a825938ba21d41f57229a3b5df8f010f7c5e017bca8853b1fb64d",
+ "model": "tools/verify.py",
+ "at": "2026-12-10T18:37:24Z"
+}

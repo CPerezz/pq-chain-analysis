@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "poke takes 5 signed prices recovered by ecrecover against the stored orcl set (bar=5 at the block) and lift/drop let a ward rotate keys: PQ-17 fits and every check returned ok.",
+ "notes": [
+  "settl trace unavailable (gateway lacks debug_traceTransaction); ttl 86,401 vs constructor's 86,400 still shows an auth setTTL occurred",
+  "keys' nonce 0 in the notes has no check behind it; the finding does not rely on it"
+ ],
+ "claims": "10ee1ff0d01d1894cc4a7c6eed13678d58463e6038eeb86aacc2af5144301218",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-10T18:40:04Z"
+}

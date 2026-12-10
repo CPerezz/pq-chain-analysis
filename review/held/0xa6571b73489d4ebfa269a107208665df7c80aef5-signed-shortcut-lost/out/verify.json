@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Checks confirm the claims: ECDSA.recover gated to stored RELAYER_ROLE, threshold 2 of 3 members, admin timelock can grant/revoke, real mint succeeded; replay checks taken as stated",
+ "notes": [
+  "rplain/rcode/rdeleg show skip (not re-run here); taken as stated, CI re-runs them before merge",
+  "reviewer-note paths cancelPendingMint/adminRefund/finalizeMint carry no checks; supplementary only, core claims unaffected"
+ ],
+ "claims": "c2f7f150d60f3cff87ab0ea0b25606f4c2c4bf3e1016f0a14505e75d4399823d",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-10T18:45:44Z"
+}

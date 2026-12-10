@@ -1,0 +1,61 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The ETH/USD feed accepts a new price only with seven ecrecover-verified signatures from distinct authorized oracles; an oracle whose account gets real code no longer recovers, so it stops counting.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless oracle accounts move to code; then updates stop (liveness).",
+  "whose_money": "None held ($0); the risk is a stale price for whoever reads the feed.",
+  "what_can_the_team_do": "The card leaves it empty; from the card alone a reader cannot tell who would replace an oracle key."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "BaseValue.sol 96 requires val_.length == bar (bar() = 7 at the block), 104-106 recovers each signature and requires orcl[signer] == 1, 113-115 rejects a repeated first-byte slot, and lift (128) allows one oracle per slot, so seven distinct oracles", "checks": ["bar7", "poke-len", "orcl-req", "bloom-line"]},
+  {"part": "what-2", "holds": true, "why": "values.sol 12-16 recovers with the plain ecrecover precompile and BaseValue 106 compares the result with orcl only; no other path; the study's replay of a poke on the same code reverts with code at a signer and passes with a delegation", "checks": ["ecrecover-line", "orcl-req", "no-1271", "replay-code", "replay-deleg"]},
+  {"part": "what-3", "holds": true, "why": "age() = 1793780387, block time 1794969479: 1,189,092 s, about 13.8 days, above ttl() = 86400", "checks": ["age", "ttl", "now"]},
+  {"part": "evidence-1", "holds": true, "why": "values.sol 13 returns ecrecover(...); BaseValue 106 requires orcl[signer] == 1", "checks": ["ecrecover-line", "orcl-req"]},
+  {"part": "evidence-2", "holds": true, "why": "The transaction to this address succeeded; the dossier's trace window shows 7 distinct recovered signers in it, three of which read orcl = 1 here", "checks": ["poke-tx", "sig1"]},
+  {"part": "title", "holds": true, "why": "Updates stop when enough oracles move to code: 11 oracle slots are filled (slot() scan 0-255) against a quorum of 7, so it takes five; the title's plural is accurate though it does not say how many", "checks": ["bar7"]},
+  {"part": "justification", "holds": true, "why": "The replay of a poke on this code under EIP-8151 alone succeeds; only code at a signer makes it revert", "checks": ["replay-8151", "replay-code"]},
+  {"part": "severity", "holds": true, "why": "Breaks only when key holders move their own accounts to code: a migration notice, INFORMATIONAL per AGENTS.md", "checks": ["replay-8151"]},
+  {"part": "pattern", "holds": true, "why": "A set of trusted signing keys checked with ecrecover against orcl; PQ-17 (rotate signer before migrating) fits", "checks": ["orcl-req"]},
+  {"part": "action", "holds": true, "why": "Left empty; lift/drop are auth (ward-only) but no ward address is established in the card or the dossier (the last poke's sender has wards = 0), so empty is the rule's answer", "checks": ["sender-not-ward"]},
+  {"part": "whose", "holds": true, "why": "The address holds no ETH; it is a price feed and holds nothing by design", "checks": ["eth0"]},
+  {"part": "facts", "holds": true, "why": "Only the explorer label is stated, as a label, not as a project", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature selector in the runtime code; recover is the bare ecrecover in values.sol 12-16", "checks": ["no-1271", "ecrecover-line"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "scan.implementation_of is empty; the address keeps its own state (age, bar, oracles) and is poked directly"},
+  "key-state": {"result": "tried-holds", "note": "The recovered oracles are set (orcl = 1) and have no code at the block", "checks": ["sig1", "sig1-code"]},
+  "setter": {"result": "does-not-apply", "note": "The card names no setter to the reader (action empty); lift/drop exist and are ward-only, but no ward is identified, which is why the action stays empty"},
+  "path-closed": {"result": "tried-holds", "note": "poke has no auth modifier, oracles are lifted and quorum is 7 of 11; the copy is still poked (replay at block 26364925)", "checks": ["poke-open", "bar7", "replay-8151"]},
+  "direct-path": {"result": "tried-holds", "note": "val is written only in poke (line 118); no owner setter of the price exists", "checks": ["val-write"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Price signatures are consumed in the same poke call; nothing re-checks a held signature later"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The verified source in the dossier is for this address, code of 6,226 bytes, not a proxy", "checks": ["code"]},
+  "value-whose": {"result": "tried-holds", "note": "$0 for this address alone; ETH balance 0", "checks": ["eth0"]},
+  "children": {"result": "does-not-apply", "note": "The recovery is an internal function of this contract; it calls no other contract"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; the precompile call passes all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "Replay of a poke on this code under EIP-8151 alone succeeds (111,673 gas); this address's last poke used 89,973 of a 118,187 limit, so +7 x 3,100 still fits", "checks": ["replay-8151"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "bar7", "call": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "fn": "bar()(uint256)", "is": "7", "says": "the quorum is seven"},
+  {"id": "poke-len", "source": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "file": "src/osm/oracles/BaseValue.sol", "line": 96, "has": "require(val_.length == bar", "says": "poke needs exactly bar prices"},
+  {"id": "orcl-req", "source": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "file": "src/osm/oracles/BaseValue.sol", "lines": [104, 106], "has": "require(orcl[signer] == 1", "says": "the recovered signer must be an oracle"},
+  {"id": "bloom-line", "source": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "file": "src/osm/oracles/BaseValue.sol", "line": 114, "has": "oracle-already-signed", "says": "each slot signs once"},
+  {"id": "ecrecover-line", "source": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "file": "src/osm/values.sol", "line": 13, "has": "return ecrecover(", "says": "recover is the ecrecover precompile"},
+  {"id": "no-1271", "bytecode": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "poke-open", "source": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "file": "src/osm/oracles/BaseValue.sol", "lines": [92, 94], "has": "uint8[] calldata v, bytes32[] calldata r, bytes32[] calldata s) external", "says": "poke is external with no auth modifier"},
+  {"id": "val-write", "source": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "file": "src/osm/oracles/BaseValue.sol", "line": 118, "has": "val = uint128(val_[val_.length >> 1]);", "says": "the price is set in poke"},
+  {"id": "age", "call": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "fn": "age()(uint32)", "is": "1793780387", "says": "last update time"},
+  {"id": "ttl", "call": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "fn": "ttl()(uint256)", "is": "86400", "says": "one-day validity"},
+  {"id": "now", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getCurrentBlockTimestamp()(uint256)", "is": "1794969479", "says": "block time"},
+  {"id": "poke-tx", "tx": "0xfdaf786b18a05217a1c2c0e3fda2f2a95d61d4fd861155e24807c2e8deb54acc", "to": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "ok": true, "says": "the last poke succeeded"},
+  {"id": "sig1", "call": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "fn": "orcl(address)(uint256)", "args": ["0xaa983c5b6a8b9d89a06eadb98f59459cfd5c94c8"], "is": "1", "says": "a recovered signer is an oracle"},
+  {"id": "sig1-code", "code": "0xaa983c5b6a8b9d89a06eadb98f59459cfd5c94c8", "is": "empty", "says": "that oracle has no code"},
+  {"id": "sender-not-ward", "call": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "fn": "wards(address)(uint256)", "args": ["0xecb20f2b3c69450ee164f57a2f0b014b18db7020"], "is": "0", "says": "the last poke's sender is not a ward"},
+  {"id": "eth0", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "code", "code": "0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe", "is": "contract", "bytes": 6226, "says": "the address runs its own 6,226-byte code"},
+  {"id": "replay-8151", "replay": "0x66595e96b6923e3b85f415864397704d057ba12ce53c80cbc6ec46a424f70d44", "run": "eip8151", "ok": true, "says": "a poke on this code passes under EIP-8151 alone"},
+  {"id": "replay-code", "replay": "0x66595e96b6923e3b85f415864397704d057ba12ce53c80cbc6ec46a424f70d44", "run": "eip8151_signer_code", "ok": false, "says": "it reverts when a signer has code"},
+  {"id": "replay-deleg", "replay": "0x66595e96b6923e3b85f415864397704d057ba12ce53c80cbc6ec46a424f70d44", "run": "eip8151_signer_delegated", "ok": true, "says": "it passes when a signer is delegated"}
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Vetro BTC's permit only accepts an ECDSA signature from the holder; a holder whose account gets real code can no longer use permit.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless a holder moves to real code, and approve by direct call stays open.",
+  "whose_money": "Holders' tokens, but no token exists yet (supply 0) and the address holds $0.",
+  "what_can_the_team_do": "Holders approve with a direct approve call instead of permit once their account runs real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "ERC20Permit.sol lines 50-65: permit hashes the EIP-712 struct, recovers with ECDSA.recover and approves on match; name() is 'Vetro BTC' at the block", "checks": ["c-name", "c-permit"]},
+  {"part": "what-2", "holds": true, "why": "ECDSA.recover is the only check (no isValidSignature, no code branch); empty recovery reverts; ERC20.approve (lines 120-122) uses msg.sender with no signature", "checks": ["c-permit", "c-no1271", "c-approve"]},
+  {"part": "what-3", "holds": true, "why": "totalSupply 0 and gateway 0 at the block; mint is gateway-only; owner is a live EOA (no code, nonce 255) and can set treasury (updateTreasury, onlyOwner) and then the gateway (updateGateway requires a treasury first), so 'the owner can set one' holds", "checks": ["c-supply", "c-gw", "c-treasury-set", "c-owner", "c-owner-eoa"]},
+  {"part": "evidence-1", "holds": true, "why": "Same lines as what-1/what-2; the link is the verified source page of this address", "checks": ["c-permit", "c-approve"]},
+  {"part": "title", "holds": true, "why": "Token name is Vetro BTC; permit is what stops for holders with real code", "checks": ["c-name", "c-permit"]},
+  {"part": "justification", "holds": true, "why": "Only migration to real code breaks permit; approve stays open by direct call", "checks": ["c-permit", "c-approve"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if a holder moves its own account to code: INFORMATIONAL per AGENTS.md; nothing fails with nobody acting (no fixed gas, no signature held by a third party)", "checks": ["c-permit"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19 signed shortcut lost with a direct path open: permit vs approve", "checks": ["c-approve"]},
+  {"part": "action", "holds": true, "why": "approve by direct call is the alternative path, no signature needed", "checks": ["c-approve"]},
+  {"part": "whose", "holds": true, "why": "Holders' own tokens; supply 0 and address holds $0 (dossier facts value_usd 0)", "checks": ["c-supply"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature in the verified source; ERC-1271 selector absent from runtime code", "checks": ["c-no1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "not a proxy target (scan.implementation_of empty); the address itself is the token with its own owner and name set by constructor", "checks": ["c-name", "c-owner"]},
+  "key-state": {"result": "tried-holds", "note": "the key checked is the holder passed as owner to permit; recovered signer compared with it", "checks": ["c-permit"]},
+  "setter": {"result": "tried-holds", "note": "updateTreasury then updateGateway are onlyOwner; owner is a live EOA (nonce 255, no code), pendingOwner zero", "checks": ["c-treasury-set", "c-owner", "c-owner-eoa"]},
+  "path-closed": {"result": "tried-holds", "note": "no supply and no gateway, but the live owner can set treasury and gateway, so minting and permit can reopen; the card states the dormancy", "checks": ["c-supply", "c-gw", "c-treasury-set", "c-owner-eoa"]},
+  "direct-path": {"result": "tried-holds", "note": "ERC20.approve sets allowance for msg.sender without a signature", "checks": ["c-approve"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a permit is consumed in the same call (nonce used, approval set); no signature is checked later on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "this is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "verified source of this address itself (no proxy); name() returns Vetro BTC matching the card", "checks": ["c-name", "c-permit"]},
+  "value-whose": {"result": "tried-holds", "note": "card shows $0 for this address; supply 0; dossier facts eth 0 and tokens_held 0", "checks": ["c-supply", "c-eth"]},
+  "children": {"result": "does-not-apply", "note": "PeggedToken deploys nothing and calls no other contract in permit; the signature check is here"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ECDSA.recover uses staticcall with all gas, no fixed amount"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the only recovery is in permit via ECDSA.recover with forwarded gas; nothing fails under EIP-8151 unless a holder has real code", "checks": ["c-permit"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "c-name", "call": "0x00b7d5c938f5be54bbac796fe8615bc8ae11e960", "fn": "name()(string)", "args": [], "is": "Vetro BTC", "says": "the token's name is Vetro BTC"},
+  {"id": "c-permit", "source": "0x00b7d5c938f5be54bbac796fe8615bc8ae11e960", "file": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol", "lines": [59, 62], "has": "address signer = ECDSA.recover(hash, v, r, s);", "says": "permit recovers with ECDSA and reverts unless the signer is the holder"},
+  {"id": "c-approve", "source": "0x00b7d5c938f5be54bbac796fe8615bc8ae11e960", "file": "@openzeppelin/contracts/token/ERC20/ERC20.sol", "lines": [120, 122], "has": "address owner = _msgSender();", "says": "approve uses the caller, no signature"},
+  {"id": "c-no1271", "bytecode": "0x00b7d5c938f5be54bbac796fe8615bc8ae11e960", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "c-supply", "call": "0x00b7d5c938f5be54bbac796fe8615bc8ae11e960", "fn": "totalSupply()(uint256)", "args": [], "is": "0", "says": "no token minted"},
+  {"id": "c-gw", "call": "0x00b7d5c938f5be54bbac796fe8615bc8ae11e960", "fn": "gateway()(address)", "args": [], "is": "0x0000000000000000000000000000000000000000", "says": "no gateway set"},
+  {"id": "c-treasury-set", "source": "0x00b7d5c938f5be54bbac796fe8615bc8ae11e960", "file": "src/PeggedToken.sol", "lines": [89, 92], "has": "function updateTreasury(address newTreasury_) external onlyOwner {", "says": "the owner can set the treasury that updateGateway requires"},
+  {"id": "c-owner", "call": "0x00b7d5c938f5be54bbac796fe8615bc8ae11e960", "fn": "owner()(address)", "args": [], "is": "0xe173b056ef552c7322040703ddfc1e0638a575d3", "says": "the owner"},
+  {"id": "c-owner-eoa", "nonce": "0xe173b056ef552c7322040703ddfc1e0638a575d3", "min": 255, "says": "the owner has sent transactions (live)"},
+  {"id": "c-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x00b7d5c938f5be54bbac796fe8615bc8ae11e960"], "is": "0", "says": "the token holds no ETH"}
+ ]
+}

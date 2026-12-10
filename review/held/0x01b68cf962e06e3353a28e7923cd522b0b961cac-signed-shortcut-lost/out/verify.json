@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit-signer, no-1271 and approve-direct all pass at block 26438999: permit reverts ERC2612InvalidSigner on signer mismatch, 0x1626ba7e absent, direct approve returns true \u2014 PQ-19's permit-beside-approve.",
+ "notes": [
+  "Code is decompiled, not verified; the card says so and rests its claims on bytecode checks and calls at the block.",
+  "37 addresses run this code; each would need its own card."
+ ],
+ "claims": "1f156ae9d18d4ba9c876c3b3179ff83c835f68095f805c35915b98506a2aae75",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-10T18:49:31Z"
+}

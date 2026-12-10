@@ -1,0 +1,183 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Vault owners whose accounts take real code lose signed automation orders",
+ "justification": {
+  "text": "Works until a vault owner moves to real code; that owner then loses automation but still calls the vault directly.",
+  "checks": [
+   "order-cmp",
+   "recover",
+   "direct-owner"
+  ]
+ },
+ "whose": {
+  "value": "users",
+  "checks": [
+   "order-owner",
+   "vault-owner"
+  ]
+ },
+ "action": {
+  "text": "Ask vault owners to call their vault directly before their account takes real code, or accept ERC-1271 approvals from them.",
+  "checks": [
+   "recover",
+   "direct-owner"
+  ]
+ },
+ "what": [
+  {
+   "text": "Operators of this automator run a multicall on a user's vault when the vault owner signed an order or allowance with ECDSA.",
+   "checks": [
+    "order-role",
+    "order-owner",
+    "allow-cmp",
+    "recover"
+   ]
+  },
+  {
+   "text": "An owner whose account takes real code stops passing that check; an EIP-7702 delegation keeps working.",
+   "checks": [
+    "order-cmp",
+    "recover"
+   ]
+  },
+  {
+   "text": "The owner can still call the vault directly.",
+   "checks": [
+    "direct-owner",
+    "direct-other"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[executeMulticallWithUserOrder](https://etherscan.io/address/0x0fb6e8ecd8ca55c79122f4e114fb46afe1924089#code) requires the order's ECDSA signer to equal the vault's owner.",
+   "checks": [
+    "order-owner",
+    "order-cmp",
+    "recover"
+   ]
+  },
+  {
+   "text": "An operator [ran a multicall](https://etherscan.io/tx/0xd68df703826129327d463de35743d067fbe02c8c72cb9647bc54bfa33fee5831) under an agent allowance signed by its vault's owner, who can also call that vault directly.",
+   "checks": [
+    "tx-order",
+    "sel-allow",
+    "allow-cmp",
+    "vault-owner",
+    "direct-owner"
+   ]
+  }
+ ],
+ "mechanism": "executeMulticallWithUserOrder (lines 58-69) is restricted to OPERATOR_ROLE and whenNotPaused; it calls _validateOrder with vault.vaultOwner(), which recovers the EIP-712 order digest with ECDSA.recover (CustomEIP712 line 26) and requires the result to equal the owner (line 93). executeMulticallWithAgentAllowance (lines 37-48) does the same with an AgentAllowance (line 83). On success the automator calls vault.multicall. Under EIP-8151 the recovery returns nothing for an owner whose account has real code, so both paths revert for that owner. cancelOrder (line 100-104) also requires ECDSA.recover == msg.sender. The example vault 0x2886f5a5 (an EIP-1167 clone) accepts multicall from its owner directly and refuses an unrelated caller with Unauthorized (0x82b42900).",
+ "ruled_out": [
+  "an ERC-1271 path: SignatureChecker is imported but never called; both order paths use ECDSA.recover only (CustomEIP712 lines 24-32).",
+  "a pause or closed path: paused() is false at the block and the operator that sent the example order still holds OPERATOR_ROLE.",
+  "a break with nobody migrating: the study's replay of the example order succeeds under EIP-8151 alone and with a delegation at the signer; it fails only with real code at the signer. The replay is not cited because the multicall's other steps were not read.",
+  "the vault's own code: its source is not in the dossier; the direct call was shown only with an empty multicall, so per-target restrictions inside the vault apply to both paths alike and were not read."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "order-role",
+   "source": "0x0fb6e8ecd8ca55c79122f4e114fb46afe1924089",
+   "file": "contracts/private-vault/core/PrivateVaultAutomator.sol",
+   "line": 66,
+   "has": "external onlyRole(OPERATOR_ROLE_HASH) whenNotPaused",
+   "says": "only an operator runs a user order, while the contract is not paused"
+  },
+  {
+   "id": "order-owner",
+   "source": "0x0fb6e8ecd8ca55c79122f4e114fb46afe1924089",
+   "file": "contracts/private-vault/core/PrivateVaultAutomator.sol",
+   "lines": [
+    67,
+    68
+   ],
+   "has": "_validateOrder(abiEncodedUserOrder, orderSignature, vault.vaultOwner());",
+   "says": "the order is checked against the vault owner, then the vault's multicall runs"
+  },
+  {
+   "id": "order-cmp",
+   "source": "0x0fb6e8ecd8ca55c79122f4e114fb46afe1924089",
+   "file": "contracts/private-vault/core/PrivateVaultAutomator.sol",
+   "lines": [
+    92,
+    93
+   ],
+   "has": "require(userAddress == actor, InvalidSignature());",
+   "says": "the recovered order signer must equal the vault owner"
+  },
+  {
+   "id": "allow-cmp",
+   "source": "0x0fb6e8ecd8ca55c79122f4e114fb46afe1924089",
+   "file": "contracts/private-vault/core/PrivateVaultAutomator.sol",
+   "lines": [
+    82,
+    83
+   ],
+   "has": "require(actor == IPrivateVault(vault).vaultOwner(), InvalidSignature());",
+   "says": "a signed agent allowance must also recover to the vault owner"
+  },
+  {
+   "id": "recover",
+   "source": "0x0fb6e8ecd8ca55c79122f4e114fb46afe1924089",
+   "file": "contracts/private-vault/core/CustomEIP712.sol",
+   "lines": [
+    24,
+    32
+   ],
+   "has": "return ECDSA.recover(digest, signature);",
+   "says": "orders and allowances are recovered with ECDSA only"
+  },
+  {
+   "id": "paused",
+   "call": "0x0fb6e8ecd8ca55c79122f4e114fb46afe1924089",
+   "fn": "paused()(bool)",
+   "args": [],
+   "is": "false",
+   "says": "the automator is not paused at the block"
+  },
+  {
+   "id": "tx-order",
+   "tx": "0xd68df703826129327d463de35743d067fbe02c8c72cb9647bc54bfa33fee5831",
+   "to": "0x0fb6e8ecd8ca55c79122f4e114fb46afe1924089",
+   "ok": true,
+   "says": "an operator ran a multicall on vault 0x2886f5a5 under a signed agent allowance successfully"
+  },
+  {
+   "id": "vault-owner",
+   "call": "0x2886f5a53d6d1e4e2bc3f2b2fb2e05a5a8315caf",
+   "fn": "vaultOwner()(address)",
+   "args": [],
+   "is": "0x3372c9cf2a099928c3d22f7996eb635f7c8d759e",
+   "says": "the example vault belongs to the user who signed its order"
+  },
+  {
+   "id": "direct-owner",
+   "call": "0x2886f5a53d6d1e4e2bc3f2b2fb2e05a5a8315caf",
+   "data": "0x94c4d556000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x3372c9cf2a099928c3d22f7996eb635f7c8d759e",
+   "is": "0x",
+   "says": "the vault owner may call the vault's multicall directly"
+  },
+  {
+   "id": "direct-other",
+   "call": "0x2886f5a53d6d1e4e2bc3f2b2fb2e05a5a8315caf",
+   "data": "0x94c4d556000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dead",
+   "reverts_with": "0x82b42900",
+   "says": "an unrelated caller is refused, so the direct call is an owner's right"
+  },
+  {
+   "id": "sel-allow",
+   "selector": "0x0fb6e8ecd8ca55c79122f4e114fb46afe1924089",
+   "fn": "executeMulticallWithAgentAllowance(address,address[],uint256[],bytes[],uint8[],bytes,bytes)",
+   "says": "0x9d83fd7f, the example transaction's selector, is executeMulticallWithAgentAllowance"
+  }
+ ]
+}

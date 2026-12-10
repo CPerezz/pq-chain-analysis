@@ -1,0 +1,47 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The pool token's permit recovers the signer with ecrecover and compares it with the holder; under EIP-8151 a holder whose account has real code can no longer use permit.",
+  "how_bad": "INFORMATIONAL notice: only a holder who moves its own account to code loses permit; approve by direct call stays open.",
+  "whose_money": "Pool token holders' own allowances; at the block nobody holds tokens beyond the minimum locked at the zero address, and the address holds $0.",
+  "what_can_the_team_do": "Tell holders to call approve directly after their accounts take code; an EIP-7702 delegation keeps permit working."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "name() is Gyroscope ECLP USDC/USDT, getVault() is the Balancer V2 Vault, Vault.getPoolTokens(getPoolId()) lists USDC and USDT; a permit signed by a test EOA key succeeds by eth_call while the same signature with another owner reverts BAL#504", "checks": ["pool-tokens", "permit-ok", "permit-bad-owner"]},
+  {"part": "what-2", "holds": true, "why": "the recovered address is only compared with owner (bytecode sequence, BAL#504 on mismatch), no ERC-1271 path; approve called from a contract account (the Vault) returns true", "checks": ["permit-bad-owner", "no-1271", "approve-from-contract"]},
+  {"part": "what-3", "holds": true, "why": "totalSupply is 1e6 and balanceOf(0x0) is 1e6; pool balances are 1 wei of each token", "checks": ["pool-tokens"]},
+  {"part": "evidence-1", "holds": true, "why": "permit selector present, ecrecover followed by owner equality; executed permit confirms the ECDSA path", "checks": ["permit-ok", "permit-bad-owner"]},
+  {"part": "evidence-2", "holds": true, "why": "approve exists and works without a signature, also from an account with code", "checks": ["approve-from-contract"]},
+  {"part": "title", "holds": true, "why": "Gyroscope USDC/USDT pool token, permit stops for holders with real code: matches name, pool tokens and the ECDSA-only check", "checks": ["pool-tokens", "no-1271"]},
+  {"part": "justification", "holds": true, "why": "only a holder migrating to code is affected and approve stays open", "checks": ["approve-from-contract"]},
+  {"part": "severity", "holds": true, "why": "nothing breaks with nobody migrating: the precompile is called with all gas (GAS opcode before STATICCALL in the author's bytecode check) and permit is used at once, no signature rechecked later; a migration notice is INFORMATIONAL", "checks": ["permit-ok"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19, a signed shortcut lost while the direct call stays", "checks": ["approve-from-contract"]},
+  {"part": "action", "holds": true, "why": "direct approve works from a contract account; a 7702-delegated test key's permit succeeds today and EIP-8151 keeps delegations recovering", "checks": ["approve-from-contract", "permit-ok"]},
+  {"part": "whose", "holds": true, "why": "allowances are each holder's own; the address holds no ETH", "checks": ["eth-bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "isValidSignature selector absent; a valid sig for another owner reverts BAL#504, so only ecrecover==owner counts", "checks": ["permit-bad-owner"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is itself a registered Balancer pool (getPoolId names it, Vault lists its tokens); it is not behind a proxy"},
+  "key-state": {"result": "tried-holds", "note": "the key is the holder named in the call; recovered address must equal that owner argument", "checks": ["permit-bad-owner"]},
+  "setter": {"result": "does-not-apply", "note": "the card names no setter; the action is holders calling approve, which works", "checks": ["approve-from-contract"]},
+  "path-closed": {"result": "tried-holds", "note": "pool not paused and a valid permit executes at the block", "checks": ["permit-ok"]},
+  "direct-path": {"result": "tried-holds", "note": "approve from an account with code returns true", "checks": ["approve-from-contract"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "permit is consumed in the same call that checks it; nobody holds a signature checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the checks ran against this address's own code and calls: permit executed here", "checks": ["permit-ok", "pool-tokens"]},
+  "value-whose": {"result": "tried-holds", "note": "$0 held by this address alone: no ETH, pool balances 1 wei each", "checks": ["eth-bal", "pool-tokens"]},
+  "children": {"result": "does-not-apply", "note": "the permit check runs in this contract's own code (executed by eth_call here); it deploys nothing"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the precompile call forwards all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover staticcall forwards all gas (5a fa in the code), so 6,100 gas is no problem; nothing fails with nobody migrating", "checks": ["gas-all"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "pool-tokens", "call": "0xBA12222222228d8Ba445958a75a0704d566BF2C8", "fn": "getPoolTokens(bytes32)(address[],uint256[],uint256)", "args": ["0xa96c13734ae2d57c30307027f17ccbca67a3eac30002000000000000000007c9"], "is": [["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "0xdAC17F958D2ee523a2206206994597C13D831ec7"], ["1", "1"], "26080930"], "says": "the pool's tokens are USDC and USDT, 1 wei each"},
+  {"id": "permit-ok", "call": "0xa96c13734ae2d57c30307027f17ccbca67a3eac3", "data": "0xd505accf0000000000000000000000002c7536e3605d9c16a7a3d7b1898e529396a65c23000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000002540be3ff000000000000000000000000000000000000000000000000000000000000001bddd0970ea469822ba0b4f5f026970aafcc7a7a05a8a7e72cbbd157f2c3ba694461c9aeaaf7cc86d8e8f11ddf1227a0b0dfdefcb66bb6d9066d3039d03967b979", "is": "0x", "says": "a permit ECDSA-signed by a test key (7702-delegated account) for its own address executes"},
+  {"id": "permit-bad-owner", "call": "0xa96c13734ae2d57c30307027f17ccbca67a3eac3", "data": "0xd505accf000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000002540be3ff000000000000000000000000000000000000000000000000000000000000001bddd0970ea469822ba0b4f5f026970aafcc7a7a05a8a7e72cbbd157f2c3ba694461c9aeaaf7cc86d8e8f11ddf1227a0b0dfdefcb66bb6d9066d3039d03967b979", "reverts_with": "BAL#504", "says": "the same signature for another owner reverts invalid signature: only ecrecover equal to owner counts"},
+  {"id": "no-1271", "selector": "0xa96c13734ae2d57c30307027f17ccbca67a3eac3", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 call"},
+  {"id": "approve-from-contract", "call": "0xa96c13734ae2d57c30307027f17ccbca67a3eac3", "fn": "approve(address,uint256)(bool)", "args": ["0x000000000000000000000000000000000000bEEF", "5"], "from": "0xBA12222222228d8Ba445958a75a0704d566BF2C8", "is": "true", "says": "an account with code can approve by direct call"},
+  {"id": "eth-bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xa96c13734ae2d57c30307027f17ccbca67a3eac3"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "gas-all", "bytecode": "0xa96c13734ae2d57c30307027f17ccbca67a3eac3", "has": "5afa1580156115a357", "says": "the ecrecover staticcall forwards all remaining gas"}
+ ]
+}

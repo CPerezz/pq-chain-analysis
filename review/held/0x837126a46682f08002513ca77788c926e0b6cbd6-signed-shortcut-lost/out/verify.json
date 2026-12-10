@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit recovers via ecrecover, requires the owner, no ERC-1271 (1626ba7e absent); valid permit ok, bad reverts BAL#504, approve ok: PQ-19 fits",
+ "notes": [
+  "entire supply sits at the zero address at the block; the card discloses this, and the owner's rule says file everything found",
+  "absence of the legacy ERC-1271 selector 0x20c13b0b is asserted in reviewer notes but is not a recorded check"
+ ],
+ "claims": "5f69286a6a5840ef91d517fb2445af802c3aa12a4dd5140da0b84647d6939996",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-10T18:27:46Z"
+}

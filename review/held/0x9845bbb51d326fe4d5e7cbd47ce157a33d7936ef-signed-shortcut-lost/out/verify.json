@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit recovers via ECDSA and requires signer==owner with no ERC-1271 branch (PendleERC20PermitUpg.sol:51-52) while approve sets the caller's allowance unsigned (PendleERC20Upg.sol:144-147): PQ-19 fits",
+ "notes": [
+  "impl slot and non-zero supply (56,536,340,576) confirm the proxy address is in use; no other findings filed for it",
+  "the 'unpaused' detail in the notes has no check, but approve is not pause-gated so it does not affect the finding"
+ ],
+ "claims": "2eb421a5d9bf287d9f2df9061f2a63e062911aef46a0554b561c8fec2c4496d4",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-10T18:41:33Z"
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "c-name",
+  "says": "the token's name is Vetro BTC",
+  "status": "ok",
+  "found": "Vetro BTC"
+ },
+ {
+  "id": "c-permit",
+  "says": "permit recovers with ECDSA and reverts unless the signer is the holder",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol lines 59-62: address signer = ECDSA.recover(hash, v, r, s); if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); }"
+ },
+ {
+  "id": "c-approve",
+  "says": "approve uses the caller, no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC20/ERC20.sol lines 120-122: function approve(address spender, uint256 value) public virtual returns (bool) { address owner = _msgSender(); _approve("
+ },
+ {
+  "id": "c-no1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 6,213 bytes"
+ },
+ {
+  "id": "c-supply",
+  "says": "no token minted",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c-gw",
+  "says": "no gateway set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "c-treasury-set",
+  "says": "the owner can set the treasury that updateGateway requires",
+  "status": "ok",
+  "found": "src/PeggedToken.sol lines 89-92: function updateTreasury(address newTreasury_) external onlyOwner { if (newTreasury_ == address(0)) revert AddressIsZero("
+ },
+ {
+  "id": "c-owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0xe173b056ef552c7322040703ddfc1e0638a575d3"
+ },
+ {
+  "id": "c-owner-eoa",
+  "says": "the owner has sent transactions (live)",
+  "status": "ok",
+  "found": "255"
+ },
+ {
+  "id": "c-eth",
+  "says": "the token holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
