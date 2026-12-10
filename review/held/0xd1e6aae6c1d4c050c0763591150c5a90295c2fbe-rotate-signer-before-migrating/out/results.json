@@ -1,0 +1,86 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the price signature is recovered with ecrecover",
+  "status": "ok",
+  "found": "src/osm/values.sol lines 13-13: return ecrecover("
+ },
+ {
+  "id": "orcl-check",
+  "says": "the recovered address must be an authorized oracle or poke reverts",
+  "status": "ok",
+  "found": "src/osm/oracles/BaseValue.sol lines 104-106: address signer = recover(val_[i], age_[i], v[i], r[i], s[i]); // Check that signer is an oracle require(orcl[signer] == "
+ },
+ {
+  "id": "bar-check",
+  "says": "poke needs exactly bar signed prices",
+  "status": "ok",
+  "found": "src/osm/oracles/BaseValue.sol lines 96-96: require(val_.length == bar, \"BaseValue/bar-too-low\");"
+ },
+ {
+  "id": "bloom",
+  "says": "each signed price must come from a different oracle",
+  "status": "ok",
+  "found": "src/osm/oracles/BaseValue.sol lines 114-114: require((bloom >> sl) % 2 == 0, \"BaseValue/oracle-already-signed\");"
+ },
+ {
+  "id": "bar",
+  "says": "the quorum is seven signed prices",
+  "status": "ok",
+  "found": "7"
+ },
+ {
+  "id": "age",
+  "says": "the time of the last price update",
+  "status": "ok",
+  "found": "1793780387"
+ },
+ {
+  "id": "ttl",
+  "says": "a price is valid for one day",
+  "status": "ok",
+  "found": "86400"
+ },
+ {
+  "id": "now",
+  "says": "the block time, 1,189,092 seconds (about 14 days) after the last update",
+  "status": "ok",
+  "found": "1794969479"
+ },
+ {
+  "id": "poke-tx",
+  "says": "the last price update to this address succeeded",
+  "status": "ok",
+  "found": "block 26,340,210, to 0xd1e6aae6c1d4c050c0763591150c5a90295c2fbe, succeeded"
+ },
+ {
+  "id": "sig1",
+  "says": "an oracle recovered in the last update is in the set",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "sig2",
+  "says": "an oracle recovered in the last update is in the set",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "sig3",
+  "says": "an oracle recovered in the last update is in the set",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "sig1-code",
+  "says": "that oracle has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "rotate",
+  "says": "lift and drop, callable by a ward, add and remove oracle keys",
+  "status": "ok",
+  "found": "src/osm/oracles/BaseValue.sol lines 124-141: function lift(address[] calldata a) external auth { for (uint i = 0; i < a.length; i++) { require(a[i] != address(0), \"B"
+ }
+]

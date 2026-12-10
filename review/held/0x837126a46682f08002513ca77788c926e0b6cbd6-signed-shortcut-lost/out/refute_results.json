@@ -1,0 +1,56 @@
+[
+ {
+  "id": "name",
+  "says": "the token's on-chain name",
+  "status": "ok",
+  "found": "Gyroscope ECLP USDC/USDT"
+ },
+ {
+  "id": "vault",
+  "says": "a Balancer V2 pool whose token balances are kept in the pool itself",
+  "status": "ok",
+  "found": "0xba12222222228d8ba445958a75a0704d566bf2c8"
+ },
+ {
+  "id": "poolid",
+  "says": "the pool is registered under its own address",
+  "status": "ok",
+  "found": "0x837126a46682f08002513ca77788c926e0b6cbd60002000000000000000007d3"
+ },
+ {
+  "id": "paused",
+  "says": "the pool is not paused",
+  "status": "ok",
+  "found": "False, 1791526607, 1791526607"
+ },
+ {
+  "id": "ecrec-full-gas",
+  "says": "the ecrecover staticcall zeroes its output slot first and forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 19,536 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "absent in 19,536 bytes"
+ },
+ {
+  "id": "approve",
+  "says": "a holder can approve by direct call",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "supply",
+  "says": "total supply is the minimum BPT",
+  "status": "ok",
+  "found": "1000000"
+ },
+ {
+  "id": "zero-bal",
+  "says": "the zero address holds the whole supply",
+  "status": "ok",
+  "found": "1000000"
+ }
+]

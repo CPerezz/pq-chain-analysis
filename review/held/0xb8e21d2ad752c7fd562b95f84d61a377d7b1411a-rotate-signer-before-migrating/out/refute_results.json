@@ -1,0 +1,122 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 6,227 bytes"
+ },
+ {
+  "id": "rp-8151",
+  "says": "a real poke of this code passes under EIP-8151 with nobody migrating",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "rp-delegated",
+  "says": "a 7702-delegated signer still counts",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ },
+ {
+  "id": "ecdsa",
+  "says": "each price is recovered with ecrecover",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 191-195: function recover(uint256 val_, uint256 age_, uint8 v, bytes32 r, bytes32 s) internal pure override returns (address) { r"
+ },
+ {
+  "id": "orcl",
+  "says": "recovered signer must be in the oracle set",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 106-108: address signer = recover(val_[i], age_[i], v[i], r[i], s[i]); // Check that signer is an oracle require(orcl[signer] == "
+ },
+ {
+  "id": "barlen",
+  "says": "exactly bar prices",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 98-98: require(val_.length == bar, \"BaseValue/bar-too-low\");"
+ },
+ {
+  "id": "bar",
+  "says": "bar is 5",
+  "status": "ok",
+  "found": "5"
+ },
+ {
+  "id": "onlypoke",
+  "says": "price written in poke",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 120-121: val = uint128(val_[val_.length >> 1]); age = uint32(block.timestamp);"
+ },
+ {
+  "id": "age",
+  "says": "last poke 2026-06-05",
+  "status": "ok",
+  "found": "1780696727"
+ },
+ {
+  "id": "ttl",
+  "says": "ttl 86401 s",
+  "status": "ok",
+  "found": "86401"
+ },
+ {
+  "id": "peek",
+  "says": "peek invalid past ttl",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 84-84: return (bytes32(uint256(val)), val > 0 && block.timestamp - age <= ttl);"
+ },
+ {
+  "id": "lift",
+  "says": "ward adds keys",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 126-135: function lift(address[] calldata a) external auth { for (uint i = 0; i < a.length; i++) { require(a[i] != address(0), \"B"
+ },
+ {
+  "id": "drop",
+  "says": "ward removes keys",
+  "status": "ok",
+  "found": "src/osm/ValueWBTCUSD.sol lines 137-143: function drop(address[] calldata a) external auth { for (uint i = 0; i < a.length; i++) { orcl[a[i]] = 0; slot[uint8(uin"
+ },
+ {
+  "id": "ward",
+  "says": "pause proxy is a ward",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "settl",
+  "says": "Safe tx through the pause set this oracle's ttl",
+  "status": "ok",
+  "found": "block 26,080,666, to 0x532af15add2ea5f092116a08e4ce6e4245be61f9, succeeded"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "slot15",
+  "says": "key in set",
+  "status": "ok",
+  "found": "0x0f0c5274f9a275df809b346b2dcdbf5dabfb98d2"
+ },
+ {
+  "id": "code15",
+  "says": "key has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "slot185",
+  "says": "key in set",
+  "status": "ok",
+  "found": "0xb9b4357f9d788a3e9bf27165884b5cd558e0598a"
+ },
+ {
+  "id": "code185",
+  "says": "key has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

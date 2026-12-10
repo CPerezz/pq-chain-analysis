@@ -1,0 +1,26 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card; the author says this address is only UUPS implementation code used by proxy 0x41dee185", "how_bad": "removal: no rating", "whose_money": "removal: the address holds nothing", "what_can_the_team_do": "removal: nothing at this address; the proxy's own row covers the code in use"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "Read at 26438999: the initializer 0x35876476 reverts with InvalidInitialization (0xf92ee8a9); slot 1 (the signer, written by setter 0xa1980430 at decompiled line 753 and read at line 534) is 0 here; the proxy's EIP-1967 slot points here and its slot 1 is 0x960f1e31, the signer the study's replay names; ETH balance 0", "checks": ["init-locked", "empty-signer", "proxy-impl", "no-eth"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "scan.window is null and scan.recovered is empty; the only replay (0x93978a35) is a CoW settlement sent to 0x9008D19f that reaches this code through proxy 0x41dee185, with signer 0x960f1e31, the proxy's slot 1, not a state of this address", "checks": ["proxy-signer"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes lists 5 unnamed targets and 2 delegatecalls; the delegatecall is UUPS upgradeToAndCall (decompiled line 430), which reverts with UUPSUnauthorizedCallContext (0xe07c8dba) when called here directly; the recovery runs on the proxy's state", "checks": ["no-direct-upgrade"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty; the only user of this code is the proxy, which has its own row in review/", "checks": ["proxy-impl"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of lists one proxy, 0x41dee185, which runs this code with its own state (signer 0x960f1e31) and is a row of its own (find.py lists sender-gas-limits|0x41dee185); one card describes one address in use, so the proxy's exposure belongs to that row, not here", "checks": ["proxy-impl", "proxy-signer"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at 26438999: initializer locked, slot 1 empty, no role for the proxy's signer, no ETH", "checks": ["init-locked", "empty-signer", "no-role", "no-eth"]},
+  "reopened": {"result": "tried-holds", "note": "the signer setter 0xa1980430 needs a role (decompiled line 751) and roles are granted only by the initializer, which reverts InvalidInitialization; initializeV4 reverts AccessControlUnauthorizedAccount; the proxy's signer holds no role here", "checks": ["init-locked", "v4-gated", "no-role"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "init-locked", "call": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "data": "0x35876476000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001", "reverts_with": "0xf92ee8a9", "says": "the initializer reverts with InvalidInitialization: nobody can set this address up"},
+  {"id": "v4-gated", "call": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "fn": "initializeV4()", "reverts_with": "0xe2517d3f", "says": "the reinitializer needs a role nobody was given here"},
+  {"id": "empty-signer", "storage": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "slot": "0x1", "is": 0, "says": "no signer is stored at this address"},
+  {"id": "no-role", "call": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x960f1e3181e928210c02a34ee29bf3d354dd2ff5"], "is": false, "says": "the proxy's signer is not admin here"},
+  {"id": "no-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x3954a5bf350cb660a681152d7a30eb2124041f99"], "is": 0, "says": "the address holds no ETH"},
+  {"id": "proxy-impl", "storage": "0x41dee1855293e4450cd67459047f372d4d818143", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000003954a5bf350cb660a681152d7a30eb2124041f99", "says": "the proxy runs this code"},
+  {"id": "proxy-signer", "storage": "0x41dee1855293e4450cd67459047f372d4d818143", "slot": "0x1", "is": "0x000000000000000000000000960f1e3181e928210c02a34ee29bf3d354dd2ff5", "says": "the signer of the replay is the proxy's own state"},
+  {"id": "no-direct-upgrade", "call": "0x3954a5bf350cb660a681152d7a30eb2124041f99", "fn": "upgradeToAndCall(address,bytes)", "args": ["0x0000000000000000000000000000000000000001", "0x"], "reverts_with": "0xe07c8dba", "says": "the UUPS delegatecall path cannot run directly on this address"}
+ ]
+}

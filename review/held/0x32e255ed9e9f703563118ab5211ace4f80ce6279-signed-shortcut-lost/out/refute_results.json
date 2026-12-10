@@ -1,0 +1,92 @@
+[
+ {
+  "id": "supply",
+  "says": "no supply",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "name",
+  "says": "on-chain name",
+  "status": "ok",
+  "found": "Rai Reflex Index"
+ },
+ {
+  "id": "symbol",
+  "says": "on-chain symbol",
+  "status": "ok",
+  "found": "RAI"
+ },
+ {
+  "id": "chainid",
+  "says": "the permit domain is for mainnet, so permits can be signed",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "eth-zero",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "recover",
+  "says": "permit's only signature check",
+  "status": "ok",
+  "found": "Coin.sol lines 162-162: require(holder == ecrecover(digest, v, r, s), \"Coin/invalid-permit\");"
+ },
+ {
+  "id": "approve-body",
+  "says": "direct approve",
+  "status": "ok",
+  "found": "Coin.sol lines 120-121: function approve(address usr, uint256 amount) external returns (bool) { allowance[msg.sender][usr] = amount;"
+ },
+ {
+  "id": "permit-sel",
+  "says": "DAI-style permit in runtime",
+  "status": "ok",
+  "found": "0x8fcbaf0c present"
+ },
+ {
+  "id": "approve-sel",
+  "says": "approve in runtime",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 4,731 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 4,731 bytes"
+ },
+ {
+  "id": "gas-all",
+  "says": "the precompile is called with GAS STATICCALL, all remaining gas",
+  "status": "ok",
+  "found": "present in 4,731 bytes"
+ },
+ {
+  "id": "replay-plain",
+  "says": "same code family works under EIP-8151 with nobody migrating",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "replay-code",
+  "says": "fails when the signer has real code",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-deleg",
+  "says": "a 7702-delegated signer still works",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "locked",
+  "says": "OpenZeppelin 5 Initializable holds its highest version here: the initializers are disabled",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "lock-slot",
+  "says": "Initializable keeps its version in that slot",
+  "status": "ok",
+  "found": "protocol/allowlist/src/v4.2/AllowlistV4_2.sol lines 412-412: bytes32 private constant INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00;"
+ },
+ {
+  "id": "initializer",
+  "says": "the code is set up through an initializer",
+  "status": "ok",
+  "found": "protocol/allowlist/src/v4.2/AllowlistV4_2.sol lines 356-356: * function initialize() initializer public {"
+ },
+ {
+  "id": "code",
+  "says": "the address holds contract code",
+  "status": "ok",
+  "found": "contract, 6,691 bytes"
+ },
+ {
+  "id": "no-owner",
+  "says": "no owner is set at this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "copy",
+  "says": "the proxy 0xbcbc2b4fb2abe1c598c9ea91e0b03338e4728d1f runs this code with its own state",
+  "status": "ok",
+  "found": "0x0000000000000000000000002151706cb4763c20381a8860e25a713f6e1e3b93"
+ }
+]

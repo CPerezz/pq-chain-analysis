@@ -1,0 +1,56 @@
+[
+ {
+  "id": "name",
+  "says": "the token's on-chain name is a Gyroscope E-CLP pool for USDC and USDT",
+  "status": "ok",
+  "found": "Gyroscope ECLP USDC/USDT"
+ },
+ {
+  "id": "vault",
+  "says": "the pool belongs to the Balancer V2 Vault",
+  "status": "ok",
+  "found": "0xba12222222228d8ba445958a75a0704d566bf2c8"
+ },
+ {
+  "id": "permit-sel",
+  "says": "the code has permit",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-sel",
+  "says": "the code has approve, a direct call by the holder",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "ecrecover-owner",
+  "says": "the precompile call with all gas, then the recovered address must be nonzero and equal to the owner, else revert",
+  "status": "ok",
+  "found": "present in 16,803 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code never asks a holder through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "supply",
+  "says": "the total supply is 1e6 wei",
+  "status": "ok",
+  "found": "1000000"
+ },
+ {
+  "id": "zero-bal",
+  "says": "the whole supply is the minimum held by the zero address",
+  "status": "ok",
+  "found": "1000000"
+ },
+ {
+  "id": "paused",
+  "says": "the pool is not paused",
+  "status": "ok",
+  "found": "False, 1790020583, 1790020583"
+ }
+]

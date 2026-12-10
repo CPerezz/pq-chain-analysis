@@ -1,0 +1,62 @@
+[
+ {
+  "id": "recover",
+  "says": "mint reverts unless the ECDSA-recovered address equals the stored signer",
+  "status": "ok",
+  "found": "src/ProofOfXP.sol lines 107-107: if (ECDSA.tryRecoverCalldata(digest, signature) != authorizedSigner) revert InvalidSignature();"
+ },
+ {
+  "id": "recipient",
+  "says": "only the voucher's recipient can mint",
+  "status": "ok",
+  "found": "src/ProofOfXP.sol lines 104-104: if (msg.sender != to) revert RecipientOnly();"
+ },
+ {
+  "id": "setter",
+  "says": "the owner can replace the signer",
+  "status": "ok",
+  "found": "src/ProofOfXP.sol lines 83-85: function setSigner(address signer_) external onlyOwner { signer = signer_; emit SignerUpdated(signer_);"
+ },
+ {
+  "id": "signer",
+  "says": "a signer is set at the block, so minting is open",
+  "status": "ok",
+  "found": "0x951a5f16faf170de675c4c9e350b1b4b4c4eb215"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner that can call setSigner",
+  "status": "ok",
+  "found": "0x4540fd07c9c586577ddb52bffa9227337e1b7de5"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner account has sent transactions",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "tx",
+  "says": "a real mint called this contract directly and succeeded",
+  "status": "ok",
+  "found": "block 26,401,526, to 0x47e69cbd049c4aa1bbeb74123737b91de95b238b, succeeded"
+ },
+ {
+  "id": "replay-code",
+  "says": "the mint reverts under the change when the signer's account holds real code",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-deleg",
+  "says": "the mint still succeeds when the signer holds an EIP-7702 delegation",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ }
+]

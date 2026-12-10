@@ -1,0 +1,44 @@
+[
+ {
+  "id": "r-guard",
+  "says": "the code starts with Solidity's library call guard on its own address",
+  "status": "ok",
+  "found": "present in 3,599 bytes"
+ },
+ {
+  "id": "r-guard-ee",
+  "says": "selector 0xee778a76 dispatches to 0x66, where the guard reverts on a direct call",
+  "status": "ok",
+  "found": "present in 3,599 bytes"
+ },
+ {
+  "id": "r-direct",
+  "says": "a direct call to the signed-delegation entry reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "r-eth",
+  "says": "the library holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-impl",
+  "says": "the deBridge manager proxy runs implementation 0x87da...",
+  "status": "ok",
+  "found": "0x00000000000000000000000087da5cb5ab2d98d4f0c0c9df195f33d08f6cad59"
+ },
+ {
+  "id": "r-notlinked",
+  "says": "the manager implementation does not link this library",
+  "status": "ok",
+  "found": "absent in 24,489 bytes"
+ },
+ {
+  "id": "r-proxy-notlinked",
+  "says": "the manager proxy does not hold this address",
+  "status": "ok",
+  "found": "absent in 1,580 bytes"
+ }
+]
