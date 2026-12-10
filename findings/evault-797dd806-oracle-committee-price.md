@@ -1,29 +1,29 @@
 ---
-id: evault-d8b27cf3-oracle-committee-price
+id: evault-797dd806-oracle-committee-price
 format: 2
-title: "Euler's eWETH-2 vault lends on oracle reports a quantum computer could forge"
-status: candidate
+title: "Euler's eUSDC-2 vault lends on oracle reports a quantum computer could forge"
+status: confirmed
 severity: LOW
-justification: "A forged low ETH price lets a borrower take the vault's WETH; the vault's governor Safe can switch adapters."
+justification: "A forged ETH price lets a borrower take the vault's USDC; the vault's governor Safe can switch adapters."
 category: quantum-exposure
 pattern: PQ-5
 study:
 as_of: 2026-12-10
 block: 26600000
 contract:
-  address: "0xd8b27cf359b7d15710a5be299af6e7bf904984c2"
+  address: "0x797dd80692c3b2dadabce8e30c07fde5307d48a9"
   name: "EVault"
   project: euler
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xd8b27cf359b7d15710a5be299af6e7bf904984c2#code
+  code_url: https://etherscan.io/address/0x797dd80692c3b2dadabce8e30c07fde5307d48a9#code
   proxy_of: "0x8ff1c814719096b61abf00bb46ead0c9a529dd7d"
   copies: 1
   family:
   upgradeable: "yes"
   admin: "0x2f13256e04022d6356d8ce8c53c7364e13dc1f3d"
 value:
-  usd: 228813
+  usd: 540445
   whose: users
   basis: held
 activity:
@@ -54,19 +54,26 @@ checks:
   has: "if (collateralValue > liabilityValue) return;"
   says: "the account check passes when collateral value exceeds debt value"
   for: [what, evidence-1]
-- id: debt-value
+- id: coll-value
   source: "0x8ff1c814719096b61abf00bb46ead0c9a529dd7d"
   file: "lib/euler-vault-kit/src/EVault/shared/LiquidityUtils.sol"
-  line: 92
-  has: "(, value) = vaultCache.oracle.getQuotes(owedAssets, address(vaultCache.asset), vaultCache.unitOfAccount);"
-  says: "a borrower's debt is valued by the vault's price router"
+  line: 116
+  has: "(currentCollateralValue,) = vaultCache.oracle.getQuotes(balance, collateral, vaultCache.unitOfAccount);"
+  says: "each collateral is valued by the vault's price router"
   for: [what, evidence-1]
 - id: coll-ltv
-  call: "0xd8b27cf359b7d15710a5be299af6e7bf904984c2"
+  call: "0x797dd80692c3b2dadabce8e30c07fde5307d48a9"
   fn: "LTVBorrow(address)(uint16)"
-  args: ["0x797dd80692c3b2dadabce8e30c07fde5307d48a9"]
-  is: 8500
-  says: "the vault lends against eUSDC-2 at a borrow LTV of 85%"
+  args: ["0xd8b27cf359b7d15710a5be299af6e7bf904984c2"]
+  is: 8400
+  says: "the vault lends against eWETH-2 at a borrow LTV of 84%"
+  for: [what, notes]
+- id: coll-resolve
+  call: "0x83b3b76873d36a28440cf53371df404c42497136"
+  fn: "resolvedVaults(address)(address)"
+  args: ["0xd8b27cf359b7d15710a5be299af6e7bf904984c2"]
+  is: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  says: "the router prices eWETH-2 shares as the WETH they redeem for"
   for: [what, notes]
 - id: project
   source: "0x8ff1c814719096b61abf00bb46ead0c9a529dd7d"
@@ -76,7 +83,7 @@ checks:
   says: "the verified source names Euler Labs"
   for: [project]
 - id: vault-router
-  call: "0xd8b27cf359b7d15710a5be299af6e7bf904984c2"
+  call: "0x797dd80692c3b2dadabce8e30c07fde5307d48a9"
   fn: "oracle()(address)"
   is: "0x83b3b76873d36a28440cf53371df404c42497136"
   says: "the vault's price oracle is the router 0x83b3b768"
@@ -137,10 +144,10 @@ checks:
   for: [evidence-2, notes]
 - id: agg-bound
   call: "0x7d4e742018fb52e48b08be73d041c18b21de6fb5"
-  fn: "minAnswer()(int256)"
-  is: 1
-  says: "the aggregator accepts any answer down to 1"
-  for: [what, notes]
+  fn: "maxAnswer()(int256)"
+  is: 95780971304118053647396689196894323976171195136475135
+  says: "the aggregator's upper bound on an answer is far above any real price"
+  for: [notes]
 - id: feed-owner
   call: "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419"
   fn: "owner()(address)"
@@ -161,7 +168,7 @@ checks:
   says: "the router's governor is the Safe 0x060db084"
   for: [justification, action, notes]
 - id: vault-gov
-  call: "0xd8b27cf359b7d15710a5be299af6e7bf904984c2"
+  call: "0x797dd80692c3b2dadabce8e30c07fde5307d48a9"
   fn: "governorAdmin()(address)"
   is: "0x060db084bf41872861f175d83f3cb1b5566dfea3"
   says: "the vault's governor, which sets its collateral LTVs, is the same Safe"
@@ -192,48 +199,54 @@ checks:
   says: "the upgrade admin sets the implementation the factory's upgradeable vaults run"
   for: [admin, upgradeable]
 - id: v-cash
-  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: "balanceOf(address)(uint256)"
-  args: ["0xd8b27cf359b7d15710a5be299af6e7bf904984c2"]
-  is: 154261210882265296069
-  says: "the vault holds 154.26 WETH that a borrow can take"
+  args: ["0x797dd80692c3b2dadabce8e30c07fde5307d48a9"]
+  is: 540479756933
+  says: "the vault holds 540,479 USDC that a borrow can take"
   for: [notes]
 sources:
 - who: "skylenet:T-01a26128-f84c-70d0-8530-c8ed1bfbbfd8"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26600000: vault oracle router 0x83b3b768 -> Chainlink adapter -> OCR2 aggregator with f+1 ecrecover signatures; router governor Safe 0x060db084 (v1.4.1, threshold 1)."
+  claims: "ce78cad971efac66eb86ebb1296ae0790f943e9497e2e18316230d37d3e8040c"
 related: []
 ---
 
 ## What happens
 
-Euler's eWETH-2 vault lends WETH, whose debt its price router values at Chainlink's ETH / USD report, signed by a committee of node keys with ECDSA. A forged low ETH price shrinks a debt, so a borrower with eUSDC-2 collateral withdraws the WETH the vault holds.
+Euler's eUSDC-2 vault lends USDC against eWETH-2 deposits, which its price router values at Chainlink's ETH / USD report, signed by a committee of node keys with ECDSA. A forged high ETH price lets a borrower withdraw the USDC the vault holds.
 
 ## Evidence
 
-- [checkLiquidity](https://etherscan.io/address/0x8ff1c814719096b61abf00bb46ead0c9a529dd7d#code) values a borrower's debt through the vault's price router and lets a borrow through when collateral exceeds it; a borrow is paid from cash.
+- [checkLiquidity](https://etherscan.io/address/0x8ff1c814719096b61abf00bb46ead0c9a529dd7d#code) lets a borrow through when collateral, valued by the vault's price router, exceeds the debt; a borrow is paid from the vault's cash.
 - The [price router](https://etherscan.io/address/0x83b3b76873d36a28440cf53371df404c42497136#code) quotes ETH from the [ETH / USD aggregator](https://etherscan.io/address/0x7d4e742018fb52e48b08be73d041c18b21de6fb5#code), which needs f + 1 node signatures checked with ECDSA.
 
 ## Reviewer notes
 
 ### Mechanism
 
-borrow (Borrowing.sol line 65) pays from the vault's cash (lines 71, 75); the EVC then runs checkAccountStatus, whose checkLiquidity passes when collateral exceeds debt (LiquidityUtils line 51). The debt is valued with getQuotes on the vault's oracle (line 92), the EulerRouter 0x83b3b768, which prices WETH through the ChainlinkOracle adapter 0x10674c8c (router line 96). The Chainlink adapter takes latestRoundData from the ETH / USD proxy 0x5f4ec3df and rejects only a non-positive or stale answer (lines 66-69). The proxy reads OCR aggregator 0x7d4e7420: a report needs exactly f + 1 signatures (line 665), each recovered with ecrecover (line 677); minAnswer is 1. A forged ETH price near zero values any WETH debt near zero, so an eUSDC-2 deposit (85% LTV), priced by a separate USDC / USD adapter, borrows all the vault's idle WETH.
+borrow (Borrowing.sol line 65) pays from the vault's cash (lines 71, 75); the EVC then runs checkAccountStatus, whose checkLiquidity passes when collateral exceeds debt (LiquidityUtils line 51). Collateral is valued with getQuotes on the vault's oracle (line 116), the EulerRouter 0x83b3b768, which prices eWETH-2 shares as WETH (resolvedVaults) and WETH through the ChainlinkOracle adapter 0x10674c8c (router line 96). The adapter takes latestRoundData from the ETH / USD proxy 0x5f4ec3df and rejects only a non-positive or stale answer (lines 66-69). The proxy reads OCR aggregator 0x7d4e7420: a report needs exactly f + 1 signatures (line 665), each recovered with ecrecover (line 677); maxAnswer is about 9.6e52. A small eWETH-2 deposit at a forged high ETH price, at the 84% LTV, borrows the vault's idle USDC. A forged low price also lets liquidations seize healthy positions.
 
 ### Checks
 
-- Value basis held: what the vault holds at block 26,600,000, priced by the scaffold; its idle cash is 154.26 WETH (check v-cash). The vault shares router 0x83b3b768 and governor with Euler's other Prime vaults (eUSDC-2, eWETH-2, ewstETH-2, eUSDT-2), each filed on its own.
+- Value basis held: what the vault holds at block 26,600,000, priced by the scaffold; its idle cash is 540,479 USDC (check v-cash). The vault shares router 0x83b3b768 and governor with Euler's other Prime vaults (eUSDC-2, eWETH-2, ewstETH-2, eUSDT-2), each filed on its own.
 - Who can fix it: the router's governor, the Safe 0x060db084 with a threshold of 1 and two owners, sets the adapter for any pair with govSetConfig (line 56), and is also the vault's governor. Rated LOW as one known operator changing a setting; the fix needs an ETH / USD feed whose reports carry post-quantum signatures, which does not exist yet. Chainlink's proxy owner 0x21f73d42 can also point ETH / USD at another aggregator.
 - Upgrades: the vault is a beacon proxy of the factory 0x29a56a1b, whose upgradeAdmin, the FactoryGovernor 0x2f13256e, sets the implementation (line 154).
 - Only the ETH / USD path was followed; other collateral adapters of this vault were not read.
 - eth_getCode at block 26,600,000: 366 bytes
 - EIP-1967 beacon slot at block 26,600,000: beacon 0x29a56a1b8214d9cf7c5561811750d5cbdb45cc8e, implementation() 0x8ff1c814719096b61abf00bb46ead0c9a529dd7d
 - owner() of the beacon at block 26,600,000: no answer
-- Sourcify/Blockscout for 0xd8b27cf359b7d15710a5be299af6e7bf904984c2: verified, name BeaconProxy
+- Sourcify/Blockscout for 0x797dd80692c3b2dadabce8e30c07fde5307d48a9: verified, name BeaconProxy
 - Sourcify/Blockscout for 0x8ff1c814719096b61abf00bb46ead0c9a529dd7d: verified, name EVault
-- value at block 26,600,000: 0.00 ETH + 3 priced tokens = $228,813
+- value at block 26,600,000: 0.00 ETH + 2 priced tokens = $540,445
 
 ### History
 
