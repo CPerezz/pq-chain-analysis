@@ -15,8 +15,8 @@ contract:
   name:
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x5ba4fc484e91c7b7d6f29a080bfe8c24a0c51352#code
+  code: verified
+  code_url: https://etherscan.io/address/0x23f4bc9282f45cc6f2724b6189923ec20bfdad4d#code
   proxy_of: "0x23f4bc9282f45cc6f2724b6189923ec20bfdad4d"
   copies: 1
   family:
@@ -204,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at the block, the header facts match the node, and the open question is answered by the probe recorded under Checks"
   claims: "0d1ca17fa491fb5af996819aa320cd5e9a28fe51263adffa6615c9cded6f65a3"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0x23f4bc92, verified on Sourcify or Blockscout (#1114)"
+  claims: "dcb04e55055d9905bc69d359f7ea5056ae7c3f10f5c8a49de85efe109367fb1e"
 related: []
 ---
 
@@ -242,3 +248,4 @@ On this vault the owner's pair has already withdrawn: a queueBatch at block 26,5
 - 2026-12-09: filed for task #465: vault created at block 26,494,928, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
 - 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): signers A and B together queued and ran a 12-NFT withdrawal on this vault; rotation of the passkey stays open (unverified code); team question dropped (lead on #209).
 - 2026-12-10: open questions answered: this version queues on any two of the three signers and a pair can replace the passkey (probe on a fork of block 26,590,000, described under Checks); the card does not rest on any transfer function of its implementation
+- 2026-12-10: code per backed proxy_of, #1114.

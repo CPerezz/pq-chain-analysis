@@ -15,8 +15,8 @@ contract:
   name: "N2MERC721A"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x0bf919049bd14770c9a736d7f857def42ceb2768#code
+  code: verified
+  code_url: https://etherscan.io/address/0x0000000000a248a99f797ec03160a76b18415074#code
   proxy_of: "0x0000000000a248a99f797ec03160a76b18415074"
   copies: 14
   family: "0x3db35e330b535f6c8fb23dd63d94eca84311b73d0e581b37a4a9fc613b63f316"
@@ -119,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: removeProtocolFee recovers by Solady ECDSA and reverts unless it equals constant N2M_SIGNER (Storage.sol 99); a wrong signer reverts on chain; only the fee removal is affected."
   claims: "ad87f458a03bf225341d19a8a5952c64dda39d632f709c13d28b322b287b0253"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0x00000000, verified on Sourcify or Blockscout (#1114)"
+  claims: "9c5a7080271de4a87a7cbd715012d409abf489a16939fbc880f5663de182fac2"
 related: []
 ---
 
@@ -149,3 +155,4 @@ The address is a 44-byte minimal-proxy clone whose embedded target is N2MERC721A
 ### History
 
 - 2026-12-09: filed as the parent of a post-snapshot family, from the verified source and reads at block 26,590,000.
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

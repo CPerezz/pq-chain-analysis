@@ -15,8 +15,8 @@ contract:
   name: "OxideAccount"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x523e3c8c7e3cd4c75f26c256a3dccb8bb49543dc#code
+  code: verified
+  code_url: https://etherscan.io/address/0xda0d7cd0f49ce7b1d04bf03ee56374a8981c2844#code
   proxy_of: "0xda0d7cd0f49ce7b1d04bf03ee56374a8981c2844"
   copies: 56
   family: "0xa034e533225d962a793b333b33910693378bf30ebde36000139c069205482fd5"
@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: while no passkey exists only the bootstrap key's ECDSA passes, execute and addAuthKey take only the EntryPoint or the account, and the key has no code."
   claims: "7595c6bdfa1ef91a2688f538425ddf5b6ce9116604f19e723d43d4ecc15d5b5f"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xda0d7cd0, verified on Sourcify or Blockscout (#1114)"
+  claims: "29de657a621db16cd9aec581662537a3f0a933ded7d633bf0f02713cc08053d0"
 related: []
 ---
 
@@ -160,3 +166,4 @@ it under EIP-8151, so no user operation validates and nothing can add a passkey:
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified implementation (task #554, family 16 of the post-snapshot proxy rows).
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
