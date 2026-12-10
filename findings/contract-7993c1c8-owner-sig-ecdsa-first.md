@@ -15,8 +15,8 @@ contract:
   name: "PullSplit"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x7993c1c87c88a926cedce20535e7a52bac6d8aae#code
+  code: verified
+  code_url: https://etherscan.io/address/0x98254aedb6b2c30b70483064367f0ba24ca86244#code
   proxy_of: "0x98254aedb6b2c30b70483064367f0ba24ca86244"
   copies: 186
   family: "0x5d4e13e48656d23dc90eb39ccd604190b6a67dc53f64575e7b6e204d43299f1f"
@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature asks SignatureChecker, which tries ECDSA.tryRecover of the owner before ERC-1271 (lines 24-28); one transferOwnership to a keyless owner closes it: LOW"
   claims: "46eab4c6f997519a4ad91dcaac1437328f5be4be547265d1d96d232b46b768e1"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0x98254aed, verified on Sourcify or Blockscout (#1114)"
+  claims: "e2cbddbd43a954d11857bb94fa43740e4589be2389c31b09afa83e96b862b257"
 related: []
 ---
 
@@ -166,3 +172,4 @@ The address is an 89-byte clone of PullSplit `0x98254aed`; its owner is `0xa6602
 
 - 2026-12-09: filed for #553 (lead's request): the owned splits of family `0x5d4e13e4` accept the owner's ECDSA signature before ERC-1271.
 - 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a257ba-645f).
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

@@ -14,8 +14,8 @@ contract:
   address: '0xafd76c55ff82fb73f60855730ca37eddd6446ec7'
   name: Proxy
   label: 'created by Nuo Network: Account Factory v2'
-  code: verified
-  code_url: https://etherscan.io/address/0xafd76c55ff82fb73f60855730ca37eddd6446ec7#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0xd1eb703dc966d67236fd94a66ab87fb9aeff092c#code
   proxy_of: '0xd1eb703dc966d67236fd94a66ab87fb9aeff092c'
   copies: 2702
   family: 5b1bfd640dabed0beacce4c09914fcee
@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only contract.code changed: the proxy at this address is verified (Proxy), as the tool reads; its master stays unverified and the card's open question about it keeps it a candidate. Every check passes on the node and backs the card's claims."
   claims: "15b29712bf4d6e5faa04e0a7e814cb674997c7cd4fe426a3ec4b8f62c5b2bc76"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of '0xd1eb703, not verified on Sourcify or Blockscout (#1114)"
+  claims: "8939315f380202d3b9da4de51e2210ae209f65b83abe3ba63b68dccadc8ed205"
 related: []
 ---
 
@@ -304,3 +310,4 @@ The address is a Proxy (verified) that delegates every call to the master in slo
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: code fix, #1114.

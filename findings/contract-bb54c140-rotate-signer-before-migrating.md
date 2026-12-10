@@ -15,7 +15,7 @@ contract:
   name:
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xc38c7729029c6989a6780ec0b7c61d0a770df348#code
   proxy_of: "0xc38c7729029c6989a6780ec0b7c61d0a770df348"
   copies: 1
@@ -73,6 +73,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: what holds: signature mints recover with ecrecover and require MINTER_ROLE (verify-src, recover-src); mintTo mints directly (direct-src) and grantRole can re-key first"
   claims: "b06e629e768b6f338eac497d3a883219eebd06732fc9b8fec5afb283aef0c9cc"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xc38c7729, verified on Sourcify or Blockscout (#1114)"
+  claims: "042a221aba401857c2dcd225bf8b756038dc19184a7fd89c828654127b9e8eb1"
 related: []
 ---
 
@@ -99,3 +105,4 @@ The account is a PUSH0-variant EIP-1167 clone of TokenERC721 0xc38c7729029c6989a
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

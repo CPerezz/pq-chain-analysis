@@ -264,9 +264,15 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
     same("admin", c.get("admin"), f["admin"])
     if ctx.get("names", True):
         same("name", c.get("name"), f["name"])
+        # the code that runs: at a proxy_of the tool does not read (a custom slot, #661) but the card backs with a check,
+        # the implementation's, as review.submit writes it; else the tool's (its proxy slots, delegation or own code)
+        stated = str(c.get("proxy_of") or "").lower()
+        at = stated if stated and stated != (f["proxy_of"] or "").lower() and any(
+            "proxy_of" in (k.get("for") or []) for k in head.get("checks") or []) else ""
+        verified = nf.verification(at)[0] if at else bool(f["verified"])
         claimed = c.get("code") == "verified"
-        out.append(("contract.code", OK if claimed == bool(f["verified"]) else FAIL,
-                    f"file {c.get('code')}, {'verified' if f['verified'] else 'not verified'} on Sourcify or Blockscout"))
+        out.append(("contract.code", OK if claimed == verified else FAIL,
+                    f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify or Blockscout{f' at {at}' if at else ''}"))
     usd = (head.get("value") or {}).get("usd")
     if ctx.get("value") and usd is not None and (head.get("value") or {}).get("basis") == "held":
         if (c.get("copies") or 1) > 1:

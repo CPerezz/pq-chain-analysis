@@ -15,8 +15,8 @@ contract:
   name: Vault
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x470e5c88a2e09ebf26f8d9e1cca283621f3fd07b#code
+  code: verified
+  code_url: https://etherscan.io/address/0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f#code
   proxy_of: "0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f"
   copies: 1
   family:
@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Vault.sol:377 lets any two signers queue, :634 checks signer B as a WebAuthn P-256 passkey, :648-653 rotate signers; node shows signerBx/By set and signer A a 7702 account"
   claims: "3f65c9fe4b2fa6896a3f6e53cbd1508aff177c4e4fdf11334f86625fd5c21571"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0x4d447c13, verified on Sourcify or Blockscout (#1114)"
+  claims: "8e948b75df441d48afc0fdd4743a5940bfa33bffc75587c8eac69165665f6646"
 related: []
 ---
 
@@ -220,3 +226,4 @@ The vault is a 44-byte clone of 0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f, made
 
 - 2026-12-09: filed for task #465: vault created at block 26,488,998, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
 - 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): the implementation is now verified (Vault): any two signers queue, and two rotate the passkey; team question dropped (lead on #209).
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

@@ -15,8 +15,8 @@ contract:
   name: "Catapultar"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x00078dc29c3db3d02e792fe1aee84dc3f0ee4fd5#code
+  code: verified
+  code_url: https://etherscan.io/address/0xd57deeeabb0d4dd2c8421db036ac2225e54cd9cc#code
   proxy_of: "0xd57deeeabb0d4dd2c8421db036ac2225e54cd9cc"
   copies: 1699
   family: "0x71b9de042379ddde8f9034f85dacdcd0a69a176664661dc63d9e17e7f54fa708"
@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner check by ECDSA or ERC-1271 (KeyedOwnable 244-246, SignatureCheckerLib 90/118) and setSignature by direct owner call (line 115) re-run ok on the node."
   claims: "73b57153ab6d726f6fd287955607c68f6509b25bf344aff8ab465da8982c4fd0"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xd57deeea, verified on Sourcify or Blockscout (#1114)"
+  claims: "afb83cb0b20f46efa67efb4dbcac2e40caa2bfbc7e0bfe6f09aa9e5331c29a10"
 related: []
 ---
 
@@ -242,3 +248,4 @@ owner keeps every act: it approves the batch directly and anyone then runs it wi
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #553, family F1 of the post-snapshot proxy rows).
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
