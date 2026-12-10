@@ -314,3 +314,49 @@ at	key	who	step	outcome	detail
 2026-12-10T09:44:01Z	rotate-signer-before-migrating|0xf252f28129017888b20dfe8e3d0b4bdcd588ad67	reader-45	file	re-rated	findings/contract-f252f281-rotate-signer-before-migrating.md
 2026-12-10T09:44:01Z	signed-shortcut-lost|0x05f85dbae7347dac38286c3d91bd998b2e542981	reader-45	file	re-rated	findings/contract-05f85dba-signed-shortcut-lost.md
 2026-12-10T09:44:01Z	signed-shortcut-lost|0x6ea91b94bca202851ccbb73ff4a16a9f879ef414	reader-45	file	re-rated	findings/contract-6ea91b94-signed-shortcut-lost.md
+2026-12-10T09:44:15Z	rotate-signer-before-migrating|0xdc9d3ea3fd4fe35490bd4025f135efffadb53279	a-dc9d3ea3	author	finding	confirmed INFORMATIONAL PQ-17 as smartwalletprod-dc9d3ea3-rotate-signer-before-migrating
+2026-12-10T09:47:19Z	rotate-signer-before-migrating|0xdc9d3ea3fd4fe35490bd4025f135efffadb53279	r-dc9d3ea3	refuter	agree	
+2026-12-10T09:48:37Z	rotate-signer-before-migrating|0xdc9d3ea3fd4fe35490bd4025f135efffadb53279	reader-45	reader	re-rated	SmartWalletProd proxy (copy of removed implementation 0x21efdb76): signed issue, redeem and admin adds recover with zos-lib OpenZeppelin 2.x ECDSA and require a wallet admin, no ERC-1271; an admin can add a new key with addWhitelistAdmin and withdraw directly. LOW to INFORMATIONAL migration notice (PQ-17); live. Refuter agrees; verify_card accepted. Not established: admins added after initialization.
+2026-12-10T09:48:48Z	rotate-signer-before-migrating|0x4c33c1a8486d80c1aed2c074454681956ebb2195	reader-45	take		
+2026-12-10T09:48:48Z	rotate-signer-before-migrating|0xcb323294d1cfb4547126b0e299af2e1fab7f1943	reader-45	take		
+2026-12-10T09:48:48Z	signed-shortcut-lost|0x53a8cafd06500d1e677972dc078b363904174e18	reader-45	take		
+2026-12-10T09:48:48Z	signed-shortcut-lost|0x56036f3e7e831d82903029390603d0b07c670ebc	reader-45	take		
+2026-12-10T09:48:48Z	signer-upgrade-only|0xb84638e5d03ae68c5dc58408e05c001918a23fe9	reader-45	take		
+2026-12-10T09:52:12Z	signed-shortcut-lost|0x53a8cafd06500d1e677972dc078b363904174e18	a-53a8cafd	author	not-affected	not-affected
+2026-12-10T09:52:22Z	rotate-signer-before-migrating|0xcb323294d1cfb4547126b0e299af2e1fab7f1943	a-cb323294	author	finding	confirmed INFORMATIONAL PQ-17 as omnis-cb323294-rotate-signer-before-migrating
+2026-12-10T09:52:29Z	rotate-signer-before-migrating|0x4c33c1a8486d80c1aed2c074454681956ebb2195	a-4c33c1a8	author	finding	confirmed INFORMATIONAL PQ-17 as musicbearawards-4c33c1a8-rotate-signer-before-migrating
+2026-12-10T09:54:03Z	signed-shortcut-lost|0x56036f3e7e831d82903029390603d0b07c670ebc	a-56036f3e	author	finding	candidate INFORMATIONAL PQ-19 as contract-56036f3e-signed-shortcut-lost
+2026-12-10T09:54:10Z	rotate-signer-before-migrating|0x4c33c1a8486d80c1aed2c074454681956ebb2195	r-4c33c1a8	refuter	agree	
+2026-12-10T09:54:16Z	signed-shortcut-lost|0x53a8cafd06500d1e677972dc078b363904174e18	r-53a8cafd	refuter	agree	
+2026-12-10T09:54:51Z	rotate-signer-before-migrating|0xcb323294d1cfb4547126b0e299af2e1fab7f1943	r-cb323294	refuter	agree	
+2026-12-10T09:56:37Z	signer-upgrade-only|0xb84638e5d03ae68c5dc58408e05c001918a23fe9	a-b84638e5	author	finding	candidate INFORMATIONAL PQ-17 as contract-b84638e5-rotate-signer-before-migrating
+2026-12-10T09:57:47Z	rotate-signer-before-migrating|0xcb323294d1cfb4547126b0e299af2e1fab7f1943	reader-45	reader	re-rated	OMNIS: mints need an OpenZeppelin ECDSA 4.8.0 signature from one stored signer, no ERC-1271; the owner, a live plain account, can replace it with setSignerAddress and raise the caps. LOW to INFORMATIONAL migration notice (PQ-17); dormant (sold out at 9,999). Refuter agrees; verify_card accepted.
+2026-12-10T09:57:48Z	rotate-signer-before-migrating|0x4c33c1a8486d80c1aed2c074454681956ebb2195	reader-45	reader	re-rated	MusicBearAwards: presaleMint needs an OpenZeppelin ECDSA 4.5.0 signature from the stored whitelist key, no ERC-1271; the owner, a live plain account, can replace it with setWhitelistAddress and reopen the presale. LOW to INFORMATIONAL migration notice (PQ-17); dormant (ended 2022-05-14). Refuter agrees; verify_card accepted.
+2026-12-10T09:58:48Z	signed-shortcut-lost|0x53a8cafd06500d1e677972dc078b363904174e18	r-53a8cafd-2	refuter	agree	
+2026-12-10T09:58:48Z	signed-shortcut-lost|0x56036f3e7e831d82903029390603d0b07c670ebc	r-56036f3e	refuter	agree	
+2026-12-10T10:02:08Z	signer-upgrade-only|0xb84638e5d03ae68c5dc58408e05c001918a23fe9	r-b84638e5	refuter	agree	
+2026-12-10T10:02:43Z	signed-shortcut-lost|0x53a8cafd06500d1e677972dc078b363904174e18	reader-45	reader	removed	CoinTreasury implementation, not in use at its own address: init reverts NotAClone here (immutable SELF), so agent stays zero and every signed path reverts before any recovery; holds 0 ETH. The code runs through clone 0x7f6a71d3da5d3adfe73607b9841a6055f70c9f4f, set up with an agent. Two refuters agree. Row added for the clone.
+2026-12-10T10:02:43Z	signed-shortcut-lost|0x7f6a71d3da5d3adfe73607b9841a6055f70c9f4f	reader-45	add		Minimal clone of CoinTreasury implementation 0x53a8cafd, set up with agent 0xe43c...9be2; its _agentAuth uses OpenZeppelin ECDSA 5.1.0 only, and the agent can also call directly. The factory's coinCount is 1; no other clone found.
+2026-12-10T10:03:16Z	signed-shortcut-lost|0x56036f3e7e831d82903029390603d0b07c670ebc	reader-45	reader	re-rated	Pepperoni (PEPPE), unverified: permit and delegateBySig recover with ecrecover only (OpenZeppelin 5.x errors), no ERC-1271; approve and delegate stay direct; not paused. LOW to INFORMATIONAL signed-shortcut notice (PQ-19), candidate (bytecode). Refuter agrees; verify_card accepted. Six other addresses in the code family were not read.
+2026-12-10T10:03:17Z	signer-upgrade-only|0xb84638e5d03ae68c5dc58408e05c001918a23fe9	reader-45	reader	moved	Unverified match proxy (implementation 0x18864afa): opening a match recovers the operator's signature with ecrecover against the key in slot 3, no ERC-1271; the owner, a live plain account, sets a new key through config function 0x9dc81bd8. A stored key the owner can replace, not an upgrade-only signer: moved to PQ-17 rotate-signer-before-migrating, INFORMATIONAL, candidate (bytecode). Refuter agrees; verify_card accepted. Open: settlement (0x8cb40b98 / 0x0fb55757) also recovers signatures, probably the players'; whether a player can void a signed result by migrating (a rated issue of its own) was not checked.
+2026-12-10T10:03:33Z	7702-own-key-only|0x59337aa160538d7770757062775a93697a9290d6	reader-45	take		
+2026-12-10T10:03:33Z	rotate-signer-before-migrating|0x0bb4d3e88243f4a057db77341e6916b0e449b158	reader-45	take		
+2026-12-10T10:03:33Z	rotate-signer-before-migrating|0x29ac7d0c763c4903358872fd3326b3d0468104f9	reader-45	take		
+2026-12-10T10:03:33Z	signed-shortcut-lost|0x307d6d73a5b803ec2a9f611a37bd33aa76427bfc	reader-45	take		
+2026-12-10T10:03:33Z	signed-shortcut-lost|0x8af4dfc5c55ef2d3bce511e4c14d631253533540	reader-45	take		
+2026-12-10T10:06:29Z	signed-shortcut-lost|0x8af4dfc5c55ef2d3bce511e4c14d631253533540	a-8af4dfc5	author	finding	confirmed INFORMATIONAL PQ-19 as etherdex-8af4dfc5-signed-shortcut-lost
+2026-12-10T10:06:47Z	rotate-signer-before-migrating|0x0bb4d3e88243f4a057db77341e6916b0e449b158	a-0bb4d3e8	author	finding	confirmed INFORMATIONAL PQ-17 as poapbridge-0bb4d3e8-rotate-signer-before-migrating
+2026-12-10T10:07:27Z	rotate-signer-before-migrating|0x29ac7d0c763c4903358872fd3326b3d0468104f9	a-29ac7d0c	author	finding	confirmed INFORMATIONAL PQ-17 as taskmanager-29ac7d0c-rotate-signer-before-migrating
+2026-12-10T10:07:47Z	signed-shortcut-lost|0x307d6d73a5b803ec2a9f611a37bd33aa76427bfc	a-307d6d73	author	finding	candidate INFORMATIONAL PQ-19 as contract-307d6d73-signed-shortcut-lost
+2026-12-10T10:08:25Z	7702-own-key-only|0x59337aa160538d7770757062775a93697a9290d6	a-59337aa1	author	finding	candidate INFORMATIONAL PQ-20 as contract-59337aa1-7702-own-key-only
+2026-12-10T10:10:14Z	rotate-signer-before-migrating|0x4c33c1a8486d80c1aed2c074454681956ebb2195	reader-45	file	re-rated	findings/musicbearawards-4c33c1a8-rotate-signer-before-migrating.md
+2026-12-10T10:10:14Z	rotate-signer-before-migrating|0xcb323294d1cfb4547126b0e299af2e1fab7f1943	reader-45	file	re-rated	findings/omnis-cb323294-rotate-signer-before-migrating.md
+2026-12-10T10:10:14Z	rotate-signer-before-migrating|0xdc9d3ea3fd4fe35490bd4025f135efffadb53279	reader-45	file	re-rated	findings/smartwalletprod-dc9d3ea3-rotate-signer-before-migrating.md
+2026-12-10T10:10:14Z	signed-shortcut-lost|0x53a8cafd06500d1e677972dc078b363904174e18	reader-45	file	removed	findings/cointreasury-53a8cafd-signed-shortcut-lost.md
+2026-12-10T10:10:14Z	signed-shortcut-lost|0x56036f3e7e831d82903029390603d0b07c670ebc	reader-45	file	re-rated	findings/contract-56036f3e-signed-shortcut-lost.md
+2026-12-10T10:10:14Z	signer-upgrade-only|0xb84638e5d03ae68c5dc58408e05c001918a23fe9	reader-45	file	moved	findings/contract-b84638e5-rotate-signer-before-migrating.md
+2026-12-10T10:10:18Z	rotate-signer-before-migrating|0x25858574dbbe1ddf31c0358f16c95d9346fcfba8	reader-45	take		
+2026-12-10T10:10:55Z	rotate-signer-before-migrating|0x29ac7d0c763c4903358872fd3326b3d0468104f9	r-29ac7d0c	refuter	agree	
+2026-12-10T10:11:01Z	7702-own-key-only|0x59337aa160538d7770757062775a93697a9290d6	r-59337aa1	refuter	agree	
+2026-12-10T10:11:09Z	signed-shortcut-lost|0x8af4dfc5c55ef2d3bce511e4c14d631253533540	r-8af4dfc5	refuter	agree	
+2026-12-10T10:11:14Z	rotate-signer-before-migrating|0x0bb4d3e88243f4a057db77341e6916b0e449b158	r-0bb4d3e8	refuter	agree	
