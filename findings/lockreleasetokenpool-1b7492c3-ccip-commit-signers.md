@@ -1,8 +1,8 @@
 ---
-id: upgradeablelockreleasetokenpool-06179f7c-ccip-commit-signers
+id: lockreleasetokenpool-1b7492c3-ccip-commit-signers
 format: 2
-title: CCIP's GHO pool releases GHO on signer keys a quantum computer could forge
-status: candidate
+title: Chainlink's CCIP LINK pool releases LINK on keys a quantum computer could forge
+status: confirmed
 severity: MEDIUM
 justification: Forged commit signatures let an off-ramp release the pool's tokens; the fix needs new commit verification.
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-10
 block: 26598000
 contract:
-  address: "0x06179f7c1be40863405f374e7f5f8806c728660a"
-  name: "UpgradeableLockReleaseTokenPool"
+  address: "0x1b7492c3bd23a4adb448710e4275ff14a5288932"
+  name: "LockReleaseTokenPool"
   project: chainlink
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x06179f7c1be40863405f374e7f5f8806c728660a#code
-  proxy_of: "0x2ce400703dacc37b7edfa99d228b8e70a4d3831b"
+  code_url: https://etherscan.io/address/0x1b7492c3bd23a4adb448710e4275ff14a5288932#code
+  proxy_of:
   copies: 1
   family:
-  upgradeable: "yes"
-  admin: "0xb54f773211331f3889b74624d341e49328e83473"
+  upgradeable: "no"
+  admin: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
 value:
-  usd: 129705550
+  usd: 2407653
   whose: users
   basis: held
 activity:
@@ -34,9 +34,9 @@ action: Move CCIP commit reports to post-quantum signatures, or point the pool a
 evidence_level: source
 checks:
 - id: release
-  source: '0x2ce400703dacc37b7edfa99d228b8e70a4d3831b'
-  file: UpgradeableLockReleaseTokenPool.sol
-  line: 140
+  source: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
+  file: LockReleaseTokenPool.sol
+  line: 74
   has: getToken().safeTransfer(releaseOrMintIn.receiver, localAmount);
   says: releaseOrMint pays the amount in the message to its receiver
   for:
@@ -45,24 +45,24 @@ checks:
   - justification
   - whose
 - id: validate
-  source: '0x2ce400703dacc37b7edfa99d228b8e70a4d3831b'
-  file: UpgradeableLockReleaseTokenPool.sol
-  line: 131
+  source: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
+  file: LockReleaseTokenPool.sol
+  line: 67
   has: _validateReleaseOrMint(releaseOrMintIn);
   says: releaseOrMint first validates the caller
   for:
   - what
 - id: onlyramp
-  source: '0x2ce400703dacc37b7edfa99d228b8e70a4d3831b'
-  file: UpgradeableTokenPool.sol
-  line: 208
+  source: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
+  file: TokenPool.sol
+  line: 228
   has: _onlyOffRamp(releaseOrMintIn.remoteChainSelector);
   says: only an off-ramp the router lists for that source chain may release
   for:
   - what
   - evidence-1
 - id: router
-  call: '0x06179f7c1be40863405f374e7f5f8806c728660a'
+  call: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
   fn: getRouter()(address)
   is: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
   says: the pool trusts the CCIP router at 0x80226fc0
@@ -73,7 +73,7 @@ checks:
   call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
   fn: isOffRamp(uint64,address)(bool)
   args:
-  - '9335212494177455608'
+  - '15971525489660198786'
   - '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
   is: 'true'
   says: the router lists the off-ramp 0x26d3681d for one of this pool's source chains
@@ -91,16 +91,16 @@ checks:
   - evidence-1
   - justification
 - id: owner
-  call: '0x06179f7c1be40863405f374e7f5f8806c728660a'
+  call: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
   fn: owner()(address)
-  is: '0x5300a1a15135ea4dc7ad5a167152c01efc9b192a'
-  says: the pool's owner, who can set its router, is 0x5300a1a1
+  is: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  says: the pool's owner, who can set its router, is 0x44835bbb
   for:
   - evidence-3
   - action
 - id: docs
   ref: https://github.com/smartcontractkit/documentation/blob/1524868a6b135e02faa4c22e6c8bd08ba57e79df/src/config/data/ccip/v1_2_0/mainnet/tokens.json
-  says: Chainlink's own CCIP token list names this address as the Ethereum pool for GHO
+  says: Chainlink's own CCIP token list names this address as the Ethereum pool for LINK
   for:
   - project
 sources:
@@ -114,21 +114,26 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release, validate, onlyramp, router and ramp show only router-listed off-ramps release; recover shows that off-ramp commits on ECDSA signatures; owner backs the fix"
-  claims: "c65ad2bfe91e4bdb2b7e9e983a282c9746c5fd536fbf3b41bb6aa4dff4da3676"
+  claims: "c17ac8be39f7f2cc4999f7fd5d0718885389dbcb084bcf2d04ba2a2dccd1d6f9"
+- who: "skylenet:T-01a260d3-894a-76fa-a9ed-77ecb5df83c6, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: releaseOrMint accepts only a router-listed off-ramp for a supported lane, that off-ramp commits roots on ECDSA signers, and the pool pays the receiver; no other card covers this address."
+  claims: "31f9ea8ace2f41ff9f6b9e91287fc866b44b3f2a5ab6fe808a4554482c70e7e6"
 related:
 - offramp-26d3681d-commit-signer-quorum
-- lockreleasetokenpool-1b7492c3-ccip-commit-signers
 ---
 
 ## What happens
 
-This pool holds the GHO that CCIP users send from Ethereum and pays it out when an off-ramp on Chainlink's router delivers a message. The off-ramp accepts messages committed with ECDSA signatures of its signers, so a quantum attacker who derives enough of them can release the pool's tokens.
+This pool holds the LINK that CCIP users send from Ethereum and pays it out when an off-ramp on Chainlink's router delivers a message. The off-ramp accepts messages committed with ECDSA signatures of its signers, so a quantum attacker who derives enough of them can release the pool's tokens.
 
 ## Evidence
 
-- [releaseOrMint](https://etherscan.io/address/0x2ce400703dacc37b7edfa99d228b8e70a4d3831b#code) pays only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which checks commit signers with ECDSA.
-- It then [sends the amount](https://etherscan.io/address/0x2ce400703dacc37b7edfa99d228b8e70a4d3831b#code) in the message to its receiver.
-- The pool's [owner](https://etherscan.io/address/0x5300a1a15135ea4dc7ad5a167152c01efc9b192a) can set its router; the router's off-ramps decide what a valid message is.
+- [releaseOrMint](https://etherscan.io/address/0x1b7492c3bd23a4adb448710e4275ff14a5288932#code) pays only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which checks commit signers with ECDSA.
+- It then [sends the amount](https://etherscan.io/address/0x1b7492c3bd23a4adb448710e4275ff14a5288932#code) in the message to its receiver.
+- The pool's [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449) can set its router; the router's off-ramps decide what a valid message is.
 
 ## Reviewer notes
 
@@ -138,16 +143,17 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 
 ### Checks
 
-- eth_getCode at block 26,598,000: 1,166 bytes
-- EIP-1967 implementation slot at block 26,598,000: 0x2ce400703dacc37b7edfa99d228b8e70a4d3831b
-- EIP-1967 admin slot at block 26,598,000: 0xb54f773211331f3889b74624d341e49328e83473
-- Sourcify/Blockscout for 0x06179f7c1be40863405f374e7f5f8806c728660a: verified, name TransparentUpgradeableProxy
-- Sourcify/Blockscout for 0x2ce400703dacc37b7edfa99d228b8e70a4d3831b: verified, name UpgradeableLockReleaseTokenPool
-- value at block 26,598,000: 0.00 ETH + 1 priced token = $129,705,550
-- Value: the header's $129,705,550 counts priced tokens held; the pool's GHO is the value at risk. Inbound rate limits per lane bound how fast a forged quorum drains it; I did not read them.
+- eth_getCode at block 26,598,000: 19,319 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,598,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
+- Sourcify/Blockscout for 0x1b7492c3bd23a4adb448710e4275ff14a5288932: verified, name LockReleaseTokenPool
+- value at block 26,598,000: 0.00 ETH + 1 priced token = $2,407,653
+- Value: the header's $2,407,653 counts priced tokens held; the pool's LINK is the value at risk. Inbound rate limits per lane bound how fast a forged quorum drains it; I did not read them.
 - The off-ramp's own cards cover its commit check (same pattern, MEDIUM); this card covers what the pool pays out on it. No card or review row on this address before.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: checked at block 26,598,000 and moved to findings.

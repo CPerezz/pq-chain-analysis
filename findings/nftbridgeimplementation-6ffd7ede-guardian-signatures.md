@@ -2,7 +2,7 @@
 id: nftbridgeimplementation-6ffd7ede-guardian-signatures
 format: 2
 title: Wormhole's NFT bridge releases NFTs on keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged guardian signatures release every locked NFT and can upgrade the bridge; the fix needs a guardian vote.
 category: quantum-exposure
@@ -82,6 +82,7 @@ checks:
   - action
   - justification
   - evidence-3
+  - notes
 - id: sdk
   ref: https://github.com/wormhole-foundation/wormhole-sdk-ts/blob/9008e5cd24262c34a5884fbc9c47621901d29691/core/base/src/constants/contracts/nftBridge.ts
   says: Wormhole's own SDK lists this address as the Ethereum NFT bridge
@@ -99,6 +100,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: core, verify, ecdsa and quorum show transfers verified on ECDSA guardian signatures; pay shows the payout; upgrade shows upgrades also run on guardian messages"
   claims: "db1c07c7798d16b82bde2f10cbe51881676853bead188f9e4b272a891992e42a"
+- who: "skylenet:T-01a260d3-894a-76fa-a9ed-77ecb5df83c6, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: completeTransfer verifies the VAA at the core bridge, which recovers guardian ECDSA signatures and needs a quorum, releases the NFT, and upgrades only on a guardian governance VAA; no other card covers this address."
+  claims: "b3ac375906b4fc6237f185a8b39e3fd6fbd8305fd37933920bc85720d0c5caa9"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - bridgeimplementation-3ee18b22-guardian-signatures
@@ -118,13 +125,13 @@ Wormhole's NFT bridge holds the NFTs users send from Ethereum and releases them 
 
 ### Mechanism
 
-completeTransfer calls _completeTransfer (line 105): wormhole().parseAndVerifyVM on the VAA, an emitter check against the registered NFT bridge of the source chain, replay protection, then for an NFT native to Ethereum safeTransferFrom from the bridge to the recipient (line 147); wrapped NFTs are minted. The core bridge recovers each guardian signature with ecrecover against the current guardian set and needs a quorum. NFTBridgeGovernance.upgrade runs on governance VAAs signed by the same set, so a forged quorum can also replace this contract's code.
+completeTransfer calls _completeTransfer (line 105): wormhole().parseAndVerifyVM on the VAA, an emitter check against the registered NFT bridge of the source chain, replay protection, then for an NFT native to Ethereum safeTransferFrom from the bridge to the recipient (line 147); wrapped NFTs are minted. The core bridge recovers each guardian signature with ecrecover against the current guardian set and needs a quorum. NFTBridgeGovernance.upgrade runs on governance VAAs signed by the same set, so a forged quorum can also replace this contract's code. The fix has no path outside that quorum: the guardians must rotate to post-quantum keys and sign the upgrade.
 
 ### Checks
 
 - eth_getCode at block 26,598,000: 680 bytes
 - EIP-1967 implementation slot at block 26,598,000: 0x3e41904b3766f4cceb145cc53d75feb61722a96c
-- EIP-1967 admin slot empty and no upgrade function in the implementation; upgradeable left empty
+- EIP-1967 admin slot empty; upgrade(bytes) in NFTBridgeGovernance runs only on a guardian governance VAA (check upgrade); upgradeable yes
 - Sourcify/Blockscout for 0x6ffd7ede62328b3af38fcd61461bbfc52f5651fe: verified, name NFTBridgeEntrypoint
 - Sourcify/Blockscout for 0x3e41904b3766f4cceb145cc53d75feb61722a96c: verified, name NFTBridgeImplementation
 - value at block 26,598,000: 0.00 ETH + 0 priced tokens = $0
@@ -135,3 +142,4 @@ completeTransfer calls _completeTransfer (line 105): wormhole().parseAndVerifyVM
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: checked at block 26,598,000 and moved to findings.

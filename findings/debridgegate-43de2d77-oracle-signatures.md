@@ -2,7 +2,7 @@
 id: debridgegate-43de2d77-oracle-signatures
 format: 2
 title: deBridge's gate pays out on oracle keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged oracle signatures release the gate's tokens; the fix is a new verifier the admin points the gate at.
 category: quantum-exposure
@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifier, submit, ecdsa and minconf show claims pass on 8 ECDSA oracle confirmations; pay shows the transfer; setter and admin back the fix"
   claims: "7ba75c66cc543625857c54da426f91051489098ef9d1e233f5bfcf149648f2fb"
+- who: "skylenet:T-01a260d3-894a-76fa-a9ed-77ecb5df83c6, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: claim passes oracle signatures to the verifier, which recovers each with ECDSA and needs 8 confirmations, the gate pays the receiver, and its admin can repoint the verifier; no other card covers this issue."
+  claims: "fe340a92a69cbe255c9b707f5552e071507ae9d58f2fe7da5c3b76f92b11d91c"
 related:
 - signatureverifier-949b3b3c-oracle-signers
 - debridgegate-43de2d77-sender-gas-limits
@@ -152,3 +158,4 @@ claim(debridgeId, amount, chainIdFrom, receiver, nonce, signatures, autoParams) 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: checked at block 26,598,000 and moved to findings.
