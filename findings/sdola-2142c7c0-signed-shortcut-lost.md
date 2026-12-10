@@ -104,7 +104,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-2142c7c0, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-55, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: sDola (Inverse Finance code, standalone, not upgradeable; verified): permit accepts only the
+    holder''s ECDSA signature, with no ERC-1271 path, and approve sets the same allowance directly. Re-rated from
+    LOW to INFORMATIONAL PQ-19. At the block it has no shares and holds nothing, but anyone can deposit. The first
+    author proposed it as an unused copy; the refuter showed it is a standalone vault with open deposits (''file
+    everything we find''), so a fresh author wrote the card, and its refuter agreed. The live sDOLA 0xb45ad160 is
+    added as its own row.'
+- who: "reader-55"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit needs recovered==owner (solmate ERC20.sol:154), approve sets the same allowance directly (68-69), no 1271 selector; supply 0 and open deposit confirmed on node"
+  claims: "758e63cfdaaca0130c8581a195e4a31e470e0bd1623bab0efa7c529ee5475f9a"
 related: []
 ---
 
