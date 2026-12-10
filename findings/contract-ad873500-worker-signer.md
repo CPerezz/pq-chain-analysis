@@ -67,7 +67,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25f62-29b9-7341-9ed1-802fd8536ac0, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader-stream glm-5.3-flash-uncensored {prompt} {folder}: node confirmed all four bytecode checks in logic 0xde889f52: ECDSA-first worker recover, extcodesize on mismatch, isValidSignature selector, 'Redo: not signed by its worker' revert"
+  claims: "9114ee32f26074a1eb09cee4641b96dcc37fee41bdd96669ab91188c2a204b4e"
 related: []
 ---
 
@@ -100,6 +106,7 @@ The proxy runs unverified logic 0xde889f52 (heimdall 0.9.2 disassembly). Its onl
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #1042), replacing a not-affected line that missed the ECDSA-first order.
+- 2026-12-10: second reading (task #1121): kept a candidate; the worker check reads as stated, and who the workers are and what a signed claim pays are not decoded.
 
 ### Questions
 

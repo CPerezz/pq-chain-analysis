@@ -2,7 +2,7 @@
 id: contract-ffbc5ae4-signed-shortcut-lost
 format: 2
 title: Work key's signed wallet binding needs ERC-1271 once its account has code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a key moves to real code; the key can still approve its binding by calling directly.
 category: migration-notice
@@ -73,12 +73,39 @@ checks:
   says: the same call from another address fails the key check
   for:
   - evidence-2
+- id: bind-event
+  bytecode: '0xeddabd11a08efc653244498017d21ffbcd8ad402'
+  has: a9c9f9677a5e609df40ea9867c34a397da26ef6c5fd01bbab0f629adb2e43137
+  says: the logic holds the topic of the event that both binding paths emit after they store a binding
+  for:
+  - notes
+- id: no-code-before
+  code: '0xffbc5ae49541ae5404c85c7ecdc9e68e9655e87e'
+  at: 26500000
+  is: empty
+  says: the registry had no code at block 26,500,000
+  for:
+  - notes
+- id: no-binding
+  logs: '0xffbc5ae49541ae5404c85c7ecdc9e68e9655e87e'
+  topic: '0xa9c9f9677a5e609df40ea9867c34a397da26ef6c5fd01bbab0f629adb2e43137'
+  from: 26500000
+  count: 0
+  says: no binding was made from before the registry existed to the block
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5531 (Claude)"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25f62-29b9-7341-9ed1-802fd8536ac0, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All claims settled by the brief's checks: order+erc1271 confirm ECDSA tried before any code check with ERC-1271 fallback; direct-key/direct-other confirm the direct call from the key survives."
+  claims: "06484ce42b81b915ef588ff56f3b6cf8fd4959e59c617e6af00aa7e03aa72a5d"
 related: []
 ---
 
@@ -105,13 +132,11 @@ The proxy runs unverified logic 0xeddabd11 (heimdall 0.9.2 disassembly). Its one
 - Sourcify/Blockscout for 0xffbc5ae49541ae5404c85c7ecdc9e68e9655e87e: not verified
 - Sourcify/Blockscout for 0xeddabd11a08efc653244498017d21ffbcd8ad402: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- Bindings: the set path (SSTORE at pc 0x638 and 0x651) and the change path (pc 0xc23 and 0xc3c) each emit one LOG4 with topic 0xa9c9f967…e43137. The proxy has no code at block 26,500,000 and no such log from there to 26,590,000; its only logs are its deployment (block 26,576,121)
 - Ruled out: not affected. LESSONS.md (2026-12-09, reader-27): an ECDSA-first checker changes behavior for accounts with code under EIP-8151.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #1042), replacing a not-affected line that missed the ECDSA-first order.
-
-### Questions
-
-- Which work keys are bound here, and does anyone rely on signed bindings rather than direct calls? Bindings are not listed on chain without logs.
+- 2026-12-10: confirmed (task #1121). No work key is bound yet: both binding paths store the binding and emit one event, and the proxy has emitted none since it was deployed.
