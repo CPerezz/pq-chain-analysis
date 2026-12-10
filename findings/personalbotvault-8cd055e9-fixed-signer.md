@@ -115,7 +115,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-8cd055e9, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-31, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PersonalBotVault (verified): its ERC-1271 isValidSignature accepts only an ECDSA signature recovering
+    to the signer fixed in the constructor (line 34), no setter or upgrade; the signer (0xfeab…69f6) differs from
+    the owner (0xfffb…f8da), and every direct function is onlyOwner, so the signer has no direct path. Re-rated
+    LOW -> INFORMATIONAL PQ-17 (migration notice). Holds 1 WETH with an unlimited allowance to the OpenSea conduit;
+    no call in 90 days but never retired. Candidate: who holds the signer key. Refuter agreed; no correction by
+    the reader.'
+- who: "reader-31"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature (PersonalBotVault.sol:67-73) accepts only signer, written only in the constructor (line 34); signer differs from owner and has no code"
+  claims: "18b9d81c197994efd028dba17ebabb11fc4b4c0db04f3a007fba2893a647d346"
 related: []
 ---
 
