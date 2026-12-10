@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Admin set changes only via ECDSA-signed setPermissionsForSigner (AccountPermissions.sol:65-77,145-146); the one admin is a plain address, so rotating first fits PQ-17.",
+ "notes": [
+  "EIP-8151 ref check was not re-run.",
+  "Direct execute by admin remains; the card states it."
+ ],
+ "claims": "7a76622c3acdb8b9adb92510613e160356f484759803227a1236e31a18158a6b",
+ "model": "another model, from --prepare",
+ "at": "2026-12-10T15:31:25Z"
+}

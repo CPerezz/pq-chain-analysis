@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit recovers via ecrecover == _owner (CurveTricryptoOptimizedWETH.vy:1580), no ERC-1271 selector, direct approve (line 1478) remains; supply moved, so in use",
+ "notes": [],
+ "claims": "7ae706c856e64bc166c73c53dcbdf1a346439cd125a033caf2d38b8a593f1e9a",
+ "model": "another model, from --prepare",
+ "at": "2026-12-10T15:31:24Z"
+}

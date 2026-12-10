@@ -1,0 +1,40 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "thirdweb Account admin key to rotate before its account takes real code",
+ "justification": {"text": "Breaks only if the admin moves its account to real code; it can sign in another admin first.", "checks": ["uo-recover", "perm-recover", "perm-set", "admins", "admin-code"]},
+ "whose": null,
+ "action": {"text": "Have the admin sign a setPermissionsForSigner request adding another plain-address admin before its account takes real code.", "checks": ["perm-recover", "perm-set", "admins"]},
+ "what": [
+  {"text": "This thirdweb Account wallet accepts user operations and admin changes signed by its one admin's ECDSA key.", "checks": ["uo-recover", "uo-admin", "perm-recover", "admins", "admin-code"]},
+  {"text": "If that admin's account takes real code, its signatures stop counting and no admin can be added; an EIP-7702 delegation keeps working.", "checks": ["perm-set", "eip", "exec-direct"]},
+  {"text": "It holds no ETH and has run no user operation.", "checks": ["eth", "eth-old", "ep-nonce"]}
+ ],
+ "evidence": [
+  {"text": "[_validateSignature](https://etherscan.io/address/0xf22175c80c6e074c171811c59c6c0087e2a6a346#code) recovers a user operation's signer with ECDSA and accepts an admin; it has no ERC-1271 branch.", "checks": ["uo-recover", "uo-admin"]},
+  {"text": "[setPermissionsForSigner](https://etherscan.io/address/0xf22175c80c6e074c171811c59c6c0087e2a6a346#code) adds or removes admins on a request whose ECDSA signer is an admin.", "checks": ["perm-recover", "perm-set"]}
+ ],
+ "facts": {"project": {"value": "thirdweb", "checks": ["thirdweb"]}},
+ "mechanism": "The address is an EIP-1167 clone of the thirdweb Account implementation 0xf221...a346 (same implementation as the parent card's wallet). _validateSignature (AccountCore lines 214-217) recovers the user operation's signer with ECDSA and isValidSigner accepts a stored admin (lines 92-94). setPermissionsForSigner (AccountPermissions lines 65-77, 145-146) needs an ECDSA signature from an admin and is the only writer of the admin set after initialize. The admin can still call execute directly (Account.sol line 46). This copy has one plain-address admin that has never sent a transaction, and the wallet holds nothing and has a zero EntryPoint nonce on key 0.",
+ "ruled_out": ["an ERC-1271 path for an admin with code: the parent card read none and this deployment runs the same implementation.", "session signers: getAllSigners is empty at the block.", "other copies of this code are separate wallets with their own admins and are not judged here."],
+ "questions": [],
+ "checks": [
+  {"id": "thirdweb", "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346", "file": "contracts/extension/upgradeable/AccountPermissions.sol", "line": 4, "has": "/// @author thirdweb", "says": "the verified source names thirdweb as its author"},
+  {"id": "clone", "bytecode": "0x7bc8f2b785d6fac6c96896b5a5209f1c0a6642c7", "has": "363d3d373d3d3d363d73f22175c80c6e074c171811c59c6c0087e2a6a3465af43d82803e903d91602b57fd5bf3", "says": "the clone's code fixes its implementation to 0xf221...a346"},
+  {"id": "uo-recover", "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346", "file": "contracts/prebuilts/account/utils/AccountCore.sol", "lines": [214, 217], "has": "address signer = hash.recover(userOp.signature);", "says": "a user operation's signer is recovered with ECDSA"},
+  {"id": "uo-admin", "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346", "file": "contracts/prebuilts/account/utils/AccountCore.sol", "lines": [92, 94], "has": "if (_accountPermissionsStorage().isAdmin[_signer]) {", "says": "a recovered signer that is a stored admin is accepted"},
+  {"id": "perm-recover", "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346", "file": "contracts/extension/upgradeable/AccountPermissions.sol", "lines": [145, 146], "has": "success = !_accountPermissionsStorage().executed[req.uid] && isAdmin(signer);", "says": "a permission request counts only if its recovered signer is an admin"},
+  {"id": "perm-set", "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346", "file": "contracts/extension/upgradeable/AccountPermissions.sol", "lines": [65, 77], "has": "_setAdmin(targetSigner, _isAdmin);", "says": "setPermissionsForSigner adds or removes an admin once the signature check passes"},
+  {"id": "exec-direct", "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346", "file": "contracts/prebuilts/account/non-upgradeable/Account.sol", "line": 46, "has": "require(msg.sender == address(entryPoint()) || isAdmin(msg.sender), \"Account: not admin or EntryPoint.\");", "says": "execute accepts the EntryPoint or a direct call from an admin"},
+  {"id": "admins", "call": "0x7bc8f2b785d6fac6c96896b5a5209f1c0a6642c7", "fn": "getAllAdmins()(address[])", "is": ["0x4f7bf173f5af6cfa3657c11827fb9e3c48728776"], "says": "the wallet has one admin"},
+  {"id": "admin-code", "code": "0x4f7bf173f5af6cfa3657c11827fb9e3c48728776", "is": "empty", "says": "the admin is a plain address"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x7bc8f2b785d6fac6c96896b5a5209f1c0a6642c7"], "is": "0", "says": "the wallet holds no ETH at the block"},
+  {"id": "eth-old", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x7bc8f2b785d6fac6c96896b5a5209f1c0a6642c7"], "at": 20000000, "is": "0", "says": "it held no ETH at an earlier block either"},
+  {"id": "ep-nonce", "call": "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789", "fn": "getNonce(address,uint192)(uint256)", "args": ["0x7bc8f2b785d6fac6c96896b5a5209f1c0a6642c7", "0"], "is": "0", "says": "the EntryPoint has run no user operation of this wallet on key 0"},
+  {"id": "eip", "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md", "says": "ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers"}
+ ]
+}

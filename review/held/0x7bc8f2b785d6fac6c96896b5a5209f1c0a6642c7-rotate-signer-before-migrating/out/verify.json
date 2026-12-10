@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "AccountCore.sol:214-217 recovers userOp signer by ECDSA, AccountPermissions.sol:145-146 gates admin changes on an admin ECDSA signer; one plain admin, no other writer.",
+ "notes": [
+  "isValidSignature is also ECDSA-only, so it gives no contract-admin path"
+ ],
+ "claims": "c96a3b4b83063deb69d95bbf508aa3991f2e7c1c19996dd289f5d531f780d78a",
+ "model": "another model, from --prepare",
+ "at": "2026-12-10T15:31:25Z"
+}

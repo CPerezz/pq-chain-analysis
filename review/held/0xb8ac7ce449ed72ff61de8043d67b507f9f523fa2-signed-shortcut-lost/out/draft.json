@@ -1,0 +1,36 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "TriOGN holders whose accounts take real code lose permit",
+ "justification": {"text": "A holder loses only the signed way, and only by moving its account to real code; the direct call still works.", "checks": ["recover", "approve-fn"]},
+ "whose": null,
+ "action": {"text": "Tell holders that permit stops once their account takes real code; a direct approve call keeps working.", "checks": ["approve-fn", "approve-body"]},
+ "what": [
+  {"text": "The TriOGN token lets a holder approve a spender with an ECDSA-signed permit or a direct approve call.", "checks": ["permit-fn", "recover", "approve-fn", "name"]},
+  {"text": "A holder whose account takes real code can no longer use permit; an EIP-7702 delegation keeps working.", "checks": ["recover", "no-1271", "no-1271-legacy"]},
+  {"text": "Its supply moved between two blocks, so it is in use.", "checks": ["supply-old", "supply"]}
+ ],
+ "evidence": [
+  {"text": "[permit](https://etherscan.io/address/0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2#code) recovers the signer with ECDSA and requires it to equal the holder; the code never asks the holder's account.", "checks": ["permit-body", "recover", "no-1271", "no-1271-legacy"]},
+  {"text": "[approve](https://etherscan.io/address/0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2#code) sets the caller's own allowance without a signature.", "checks": ["approve-body", "approve-fn"]}
+ ],
+ "mechanism": "permit (CurveTricryptoOptimizedWETH.vy, line 1540) builds its digest and recovers the signer on line 1580; the recovered address must equal the holder before the allowance is set. approve (line 1478) sets the caller's own allowance. Neither isValidSignature selector is in the code. Under EIP-8151 the recovery returns no address for an account with real code; a delegated account still recovers.",
+ "ruled_out": ["an ERC-1271 path for holders with code: neither selector is in the deployed code.", "an unused copy: totalSupply() differs between block 25,000,000 and the pinned block, so it moved."],
+ "questions": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2", "has": "1626ba7e", "absent": true, "says": "the code holds no ERC-1271 isValidSignature selector"},
+  {"id": "no-1271-legacy", "bytecode": "0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2", "has": "20c13b0b", "absent": true, "says": "the code holds no legacy isValidSignature selector"},
+  {"id": "permit-fn", "selector": "0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "the code has the permit function"},
+  {"id": "approve-fn", "selector": "0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2", "fn": "approve(address,uint256)", "says": "the code has a direct approve"},
+  {"id": "permit-body", "source": "0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2", "file": "CurveTricryptoOptimizedWETH.vy", "line": 1540, "has": "permit", "says": "permit is defined here"},
+  {"id": "recover", "source": "0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2", "file": "CurveTricryptoOptimizedWETH.vy", "line": 1580, "has": "assert ecrecover(digest, _v, _r, _s) == _owner", "says": "permit recovers the signer with ECDSA"},
+  {"id": "approve-body", "source": "0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2", "file": "CurveTricryptoOptimizedWETH.vy", "line": 1478, "has": "approve", "says": "approve is a direct call of the holder"},
+  {"id": "name", "call": "0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2", "fn": "name()(string)", "is": "TriOGN", "says": "the token's name is TriOGN"},
+  {"id": "supply-old", "call": "0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2", "fn": "totalSupply()(uint256)", "at": 25000000, "is": "361261869117359215834", "says": "the supply at block 25,000,000"},
+  {"id": "supply", "call": "0xb8ac7ce449ed72ff61de8043d67b507f9f523fa2", "fn": "totalSupply()(uint256)", "is": "295398606724536229660", "says": "the supply at the pinned block differs: the token is in use"}
+ ]
+}
