@@ -158,7 +158,18 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews: []
-related: [morpho-bbbbbbbb-authorization-signature]
+related:
+- morpho-bbbbbbbb-authorization-signature
+- morpho-bbbbbbbb-oracle-committee-price-strusd
+- morpho-bbbbbbbb-oracle-committee-price-xrp
+- morpho-bbbbbbbb-oracle-committee-price-nopal
+- morpho-bbbbbbbb-oracle-committee-price-lbtc
+- morpho-bbbbbbbb-oracle-committee-price-etrusd
+- morpho-bbbbbbbb-oracle-committee-price-nalpha
+- morpho-bbbbbbbb-oracle-committee-price-trusd
+- morpho-bbbbbbbb-oracle-committee-price-wbtc-lbtc
+- morpho-bbbbbbbb-oracle-committee-price-ngi
+- morpho-bbbbbbbb-oracle-committee-price-syzusd
 ---
 
 ## What happens
