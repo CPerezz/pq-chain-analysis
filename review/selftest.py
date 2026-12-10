@@ -62,8 +62,9 @@ def run(main, *argv: str) -> None:
 
 
 def submit(key: str, draft: dict) -> None:
+    """An author submits under a name of its own, not its reader's (README's loop)."""
     (S.out_dir(key) / "draft.json").write_text(json.dumps(draft))
-    run(S.main, key, "--who", WHO)
+    run(S.main, key, "--who", "a-selftest")
 
 
 def answer(key: str, verdict: str) -> dict:
