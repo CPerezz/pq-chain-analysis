@@ -1,0 +1,137 @@
+---
+id: contract-0c3ac65c-signed-shortcut-lost
+format: 2
+title: Smart account's admin loses signed operations if its key account takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: Works until the admin moves to real code; the admin can still act by calling the account directly.
+category: migration-notice
+pattern: PQ-19
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x0c3ac65c049e8d0fe8357df6d659f75972e8d718'
+  code: bytecode
+  code_url: https://etherscan.io/address/0x0c3ac65c049e8d0fe8357df6d659f75972e8d718#code
+  proxy_of: '0x0f8705688ac8cf7829c1387331bf048e9af65c6c'
+  copies: 35
+  family: 58e131b579dcd834526685594e32c136
+value:
+  usd: 154
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+action: Before moving the admin account to real code, plan to call execute from it directly; signed operations stop.
+evidence_level: bytecode
+checks:
+- id: ecdsa
+  bytecode: '0x0f8705688ac8cf7829c1387331bf048e9af65c6c'
+  has: 45434453413a20696e76616c6964207369676e6174757265
+  says: the implementation recovers signatures with OpenZeppelin ECDSA
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: validate
+  selector: '0x0f8705688ac8cf7829c1387331bf048e9af65c6c'
+  fn: validateUserOp((address,uint256,bytes,bytes,uint256,uint256,uint256,uint256,uint256,bytes,bytes),bytes32,uint256)
+  says: the code has ERC-4337 validateUserOp
+  for:
+  - what
+- id: erc1271
+  selector: '0x0f8705688ac8cf7829c1387331bf048e9af65c6c'
+  fn: isValidSignature(bytes32,bytes)
+  says: the code answers ERC-1271 isValidSignature
+  for:
+  - what
+- id: exec
+  selector: '0x0f8705688ac8cf7829c1387331bf048e9af65c6c'
+  fn: execute(address,uint256,bytes)
+  says: the code has execute
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: exec-msg
+  bytecode: '0x0f8705688ac8cf7829c1387331bf048e9af65c6c'
+  has: 4163636f756e743a206e6f742061646d696e206f7220456e747279506f696e74
+  says: execute accepts an admin or the entry point as caller
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: ep
+  call: '0x0c3ac65c049e8d0fe8357df6d659f75972e8d718'
+  fn: entryPoint()(address)
+  is: '0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789'
+  says: the account uses the ERC-4337 v0.6 entry point
+  for:
+  - action
+  - what
+- id: admins
+  call: '0x0c3ac65c049e8d0fe8357df6d659f75972e8d718'
+  fn: getAllAdmins()(address[])
+  is:
+  - '0x766d98c1fdd49e260f23202841ce54b1352dcbf7'
+  says: the account has one admin
+  for:
+  - justification
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-0c3ac65c, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-33, the reader who settled the row
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: 45-byte clone of an unverified thirdweb-style smart account (0x0f870568): its one admin (an EOA,
+    nonce 0) signs user operations and ERC-1271 answers by ECDSA, but execute also takes the admin''s direct call,
+    so an admin with real code loses only the signed shortcut: moved from rotate-signer-before-migrating to signed-shortcut-lost,
+    INFORMATIONAL PQ-19. Holds 0.085 ETH. Stays a candidate (decompiled). The refuter agreed.'
+- who: "reader-33"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that pass on the node: ECDSA recovery, validateUserOp, isValidSignature, execute open to an admin or the entry point, the v0.6 entry point and one admin with no code (getAllSigners is empty). A signed path is lost while the admin can still call execute directly, so PQ-19 as an INFORMATIONAL migration notice with impact liveness is correct."
+  claims: "dfc5817a6d9cacceca52d94161f4ffb57aeb9c970102382d57a80f004a5abc15"
+related: []
+---
+
+## What happens
+
+This smart account accepts operations through the ERC-4337 entry point and answers signature checks for apps when an ECDSA signature recovers to its admin. If the admin's account takes real code, those signatures stop counting; the admin can still call execute directly.
+
+## Evidence
+
+- [Account code](https://etherscan.io/address/0x0f8705688ac8cf7829c1387331bf048e9af65c6c#code) recovers signatures with ECDSA and lets an admin or the entry point call execute.
+
+## Reviewer notes
+
+### Mechanism
+
+Minimal clone of an unverified thirdweb-style account implementation. validateUserOp (0x3a871cdd) and isValidSignature (0x1626ba7e) recover the signer with OpenZeppelin ECDSA (revert string 'ECDSA: invalid signature') and accept it when it is an admin or an active signer. At the block the account has one admin and no signers (getAllAdmins, getAllSigners). execute (0xb61d27f6) accepts the entry point or an admin as msg.sender ('Account: not admin or EntryPoint.'), and setAdmin (0x4b0bddd2) is callable by an admin directly ('AccountPermissions: caller is not an admin').
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 35 addresses run this code.
+- Ruled out: ERC-1271 for an admin with code: the decompiled isValidSignature and validateUserOp make no call to the recovered address.
+- Ruled out: A fixed gas for the recovery: the scanner records no constant gas for this code.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.
