@@ -1,0 +1,19 @@
+evidence: /tmp/pq-verify/cards/contract-78023cee-signed-shortcut-lost.0uia4aq2
+Traceback (most recent call last):
+  File "/home/user/workspace/repo/tools/verify_card.py", line 797, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/user/workspace/repo/tools/verify_card.py", line 781, in main
+    verdict, model = consult(args.reader, ev, int(head.get("block") or 0) if node else None)
+                     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/workspace/repo/tools/verify_card.py", line 517, in consult
+    raise RuntimeError(f"{reader} stopped ({r.returncode}): {(r.stdout + r.stderr).strip()[-400:]}")
+RuntimeError: cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder} stopped (1): 13/urllib/request.py", line 533, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.13/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 504: Gateway Timeout
+exit 1

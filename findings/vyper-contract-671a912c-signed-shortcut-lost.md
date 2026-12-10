@@ -105,6 +105,14 @@ checks:
   says: the precompile is called with all remaining gas
   for:
   - notes
+- id: team
+  source: '0x671a912c10bba0cfa74cfc2d6fba9ba1ed9530b2'
+  file: Vyper_contract.vy
+  line: 5
+  has: '@author yearn.finance'
+  says: 'the verified source names the team: @author yearn.finance'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -126,6 +134,12 @@ reviews:
     yvCOMP). permit asserts ecrecover == owner (line 763), no ERC-1271; approve/increaseAllowance do the same act
     (simulated). Holds 11,243.60 LINK for 10,982.68 shares (users''). INFORMATIONAL PQ-19, liveness. Refuter agreed
     with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team yearn-finance rests on `team`: Vyper_contract.vy lines 5-5: @author yearn.finance"
+  claims: "dda046264e70c010db5c3321e4b2c321da4bcab0fd66d4b686eb0ccd3c60d91f"
 related: []
 ---
 

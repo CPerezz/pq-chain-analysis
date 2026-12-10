@@ -91,7 +91,7 @@ checks:
   line: 3397
   has: "function getAliceNetHeightFromSnapshot("
   says: "the source names AliceNet"
-  for: [notes]
+  for: [notes, project]
 - id: impl
   call: "0x97d261427e3f06cdc3b93284757f84d37a04c73e"
   fn: "getImplementationAddress()(address)"
@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: snapshot (Snapshots.sol 3198-3283) needs the master-key hash (3249) and a BN254 pairing on 0x08 (3254, 2437); node: 4 validators, epoch 98, ETHDKG 0x449f2944 holds a key hash"
   claims: "94aea7f98be538b03316b01483b949c62c139d31adfde4bde2fddef2578b57f8"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: alicenet` is now backed by the existing `team` source check (line 3397: \"function getAliceNetHeightFromSnapshot(\"), which re-runs ok at the block."
+  claims: "bd55b8df4e426cef9461a1c2158170c885bafe291eb902912ae1cafa9b7a29e4"
 related: [contract-37da4476-bls-snapshot, contract-59bfef35-bls-snapshot, contract-c3eb46d9-bls-snapshot, contract-20c633b5-bls-snapshot, contract-4c6ecbc9-bls-snapshot]
 ---
 
@@ -245,6 +251,7 @@ The proxy (unverified) delegates to 0xba31ab04 and takes a new implementation on
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; re-rated MEDIUM -> LOW (step: impact a CRQC holder would have, AGENTS.md "Severity" step 1). Deposit, BridgePool and both accusation addresses hold no code; majorSlash/minorSlash (the only functions redistributing a validator's stake) are gated to ETHDKG alone, not any accusation contract; the factory's owner is a single plain address (0xb9670e38, nonce 22).

@@ -100,6 +100,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: validateSignature (SignatureProtected.sol:28) compares ECDSA.recover with stored signerAddress, owner-only setSignerAddress (line 19) and live owner; signer is a 7702 delegation; no 1271."
   claims: "89c1f1583eec2f55a9eb9de2c1fc0e7ec5548a52df6842139a4a201154eb4fc9"
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run clean at block 26438999: validateSignature recovers vs stored signerAddress (SignatureProtected.sol:28), no 1271, owner-only setSignerAddress (:19), signer is a 7702 delegation."
+  claims: "4c23cabd7d2af429384a323c606fc7acaa45897d18af710f92eadfd474a1360c"
 related: []
 ---
 

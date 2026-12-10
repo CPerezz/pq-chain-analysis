@@ -112,7 +112,10 @@ jobs:
       pull-requests: write
       statuses: write
       actions: write
-    # merges take turns, every one of them: each is judged against main as the merge before left it
+    # merges take turns, every one of them: each is judged against main as the merge before left it. A job has one
+    # concurrency group, so a pull request's own group (gate-N) here would let merges of different pull requests run
+    # together; instead a turn taken by a run that a newer run of the same pull request, or a new push, made stale
+    # ends at once (tools/gate.py, merge())
     concurrency:
       group: gate-merge
       queue: max

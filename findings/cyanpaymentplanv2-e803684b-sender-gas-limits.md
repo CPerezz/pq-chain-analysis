@@ -135,6 +135,7 @@ checks:
   says: the contract's title names Cyan
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -173,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Cyan's own address list names this address PaymentPlan (usecyan/cyan-protocol-v2-public, addresses/ethereum.md"
   claims: "f687501c5af28f5eda9e78e81efae7b348f9908e5a485e1523fec0201a6c6466"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cyan: CyanPaymentPlanV2.sol:16 reads \"@title Cyan Payment Plan - Main logic of BNPL and Pawn plan\"; 10 checks and the header facts hold on the node, 2 replays or refs not re-run here"
+  claims: "67f1869755b86956950bfed5a0f33b8504d5e62ed3b3e53aabbb79da032fab16"
 related: []
 ---
 

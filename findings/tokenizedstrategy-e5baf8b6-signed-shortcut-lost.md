@@ -253,6 +253,14 @@ checks:
   says: that transaction redeemed shares of this strategy (Withdraw event in block 26,286,908)
   for:
   - evidence-2
+- id: team
+  source: '0x254a93feff3beef9ca004e913bb5443754e8ab19'
+  file: TokenizedStrategy.sol
+  line: 1395
+  has: '@author yearn.finance'
+  says: 'the verified source names the team: @author yearn.finance'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -273,6 +281,12 @@ reviews:
   note: 'kept: Row added in this review (Yearn Aave V3 USDT Lender, shut down for good but still redeemed in the
     window): TokenizedStrategy permit ECDSA only (no ERC-1271) beside approve; shares held by a Yearn vault (its
     depositors''), a Safe and one plain account (users). INFORMATIONAL PQ-19, liveness. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team yearn-finance rests on `team`: TokenizedStrategy.sol lines 1395-1395: * @author yearn.finance"
+  claims: "3348e8d87121c2b8db07cb62e622fa5394456b04bdcbd6c8437512b7c1704147"
 related: []
 ---
 

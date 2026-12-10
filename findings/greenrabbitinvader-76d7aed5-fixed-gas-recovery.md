@@ -34,7 +34,7 @@ checks:
   line: 2
   has: https://GreenRabbit.site
   says: the contract's own header links the GreenRabbit project
-  for: [notes]
+  for: [notes, project]
 - id: gas
   source: '0x76d7aed5ab1c4a5e210d0ccac747d097f9d58966'
   file: GreenRabbitInvader.sol
@@ -330,6 +330,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: GreenRabbitInvader.sol:2 names the project; 1172 fixes recovery gas, 1260-1275 gates attacks on the proof, and pinned reads confirm the dormant game and admin withdrawal."
   claims: "146f758d206cdc6b4dd8aa22324f0220ac1e6bccad6d4fa24de7a8d8e8309e21"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: greenrabbit: GreenRabbitInvader.sol:2 reads \"https://GreenRabbit.site\"; all 36 checks and the header facts hold on the node"
+  claims: "cc8535dd8ba469822c6df3d61e631e0479d56646b6be445356f47c2cfc99bba8"
 related: []
 ---
 

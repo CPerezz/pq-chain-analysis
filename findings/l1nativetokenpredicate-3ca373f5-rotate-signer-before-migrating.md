@@ -182,6 +182,7 @@ checks:
   says: the proxy's source carries the LightLink 2023 header
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -211,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 7 of PredicateProxy.sol in the verified source reads \"// LightLink 2023\"."
   claims: "5cb76fbebd3f52a28313cc2a10315a306f73db722124919df358ad978f3e285d"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: lightlink: PredicateProxy.sol:7 reads \"// LightLink 2023\"; all 17 checks and the header facts hold on the node"
+  claims: "6643e8c95550a9b620015a8cc3b133b2a7c8e0a7db4a18aa1865ed5c762a57c7"
 related: []
 ---
 

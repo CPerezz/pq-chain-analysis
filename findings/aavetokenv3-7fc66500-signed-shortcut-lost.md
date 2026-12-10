@@ -239,6 +239,14 @@ checks:
   says: a transfer refuses only the zero address, so users can send AAVE to the token's own address
   for:
   - whose
+- id: team
+  source: '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9'
+  file: VersionedInitializable.sol
+  line: 16
+  has: '@author Aave'
+  says: 'the verified source names the team: @author Aave'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -265,6 +273,12 @@ reviews:
     delegate and delegateByType are direct calls. Users (86.42 AAVE stray at the token''s own address; holders''
     own allowances and votes). INFORMATIONAL PQ-19, liveness; matches stakedaavev3-4da27a54. Refuter objected only
     to whose; the reader set it with the refuter''s checks and resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team aave rests on `team`: contracts/utils/VersionedInitializable.sol lines 16-16: * @author Aave, inspired by the OpenZeppelin Initializable contract"
+  claims: "1dbc0efc7dcc5ebcef6e267cea00d8af39e3ea617497747aaf13da52e2bbde4d"
 related: []
 ---
 

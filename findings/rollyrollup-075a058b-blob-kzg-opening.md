@@ -121,7 +121,7 @@ checks:
   line: 22
   has: "/// @notice ZK rollup settlement for Rolly casino. UUPS upgradeable."
   says: "the source names the Rolly casino"
-  for: [notes]
+  for: [notes, project]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: postBatch opens blobs via 0x0a into the proved digest (Rollup.sol 431-445, 676); forceExitMode() is true at 075a058b and alive (278-281) blocks posting"
   claims: "d9defc6ef42d9ee1542d54467c46c76cbec64689f1c38e60be86592d7df85072"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: rolly` is now backed by the existing `team` source check (line 22: \"/// @notice ZK rollup settlement for Rolly casino. UUPS upgradeable.\"), which re-runs ok at the block."
+  claims: "c059f0e375edc61921a57dee5491bc0830dd06563d6cd829e38434cd10b761f8"
 related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-d31d5478-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-d4b9d406-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 
@@ -166,6 +172,7 @@ postBatch (Rollup.sol 401-404, onlyOp alive) runs _verifyBlobs when blobProofs i
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; the one posted batch's transaction names a blob, settling the open question; force-exit and the operator were re-read and match.

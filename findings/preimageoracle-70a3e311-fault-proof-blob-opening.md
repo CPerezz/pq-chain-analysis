@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: "0x70a3e3112467e177585ef070b63521c9368f9aa1"
   name: "PreimageOracle"
-  project: bob
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x70a3e3112467e177585ef070b63521c9368f9aa1#code
@@ -34,6 +34,14 @@ action: Have the batcher post data as calldata, not blobs, and let disputes over
 evidence_level: source
 primitive: kzg
 checks:
+- id: project-registry
+  ref: "https://github.com/ethereum-optimism/superchain-registry/blob/0faa380d124eeaacbc0560d960ac72da3622cb03/superchain/extra/addresses/addresses.json#L928"
+  says: "the Superchain Registry at this commit gives this address as chain 60808's PreimageOracle (line 928)"
+  for: [project]
+- id: project-chain
+  ref: "https://github.com/ethereum-optimism/superchain-registry/blob/0faa380d124eeaacbc0560d960ac72da3622cb03/superchain/configs/mainnet/bob.toml#L1"
+  says: "the same commit's bob.toml gives chain 60808 the name BOB (name at line 1, chain_id at line 7)"
+  for: [project]
 - id: loader
   selector: "0x70a3e3112467e177585ef070b63521c9368f9aa1"
   fn: loadBlobPreimagePart(uint256,uint256,bytes,bytes,uint256)
@@ -115,7 +123,7 @@ checks:
   ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
   says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
   for: [action, justification]
-- id: team
+- id: team-line
   source: '0x70a3e3112467e177585ef070b63521c9368f9aa1'
   file: src/cannon/PreimageOracle.sol
   line: 34
@@ -153,6 +161,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the superchain-registry lists this address as the PreimageOracle of chain 60808, which its configs/mainnet/bob"
   claims: "949acd4ca22d196346511e998043a32e51cd9506825002d00388d5f0c07ab8a9"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team is pinned: the Superchain Registry gives this address as chain 60808's PreimageOracle and bob.toml names chain 60808 BOB; the oracle's other checks re-run at the block."
+  claims: "2986c2b13ebd042abae1f64096aad24e9548be6ca469f21cf348dfe5ca763164"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the oracle stores a blob opening once 0x0a accepts it; the OP Stack source names no team, so the project is emptied and the registry refs stay written records"
+  claims: "9b1865e57c2281849c76b2602581adf5424d10eef30babed5f984ca78efcc69c"
 related: [preimageoracle-70a3e311-fault-proof-precompile]
 ---
 
@@ -179,9 +199,13 @@ Separate root issue from [[preimageoracle-70a3e311-fault-proof-precompile]]: tha
 - BOB's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
 - Rating: the batcher is one known, already-identified operator, and can post calldata instead with no contract change. LOW, matching the OP Mainnet card on the same mechanism.
 - Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
-- Team: the superchain-registry lists this address as the PreimageOracle of chain 60808, which its configs/mainnet/bob.toml names BOB (ethereum-optimism/superchain-registry, superchain/extra/addresses/addresses.json at 0faa380d, line 928).
+- Team: the superchain-registry lists this address as chain 60808's PreimageOracle, but neither the verified source
+  nor a call names a team, so `project` is empty (#926).
 
 ### History
 
+- 2026-12-09: `contract.project` emptied for #926: the verified source (OP Stack PreimageOracle, copied here) and the
+  contract's calls name no team — no author, copyright or repository line, and version() is only a semver —
+  so the name `bob` the merge recorded is not established by a re-run check.
 - 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
 - 2026-12-09: team name checked for #582.

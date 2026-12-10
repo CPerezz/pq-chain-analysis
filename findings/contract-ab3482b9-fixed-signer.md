@@ -4,9 +4,9 @@ format: 2
 title: Contract's fixed signer loses ERC-1271 approvals if it takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until the fixed signer moves to real code; nothing can replace that key.
+justification: Only signatures stop if the key's account takes real code; the key still acts by a direct delegate() call.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -22,9 +22,32 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Keep signer 0xad71…9b21 a plain or EIP-7702 account, or deploy a new contract before moving it to real code.
+action: Deploy a contract that checks new signatures before moving key 0xad71…9b21 to real code; delegate() still works.
 evidence_level: bytecode
 checks:
+- id: delegate-sel
+  selector: '0xab3482b95a33bf953177b5667646c83603d30fd3'
+  fn: delegate()
+  says: the dispatcher has selector 0xc89e4361, the key-gated delegate-call entry
+  for:
+  - action
+  - justification
+  - what
+- id: direct-gate
+  bytecode: '0xab3482b95a33bf953177b5667646c83603d30fd3'
+  has: 3373ad7149152a65e6ec97add7b1b1f917dcafcf9b21146103d756
+  says: that entry requires CALLER to equal the signer constant 0xad71…9b21
+  for:
+  - action
+  - justification
+  - what
+- id: direct-dcall
+  bytecode: '0xab3482b95a33bf953177b5667646c83603d30fd3'
+  has: 60401c6001600160a01b03165af4
+  says: it then delegate-calls, with all gas, an address taken from calldata
+  for:
+  - justification
+  - what
 - id: sel
   selector: '0xab3482b95a33bf953177b5667646c83603d30fd3'
   fn: isValidSignature(bytes32,bytes)
@@ -106,12 +129,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both ecrecover paths (0x302, 0x394) compare only with PUSH20 0xad71\u20269b21; no storage ops or proxy; signer holds a 7702 delegation, not code, at the block"
   claims: "b58c38af4375481a005c1c98aec965be6890a5c1627404490d4b1a3993256bff"
+- who: "reader-23"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature compares ecrecover with constant 0xad71\u20269b21; 0xc89e4361 requires CALLER == that same constant and delegate-calls a calldata target, so the key acts directly"
+  claims: "ddb5d9b63d9036f125a3529fb1b6f85df2fe7a2273c71625af783aad50c29618"
 related: []
 ---
 
 ## What happens
 
-The contract approves a signature through ERC-1271 when it recovers to one signer address written into its code. If that signer's account moves to real code, the contract stops approving its signatures; the signer can still call the contract directly.
+The contract approves a signature through ERC-1271 when it recovers to one signer address written into its code. If that signer's account moves to real code, the contract stops approving its signatures; the signer still moves the funds by calling delegate() directly.
 
 ## Evidence
 
@@ -130,8 +159,10 @@ Unverified bytecode. The dispatcher sends selector 0x1626ba7e (isValidSignature(
 - Ruled out: a setter or upgrade for the signer: no SLOAD/SSTORE in the code, EIP-1967 and related slots empty; the signer is a PUSH20 constant.
 - Ruled out: breaks-by-itself: the precompile call forwards all gas (GAS before STATICCALL), so the higher recovery price alone breaks nothing.
 - Ruled out: the row's old root issue signer-upgrade-only: the code has no upgrade path for the key, so this is a key fixed in the code.
+- Ruled out: fixed-signer (PQ-17): the key keeps a direct path for the same act: delegate() (0xc89e4361) checks CALLER against it and delegate-calls code it picks, so only the signed shortcut is lost.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: moved PQ-17 to PQ-19 by reader-23: the key holder keeps a direct path for the same act (patterns.md, step 3; the lead's correction on #776).

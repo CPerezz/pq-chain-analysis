@@ -175,6 +175,14 @@ checks:
   for:
   - evidence-1
   - what
+- id: team
+  source: '0x9747a0d261c2d56eb93f542068e5d1e23170fa9e'
+  file: StablecoinUpgradeableV2.sol
+  line: 14
+  has: '@custom:security-contact bugs@ripple.com'
+  says: 'the verified source names the team: @custom:security-contact bugs@ripple.com'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -196,6 +204,12 @@ reviews:
     against the named owner, no ERC-1271; approve sets the same allowance with gates that permit also applies (simulated).
     2,050,840,452 RLUSD outstanding, not paused; the token address''s own 51,733.61 RLUSD came from outside senders
     (users). INFORMATIONAL PQ-19, liveness. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team ripple rests on `team`: src/main/contracts/eth/StablecoinUpgradeableV2.sol lines 14-14: * @custom:security-contact bugs@ripple.com"
+  claims: "d6b7d870f8050a411b0af96e4b454cea5e02671e5a14ece78d73d092855c1302"
 related: []
 ---
 

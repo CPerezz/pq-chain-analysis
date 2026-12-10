@@ -322,3 +322,111 @@ at	key	who	step	outcome	detail
 2026-12-09T21:18:31Z	fixed-gas-recovery|0x416bce1aaeb6b46f4b67d72d3707a92c480544f1	reader-17	file	re-rated	findings/contract-416bce1a-fixed-gas-recovery.md
 2026-12-09T21:18:31Z	fixed-gas-recovery|0x979b2dd26bcf1b391ff5afa7b0c818209889a832	reader-17	file	re-rated	findings/contract-979b2dd2-fixed-gas-recovery.md
 2026-12-09T21:18:31Z	fixed-signer|0x4220698be33a9738898f430018f28aeceecaa6ff	reader-17	file	moved	findings/contract-4220698b-fixed-gas-recovery.md
+2026-12-09T21:24:07Z	signer-upgrade-only|0x32841fc6b13e0f4a3f812c963a446bb2363ec331	reader-17	take		
+2026-12-09T21:24:07Z	signer-upgrade-only|0x40102afb79353c8455df2463a967696883aa5d1b	reader-17	take		
+2026-12-09T21:24:07Z	signer-upgrade-only|0x407b47d8ebca068d6eab6c2cd2cf984bedb5242f	reader-17	take		
+2026-12-09T21:24:07Z	signer-upgrade-only|0x4bd1a8c6f8c4abbf909019ad81337fa90676e348	reader-17	take		
+2026-12-09T21:24:07Z	signer-upgrade-only|0x52ef5db8e3d55b68a6180af94fb8a09cff2db41b	reader-17	take		
+2026-12-09T21:27:12Z	signer-upgrade-only|0x32841fc6b13e0f4a3f812c963a446bb2363ec331	a-32841fc6	author	not-affected	not-affected
+2026-12-09T21:28:02Z	signer-upgrade-only|0x40102afb79353c8455df2463a967696883aa5d1b	a-40102afb	author	not-affected	not-affected
+2026-12-09T21:28:36Z	signer-upgrade-only|0x32841fc6b13e0f4a3f812c963a446bb2363ec331	r-32841fc6	refuter	agree	
+2026-12-09T21:29:10Z	signer-upgrade-only|0x407b47d8ebca068d6eab6c2cd2cf984bedb5242f	a-407b47d8	author	not-affected	not-affected
+2026-12-09T21:29:41Z	signer-upgrade-only|0x52ef5db8e3d55b68a6180af94fb8a09cff2db41b	a-52ef5db8	author	not-affected	not-affected
+2026-12-09T21:31:05Z	signer-upgrade-only|0x4bd1a8c6f8c4abbf909019ad81337fa90676e348	a-4bd1a8c6	author	not-affected	not-affected
+2026-12-09T21:32:48Z	signer-upgrade-only|0x407b47d8ebca068d6eab6c2cd2cf984bedb5242f	r-407b47d8	refuter	agree	
+2026-12-09T21:33:06Z	signer-upgrade-only|0x32841fc6b13e0f4a3f812c963a446bb2363ec331	r-32841fc6-2	refuter	agree	
+2026-12-09T21:33:06Z	signer-upgrade-only|0x52ef5db8e3d55b68a6180af94fb8a09cff2db41b	r-52ef5db8	refuter	agree	
+2026-12-09T21:34:06Z	signer-upgrade-only|0x40102afb79353c8455df2463a967696883aa5d1b	r-40102afb	refuter	agree	
+2026-12-09T21:35:51Z	signer-upgrade-only|0x4bd1a8c6f8c4abbf909019ad81337fa90676e348	r-4bd1a8c6	refuter	agree	
+2026-12-09T21:36:18Z	signer-upgrade-only|0x32841fc6b13e0f4a3f812c963a446bb2363ec331	reader-17	reader	removed	Retired implementation, never initialized and holding no ETH. Its only known proxy, 0x9d28e66f, ran it until block 21,969,802 and has run 0xcab8a3be since 21,969,803 (EIP-1967 slot at 26438999); the proxy has its own row. No other delegate-caller since block 15M (XATU). Two refuters agreed. Lead: the new implementation 0xcab8a3be has no row or card.
+2026-12-09T21:37:04Z	signer-upgrade-only|0x5905f6347fe1980c3e8361a6c1d800af501f6d1f	reader-17	take		
+2026-12-09T21:37:04Z	signer-upgrade-only|0x6859b2ae7ce9fb0c4faa71798ac5498b41b42d7a	reader-17	take		
+2026-12-09T21:37:04Z	signer-upgrade-only|0x695aeccd0819538fafddc39d4969018a45da800f	reader-17	take		
+2026-12-09T21:37:04Z	signer-upgrade-only|0x72e21643e8255de8c03bca3a21cfeae07ed123f1	reader-17	take		
+2026-12-09T21:38:46Z	signer-upgrade-only|0x407b47d8ebca068d6eab6c2cd2cf984bedb5242f	r-407b47d8-2	refuter	agree	
+2026-12-09T21:39:25Z	signer-upgrade-only|0x4bd1a8c6f8c4abbf909019ad81337fa90676e348	r-4bd1a8c6-2	refuter	agree	
+2026-12-09T21:39:27Z	signer-upgrade-only|0x40102afb79353c8455df2463a967696883aa5d1b	r-40102afb-2	refuter	agree	
+2026-12-09T21:40:01Z	signer-upgrade-only|0x52ef5db8e3d55b68a6180af94fb8a09cff2db41b	r-52ef5db8-2	refuter	agree	
+2026-12-09T21:40:29Z	signer-upgrade-only|0x40102afb79353c8455df2463a967696883aa5d1b	reader-17	reader	removed	LaunchCoreV4 implementation, never initialized. Both of its signature checks (lines 587 and 771) use OpenZeppelin 5.1 SignatureChecker, which asks signers with code through ERC-1271 (the selector is built as 0x0b135d3f shifted left), so EIP-8151 changes nothing here. Its one proxy, 0x9a8b8d44, has run 0x7a617804 since block 26,401,056. Two refuters agreed. Lead: neither the proxy nor 0x7a617804 has a row or card.
+2026-12-09T21:40:30Z	signer-upgrade-only|0x407b47d8ebca068d6eab6c2cd2cf984bedb5242f	reader-17	reader	removed	AvoMFAManager implementation: initializers are disabled (slot 0 is 0xff) and the owner is zero, so no signer can ever be added and isValidSignature always reverts; it has no upgrade function. Its proxy 0x27a26e2f runs it with its own owner and has its own row; that row should weigh toggleSigner, which lets the owner rotate signers. Two refuters agreed.
+2026-12-09T21:40:31Z	signer-upgrade-only|0x4bd1a8c6f8c4abbf909019ad81337fa90676e348	reader-17	reader	removed	Unverified mint-contract implementation: signer and owner are zero, the initializer reverts 'already initialized' and is the only writer of the signer, transferOwnership and upgrades refuse direct calls, and it holds no ETH; a zero signer matches no signature. No delegate-call into it since block 15M (XATU), and the dossier lists no proxy. Two refuters agreed.
+2026-12-09T21:40:32Z	signer-upgrade-only|0x52ef5db8e3d55b68a6180af94fb8a09cff2db41b	reader-17	reader	removed	Unverified implementation not used on its own: initializers are disabled, owner and signer are zero, and initialize, transferOwnership, the address setters and a direct upgradeToAndCall all revert. Its one proxy, 0xca3dad26, ran it until block 21,864,737 and now runs 0x2caf1eee; the proxy has its own row. Two refuters agreed. Lead: 0x2caf1eee has no row; the code's owner-only configSignerAddress means its proxies can replace the signer by a setter.
+2026-12-09T21:42:12Z	signer-upgrade-only|0x5905f6347fe1980c3e8361a6c1d800af501f6d1f	a-5905f634	author	not-affected	not-affected
+2026-12-09T21:42:21Z	signer-upgrade-only|0x695aeccd0819538fafddc39d4969018a45da800f	a-695aeccd	author	not-affected	not-affected
+2026-12-09T21:42:56Z	signer-upgrade-only|0x6859b2ae7ce9fb0c4faa71798ac5498b41b42d7a	a-6859b2ae	author	not-affected	not-affected
+2026-12-09T21:43:34Z	signer-upgrade-only|0x72e21643e8255de8c03bca3a21cfeae07ed123f1	a-72e21643	author	not-affected	not-affected
+2026-12-09T21:44:24Z	signer-upgrade-only|0x77b38d0f27f1b775333a5fe039dcde5399b045ec	reader-17	take		
+2026-12-09T21:44:24Z	signer-upgrade-only|0x7ad7ff96dde95802e8e73aa31378c437f70e7690	reader-17	take		
+2026-12-09T21:44:24Z	signer-upgrade-only|0x80cc8eac31105d6765df3566828cfc30a6fcc4b2	reader-17	take		
+2026-12-09T21:44:24Z	signer-upgrade-only|0x93084a8c0dc891ed7ed22fd680a5a93447c14328	reader-17	take		
+2026-12-09T21:45:17Z	signer-upgrade-only|0x5905f6347fe1980c3e8361a6c1d800af501f6d1f	r-5905f634	refuter	agree	
+2026-12-09T21:45:37Z	signer-upgrade-only|0x695aeccd0819538fafddc39d4969018a45da800f	r-695aeccd	refuter	agree	
+2026-12-09T21:45:48Z	signer-upgrade-only|0x6859b2ae7ce9fb0c4faa71798ac5498b41b42d7a	r-6859b2ae	refuter	agree	
+2026-12-09T21:46:22Z	signer-upgrade-only|0x72e21643e8255de8c03bca3a21cfeae07ed123f1	r-72e21643	refuter	agree	
+2026-12-09T21:48:24Z	signer-upgrade-only|0x695aeccd0819538fafddc39d4969018a45da800f	r-695aeccd-2	refuter	agree	
+2026-12-09T21:48:52Z	signer-upgrade-only|0x72e21643e8255de8c03bca3a21cfeae07ed123f1	r-72e21643-2	refuter	agree	
+2026-12-09T21:48:53Z	signer-upgrade-only|0x5905f6347fe1980c3e8361a6c1d800af501f6d1f	r-5905f634-2	refuter	agree	
+2026-12-09T21:49:12Z	signer-upgrade-only|0x6859b2ae7ce9fb0c4faa71798ac5498b41b42d7a	r-6859b2ae-2	refuter	agree	
+2026-12-09T22:13:35Z	signer-upgrade-only|0x5905f6347fe1980c3e8361a6c1d800af501f6d1f	reader-17	reader	removed	TraitSwapAccount implementation: every signature check goes through Solady SignatureCheckerLib on owner(), which uses ecrecover only when the owner has no code and asks an owner with code through ERC-1271, so EIP-8151 changes nothing. owner() is zero here and _authorizeUpgrade always reverts. No delegate-call into it since block 15M (XATU). Two refuters agreed.
+2026-12-09T22:13:36Z	signer-upgrade-only|0x6859b2ae7ce9fb0c4faa71798ac5498b41b42d7a	reader-17	reader	removed	LightNodeV2 implementation, never initialized: slot 0, chain id, admin and signer set are empty and it holds no ETH; upgrades are onlyProxy. Its proxy 0x00071196 runs it with its own admin and 2-of-3 signers and has its own row; that row should weigh updateMultisig, which lets the admin replace the signer set. Two refuters agreed.
+2026-12-09T22:13:37Z	signer-upgrade-only|0x695aeccd0819538fafddc39d4969018a45da800f	reader-17	reader	removed	Token implementation, locked (initializer 1) with no admins and no ETH. Its only ecrecover gates the view function showAdminsAndQuorum; minting, admin changes and upgrades check the sender, not a signature. Its proxy 0xbedadea7 runs it with one admin and has its own row. Two refuters agreed.
+2026-12-09T22:13:38Z	signer-upgrade-only|0x72e21643e8255de8c03bca3a21cfeae07ed123f1	reader-17	reader	removed	Implementation behind proxy 0x0066d7c5, never set up: no admin, chain id 0, no signers, no ETH, and upgrades refuse direct calls. The proxy keeps its own admin and two signers and has its own row. Two refuters agreed.
+2026-12-09T22:14:10Z	signer-upgrade-only|0xcab8a3be07db4d9804374c7ac7c1f28cf8046e06	reader-17	add		Implementation that proxy 0x9d28e66f has run since block 21,969,803 (EIP-1967 slot at 26438999), replacing 0x32841fc6; no row or card had it (lead on #661)
+2026-12-09T22:14:11Z	signer-upgrade-only|0x7a6178040fc3d8bec34a29f33845078c93becea7	reader-17	add		Implementation that proxy 0x9a8b8d44 has run since block 26,401,056 (EIP-1967 slot at 26438999), replacing LaunchCoreV4 0x40102afb; no row or card had it (lead on #661)
+2026-12-09T22:14:11Z	signer-upgrade-only|0x9a8b8d44ba267b2be3c5dc8a8cae173870458e9b	reader-17	add		Proxy in use, now running 0x7a617804 (EIP-1967 slot at 26438999); it ran LaunchCoreV4 0x40102afb until block 26,401,055; no row or card had it (lead on #661)
+2026-12-09T22:14:12Z	signer-upgrade-only|0x9ef4c86838638daea46d5517442f5c23fe1dd34c	reader-17	take		
+2026-12-09T22:14:12Z	signer-upgrade-only|0xa2db01bbfe8e1eed8c0ac4c92d0bb76c5fee9d0f	reader-17	take		
+2026-12-09T22:14:12Z	signer-upgrade-only|0xa7a9ec4e3ae6ec0ddb5841acd5164df6f9522516	reader-17	take		
+2026-12-09T22:14:33Z	signer-upgrade-only|0x32841fc6b13e0f4a3f812c963a446bb2363ec331	reader-17	file	removed	
+2026-12-09T22:14:33Z	signer-upgrade-only|0x40102afb79353c8455df2463a967696883aa5d1b	reader-17	file	removed	triage/eip-8151-signer-upgrade-only.md
+2026-12-09T22:14:33Z	signer-upgrade-only|0x407b47d8ebca068d6eab6c2cd2cf984bedb5242f	reader-17	file	removed	
+2026-12-09T22:14:33Z	signer-upgrade-only|0x4bd1a8c6f8c4abbf909019ad81337fa90676e348	reader-17	file	removed	
+2026-12-09T22:14:33Z	signer-upgrade-only|0x52ef5db8e3d55b68a6180af94fb8a09cff2db41b	reader-17	file	removed	
+2026-12-09T22:14:33Z	signer-upgrade-only|0x5905f6347fe1980c3e8361a6c1d800af501f6d1f	reader-17	file	removed	
+2026-12-09T22:14:33Z	signer-upgrade-only|0x6859b2ae7ce9fb0c4faa71798ac5498b41b42d7a	reader-17	file	removed	
+2026-12-09T22:14:33Z	signer-upgrade-only|0x695aeccd0819538fafddc39d4969018a45da800f	reader-17	file	removed	
+2026-12-09T22:14:33Z	signer-upgrade-only|0x72e21643e8255de8c03bca3a21cfeae07ed123f1	reader-17	file	removed	
+2026-12-09T23:45:09Z	signer-upgrade-only|0x93084a8c0dc891ed7ed22fd680a5a93447c14328	a-93084a8c	author	not-affected	not-affected
+2026-12-09T23:45:36Z	signer-upgrade-only|0x7ad7ff96dde95802e8e73aa31378c437f70e7690	a-7ad7ff96	author	not-affected	not-affected
+2026-12-09T23:45:52Z	signer-upgrade-only|0x77b38d0f27f1b775333a5fe039dcde5399b045ec	a-77b38d0f	author	not-affected	not-affected
+2026-12-09T23:46:42Z	signer-upgrade-only|0x80cc8eac31105d6765df3566828cfc30a6fcc4b2	a-80cc8eac	author	not-affected	not-affected
+2026-12-09T23:48:48Z	signer-upgrade-only|0x93084a8c0dc891ed7ed22fd680a5a93447c14328	r-93084a8c	refuter	agree	
+2026-12-09T23:49:05Z	signer-upgrade-only|0x80cc8eac31105d6765df3566828cfc30a6fcc4b2	r-80cc8eac	refuter	agree	
+2026-12-09T23:49:19Z	signer-upgrade-only|0x7ad7ff96dde95802e8e73aa31378c437f70e7690	r-7ad7ff96	refuter	agree	
+2026-12-09T23:49:56Z	signer-upgrade-only|0x77b38d0f27f1b775333a5fe039dcde5399b045ec	r-77b38d0f	refuter	agree	
+2026-12-09T23:52:13Z	signer-upgrade-only|0x93084a8c0dc891ed7ed22fd680a5a93447c14328	r-93084a8c-2	refuter	agree	
+2026-12-09T23:52:29Z	signer-upgrade-only|0x7ad7ff96dde95802e8e73aa31378c437f70e7690	r-7ad7ff96-2	refuter	agree	
+2026-12-09T23:52:33Z	signer-upgrade-only|0x77b38d0f27f1b775333a5fe039dcde5399b045ec	r-77b38d0f-2	refuter	agree	
+2026-12-09T23:52:40Z	signer-upgrade-only|0x80cc8eac31105d6765df3566828cfc30a6fcc4b2	r-80cc8eac-2	refuter	agree	
+2026-12-09T23:54:45Z	signer-upgrade-only|0x80cc8eac31105d6765df3566828cfc30a6fcc4b2	reader-17	reader	removed	Multisig implementation (version ExternalSigner240621, unverified): initializer disabled, no owners, threshold 0, no ETH; execute, addOwner and setThreshold refuse outside callers and upgradeToAndCall refuses direct calls. Six EIP-1967 proxies run it, each holding 0 ETH (family list on #661). By step 5 the family's card stays with the existing row 0x4b5a2d1f (owner key nonce 6); no new row. The code has addOwner/removeOwner, so the proxies may fit rotate-signer. Two refuters agreed.
+2026-12-09T23:54:46Z	signer-upgrade-only|0x77b38d0f27f1b775333a5fe039dcde5399b045ec	reader-17	reader	removed	Unverified SimpleAccount implementation for EntryPoint v0.6, created by factory 0xc59fa0cf (nonce 2, so no proxy account from it): owner zero, initializer locked, a zero recovery reverts, upgrades only through a proxy, no ERC-1271, no ETH or deposit. No delegate-call into it since block 15M (XATU). Two refuters agreed.
+2026-12-09T23:54:48Z	signer-upgrade-only|0x7ad7ff96dde95802e8e73aa31378c437f70e7690	reader-17	reader	removed	Unverified NatGold presale implementation (OZ 5.0 UUPS): initializers disabled; KYC signer, owner, admin and settings read zero, so ECDSA never matches; updateCustodianWallet, ownership changes and direct upgradeToAndCall revert; no ETH. No delegate-call into it since block 15M (XATU). Two refuters agreed.
+2026-12-09T23:54:49Z	signer-upgrade-only|0x93084a8c0dc891ed7ed22fd680a5a93447c14328	reader-17	reader	removed	MureConfig implementation never initialized: owner and initializer slots zero, so no signer was ever allowlisted; upgradeToAndCall is onlyProxy. The Mure proxy 0xdc86a042 runs 0x8b69f1cd and has its own confirmed card. Not confirmed that the proxy ever pointed here; the removal does not depend on it. Two refuters agreed.
+2026-12-09T23:56:55Z	signer-upgrade-only|0x9ef4c86838638daea46d5517442f5c23fe1dd34c	a-9ef4c868	author	not-affected	not-affected
+2026-12-09T23:57:48Z	signer-upgrade-only|0xa2db01bbfe8e1eed8c0ac4c92d0bb76c5fee9d0f	a-a2db01bb	author	not-affected	not-affected
+2026-12-09T23:59:03Z	signer-upgrade-only|0x00071196a9129b7068404523e2047ef79f4ed0de	reader-17	take		
+2026-12-09T23:59:03Z	signer-upgrade-only|0x27a26e2f1cad33cd0389a85ab09a6b4f169bc34f	reader-17	take		
+2026-12-09T23:59:03Z	signer-upgrade-only|0x27a26e2f1cad33cd0389a85ab09a6b4f169bc34f	reader-17	reader	moved	AvoMFAManager proxy (runs 0x407b47d8). It accepts only an ECDSA signature from a listed MFA key, and its owner, a confirm-based multisig needing 3 of 6 signers (all with sent transactions), can replace that key with toggleSigner; a call from the owner succeeds at the block. So it is rotate-signer-before-migrating (PQ-17), INFORMATIONAL, as the lead ruled on #661. Evidence executed: the replay of an Avocado wallet transaction that names this manager as a signer fails only when code is put at the MFA key 0x3cb36b4a, and passes under EIP-8151 alone. The refuter agreed. project empty.
+2026-12-10T00:00:48Z	signer-upgrade-only|0xa2db01bbfe8e1eed8c0ac4c92d0bb76c5fee9d0f	r-a2db01bb	refuter	agree	
+2026-12-10T00:00:50Z	signer-upgrade-only|0x9ef4c86838638daea46d5517442f5c23fe1dd34c	r-9ef4c868	refuter	agree	
+2026-12-10T00:01:20Z	signer-upgrade-only|0x00071196a9129b7068404523e2047ef79f4ed0de	r-00071196	refuter	agree	
+2026-12-10T00:01:31Z	signer-upgrade-only|0xa7a9ec4e3ae6ec0ddb5841acd5164df6f9522516	a-a7a9ec4e	author	not-affected	not-affected
+2026-12-10T00:02:11Z	signer-upgrade-only|0x00071196a9129b7068404523e2047ef79f4ed0de	reader-17	reader	moved	LightNodeV2 proxy (runs 0x6859b2ae). It accepts a proof only when 2 of its 3 stored signers sign with ECDSA, with no ERC-1271 path, and its admin 0x7f4c…5545 (no code, 31 transactions) can replace the whole signer set with updateMultisig; a call from the admin succeeds at the block and other callers revert 'only admin'. So it is rotate-signer-before-migrating (PQ-17), INFORMATIONAL, as the lead ruled on #661. None of the three signers has code. whose and project stay empty. The refuter agreed.
+2026-12-10T00:02:46Z	signer-upgrade-only|0x4302e933916c5acb7c6b61acb961a9721295511b	reader-17	add		Implementation that CyanPaymentPlanV2 proxy 0xe803684b runs at 26438999 (EIP-1967 slot), replacing 0xa7a9ec4e; no row or card had it
+2026-12-10T00:03:06Z	signer-upgrade-only|0x9ef4c86838638daea46d5517442f5c23fe1dd34c	r-9ef4c868-2	refuter	agree	
+2026-12-10T00:03:28Z	signer-upgrade-only|0xa7a9ec4e3ae6ec0ddb5841acd5164df6f9522516	r-a7a9ec4e	refuter	agree	
+2026-12-10T00:04:11Z	signer-upgrade-only|0xa2db01bbfe8e1eed8c0ac4c92d0bb76c5fee9d0f	r-a2db01bb-2	refuter	disagree	disproof: no evidence this address was ever a proxy's implementation; it is a standalone swETH adapter, dormant (never updated), not closed; reopened: the fixed updater 0xFcDE... is a live EOA (nonce 11,524) that can start updates without initialization; the row should be a migration notice stating the dormancy, not removed; proxy: the proxy named in the old note does not serve swETH (its SWETH lookup reverts) and runs other code, so it says nothing about this address
+2026-12-10T00:05:05Z	signer-upgrade-only|0xa2db01bbfe8e1eed8c0ac4c92d0bb76c5fee9d0f	reader-17	author	not-affected	not-affected
+2026-12-10T00:05:25Z	signer-upgrade-only|0xa2db01bbfe8e1eed8c0ac4c92d0bb76c5fee9d0f	reader-17	reader	removed	Retired RedStone swETH adapter implementation. RedStone swETH/ETH proxy 0x68ba9602 ran it at block 17,965,179 and runs 0x293af9ca at 26438999 (both EIP-1967 slot reads, added as checks); the proxy has its own card. On its own it never took a price update, was never initialized, and latestRoundData reverts. The first refuter agreed. The second objected that nothing showed a proxy ever ran it and that the fixed live updater could still write prices; I added the slot read at 17,965,179, and an updater writing to a copy nothing reads changes no user's funds, as for 63124550 and 293af9ca. Resubmitted.
+2026-12-10T00:05:26Z	signer-upgrade-only|0x9ef4c86838638daea46d5517442f5c23fe1dd34c	reader-17	reader	removed	Unverified UUPS ERC-4337 account implementation: initializers permanently disabled, owner zero, no ETH, EntryPoint nonce and deposit 0, a direct upgradeToAndCall reverts, OpenZeppelin recover rejects a zero signer, no ERC-1271. No delegate-call into it since block 15M (XATU) and no proxy in the dossier. Two refuters agreed.
+2026-12-10T00:07:07Z	signer-upgrade-only|0xa7a9ec4e3ae6ec0ddb5841acd5164df6f9522516	r-a7a9ec4e-2	refuter	agree	
+2026-12-10T00:07:24Z	signer-upgrade-only|0xa7a9ec4e3ae6ec0ddb5841acd5164df6f9522516	reader-17	reader	removed	Retired CyanPaymentPlanV2 implementation, never set up: initializers locked (slot 0 is 0xff), Cyan signer slot and wallet factory empty, no admin or CYAN_ROLE holder, no upgrade function, no ETH. Its proxy 0xe803684b ran it at block 22,036,136 and now runs 0x4302e933, which I added as a row; the proxy has its own rows and card. Correction from the second refuter: earlyUnwindCyan checks a signature from a buyer the caller passes, not the Cyan signer; it is closed too (no plan, no CYAN_ROLE holder). Two refuters agreed.
+2026-12-10T00:07:33Z	signer-upgrade-only|0x00071196a9129b7068404523e2047ef79f4ed0de	reader-17	file	moved	findings/lightnodev2-00071196-rotate-signer-before-migrating.md
+2026-12-10T00:07:33Z	signer-upgrade-only|0x27a26e2f1cad33cd0389a85ab09a6b4f169bc34f	reader-17	file	moved	findings/avomfamanager-27a26e2f-rotate-signer-before-migrating.md
+2026-12-10T00:07:33Z	signer-upgrade-only|0x77b38d0f27f1b775333a5fe039dcde5399b045ec	reader-17	file	removed	
+2026-12-10T00:07:33Z	signer-upgrade-only|0x7ad7ff96dde95802e8e73aa31378c437f70e7690	reader-17	file	removed	
+2026-12-10T00:07:33Z	signer-upgrade-only|0x80cc8eac31105d6765df3566828cfc30a6fcc4b2	reader-17	file	removed	
+2026-12-10T00:07:33Z	signer-upgrade-only|0x93084a8c0dc891ed7ed22fd680a5a93447c14328	reader-17	file	removed	
+2026-12-10T00:07:33Z	signer-upgrade-only|0x9ef4c86838638daea46d5517442f5c23fe1dd34c	reader-17	file	removed	
+2026-12-10T00:07:33Z	signer-upgrade-only|0xa2db01bbfe8e1eed8c0ac4c92d0bb76c5fee9d0f	reader-17	file	removed	
+2026-12-10T00:07:33Z	signer-upgrade-only|0xa7a9ec4e3ae6ec0ddb5841acd5164df6f9522516	reader-17	file	removed	

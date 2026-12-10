@@ -128,6 +128,13 @@ checks:
   has: 'SKALE Labs'
   says: 'the implementation''s verified source is SKALE Labs'' code'
   for: [notes]
+- id: team-line
+  source: "0x35c916b4386744f2a9eb1139073aa42713852e70"
+  file: contracts/mainnet/DepositBoxes/DepositBoxEth.sol
+  line: 5
+  has: "* Copyright (C) 2019-Present SKALE Labs"
+  says: the verified source carries SKALE Labs' copyright on this deposit box
+  for: [project]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -146,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
   claims: "bb9c55bf6faf6ea51ad99045293414f86c42f49cfecadf00e757272b8bc10e13"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settleGroup pays out ETH on a BN254 group-signature check; the verified source carries SKALE Labs' copyright on this box, backing the project"
+  claims: "37783e17201112a3a8f3bb715d46d290be0ea36e80aec1f021e57cfbb4e3860b"
 related: [skaleverifier-32f50e2a-bls-bn254]
 ---
 

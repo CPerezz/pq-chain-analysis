@@ -201,6 +201,7 @@ checks:
   says: the source's header names etherate.org as its official client
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -227,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team etherate: Game.sol line 3 reads //Official WEB-client: etherate.org; the fixed-gas and no-proxy checks still pass."
   claims: "f6f93b3522c7637f1fc694811168ab6b96be4740648d90ccf3cbee890362c5d1"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: etherate: Game.sol:3 reads \"//Official WEB-client: etherate.org\"; all 23 checks and the header facts hold on the node"
+  claims: "2a37a1725890cd611ad2ba6cb7a6ccb00a78ebff8e045e047c7fa95a4467bd69"
 related: []
 ---
 

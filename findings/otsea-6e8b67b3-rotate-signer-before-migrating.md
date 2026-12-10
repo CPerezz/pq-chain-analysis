@@ -138,6 +138,7 @@ checks:
   says: the source's header links the OTSea website
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -169,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: lines 10-12 of contracts/otc/OTSea.sol in the verified source read \"OTSea Platform.\" and \"https://otsea.io\"."
   claims: "cc2dfd447f7c8e9a482c4783b97b0666d4f58f258e29d0837b6c043ef7248c2f"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: otsea: OTSea.sol:12 reads \"https://otsea.io\"; all 13 checks and the header facts hold on the node"
+  claims: "2a451c63106a793a5ca115abb0892c651f2d687abbb687098948c1369a2d5287"
 related: []
 ---
 

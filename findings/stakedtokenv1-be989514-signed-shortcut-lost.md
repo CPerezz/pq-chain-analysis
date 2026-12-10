@@ -81,6 +81,7 @@ checks:
   is: Coinbase Wrapped Staked ETH
   says: the token's name on chain is Coinbase Wrapped Staked ETH
   for:
+  - project
   - what
 - id: symbol
   call: '0xbe9895146f7af43049ca1c1ae358b0541ea49704'
@@ -265,6 +266,12 @@ reviews:
     only (no ERC-1271) beside approve and transfer; 393,750 cbETH outstanding; admin 0xeee4...9577 can upgrade.
     LOW -> INFORMATIONAL PQ-19, liveness. Refuter agreed; the reader unset whose because the card''s $387 is stray
     cbBTC stuck at the token address.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team coinbase rests on `name`: Coinbase Wrapped Staked ETH"
+  claims: "e0d630a2c249151c2557f45e191ab26c5bae3f0271887ec0bbf3670e34552cd8"
 related: []
 ---
 

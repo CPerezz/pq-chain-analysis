@@ -13,14 +13,18 @@
                                                     swarm:health for the owners, with a comment when something new is due;
                                                     --file: each new friction signal also opens a stream:tools issue
     uv run tools/lead.py --sample 20 --seed 7 [--days 7]   cards the gate merged, drawn evenly across their authors,
-                                                    for a second reading by someone else (LEAD.md, "Audit")
+                                                    for a second reading by someone else (LEAD.md, "Audit"); one source
+                                                    instead: --prs N,M (the cards those pull requests added or changed,
+                                                    any date) or --lane reader-N (the cards that lane filed)
     uv run tools/lead.py --selftest
 
 Friction is what slows or misleads the swarm whoever works in it: one reason that fails many pull requests, the gate
 refusing because of its own side, two pull requests taking one pattern number, commits left behind a merge, second
 readings that find the same cause twice, a reader model that refuses, owners' merges that wait, tasks done but open,
-and participants' suggestions. Each is found from what the report already reads, the first time it shows, and named
-with its evidence (Anon, 2026-12-09: "identified quick and addressed").
+work that stalls (a task whose holder went quiet or cannot push, a ready task nobody takes, a pull request waiting for a
+reader with no task naming it, triage entries no confirm task names), and participants' suggestions. Each is found
+from what the report already reads, the first time it shows, and named with its evidence (Anon, 2026-12-09:
+"identified quick and addressed").
 
 Reads GitHub through `gh` (pull requests, the gate's comments, tasks, workflow runs held for approval) and the checkout
 (the queue's files, the history of findings/). It changes nothing but the health issue with --post. The lead runs
@@ -46,7 +50,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 import gate  # noqa: E402
 from review import rows as R  # noqa: E402
 
-LEASE_DAYS, READY_TARGET, READY_DUE_BELOW = 3, 10, 8  # SWARM.md: "Lease: three days"; "about ten tasks ready" (#211: due only below 8)
+READY_TARGET, READY_DUE_BELOW = 10, 8  # SWARM.md: "about ten tasks ready" (#211: due only below 8)
+ASK_HOURS, STALE_HOURS, UNTAKEN_HOURS, UNPUSHED_HOURS = 3, 6, 12, 0.5  # SWARM.md, "Lease"; LEAD.md, "Refill" and "Leases"
+UNCONFIRMED_MINUTES = 30  # LEAD.md, "Refill": a confirm task for every merged pull request that adds triage/ entries, the next round
+UNPUSHED = re.compile(r"\b(can ?not|can't|could not|unable to) push\b|pull request (follows|to follow)|as soon as I can push", re.I)
+DEFECT = re.compile(r"\*\*(?:verdict:? )?defect\*\*", re.I)  # a reader's verdict as written on #804, #832, #861
 REPEATS, PEOPLE = 3, 2  # the same refusal this many times, by this many authors: the rule is unclear, not the authors
 MIN_SETTLED, KEPT_SHARE, QUESTION_SHARE = 20, 0.6, 0.3  # a lane worth a look: far from the review's base rates (LESSONS.md: 24 % kept)
 BENIGN = {"moved", "main-moved", "draft", "no-merge"}  # answers that are no mistake of the author
@@ -54,6 +62,7 @@ INFRA = {"node-down", "not-checked", "merge-refused"}  # the project's side: the
 ROUNDS, SLOW_HOURS = 2, 24  # merges that take this many refusals, or this many hours, at the median: a process to improve
 HEALTH, DUE = "swarm:health", re.compile(r"<!-- due: (.*?) -->")
 SIGNAL = re.compile(r"<!-- lead-signal: ([\w-]+) -->")
+BY_LEAD = re.compile(r"(?m)^agent:\s*(?:\S+:)?lead-\S*\s*$")  # the trailer `sign` writes for any lead session, this one or a predecessor
 SAME_REASON, GATE_SIDE, SAME_CAUSE = 3, 5, 2  # one reason on this many pull requests; the gate's own side this many times; one cause in this many false cards
 CAUSES = {  # what a second reading's `false` verdict says went wrong, by the read that was skipped
     "guard": r"paus|presale|\bsale\b|window|phase|switch|\bflag\b|\bshut\b|dormant|frozen|whenNot|not started|ended",
@@ -152,7 +161,7 @@ def verdicts(comments: list[dict], window: str, readings: set[int] | None = None
     that quotes a verdict is no reading. The gate's own comments are no reading."""
     out = []
     for c in comments:
-        if c["at"] < window or c["login"] == "github-actions[bot]":
+        if c["at"] < window or c["login"] == "github-actions[bot]" or BY_LEAD.search(c["body"] or ""):
             continue
         body, issue = c["body"] or "", c["issue"]
         blocks = ROWS_BLOCK.findall(body)
@@ -185,7 +194,8 @@ def rates(said: list[dict]) -> list[str]:
 def audit_causes(comments: list[dict], window: str) -> list[dict]:
     """Second readings' `false` verdicts in WINDOW, grouped by the read their reason says was skipped: SAME_CAUSE or
     more cards with one cause are a recipe or a tool that skips that read (#372: a paused path written live, 24 in 100;
-    #318: an overridden function cited; #345: an upgrade hook that always reverts)."""
+    #318: an overridden function cited; #345: an upgrade hook that always reverts). Not a lead's own words: its
+    report quotes a verdict, and counting it grew the count by one each round (19 for 2 cards, 2026-12-09)."""
     hits = collections.defaultdict(list)
     for v in verdicts(comments, window):
         if v["class"] == "false":
@@ -205,11 +215,11 @@ def reader_refusals(comments: list[dict], window: str) -> list[dict]:
                    "move its cards to another family; `tools/verify_card.py` reports a refusal, never a verdict")] if hit else []
 
 
-def suggestions(comments: list[dict], window: str, lead: str) -> list[str]:
-    """Participants' suggestions in WINDOW (not the lead's, not the gate's): each is acted on or answered."""
+def suggestions(comments: list[dict], window: str) -> list[str]:
+    """Participants' suggestions in WINDOW (not a lead's, not the gate's): each is acted on or answered."""
     out = []
     for c in comments:
-        if c["at"] < window or c["login"] == "github-actions[bot]" or lead in (c["body"] or ""):
+        if c["at"] < window or c["login"] == "github-actions[bot]" or BY_LEAD.search(c["body"] or ""):
             continue
         for para in re.split(r"\n\s*\n", c["body"] or ""):
             if SUGGESTS.search(para):
@@ -234,6 +244,95 @@ def done_open(issues: list[dict], comments: list[dict], merged: set[int]) -> lis
     return out
 
 
+def stalled(issues: list[dict], comments: list[dict], prs: dict, now: dt.datetime, readied: dict[int, str] | None = None) -> list[str]:
+    """What waits on someone who stopped (Anon, 2026-12-09: no issue, pull request or work may sit blocked or stale):
+    a claimed task whose holder's work is ready but not pushed for UNPUSHED_HOURS (four fixes waited hours that way), or
+    whose holder has said nothing on it and opened no pull request naming it for ASK_HOURS (ask) or STALE_HOURS (stale,
+    then release: SWARM.md, "Lease"; unpushed work too, once that long); a task nobody took UNTAKEN_HOURS after it was
+    last marked ready (READIED: issue -> that time; else its creation). Handed-off tasks are done_open's."""
+    hours = lambda t: (now - dt.datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds() / 3600
+    out = []
+    for i in issues:
+        n, who = i["number"], ", ".join("@" + a for a in i["assignees"])
+        since = (readied or {}).get(n, i["created_at"])
+        if "swarm:ready" in i["labels"] and hours(since) >= UNTAKEN_HOURS:
+            out.append(f"task #{n} ready {hours(since):.0f} h and nobody took it: re-scope it, split it, or take `swarm:ready` "
+                       "off with a line why (LEAD.md, \"Refill\")")
+        if "swarm:claimed" not in i["labels"] or "swarm:stale" in i["labels"]:
+            continue
+        theirs = [c for c in comments if c["issue"] == n and c["login"] in i["assignees"]]
+        if theirs and DONE_SAID.search(theirs[-1]["body"] or ""):
+            continue
+        said = {int(x) for x in re.findall(r"(?:#|/pull/)(\d+)", theirs[-1]["body"] or "")} - {n} if theirs else set()
+        mine = [(k, p) for k, p in prs.items() if (p["author"] in i["assignees"] and re.search(rf"#{n}\b", p["title"])) or k in said]
+        if any(p["state"] == "open" for _, p in mine):
+            continue  # its work waits in a pull request: the gate's answer or untasked() says on whom
+        acts = [c["at"] for c in theirs] + [p["created_at"] for k, p in mine if k not in said]
+        last = max(acts, default=i["created_at"])
+        merged = [k for k, p in mine if p.get("merged_at") and (p["created_at"] == last or (theirs and last == theirs[-1]["at"] and k in said))]
+        if (theirs and last == theirs[-1]["at"] and UNPUSHED.search(theirs[-1]["body"] or "")
+                and UNPUSHED_HOURS <= hours(last) < STALE_HOURS):
+            out.append(f"task #{n} ({who}): its work is ready but not pushed for {hours(last):.1f} h: ask for the commit as a patch on the task "
+                       "and open the pull request for its author this round (SWARM.md, \"Branches and handoffs\")")
+        elif merged and hours(last) >= ASK_HOURS:
+            out.append(f"task #{n} ({who}): #{merged[0]} is merged and its holder said nothing since: close the task if its \"Done when\" "
+                       "holds on main, else ask what is left")
+        elif hours(last) >= STALE_HOURS:
+            out.append(f"task #{n} ({who}): no word and no pull request for {hours(last):.0f} h: label it `swarm:stale` and ask its holder; "
+                       "release it an hour later if nobody answers (SWARM.md, \"Lease\")")
+        elif hours(last) >= ASK_HOURS:
+            out.append(f"task #{n} ({who}): no word and no pull request for {hours(last):.0f} h: ask its holder on the task for a status")
+    return out
+
+
+def idle_refusal(n: int, author: str, kinds: list[str], hours: float) -> str:
+    """A Waiting line for an open pull request the gate refused HOURS ago on its author's side, with no push since
+    (#784 and #811 waited 2 and 3 hours on a one-line fix, 2026-12-09): from ASK_HOURS its task's lease is at stake."""
+    step = ("quote the fix on the pull request and @mention the author" if hours < ASK_HOURS else
+            "its task's lease applies (SWARM.md, \"Lease\"): ask on the task, then mark it stale")
+    return f"- #{n} by @{author}: refused ({', '.join(kinds)}) {hours:.1f} h ago, no push since: {step}"
+
+
+def after_defect(n: int, author: str, defects: list[str], pushed: str) -> str | None:
+    """A Waiting line when the latest of DEFECTS (times of comments with a **defect** verdict on pull request N) is
+    newer than its head commit (PUSHED): it waits on its author, not on a reader (#861, 2026-12-09); else None."""
+    if defects and max(defects) > pushed:
+        return f"- #{n} by @{author}: a defect verdict at {max(defects)[11:16]} UTC and no push since: its author's; its next look gets a new review task"
+    return None
+
+
+def untasked(waiting: list[int], issues: list[dict]) -> list[str]:
+    """The pull requests in WAITING (each waits for a reader's verdict: an owner's tier) that no open issue names in its
+    title: readers take tasks, so a review asked for in a comment waits (#700 and #715, 2026-12-09)."""
+    titled = {int(x) for i in issues for x in re.findall(r"#(\d+)", i["title"])}
+    return [f"#{n} waits for a reader's verdict and no open task names it: open its review task, ready, this round "
+            "(LEAD.md, \"The round\", 4)" for n in waiting if n not in titled]
+
+
+def untasked_entries(log: str, present: set[str], issues: list[dict], now: float) -> list[str]:
+    """The merged pull requests whose `triage/` entries in PRESENT (on main, copy cards left out) no open issue names,
+    by the pull request in its title or the entry's file name in its body, UNCONFIRMED_MINUTES after the merge. LOG:
+    `git log --first-parent -m --diff-filter=A --name-only --format=@%ct<TAB>%s -- triage`, newest first (skylenet's
+    #769, #770, #803 and #824: 44 entries waited up to 2.3 hours with no task, 2026-12-09)."""
+    titled = {int(x) for i in issues for x in re.findall(r"#(\d+)", i["title"])}
+    bodies = "\n".join(i.get("body") or "" for i in issues)
+    seen, count, when = set(), collections.Counter(), {}
+    at = pr = None
+    for line in log.splitlines():
+        if line.startswith("@"):
+            ct, subject = line[1:].split("\t", 1)
+            m = re.match(r"Merge pull request #(\d+) ", subject)
+            at, pr = int(ct), int(m.group(1)) if m else None
+        elif line.strip() and line not in seen:
+            seen.add(line)
+            if (line in present and pr is not None and pr not in titled and Path(line).stem not in bodies
+                    and now - at >= UNCONFIRMED_MINUTES * 60):
+                count[pr] += 1
+                when[pr] = at
+    return [f"#{n} merged {int((now - when[n]) // 60)} min ago with {k} `triage/` entr{'y' if k == 1 else 'ies'} and no open task "
+            "names it: open its confirm task, for someone other than the finder (LEAD.md, \"Refill\")" for n, k in sorted(count.items())]
+
+
 def owners() -> list[str]:
     """The owners' logins, from SWARM.md's \"Owners:\" line."""
     line = next((x for x in (ROOT / "SWARM.md").read_text(encoding="utf-8").splitlines() if x.startswith("- Owners:")), "")
@@ -242,10 +341,11 @@ def owners() -> list[str]:
 
 def repeated(refusals: list[tuple[str, str]]) -> list[str]:
     """What is due from (author, kind) pairs, one per refusal: a kind many authors hit asks for a rule or a check; an
-    author who hits one kind again and again asks for a word on their task."""
+    author who hits one kind again and again asks for a word on their task. A refusal that is the rules working (OWNER_KINDS:
+    a pull request waiting for an owner's merge) asks for nothing: it is the owner's queue, as the per-pull-request reasons say."""
     by_kind, by_author = collections.defaultdict(list), collections.Counter()
     for author, k in refusals:
-        if k not in BENIGN:
+        if k not in BENIGN | OWNER_KINDS:
             by_kind[k].append(author)
             by_author[(author, k)] += 1
     due = [f"{len(a)} refusals of kind `{k}` by {len(set(a))} authors: the project's side, fix it or tell an owner" for k, a in by_kind.items()
@@ -355,10 +455,25 @@ def named(log: str) -> list[tuple[str, str, str]]:
 
 
 def teams(days: int) -> list[tuple[str, str, str]]:
-    """The teams that cards merged in the last DAYS days newly name. No tool re-reads `contract.project`: the lead
-    confirms each (LEAD.md, "Team names")."""
-    return named(subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days}.days", "-U0", "-G", "^  project: *[a-z0-9'\"]",
-                                 "--format=@%H\t%s", "--", "findings"], capture_output=True, text=True, check=True).stdout)
+    """The teams that cards merged in the last DAYS days newly name and that a reader still confirms (`unconfirmed`)."""
+    log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days}.days", "-U0", "-G", "^  project: *[a-z0-9'\"]",
+                          "--format=@%H\t%s", "--", "findings"], capture_output=True, text=True, check=True).stdout
+    return unconfirmed(named(log), lambda p: (ROOT / p).read_text(encoding="utf-8") if (ROOT / p).exists() else None)
+
+
+def unconfirmed(found: list[tuple[str, str, str]], read) -> list[tuple[str, str, str]]:
+    """FOUND's entries, newest merge first, whose card as READ(path) has it now (None once removed) names a team that
+    no re-run check backs: a `source` or `call` check whose `for` names `project`. A `ref` is not re-run (AGENTS.md,
+    "Checks"), so a name it alone backs stays for a reader; so does every name filed before the gate checked them
+    (#797). One entry per card: its newest merge (LEAD.md, "Team names")."""
+    out, seen = [], set()
+    for who, path, name in found:
+        text = None if path in seen else read(path)
+        seen.add(path)
+        if text and gate.team(text) and not any(isinstance(c, dict) and "project" in (c.get("for") or []) and ("source" in c or "call" in c)
+                                                for c in gate.split(text)[0].get("checks") or []):
+            out.append((who, path, name))
+    return out
 
 
 def sample(by_author: dict[str, list[str]], n: int, seed: int) -> list[tuple[str, str]]:
@@ -372,6 +487,19 @@ def sample(by_author: dict[str, list[str]], n: int, seed: int) -> list[tuple[str
             if piles[a] and len(out) < n:
                 out.append((a, piles[a].pop()))
     return out
+
+
+def pr_cards(prs: list[int], files) -> dict[str, list[str]]:
+    """The cards each of PRS added or changed, by "#N", from FILES(n): its files as (status, path) pairs (one `gh api
+    .../pulls/{n}/files` call). A card moved from triage/ counts; one removed does not."""
+    return {f"#{n}": [p for s, p in files(n) if s != "removed" and p.startswith("findings/")] for n in prs}
+
+
+def lane_cards(lane: str, steps: list[list[str]]) -> dict[str, list[str]]:
+    """The cards LANE filed, from the queue's steps (at, key, who, step, outcome, detail): its `file` steps whose outcome
+    leaves a card (review/file.py), not a removal."""
+    return {lane: sorted({s[5] for s in steps if s[2] == lane and s[3] == "file" and s[4] in ("kept", "re-rated", "moved", "trusted")
+                          and s[5].startswith("findings/")})}
 
 
 def ready_lines(n: int) -> tuple[str, str | None]:
@@ -447,14 +575,14 @@ def file_signals(repo: str, signals: list[dict], agent: str | None) -> dict[str,
 def report(repo: str, days: int, file: bool = False, agent: str | None = None) -> tuple[str, list[str]]:
     """(the report as Markdown, what is due). FILE: each friction signal without an open issue gets one (signed AGENT)."""
     now = dt.datetime.now(dt.timezone.utc)
-    since = (now - dt.timedelta(days=max(days, LEASE_DAYS + 1))).strftime("%Y-%m-%dT%H:%M:%SZ")
+    since = (now - dt.timedelta(days=days + 1)).strftime("%Y-%m-%dT%H:%M:%SZ")
     window = (now - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
     age = lambda t: (now - dt.datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds() / 86400
     prs = {p["number"]: p for p in gate.gh_list(f"repos/{repo}/pulls", "{number, title, author: .user.login, state, draft, created_at, merged_at, "
                                                 "labels: [.labels[].name], head: .head.ref, sha: .head.sha, same: (.head.repo.full_name == .base.repo.full_name)}",
                                                 "state=all", "sort=updated", "direction=desc", "per_page=100")}
     issues = gate.gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {number, title, labels: [.labels[].name], assignees: "
-                          "[.assignees[].login], updated_at, created_at}", "state=open", "per_page=100")
+                          "[.assignees[].login], updated_at, created_at, body}", "state=open", "per_page=100")
     comments = gate.gh_list(f"repos/{repo}/issues/comments", "{issue: (.issue_url | split(\"/\") | last | tonumber), login: .user.login, "
                             "at: .created_at, body}", f"since={since}", "sort=created", "per_page=100")
     listed = gate.workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8"))
@@ -465,6 +593,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     out += ["", "## Waiting for the lead or an owner", ""]
     waiting = [f"- join request #{i['number']}: {i['title']}" for i in issues if "swarm:join" in i["labels"]]
     waiting += [f"- decision #{i['number']}, an owner's: {i['title']}" for i in issues if "swarm:decision" in i["labels"]]
+    reader = []
     for n, p in sorted(prs.items()):
         if p["state"] != "open" or p["draft"]:
             continue
@@ -474,22 +603,43 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
         elif last and not last[0]["merged"] and set(last[0]["kinds"]) & {"owner-files", "removal", "too-big", "own-discovery", "other"}:
             waiting.append(owner_wait(f"- #{n} by @{p['author']}: the gate cannot merge it ({', '.join(sorted(set(last[0]['kinds'])))}): "
                            "an owner's or yours", age(p["created_at"])))
+            reader += [n] if set(last[0]["kinds"]) & {"owner-files", "removal", "too-big"} else []
+        elif last and not last[0]["merged"] and "lane-not-held" in last[0]["kinds"]:
+            waiting.append(f"- #{n} by @{p['author']}: refused `lane-not-held`: if its lane's task was closed before this batch merged, "
+                           "reopen the task and `/verify` (LEAD.md, \"Handoffs\"); else the lane is someone else's")
         elif not last and age(p["created_at"]) > 1 / 12:
             paths = gate.gh("api", f"repos/{repo}/pulls/{n}/files", "--paginate", "--jq", ".[].filename").split()
+            first = any(gate.ALLOWED.match(x) for x in paths)
             waiting.append(owner_wait(f"- #{n} by @{p['author']}: " + ("no answer of the gate after two hours: its checks may wait for an "
-                           "owner's approval (a first pull request)" if any(gate.ALLOWED.match(x) for x in paths) else
+                           "owner's approval (a first pull request)" if first else
                            f"it changes no card and no queue file: an owner's to merge ({p['title']})"), age(p["created_at"])))
+            reader += [] if first else [n]
+        elif last and not last[0]["merged"] and set(last[0]["kinds"]) - BENIGN and age(last[0]["at"]) * 24 >= 1:
+            pushed = gate.gh("api", f"repos/{repo}/commits/{p['sha']}", "--jq", ".commit.committer.date").strip()
+            if pushed < last[0]["at"]:  # a push that draws the same refusal posts nothing new: the head's date tells
+                waiting.append(idle_refusal(n, p["author"], sorted(set(last[0]["kinds"]) - BENIGN), age(last[0]["at"]) * 24))
+    for n in list(reader):
+        defects = [c["at"] for c in comments if c["issue"] == n and DEFECT.search(c["body"] or "")]
+        line = defects and after_defect(n, prs[n]["author"], defects, gate.gh("api", f"repos/{repo}/commits/{prs[n]['sha']}", "--jq",
+                                                                                ".commit.committer.date").strip())
+        if line:
+            reader.remove(n)
+            waiting.append(line)
+    waiting += [f"- {x}" for x in untasked(reader, issues)]
     held = json.loads(gate.gh("api", "-X", "GET", f"repos/{repo}/actions/runs", "-f", "status=action_required", "-f", "per_page=30"))["workflow_runs"]
     waiting += [f"- run {r['id']} (`{r['name']}`, branch `{r['head_branch']}`, by @{r['actor']['login']}) waits for approval: when its author is "
                 f"listed and it changes only cards and queue files, `gh api -X POST repos/{repo}/actions/runs/{r['id']}/approve`" for r in held]
     ready = [i for i in issues if "swarm:ready" in i["labels"]]
     ready_line, ready_due = ready_lines(len(ready))
-    for i in issues:
-        if "swarm:claimed" in i["labels"] and "swarm:stale" not in i["labels"]:
-            theirs = [c["at"] for c in comments if c["issue"] == i["number"] and c["login"] in i["assignees"]]
-            if age(max(theirs, default=i["updated_at"])) > LEASE_DAYS:
-                waiting.append(f"- task #{i['number']} ({', '.join('@' + a for a in i['assignees'])}): no word for {LEASE_DAYS} days: label it "
-                               "`swarm:stale` and ask its person before any release")
+    readied = {i["number"]: gate.gh("api", "--paginate", f"repos/{repo}/issues/{i['number']}/events", "--jq",
+                                    '.[] | select(.event == "labeled" and .label.name == "swarm:ready") | .created_at').split()[-1:] or [i["created_at"]]
+               for i in ready if age(i["created_at"]) * 24 >= UNTAKEN_HOURS}
+    waiting += [f"- {x}" for x in stalled(issues, comments, prs, now, {n: t[0] for n, t in readied.items()})]
+    tlog = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days + 1}.days", "--diff-filter=A", "--name-only",
+                           "--format=@%ct\t%s", "--", "triage"], capture_output=True, text=True, check=True).stdout
+    present = {f"triage/{p.name}" for p in (ROOT / "triage").glob("*.md")
+               if "Written by script from the reviewed card" not in p.read_text(encoding="utf-8")}
+    waiting += [f"- {x}" for x in untasked_entries(tlog, present, issues, now.timestamp())]
     if ready_due:
         waiting.append(f"- {ready_due}")
     out += waiting or ["- nothing"]
@@ -564,7 +714,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     out += ["", "## Friction", ""]
     out += [f"- {s['text']}" + (f" (#{tracked[s['key']]})" if s["key"] in tracked else "") for s in signals] or ["- none found"]
     due += [f"{s['text']}" + (f" (#{tracked[s['key']]})" if s["key"] in tracked else "") for s in signals]
-    said_ideas = suggestions(comments, window, agent or "lead-")
+    said_ideas = suggestions(comments, window)
     out += ["", "## Suggestions from participants", ""]
     out += [f"- {x}" for x in said_ideas] or ["- none"]
     due += [f"suggestion {x}: act on it, or answer why not" for x in said_ideas]
@@ -609,6 +759,8 @@ def selftest() -> int:
                     {"issue": 5, "login": "someone", "at": "t", "body": f"{mark}\n- it is a draft"}])
     assert [(a["merged"], a["kinds"]) for a in said] == [(False, ["draft", "not-listed"]), (True, [])], said
     assert not repeated([("a", "fact-or-check")] * 2 + [("b", "moved")] * 5), "two refusals, and answers that are no mistake, ask for nothing"
+    assert not repeated([("a", "owner-files")] * 5 + [("b", "owner-files")] * 5 + [("c", "removal")] * 5 + [("d", "removal")] * 5), "an owner's queue is not friction"
+    assert [d.split(" refusals")[0] for d in repeated([("a", "owner-files")] * 9 + [("a", "ci-failed"), ("b", "ci-failed"), ("c", "ci-failed")])] == ["3"], "and it hides nothing else"
     assert any("check, a rule or a lesson" in d for d in repeated([("a", "fact-or-check"), ("a", "fact-or-check"), ("b", "fact-or-check")]))
     assert any(d.startswith("@a: 3") for d in repeated([("a", "no-check-record")] * 3)), "one author, one kind, three times: a word on their task"
     assert any("project's side" in d for d in repeated([("a", "node-down"), ("b", "node-down"), ("c", "node-down")]))
@@ -621,9 +773,25 @@ def selftest() -> int:
     got = sample(cards, 6, 7)
     assert got == sample(cards, 6, 7) and len(got) == 6 and ("b", "findings/b0.md") in got and len({p for _, p in got}) == 6, got
     assert sample(cards, 6, 8) != got and len(sample(cards, 100, 1)) == 51, "another seed, another draw; never more than there is"
+    files = {7: [("added", "findings/a.md"), ("modified", "findings/b.md"), ("removed", "findings/c.md"), ("added", "triage/d.md")],
+             9: [("renamed", "findings/e.md"), ("modified", "review/ledger/reader-11.tsv")]}
+    assert pr_cards([7, 9], files.get) == {"#7": ["findings/a.md", "findings/b.md"], "#9": ["findings/e.md"]}, \
+        "--prs: the cards each pull request added, changed or moved from triage/; not one it removed, nor another file (#677)"
+    steps = [["t", "k1", "reader-11", "file", "re-rated", "findings/a.md"], ["t", "k2", "reader-11", "file", "removed", "findings/b.md"],
+             ["t", "k3", "reader-11", "file", "removed", ""], ["t", "k4", "reader-12", "file", "kept", "findings/c.md"],
+             ["t", "k5", "reader-11", "take", "", ""], ["t", "k6", "reader-11", "file", "moved", "findings/a.md"],
+             ["t", "k7", "reader-11", "file", "kept", "findings/d.md"]]
+    assert lane_cards("reader-11", steps) == {"reader-11": ["findings/a.md", "findings/d.md"]}, \
+        "--lane: the cards the lane's filings left, once each; not its removals, nor another lane's (#677)"
     log = ("@abc1234567890\tMerge pull request #7 from x/y\n\n+++ b/findings/a.md\n+  project: uniswap\n+++ b/findings/b.md\n-  project: old\n"
            "+  project: \"aave-v3\"\n+++ b/findings/c.md\n+  project:\n+  projects: none\n@def\ta direct commit\n+++ b/findings/d.md\n+  project: lido\n")
     assert named(log) == [("#7", "findings/a.md", "uniswap"), ("#7", "findings/b.md", "aave-v3"), ("def", "findings/d.md", "lido")], named(log)
+    card = lambda team, *kinds: f"---\ncontract:\n  project: {team}\nchecks:\n" + "".join(f"  - {k}: \"0x1\"\n    for: [project]\n" for k in kinds) + "---\n"
+    now = {"a.md": card("uniswap"), "b.md": card("aave-v3", "source"), "c.md": card("null"), "e.md": card("lido", "ref"), "f.md": card("lido", "call")}
+    found = [("#9", "a.md", "uniswap"), ("#7", "a.md", "uni"), ("#7", "b.md", "aave-v3"), ("#7", "c.md", "null"), ("#7", "d.md", "lido"),
+             ("#7", "e.md", "lido"), ("#7", "f.md", "lido")]
+    assert unconfirmed(found, now.get) == [("#9", "a.md", "uniswap"), ("#7", "e.md", "lido")], \
+        "a name no re-run check backs, once per card, its newest merge; not a source or call check's, a null, a removed card (#832)"
     day = lambda d, h: f"2026-12-0{d}T{h:02d}:00:00Z"
     prs = {1: {"created_at": day(1, 0), "merged_at": day(1, 10), "state": "closed", "draft": False},
            2: {"created_at": day(1, 0), "merged_at": day(2, 6), "state": "closed", "draft": False},
@@ -692,14 +860,68 @@ def selftest() -> int:
                            "| reader-10 | 2 | 2 | 100% | openai |"], \
         f"per source, the last verdict per card; a duplicate is not counted wrong: {rates(said)}"
     assert [s["key"] for s in audit_causes(tsv, day(1, 0))] == ["audit-guard"], "two rows false for one cause are a signal, as two prose lines are"
+    quoted = readings[:1] + [{"issue": 209, "at": day(2, 0), "login": "CPerezz", "body": f"Newly due:\n\n- {got[0]['text']}\n\nagent: CPerezz:lead-0"}]
+    assert audit_causes(quoted, day(1, 0)) == [], "a lead's report quoting a verdict, a predecessor's too, is not a second verdict"
+    named_lead = readings[:1] + [{"issue": 347, "at": day(2, 0), "login": "p", "body": "- `e`: **false**: paused, as lead-in to lead-01a252b1's note"}]
+    assert [s["key"] for s in audit_causes(named_lead, day(1, 0))] == ["audit-guard"], "a reader's verdict that mentions a lead is still counted"
     stopped = [{"issue": 202, "at": day(2, 0), "login": "p", "body": "The GPT reader stopped: OpenAI's safety filter blocked it after 120 cards."}]
     assert reader_refusals(stopped, day(1, 0)) and not reader_refusals(stopped, day(2, 1)), "a reader stopped by its provider's policy (Pari, 2026-12-09)"
     talk = [{"issue": 209, "at": day(2, 0), "login": "p", "body": "Status.\n\nWe should reserve pattern numbers with a bot command."},
             {"issue": 209, "at": day(2, 0), "login": "CPerezz", "body": "We should do X.\n\nagent: CPerezz:lead-1"},
             {"issue": 209, "at": day(2, 0), "login": "p", "body": "All done."}]
-    assert suggestions(talk, day(1, 0), "CPerezz:lead-1") == ["#209 @p: We should reserve pattern numbers with a bot command."], "the lead's own words are not suggestions"
+    assert suggestions(talk, day(1, 0)) == ["#209 @p: We should reserve pattern numbers with a bot command."], "the lead's own words are not suggestions"
     tasks = [{"number": 50, "labels": ["swarm:claimed"], "assignees": ["p"]}, {"number": 51, "labels": ["swarm:claimed"], "assignees": ["p"]}]
     words = [{"issue": 50, "login": "p", "body": "Handoff: #60, branch x@1234"}, {"issue": 51, "login": "p", "body": "Handoff: #61 and #62"}]
+    hour = lambda h: f"2026-12-09T{h:02d}:00:00Z"
+    now9 = dt.datetime.fromisoformat(hour(20).replace("Z", "+00:00"))
+    claimed = lambda n: {"number": n, "labels": ["swarm:claimed"], "assignees": ["p"], "created_at": hour(8), "updated_at": hour(19)}
+    late = [claimed(n) for n in (70, 71, 72, 73, 74, 75, 78, 79, 80, 81, 83)] + [
+        {"number": 76, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(7)},
+        {"number": 77, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(18)},
+        {"number": 82, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(1)}]
+    ready = "Status: ready (one commit, abc). The pull request follows as soon as I can push to my fork."
+    said9 = [{"issue": 70, "login": "p", "at": hour(19), "body": ready}, {"issue": 71, "login": "p", "at": hour(17), "body": ready},
+             {"issue": 72, "login": "p", "at": hour(16), "body": "Status: 40 rows settled."}, {"issue": 73, "login": "p", "at": hour(13), "body": "Status."},
+             {"issue": 74, "login": "p", "at": hour(10), "body": "Handoff: #90, x@1"}, {"issue": 75, "login": "lead", "at": hour(19), "body": "Ping."},
+             {"issue": 78, "login": "p", "at": hour(9), "body": "Status."}, {"issue": 79, "login": "p", "at": hour(9), "body": "Status."},
+             {"issue": 80, "login": "p", "at": hour(13), "body": "**#485 (4 CRITICAL): confirmed in #95.**"},
+             {"issue": 81, "login": "p", "at": hour(9), "body": "Corrections open as https://github.com/o/r/pull/96"},
+             {"issue": 83, "login": "p", "at": hour(13), "body": ready}]
+    prs9 = {91: {"author": "p", "title": "lane batch 2 (#71)", "created_at": hour(18), "state": "closed", "merged_at": hour(19)},
+            92: {"author": "q", "title": "other (#72)", "created_at": hour(19), "state": "open"},
+            93: {"author": "p", "title": "confirm (#78)", "created_at": hour(10), "state": "open"},
+            94: {"author": "p", "title": "settle (#79)", "created_at": hour(15), "state": "closed", "merged_at": hour(16)},
+            95: {"author": "q", "title": "confirm entries", "created_at": hour(12), "state": "closed", "merged_at": hour(13)},
+            96: {"author": "q", "title": "corrections", "created_at": hour(9), "state": "open"}}
+    got = stalled(late, said9, prs9, now9, {82: hour(19)})
+    assert [g.split(" ", 2)[1] for g in got] == ["#70", "#72", "#73", "#75", "#79", "#80", "#83", "#76"], got
+    assert "not pushed" in got[0] and "ask its holder on the task" in got[1] and "swarm:stale" in got[2] and "swarm:stale" in got[3], \
+        "ready but unpushed after half an hour; quiet 3 h asks, 6 h is stale; a pull request of the holder naming the task is a word, " \
+        "another's is not; someone else's comment is not the holder's; a handoff is done_open's"
+    assert "#94 is merged" in got[4], "the holder's last act a merged pull request, quiet since: close the task or ask what is left"
+    assert "#95 is merged" in got[5], "a merged pull request the holder's last word names, without the word Handoff: close or ask (#671, #727)"
+    assert "swarm:stale" in got[6], "unpushed work quiet six hours reaches stale and release like any other (parithosh's reading of #835)"
+    assert "nobody took it" in got[7], "a ready task nobody took in 12 hours; one 2 hours old is not due; one created long ago but " \
+        "readied an hour ago is not due (parithosh's reading of #835); a pull request the holder names or opened, still open, waits elsewhere"
+    assert untasked([700, 715], [{"number": 777, "title": "Review #700 (PQ-24) from another model family"}]) == [
+        "#715 waits for a reader's verdict and no open task names it: open its review task, ready, this round (LEAD.md, \"The round\", 4)"], \
+        "a pull request waiting for a reader with no task naming it is due (#700, #715)"
+    assert idle_refusal(784, "p", ["team-unchecked"], 1.5).endswith("quote the fix on the pull request and @mention the author") and \
+        "lease applies" in idle_refusal(811, "s", ["ci-failed"], 3.2), "a refused pull request idle an hour asks its author; idle three, its task's lease"
+    assert after_defect(861, "c", ["2026-12-09T22:07:00Z"], "2026-12-09T21:00:00Z").startswith("- #861 by @c: a defect verdict at 22:07") and \
+        after_defect(861, "c", ["2026-12-09T22:07:00Z"], "2026-12-09T22:30:00Z") is None and after_defect(9, "c", [], "x") is None, \
+        "a defect verdict newer than the head waits on the author; a push after it, or no verdict, waits on a reader"
+    assert all(DEFECT.search(x) for x in ("**defect**", "**Verdict: defect** — one blocking", "verdict **Defect**")) and \
+        not DEFECT.search("no defect found; **accept**"), "a verdict of defect, in the forms readers write it (#861: \"**Verdict: defect**\")"
+    e = lambda k: f"triage/card{k}-0000000{k}-issue.md"
+    tl = (f"@7200\tMerge pull request #900 from x/y\n{e(3)}\n\n@3600\tMerge pull request #769 from s/a\n{e(1)}\n{e(2)}\n{e(9)}\n\n"
+          f"@3000\tMerge pull request #700 from s/b\n{e(4)}\n@2000\ta direct commit\n{e(5)}\n")
+    got = untasked_entries(tl, {e(k) for k in (1, 2, 3, 4, 5)},
+                      [{"number": 777, "title": "Confirm the triage entries of #700 (1)"},
+                       {"number": 778, "title": "Answer the open questions", "body": "- `card3-00000003-issue` (#900)"}], 7200 + 600 + 1800)
+    assert got == ["#769 merged 100 min ago with 2 `triage/` entries and no open task names it: open its confirm task, for someone other "
+                   "than the finder (LEAD.md, \"Refill\")"], \
+        f"entries still in triage/ from a merge 30 minutes old with no task are due; a fresh merge, one with a task (by title, or by the entry's name in its body), a moved entry are not: {got}"
     assert done_open(tasks, words, {60, 61}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"], \
         "a handoff whose pull requests are all merged leaves a task to close; one still open does not"
     print("selftest passed")
@@ -713,6 +935,8 @@ def main() -> int:
     ap.add_argument("--agent", help="sign the posted body and comment, so the lead's own watcher is not woken by its own report")
     ap.add_argument("--file", action="store_true", help="with --post: open a stream:tools issue for each friction signal no open issue tracks")
     ap.add_argument("--sample", type=int, metavar="N", help="N cards the gate merged in the last --days days, for a second reading")
+    ap.add_argument("--prs", metavar="N,M", help="with --sample: from the cards these pull requests added or changed, evenly across them")
+    ap.add_argument("--lane", metavar="reader-N", help="with --sample: from the cards this lane filed (its ledger)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
@@ -721,11 +945,17 @@ def main() -> int:
     repo = os.environ.get("GITHUB_REPOSITORY") or re.search(r"github\.com[:/](.+?)(?:\.git)?$", gate.git(
         "remote", "get-url", "upstream" if "upstream" in gate.git("remote").split() else "origin").strip()).group(1)
     if args.sample:
-        by_author = collections.defaultdict(list)
-        for m in merges(args.days, repo):
-            by_author[m["author"]] += [p for p in m["added"] if (ROOT / p).exists()]
-        for author, path in sample(by_author, args.sample, args.seed):
-            print(f"{path}\t@{author}")
+        if args.prs:
+            by = pr_cards([int(n) for n in args.prs.split(",")], lambda n: [tuple(x.split("\t")) for x in gate.gh(
+                "api", f"repos/{repo}/pulls/{n}/files", "--paginate", "--jq", r'.[] | "\(.status)\t\(.filename)"').splitlines()])
+        elif args.lane:
+            by = lane_cards(args.lane, R.steps(R.files(R.LEDGER, R.STEPS)))
+        else:
+            by = collections.defaultdict(list)
+            for m in merges(args.days, repo):
+                by[f"@{m['author']}"] += m["added"]
+        for who, path in sample({k: [p for p in v if (ROOT / p).exists()] for k, v in by.items()}, args.sample, args.seed):
+            print(f"{path}\t{who}")
         return 0
     body, due = report(repo, args.days, file=args.file and args.post, agent=args.agent or ("" if args.file else None))
     if args.post:

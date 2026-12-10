@@ -1,7 +1,7 @@
 ---
 id: beacon-7e780e16-drand-beacon
 format: 2
-title: masque's drand beacon checks rounds with a key a quantum computer can recover
+title: masque's drand beacon checks rounds with a key a classical attacker can recover
 status: candidate
 severity: MEDIUM
 justification: A recovered drand key lets its holder know rounds early; the beacon cannot change, so consumers must move.
@@ -81,6 +81,11 @@ checks:
   is: 1274583027200902810224462053041187195126469201583131855685264506616760620683
   says: eighth word of the deployed public key
   for: [what, notes]
+- id: consumer
+  bytecode: "0x82339f7bcf6312407b33bcdb5989058447ac7b9a"
+  has: 7e780e162ab9d682429eb3920c339491cfa8c0c5
+  says: masque's game 0x82339f7b... calls this Beacon, so a consumer exists
+  for: [notes, evidence-2]
 - id: pairing
   source: "0x7e780e162ab9d682429eb3920c339491cfa8c0c5"
   file: Beacon.sol
@@ -132,7 +137,7 @@ related: []
 ## What happens
 
 masque's Beacon checks drand quicknet rounds on chain with a BLS12-381 pairing against drand's public key, fixed in
-code. A quantum computer recovers drand's secret key and computes every round in advance.
+code. An attacker with classical computing recovers drand's secret key and computes every round in advance.
 BLS signatures are unique, so it learns rounds early but cannot choose them.
 
 ## Evidence
@@ -155,11 +160,19 @@ The reported consumer's payout dependency has not been established.
 - Block 26,588,000: implementation slot empty, DRAND_PERIOD 3.
 - PK_0 through PK_7 match the uncompressed quicknet G2 key from https://api.drand.sh/v2/beacons/quicknet/info (compressed key 83cf0f28…5ece45a). Decompressed with py_ecc.bls.point_compression.decompress_G2, each x/y coefficient split into high and low 256-bit words; all eight match.
 - XATU: no call in the 90 days to the block. Value: holds nothing; what a known round moves sits with consumers.
+- Consumer: masque's game 0x82339f7b... has the Beacon's address in its bytecode (check consumer). The game is
+  unverified, so what a round decides and whether early knowledge takes its payouts could not be read.
 
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
+- 2026-12-09: the consumer named: masque's unverified game 0x82339f7b... carries this Beacon's address in its bytecode,
+but its payout rules are not readable, so impact remains empty and the question stands.
 
 ### Questions
 
-- Which consumer outcome depends on a round, and does learning it early let someone take funds? The finder withdrew the funds-loss claim; impact remains empty.
+- Which outcome of masque's game 0x82339f7b a round decides, and whether foresight takes what it pays. The game is
+  unverified. XATU traces from the Beacon's deployment (block 26,083,001) to block 26,595,000 show no call to the
+  Beacon and none to or from the game (deployed at block 26,083,007), so it has never been played; impact stays empty.
+- 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: neither the Beacon nor its one consumer has ever been
+  called; the payout question stays open.

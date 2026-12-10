@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x50c4e75a512f2a14a7b304787adf79c4531a5909'
   name: AllowanceHolder
-  project: openrouter
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x50c4e75a512f2a14a7b304787adf79c4531a5909#code
   copies: 1
@@ -224,6 +224,12 @@ reviews:
     recovery; 1 of 51 measured order transactions tight (0xc8cbad95 from 0x84cd02a1, 1,306 above the least that
     passes, re-bisected by the refuter); replays copied from the registry''s dossier. LOW PQ-18, liveness, candidate.
     Refuter''s project, what-1 and action fixes applied by the reader with its checks; resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; the team field is empty, as no verified line or call names one"
+  claims: "32f9fbc653579b1e9996daebf616d4fea53cf443081a9f26cf2eb76d610ba854"
 related: []
 ---
 
@@ -255,9 +261,10 @@ exec (AllowanceHolderBase.sol lines 64-97) sets a transient allowance and CALLs 
 
 ### Questions
 
-- This row's dossier lists no replay of 0xc8cbad95956e406b9377e268038a589aa11e49f021c8fcdbd634910dacebc017 (the registry row's dossier lists today ok, eip8151 reverts): can its eip8151 and eip8151_more_gas runs be attached here? That more gas fixes it rests on AllowanceHolder and the registry fixing no gas amount; the swap contract 0x50cfe7c1 and composer 0x559b33f8 between them are not verified.
+- This row's dossier lists no replay of 0xc8cb...c017: can its eip8151 and eip8151_more_gas runs be attached here? That more gas fixes it rests on AllowanceHolder and the registry fixing no gas amount; the swap contract 0x50cfe7c1 and composer 0x559b33f8 between them are not verified.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-05: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: project openrouter emptied: OpenRouter is a contract's title; no verified line or call names a team.

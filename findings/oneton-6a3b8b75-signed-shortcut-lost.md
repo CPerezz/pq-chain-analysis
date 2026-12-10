@@ -36,6 +36,7 @@ checks:
   says: the verified source is the Raiden Network's contracts
   for:
   - notes
+  - project
 - id: recover
   source: '0x6a3b8b754ade680068669815dd2542592cf14f04'
   file: OneToN.sol
@@ -272,6 +273,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: OneToN.sol line 5 names the Raiden Network; the contract's creator 0xbbf11c2f...4c0f (Blockscout) is the depre"
   claims: "df37cef83b180eb71dbd42ddbf837e65411619043c417f83cbbc235112e165d5"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: raiden-network: OneToN.sol:5 reads \"Raiden Network\"; all 21 checks and the header facts hold on the node"
+  claims: "511702e530f41e761d27883ab5aebfb80c659f980d4523b1d6b68dafd60f8474"
 related: []
 ---
 

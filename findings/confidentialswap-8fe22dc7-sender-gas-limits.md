@@ -74,6 +74,7 @@ checks:
   says: the contract's security contact is at Zama
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -102,6 +103,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "d3e9d57b172cbf1141ab7e83223ea43d2615535dbde7bbd45ac95da52f5ab1ad"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: zama: ConfidentialSwap.sol:23 reads \"@custom:security-contact security@zama.ai\"; 2 checks and the header facts hold on the node, 3 replays or refs not re-run here"
+  claims: "d352e271625ee20663346c248351231ac0232fb8020206b73f2e615ea2ca1eb7"
 related: []
 ---
 

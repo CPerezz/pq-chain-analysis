@@ -138,6 +138,7 @@ checks:
   says: 'the token''s source is copyright Tether.to'
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -168,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team tether: TetherToken.sol line 10 of the verified source reads \"Copyright Tether.to 2020\"; the card's other checks still hold on the node."
   claims: "838d1902b99c827c53abebe7be87a23ea1dcbf38127d177c1e4f1b0e7303904e"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: tether: TetherToken.sol:10 reads \"Copyright Tether.to 2020\"; 10 checks and the header facts hold on the node, 2 replays or refs not re-run here"
+  claims: "37bcf797a9d402395e12b424e14d10704dd1355658179017b3f3c5931369ccce"
 related: []
 ---
 

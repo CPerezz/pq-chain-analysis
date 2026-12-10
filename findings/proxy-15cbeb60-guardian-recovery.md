@@ -34,6 +34,13 @@ action: Revoke every guardian, since Argent guardians sign only by ECDSA and rec
   to post-quantum control.
 evidence_level: source
 checks:
+- id: project-argent
+  source: "0x15cbeb60385208b96a020ec51930aeac87c27ee9"
+  file: "Proxy.sol"
+  line: 1
+  has: "Copyright (C) 2018  Argent Labs Ltd. <https://argent.xyz>"
+  says: "the proxy's own verified source is copyright Argent Labs"
+  for: [project]
 - id: no-guardian-no-recovery
   source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
   file: contracts/modules/ArgentModule.sol
@@ -213,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Argent recovery needs a guardian majority recovered by ECDSA, owner signature disallowed; the exposed guardians meet it; the owner can revoke them: MEDIUM."
   claims: "a6b5d238fcaa6b15a1672e3c16799a3b40e72f246d24b3d6362295cad5ab6be8"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team line holds: the proxy's own verified source is copyright Argent Labs (line 1); the guardian, recovery and majority checks re-run at the block."
+  claims: "83bc0c0f22ce49a391d3e8f6a65ba950ac7a0b294b5066948b4c9371ac2be71a"
 related: []
 ---
 

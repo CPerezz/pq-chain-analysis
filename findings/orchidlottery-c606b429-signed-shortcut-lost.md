@@ -141,6 +141,7 @@ checks:
   says: the source is copyright the Orchid authors
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -177,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 2 of lottery.sol in the verified source reads \"Copyright (C) 2017-2019  The Orchid Authors\"."
   claims: "2c1d0a1e522fc530b3bc547cf280227d606a05f3187fe4849aadfb83a9ea085e"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: orchid: lottery.sol:2 reads \"The Orchid Authors\"; all 12 checks and the header facts hold on the node"
+  claims: "e292157e4d45d0e8bd65c10739b0915e0595dd16800db0b492945f74fbbb1cb1"
 related: []
 ---
 

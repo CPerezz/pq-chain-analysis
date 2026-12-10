@@ -4,10 +4,10 @@ format: 2
 title: Bot contract trusts eight owner keys fixed in its code, not upgradeable
 status: candidate
 severity: INFORMATIONAL
-justification: Works while one of eight fixed owners has no real code; the keys are constants in code that cannot
-  be upgraded.
+justification: Only signatures stop once all eight owners take real code; each owner still acts by a direct 0x3d006abd
+  call.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -24,8 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Keep at least one of the eight owner accounts free of real code, or deploy a new contract with new owners
-  before they move.
+action: Keep one of the eight owners plain, or redeploy with new owners; any owner still moves funds via 0x3d006abd.
 evidence_level: bytecode
 checks:
 - id: key-const
@@ -210,6 +209,30 @@ checks:
   says: owner 0xa47be2bd has no code at the block
   for:
   - what
+- id: sel-direct
+  bytecode: '0x88e4174a997dce828a0efa2fd35ea06bd087f6eb'
+  has: 633d006abd
+  says: selector 0x3d006abd is dispatched
+  for:
+  - action
+  - justification
+  - what
+- id: owner-gate-direct
+  bytecode: '0x88e4174a997dce828a0efa2fd35ea06bd087f6eb'
+  has: 3331926117303361307e565b1561056257
+  says: in 0x3d006abd the caller (CALLER, not a signature) goes to the isOwner routine and reverts unless it is an owner
+  for:
+  - action
+  - justification
+  - what
+- id: direct-call
+  bytecode: '0x88e4174a997dce828a0efa2fd35ea06bd087f6eb'
+  has: 8337810182815203925af16117bc613021565b501561034c
+  says: that function copies each call's data from calldata and makes a CALL from the contract with all gas, reverting on failure
+  for:
+  - action
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -246,12 +269,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: brief.md checks: eight PUSH32 owners pass isOwner and have no code, isValidSignature ecrecovers then jumps to isOwner, no proxy; PQ-17 fixed-key notice holds"
   claims: "9f41533eddc5066c6d704c62bc3451d01b2c829c8632812f077387b64f162563"
+- who: "reader-23"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature recovers to eight PUSH32 owners (all EOAs, isOwner true); 0x3d006abd gates CALLER through the same isOwner routine and CALLs targets; balance 0 at block"
+  claims: "5e67f01713f1ff937a68ba6a7d44cedf1d6eb8ff4910e2059a01e9e47e7e7af0"
 related: []
 ---
 
 ## What happens
 
-The contract answers isValidSignature by recovering an ECDSA signature and checking it is one of eight owner addresses fixed in its code. An owner whose account takes real code stops counting; once all eight have, no signature passes. It holds no ETH or priced tokens.
+isValidSignature answers yes when ECDSA recovers one of eight owner addresses fixed in its code. An owner whose account takes real code stops counting; once all eight have, no signature passes. Any owner still moves funds by calling 0x3d006abd directly. It holds no ETH.
 
 ## Evidence
 
@@ -261,16 +290,17 @@ The contract answers isValidSignature by recovering an ECDSA signature and check
 
 ### Mechanism
 
-Unverified code, read from bytecode. The dispatcher routes selector 0x1626ba7e (isValidSignature) into a path that calls the ecrecover precompile (PUSH1 1, GAS, STATICCALL), then jumps to the isOwner routine, which compares the recovered address with eight PUSH32 constants: 0x55dc…ce90, 0x0f52…6220, 0x1739…272e, 0x1d80…ef30, 0x315b…6e20, 0x49bc…d08b, 0x5678…64d2 and 0xa47b…9699. isOwner(address) returns true for each, and none has code at the block. The contract has no DELEGATECALL and no upgrade selector, so the owners cannot be replaced. The first owner has nonce 164,113 at the block.
+Unverified code, read from bytecode. The dispatcher routes selector 0x1626ba7e (isValidSignature) into a path that calls the ecrecover precompile (PUSH1 1, GAS, STATICCALL), then jumps to the isOwner routine, which compares the recovered address with eight PUSH32 constants: 0x55dc…ce90, 0x0f52…6220, 0x1739…272e, 0x1d80…ef30, 0x315b…6e20, 0x49bc…d08b, 0x5678…64d2 and 0xa47b…9699. isOwner(address) returns true for each, and none has code at the block. 0x3d006abd (body at 0x16ba) passes CALLER to the same isOwner routine and reverts unless it matches, then CALLs each listed target with its calldata and all gas, so any owner moves or approves what the contract holds directly. The contract has no DELEGATECALL and no upgrade selector, so the owners cannot be replaced. The first owner has nonce 164,113 at the block.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an upgrade or setter for the owners: the addresses are PUSH32 constants, the code has no DELEGATECALL and no upgrade selector (tool facts).
 - Ruled out: a valid answer to an arbitrary signature: isValidSignature with a junk signature returns 0xffffffff.
-- Ruled out: the old rating MEDIUM and issue signer-upgrade-only: the key is fixed in non-upgradeable code and the contract holds nothing, so this is a migration notice under fixed-signer.
+- Ruled out: fixed-signer (PQ-17): each owner keeps a direct path for the same act (0x3d006abd moves or approves the contract's tokens, gated by the same isOwner routine), so only the signed shortcut is lost (PQ-19).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: moved PQ-17 to PQ-19 by reader-23: the key holder keeps a direct path for the same act (patterns.md, step 3; the lead's correction on #776).

@@ -91,7 +91,7 @@ checks:
   line: 254
   has: "function getAliceNetHeightFromSnapshot("
   says: "the source names AliceNet"
-  for: [notes]
+  for: [notes, project]
 - id: impl
   call: "0xc3eb46d99f4cbc6c4cf8b5a75daf279f0b6722d3"
   data: "0x0cbcae703c"
@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: snapshot (Snapshots.sol:59-93) takes a validator's group BLS signature, checked by pairing 0x08 against ETHDKG's key hash (389-399); factory lookups show no consumer registered"
   claims: "cf9c7928be6dbe3751a49e86998112d658bbc323598934d77152349ce5994980"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: alicenet` is now backed by the existing `team` source check (line 254: \"function getAliceNetHeightFromSnapshot(\"), which re-runs ok at the block."
+  claims: "0cfb8a3eb628dae072ce49da5d755eab96b3633008078bec7ea186c229bd7d6b"
 related: [contract-37da4476-bls-snapshot, contract-59bfef35-bls-snapshot, contract-20c633b5-bls-snapshot, contract-4c6ecbc9-bls-snapshot, contract-97d26142-bls-snapshot]
 ---
 
@@ -225,6 +231,7 @@ The proxy (unverified) delegates to 0x7347594a and takes a new implementation on
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; re-rated MEDIUM -> LOW (step: the impact a CRQC holder would have, AGENTS.md "Severity" step 1). Settled both open questions: the factory never registered a Deposit, BridgePool or either accusation contract, so nothing can release value or slash a stake from a snapshot here; the factory's owner is a single plain address (0x3e9e94ad, nonce 30, the same key that owns contract-20c633b5-bls-snapshot's factory).

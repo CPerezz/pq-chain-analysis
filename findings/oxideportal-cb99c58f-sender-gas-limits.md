@@ -188,6 +188,7 @@ checks:
   says: 'the portal''s own interface is copyright Aztec Labs'
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -229,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 2 of src/core/interfaces/IOxidePortal.sol in the verified source reads \"// Copyright 2025 Aztec Labs.\"; t"
   claims: "04d93768b5d565a7fb96ff5a0c9726290addd2b78aca5ae4157d36cb13e04dea"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: aztec: IOxidePortal.sol:2 reads \"// Copyright 2025 Aztec Labs.\"; 16 checks and the header facts hold on the node, 4 replays or refs not re-run here"
+  claims: "a26d53c15139ad434fe058d81735a4aeca0048b0e600ff33b42b82776927982c"
 related: []
 ---
 
