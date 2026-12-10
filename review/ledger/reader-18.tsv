@@ -838,3 +838,6 @@ at	key	who	step	outcome	detail
 2026-12-10T04:53:00Z	sender-gas-limits|0xf708e11a7c94abde8f6217b13e6fe39c8b9cc0a6	reader-18	take		
 2026-12-10T04:53:07Z	signer-upgrade-only|0x8eec404ef2d4756c972658629400a39359099ef6	reader-18	file	moved	findings/contract-8eec404e-rotate-signer-before-migrating.md
 2026-12-10T04:53:07Z	signer-upgrade-only|0xd1da1f965a95642959f72d6aac7502f003c4cff4	reader-18	file	removed	findings/d1da1f96-signer-upgrade-only.md
+2026-12-10T04:58:35Z	sender-gas-limits|0xf708e11a7c94abde8f6217b13e6fe39c8b9cc0a6	a-f708e11a-g	author	question	question
+2026-12-10T04:59:52Z	sender-gas-limits|0xf708e11a7c94abde8f6217b13e6fe39c8b9cc0a6	r-f708e11a-g	refuter	agree	
+2026-12-10T05:00:13Z	sender-gas-limits|0xf708e11a7c94abde8f6217b13e6fe39c8b9cc0a6	reader-18	reader	question	The DZap diamond's swap 0x2d27c5c9 (block 26,339,384, selector 0x50d52584 through SwapFacetV2) succeeded with gas limit 217,822 and 203,719 used, about 14,103 spare against roughly 3,100 more per recovery under EIP-8151; whether refunds hide a smaller margin needs a replay of that transaction (today, eip8151, eip8151_more_gas), which no study data holds for this row, added in review. Open until someone adds that replay. The refuter agrees with the question.
