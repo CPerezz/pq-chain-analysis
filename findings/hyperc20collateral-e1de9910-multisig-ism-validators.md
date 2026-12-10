@@ -1,8 +1,8 @@
 ---
-id: hyperc20collateral-8e1c6992-multisig-ism-validators
+id: hyperc20collateral-e1de9910-multisig-ism-validators
 format: 2
-title: Hyperlane SEDA warp route pays out on forgeable Base validator keys
-status: candidate
+title: Hyperlane USDC warp route pays out on forgeable Base validator keys
+status: confirmed
 severity: MEDIUM
 justification: Forging three Base validator keys releases the collateral; the owner can switch modules once a post-quantum one exists.
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-10
 block: 26600000
 contract:
-  address: "0x8e1c6992621f1f647c79a297035b5484b9fb6864"
+  address: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
   name: "HypERC20Collateral"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x8e1c6992621f1f647c79a297035b5484b9fb6864#code
-  proxy_of: "0x8aa82e2568cefca4e99fae8bf30fccff453a9736"
+  code_url: https://etherscan.io/address/0xe1de9910fe71cc216490ac7fcf019e13a34481d7#code
+  proxy_of: "0x81622ed0711b6a3800eae7005a22cdc9e0d7b454"
   copies: 1
   family:
   upgradeable: "yes"
-  admin: "0x3df8a65764d969f7ba787a6fec60a0edb7d2fcfe"
+  admin: "0x692e50577faabf10f824dc8ce581e3af93785175"
 value:
-  usd: 0
+  usd: 97334
   whose: users
   basis: held
 activity:
@@ -34,33 +34,33 @@ action: Point the route's security module for Base at a post-quantum verifier on
 evidence_level: source
 checks:
 - id: token
-  call: '0x8e1c6992621f1f647c79a297035b5484b9fb6864'
+  call: '0xe1de9910fe71cc216490ac7fcf019e13a34481d7'
   fn: wrappedToken()(address)
-  is: '0x14862c03a0caccc1ab328b062e64e31b2a1afcd7'
-  says: the route's collateral token is SEDA
+  is: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  says: the route's collateral token is USDC
   for:
   - what
   - evidence-3
 - id: symbol
-  call: '0x14862c03a0caccc1ab328b062e64e31b2a1afcd7'
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: symbol()(string)
-  is: SEDA
-  says: the token is SEDA
+  is: USDC
+  says: the token is USDC
   for:
   - evidence-3
 - id: balance
-  call: '0x14862c03a0caccc1ab328b062e64e31b2a1afcd7'
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
   args:
-  - '0x8e1c6992621f1f647c79a297035b5484b9fb6864'
-  is: 34360217017777932810947998
-  says: the route holds about 34.36 million SEDA
+  - '0xe1de9910fe71cc216490ac7fcf019e13a34481d7'
+  is: 97340031411
+  says: the route holds about 97,340 USDC
   for:
   - what
   - whose
   - evidence-3
 - id: mailbox
-  call: '0x8e1c6992621f1f647c79a297035b5484b9fb6864'
+  call: '0xe1de9910fe71cc216490ac7fcf019e13a34481d7'
   fn: mailbox()(address)
   is: '0xc005dc82818d67af737725bd4bf75435d065d239'
   says: the route takes messages from Hyperlane's Mailbox
@@ -68,34 +68,45 @@ checks:
   - what
   - evidence-1
 - id: base-router
-  call: '0x8e1c6992621f1f647c79a297035b5484b9fb6864'
+  call: '0xe1de9910fe71cc216490ac7fcf019e13a34481d7'
   fn: routers(uint32)(bytes32)
   args:
   - '8453'
-  is: '0x000000000000000000000000306acd0c07c430abbbb2e74ef7bde94f32a898c0'
+  is: '0x00000000000000000000000037e637891a558b5b621723cbf8fc771525f280c1'
   says: the route has a router enrolled on Base, so it accepts transfers from Base
   for:
   - what
   - evidence-1
 - id: handle
-  source: '0x8aa82e2568cefca4e99fae8bf30fccff453a9736'
+  source: '0x81622ed0711b6a3800eae7005a22cdc9e0d7b454'
   file: Router.sol
-  line: 100
+  line: 101
   has: ) external payable virtual override onlyMailbox {
   says: the route acts only on a message the Mailbox delivers
   for:
   - what
   - evidence-1
 - id: release
-  source: '0x8aa82e2568cefca4e99fae8bf30fccff453a9736'
+  source: '0x81622ed0711b6a3800eae7005a22cdc9e0d7b454'
   file: HypERC20Collateral.sol
-  line: 83
-  has: wrappedToken.safeTransfer(_recipient, _amount);
+  line: 112
+  has: wrappedToken._transferTo(_recipient, _amount);
   says: a received transfer pays the collateral to the recipient in the message
   for:
   - what
   - evidence-1
   - justification
+- id: release-lib
+  source: '0x81622ed0711b6a3800eae7005a22cdc9e0d7b454'
+  file: TokenCollateral.sol
+  lines:
+  - 55
+  - 60
+  has: IERC20 token, address _recipient, uint256 _amount ) internal { token.safeTransfer(_recipient, _amount);
+  says: the library sends the token to the recipient
+  for:
+  - what
+  - evidence-1
 - id: process
   source: '0x7b4d881c122a5e61adcffb56a2e3ce9927d53455'
   file: Mailbox.sol
@@ -108,29 +119,44 @@ checks:
   - what
   - evidence-2
 - id: ism
-  call: '0x8e1c6992621f1f647c79a297035b5484b9fb6864'
+  call: '0xe1de9910fe71cc216490ac7fcf019e13a34481d7'
   fn: interchainSecurityModule()(address)
-  is: '0x0000000000000000000000000000000000000000'
-  says: the route sets no security module of its own, so the Mailbox's default applies
+  is: '0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5'
+  says: the route's own security module is 0xa6ee6d81
   for:
   - what
   - evidence-2
-- id: default
-  call: '0xc005dc82818d67af737725bd4bf75435d065d239'
-  fn: defaultIsm()(address)
+- id: agg1
+  call: '0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x0300000001000021050000000000000000000000000000000000000000000000000000000000000001000000010000000000000000000000000000000000000000000000000000000000000001'
+  is:
+  - - '0x7ff375ef23c1e6e4a46c53766d2eed62ceffe54b'
+    - '0xa61604fb6a247dd5c1f8395c81f104b1a72bf61d'
+  - 1
+  says: 'module 0xa6ee6d81 needs 1 of 2 modules: 0x7ff375ef, 0xa61604fb'
+  for:
+  - what
+  - evidence-2
+- id: route2
+  call: '0x7ff375ef23c1e6e4a46c53766d2eed62ceffe54b'
+  fn: route(bytes)(address)
+  args:
+  - '0x0300000001000021050000000000000000000000000000000000000000000000000000000000000001000000010000000000000000000000000000000000000000000000000000000000000001'
   is: '0x9890de74337228ffbef0a4d512ea1e77d8e97d61'
-  says: the Mailbox's default security module
+  says: routing module 0x7ff375ef sends a Base message to 0x9890de74
   for:
   - what
   - evidence-2
-- id: pause1
+- id: pause3
   call: '0x123039db6c480f8383e2c6bc6e164233aac94f88'
   fn: paused()(bool)
   is: false
   says: this pausable module is not paused, so it passes
   for:
   - notes
-- id: agg1
+- id: agg3
   call: '0x9890de74337228ffbef0a4d512ea1e77d8e97d61'
   fn: modulesAndThreshold(bytes)(address[],uint8)
   args:
@@ -143,7 +169,7 @@ checks:
   for:
   - what
   - evidence-2
-- id: route2
+- id: route4
   call: '0x5777ee08c03e71a7381166d263bd67319a323adf'
   fn: route(bytes)(address)
   args:
@@ -153,7 +179,7 @@ checks:
   for:
   - what
   - evidence-2
-- id: agg3
+- id: agg5
   call: '0x53718f08187a75325fa5383cc1cef135510e48a0'
   fn: modulesAndThreshold(bytes)(address[],uint8)
   args:
@@ -194,17 +220,17 @@ checks:
   - evidence-2
   - justification
 - id: owner
-  call: '0x8e1c6992621f1f647c79a297035b5484b9fb6864'
+  call: '0xe1de9910fe71cc216490ac7fcf019e13a34481d7'
   fn: owner()(address)
-  is: '0x88396516003372f45cb298b2a1c605578e825c0e'
-  says: the route's owner 0x88396516 can set its security module
+  is: '0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6'
+  says: the route's owner 0x3965ac3d can set its security module
   for:
   - action
   - notes
 - id: set-ism
-  source: '0x8aa82e2568cefca4e99fae8bf30fccff453a9736'
+  source: '0x81622ed0711b6a3800eae7005a22cdc9e0d7b454'
   file: MailboxClient.sol
-  line: 92
+  line: 101
   has: function setInterchainSecurityModule(
   says: the owner can point the route at another security module
   for:
@@ -215,35 +241,41 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the route's own module path for Base reaches the 3-of-5 multisig ISM that recovers ECDSA; release pays collateral to the message's recipient"
+  claims: "e124631d8dc8cb334f987b7a478e278f9836fd6e3eba7ac66f6faf5d6dfa2090"
 related:
 - contract-5eb42b1b-hyperlane-multisig-ism-validators
 ---
 
 ## What happens
 
-This Hyperlane warp route holds about 34.36 million SEDA as collateral and pays it to the recipient of a transfer message from another chain. A message from Base passes when 3 of 5 validators sign it with ECDSA, so a quantum attacker who derives three keys can release the collateral.
+This Hyperlane warp route holds about 97,340 USDC as collateral and pays it to the recipient of a transfer message from another chain. A message from Base passes when 3 of 5 validators sign it with ECDSA, so a quantum attacker who derives three keys can release the collateral.
 
 ## Evidence
 
-- The [route](https://etherscan.io/address/0x8aa82e2568cefca4e99fae8bf30fccff453a9736#code) pays its collateral to the recipient in a message the [Mailbox](https://etherscan.io/address/0x7b4d881c122a5e61adcffb56a2e3ce9927d53455#code) delivers, and has a router enrolled on Base.
+- The [route](https://etherscan.io/address/0x81622ed0711b6a3800eae7005a22cdc9e0d7b454#code) pays its collateral to the recipient in a message the [Mailbox](https://etherscan.io/address/0x7b4d881c122a5e61adcffb56a2e3ce9927d53455#code) delivers, and has a router enrolled on Base.
 - For a Base message its security modules reach the [multisig module](https://etherscan.io/address/0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5), which needs 3 of 5 validators' [ECDSA signatures](https://etherscan.io/address/0xd4dacca08737d2a910b4ad401f805f83d0c170f3#code).
-- It holds about 34.36 million [SEDA](https://etherscan.io/token/0x14862c03a0caccc1ab328b062e64e31b2a1afcd7?a=0x8e1c6992621f1f647c79a297035b5484b9fb6864).
+- It holds about 97,340 [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0xe1de9910fe71cc216490ac7fcf019e13a34481d7).
 
 ## Reviewer notes
 
 ### Mechanism
 
-Mailbox.process checks the message's version, destination and novelty, then requires recipientIsm(recipient).verify(metadata, message) and calls handle on the recipient. Router.handle is onlyMailbox and requires the origin's enrolled router as sender; TokenRouter._handle decodes recipient and amount and HypERC20Collateral._transferTo pays them from the route's balance. For a message from Base (domain 8453) the module path is 0x9890de74 (aggregation, 2 of 2) -> 0x5777ee08 (routing) -> 0x53718f08 (aggregation, 1 of 2) -> 0x5eb42b1b (multisig); the pausable modules on the way are not paused. The multisig module recovers signatures with ECDSA and needs 3 of its 5 validators; a forger who holds three keys signs a checkpoint for any message, sender included. The route's owner 0x88396516 can set another security module, which is the fix once a post-quantum verifier exists; the Mailbox owner can change the default.
+Mailbox.process checks the message's version, destination and novelty, then requires recipientIsm(recipient).verify(metadata, message) and calls handle on the recipient. Router.handle is onlyMailbox and requires the origin's enrolled router as sender; TokenRouter._handle decodes recipient and amount and HypERC20Collateral._transferTo pays them from the route's balance. For a message from Base (domain 8453) the module path is 0xa6ee6d81 (aggregation, 1 of 2) -> 0x7ff375ef (routing) -> 0x9890de74 (aggregation, 2 of 2) -> 0x5777ee08 (routing) -> 0x53718f08 (aggregation, 1 of 2) -> 0x5eb42b1b (multisig); the pausable modules on the way are not paused. The multisig module recovers signatures with ECDSA and needs 3 of its 5 validators; a forger who holds three keys signs a checkpoint for any message, sender included. The route's owner 0x3965ac3d can set another security module, which is the fix once a post-quantum verifier exists; the Mailbox owner can change the default.
 
 ### Checks
 
 - eth_getCode at block 26,600,000: 2,882 bytes
-- EIP-1967 implementation slot at block 26,600,000: 0x8aa82e2568cefca4e99fae8bf30fccff453a9736
-- EIP-1967 admin slot at block 26,600,000: 0x3df8a65764d969f7ba787a6fec60a0edb7d2fcfe
-- Sourcify/Blockscout for 0x8e1c6992621f1f647c79a297035b5484b9fb6864: verified, name TransparentUpgradeableProxy
-- Sourcify/Blockscout for 0x8aa82e2568cefca4e99fae8bf30fccff453a9736: verified, name HypERC20Collateral
-- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+- EIP-1967 implementation slot at block 26,600,000: 0x81622ed0711b6a3800eae7005a22cdc9e0d7b454
+- EIP-1967 admin slot at block 26,600,000: 0x692e50577faabf10f824dc8ce581e3af93785175
+- Sourcify/Blockscout for 0xe1de9910fe71cc216490ac7fcf019e13a34481d7: verified, name TransparentUpgradeableProxy
+- Sourcify/Blockscout for 0x81622ed0711b6a3800eae7005a22cdc9e0d7b454: verified, name HypERC20Collateral
+- value at block 26,600,000: 0.00 ETH + 1 priced token = $97,334
 - Found as a recipient in the Mailbox's Process logs in six 1,000-block windows between blocks 26,149,001 and 26,600,000.
 - Routes read with a dummy message from Base to Ethereum: the routing modules on the path decide by origin only.
 - The verifier itself is carded (contract-5eb42b1b-hyperlane-multisig-ism-validators); this entry covers a contract holding money behind it.

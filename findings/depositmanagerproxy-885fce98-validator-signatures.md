@@ -2,7 +2,7 @@
 id: depositmanagerproxy-885fce98-validator-signatures
 format: 2
 title: Shibarium's plasma deposit manager pays exits on forgeable checkpoint votes
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged checkpoint proves fake exits that it pays; the fix needs an upgrade and post-quantum checkpoint keys.
 category: quantum-exposure
@@ -47,6 +47,7 @@ checks:
   has: function updateImplementation(address _newProxyTo) public onlyOwner {
   says: the owner can point the proxy at new code
   for:
+  - action
   - upgradeable
   - justification
 - id: owner-nonce
@@ -127,6 +128,7 @@ checks:
   has: address signer = ECVerify.ecrecovery(voteHash, sigs[i]);
   says: the stake manager recovers each checkpoint vote with ECDSA
   for:
+  - action
   - what
   - evidence-2
   - justification
@@ -157,12 +159,29 @@ checks:
   says: the token is BONE
   for:
   - evidence-3
+- id: team-list
+  ref: https://github.com/shibaone/static/blob/478dc9ea6276ec61621cde26273e275c776c7818/network/mainnet/shibarium/index.json
+  says: the Shibarium team's own mainnet address list names this address DepositManagerProxy
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: transferAssets pays predicate-named exitors; the burn-only predicate proves exits against RootChain checkpoints the stake manager accepts on ECDSA votes"
+  claims: "cac9d67615540689fa4fd5ad9d120e537486e9023fae35ea1a7f7ecd7c281054"
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: transferAssets pays predicate-named exitors; the burn-only predicate proves exits against RootChain checkpoints the stake manager accepts on ECDSA votes"
+  claims: "e08355dada1c51cd82d7aacdb9d0dea7f2380dd4cb3221f6445a5f3e0f62eac6"
 related:
 - stakemanagerproxy-65218a41-checkpoint-validator-keys
 ---
@@ -195,3 +214,4 @@ ERC20PredicateBurnOnly.startExitWithBurntTokens proves a burn on Shibarium throu
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked for #1403 against verified source; added the reads of the guards and names noted in Checks.

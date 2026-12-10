@@ -2,7 +2,7 @@
 id: eternalstorageproxy-88ad0951-validator-signatures
 format: 2
 title: Gnosis's Omnibridge pays out on four validators' forgeable ECDSA keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging four bridge validator keys releases the tokens it holds; the fix is an upgrade by the bridge's Safe.
 category: quantum-exposure
@@ -173,12 +173,30 @@ checks:
   for:
   - evidence-3
   - notes
+- id: chain100
+  call: '0x4c36d2919e407f0cc2ee3c993ccf8ac26d9ce64e'
+  fn: destinationChainId()(uint256)
+  is: 100
+  says: the message bridge's other side is chain 100
+  for:
+  - what
+- id: chain100-name
+  ref: https://github.com/ethereum-lists/chains/blob/54c599bfd40a6df6812fc4d130bde2d9162a7f47/_data/chains/eip155-100.json
+  says: the public chain list names chain 100 Gnosis
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: handleNativeTokens is onlyMediator behind ForeignAMB, which recovers 4 of 7 validators; executionMaxPerTx exceeds the USDC held"
+  claims: "8d256e17bdc459c75f2c6df413336130f1ea123e928494aac9387893324b9dd5"
 related:
 - eternalstorageproxy-4c36d291-validator-signatures
 ---
@@ -211,3 +229,4 @@ handleNativeTokens and handleNativeTokensAndCall are onlyMediator: msg.sender mu
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked for #1403 against verified source; added the reads of the guards and names noted in Checks.
