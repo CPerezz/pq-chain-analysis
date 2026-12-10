@@ -43,6 +43,7 @@ checks:
   is: YieldNest RWA MAX
   says: its name is YieldNest RWA MAX
   for:
+  - project
   - what
 - id: sym
   call: '0x01ba69727e2860b37bc1a2bd56999c1afb4c15d8'
@@ -241,6 +242,12 @@ reviews:
     shares plus 4,704.52 USDC; users'' shares (two thirds queued in YieldNest''s withdrawal contract); timelocked
     proxy admin. INFORMATIONAL PQ-19, liveness. Refuter objected that what-1 understated the assets; the reader
     applied its fix with its checks and resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team yieldnest rests on `name`: YieldNest RWA MAX"
+  claims: "766bf0a99851511471fabe7f89bd9be42bcd4f5b742a7f1afd127969503e4c9a"
 related: []
 ---
 

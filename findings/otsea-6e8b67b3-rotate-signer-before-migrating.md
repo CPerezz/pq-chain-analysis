@@ -130,6 +130,15 @@ checks:
   says: the signer has sent no transaction, so it is presumed live
   for:
   - notes
+- id: team
+  source: '0x6e8b67b315b44519f8c2befdbbe11097c45353b4'
+  file: contracts/otc/OTSea.sol
+  line: 12
+  has: https://otsea.io
+  says: the source's header links the OTSea website
+  for:
+  - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -155,6 +164,18 @@ reviews:
     keeps working. Have the owner replace the signer with setSigner before the signer''s account moves to real code.
     INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule): whose set
     to null (no check shows whose money it is).'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: lines 10-12 of contracts/otc/OTSea.sol in the verified source read \"OTSea Platform.\" and \"https://otsea.io\"."
+  claims: "cc2dfd447f7c8e9a482c4783b97b0666d4f58f258e29d0837b6c043ef7248c2f"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: otsea: OTSea.sol:12 reads \"https://otsea.io\"; all 13 checks and the header facts hold on the node"
+  claims: "2a451c63106a793a5ca115abb0892c651f2d687abbb687098948c1369a2d5287"
 related: []
 ---
 
@@ -181,8 +202,10 @@ createSellOrder and swapTokensForETH call _retrieveFeeDetails (OTSea.sol 1142-11
 - Ruled out: closed path or unset key: the signer is set (not zero) and the contract is not paused at the block.
 - Ruled out: the dossier's one call in 90 days (block 26332016) is a helper that reads orders; it recovers nothing and is not cited.
 - Ruled out: other copies: the code has no other address.
+- Team: lines 10-12 of contracts/otc/OTSea.sol in the verified source read "OTSea Platform." and "https://otsea.io".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

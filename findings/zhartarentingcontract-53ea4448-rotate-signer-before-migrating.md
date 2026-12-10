@@ -135,6 +135,15 @@ checks:
   says: the one call of the last 90 days to the contract succeeded
   for:
   - notes
+- id: team
+  source: '0x53ea4448df8bf44a5c8285dcca7d4ac2baae0079'
+  file: ZhartaRentingContract.vy
+  line: 5
+  has: '@author [Zharta](https://zharta.io/)'
+  says: the source names Zharta as its author
+  for:
+  - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -157,6 +166,18 @@ reviews:
     takes real code stops counting; an EIP-7702 delegation keeps working. The contract is paused now; the admin
     can unpause it. Hand the admin role to a new key with propose_admin and claim_ownership before the admin account
     moves to INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree.'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 5 of ZhartaRentingContract.vy in the verified source reads \"@author [Zharta](https://zharta.io/)\"."
+  claims: "4d13850d10362a3d7ba2522805a69425a57d627d9984df9e40524d0fcd44f55e"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: zharta: ZhartaRentingContract.vy:5 reads \"@author [Zharta](https://zharta.io/)\"; all 13 checks and the header facts hold on the node"
+  claims: "6e87b67930233478e982f9fe1adaef1682e84b90776a5d5ff7a811fe95731ff8"
 related: []
 ---
 
@@ -185,8 +206,10 @@ start_rentals (line 483) and extend_rentals (line 614) call _check_valid_listing
 - Ruled out: the pause: set_paused (line 992) is admin only, so a live admin can restart it; start_rentals and deposit stop while paused (lines 424, 493); extend_rentals has no pause check.
 - Ruled out: a fixed gas amount for the recovery: both ecrecover calls (lines 1233, 1251) pass no gas amount.
 - Ruled out: use: one transaction called the contract in the 90 days, in block 26,234,066, to the pause function (selector 0x0ff5ce72, argument 1).
+- Team: line 5 of ZhartaRentingContract.vy in the verified source reads "@author [Zharta](https://zharta.io/)".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

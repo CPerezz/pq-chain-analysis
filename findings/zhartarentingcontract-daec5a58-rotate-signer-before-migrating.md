@@ -151,6 +151,15 @@ checks:
   says: the contract holds none of its payment token
   for:
   - what
+- id: team
+  source: '0xdaec5a585a53774c78db966173481d6591f08123'
+  file: ZhartaRentingContract.vy
+  line: 5
+  has: '@author [Zharta](https://zharta.io/)'
+  says: the source names Zharta as its author
+  for:
+  - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -173,6 +182,18 @@ reviews:
     fail; an EIP-7702 delegation keeps working. The contract is paused and holds no ETH or payment tokens; the admin
     can unpause it. Hand the admin role to another signing key with propose_admin and claim_ownership before the
     admin''s account INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree.'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 5 of ZhartaRentingContract.vy in the verified source reads \"@author [Zharta](https://zharta.io/)\"."
+  claims: "a3faae0ecdf1fd09cc91860b09346f8c80cb114849431313dd09842fd776e58e"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: zharta: ZhartaRentingContract.vy:5 reads \"@author [Zharta](https://zharta.io/)\"; all 15 checks and the header facts hold on the node"
+  claims: "ed2bd1bc6bc073e72a4ebc3751178ce5c68200b672ecc218020cd87351a51bdb"
 related: []
 ---
 
@@ -199,8 +220,10 @@ start_rentals and extend_rentals call _check_valid_listing, which needs the NFT 
 - Ruled out: The NFT owner's signature (_is_listing_signed_by_owner, lines 1232-1247) compares with the owner in the token context, not a stored key. An owner whose account takes real code cannot list, but keeps deposit, withdraw and revoke_listing, which need no signature: not part of this card.
 - Ruled out: A key already at a contract or unset: the admin has no code at the block.
 - Ruled out: The contract is not a proxy and has no copies in the dossier.
+- Team: line 5 of ZhartaRentingContract.vy in the verified source reads "@author [Zharta](https://zharta.io/)".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

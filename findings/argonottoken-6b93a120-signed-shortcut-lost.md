@@ -185,6 +185,14 @@ checks:
   says: the same transaction succeeds under EIP-8151 with nobody migrating
   for:
   - notes
+- id: team
+  source: '0x6b93a120829558c18f8cd54a96e8024ef973ce52'
+  file: ArgonotToken.sol
+  line: 7
+  has: '@author Argon Protocol'
+  says: 'the verified source names the team: @author Argon Protocol'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -213,6 +221,12 @@ reviews:
     holder with real code moves ARGNOT to another account and bridges; nothing locked. 2,299.90 USDC stuck at the
     token address (whose unset). LOW -> INFORMATIONAL PQ-19, liveness. Refuter objected to what-1, what-3, the justification
     and whose; the reader applied all four and resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team argon rests on `team`: project/contracts/ArgonotToken.sol lines 7-7: /// @author Argon Protocol"
+  claims: "409d1feeed753731fe40acb49cd72a5a00cfe5e2fa4742af65e936e1d9fc5888"
 related: []
 ---
 

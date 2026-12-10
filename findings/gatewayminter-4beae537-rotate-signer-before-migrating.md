@@ -144,6 +144,23 @@ checks:
   says: that signer's account has no code
   for:
   - evidence-2
+- id: team
+  source: '0x4beae537a1d34d330d53dc31181263068e255548'
+  file: src/deploymentBaseball/SorareProxy.sol
+  line: 8
+  has: contract SorareProxy is Proxy
+  says: the proxy's verified source is Sorare's proxy contract
+  for:
+  - notes
+  - project
+- id: team-deployer
+  source: '0x629a673a8242c2ac4b7b8c5d8735fbeac21a6205'
+  file: SorareTokens.sol
+  line: 1832
+  has: ERC721("Sorare", "SOR")
+  says: the contract created by the same account is the Sorare ERC-721
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -167,6 +184,18 @@ reviews:
     whose account takes real code stops counting; an EIP-7702 delegation keeps working. That token contract''s admin
     can grant and revoke the role. Have the token contract''s admin grant the minter role to a new key and revoke
     the old one before a minter''s INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree.'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the proxy's verified source is SorareProxy (src/deploymentBaseball/SorareProxy.sol line 8); its creator 0x7f24"
+  claims: "4073e56046be6a2663d493a93ec0dbeda97a1a9bd59087d711be987a538768b9"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sorare: SorareProxy.sol:8 reads \"contract SorareProxy is Proxy\"; all 15 checks and the header facts hold on the node"
+  claims: "4a8cced1bcb3227fbf7858cad0ca6c59a78156bcfb9d10dcd9a6461d178d9802"
 related: []
 ---
 
@@ -193,8 +222,10 @@ mintForSelf (GatewayMinter.sol, lines 24-42) decodes a token contract address fr
 - Ruled out: a stored key in GatewayMinter that a function replaces: it stores only starkExchangeAddress; the keys are role holders in the token contract.
 - Ruled out: the dossier shows no recovery by this address in its latest transactions and 2 calls in 90 days, both safeTransferFrom (0x42842e0e) deposits; recent mintForSelf use is not established.
 - Ruled out: the proxy owner can also upgrade the implementation (addImplementation, upgradeImplementation); not a notice issue and not cited.
+- Team: the proxy's verified source is SorareProxy (src/deploymentBaseball/SorareProxy.sol line 8); its creator 0x7f243bc5...aaa5 (creation 0xd692dfaa..., on Blockscout) also created SorareTokens 0x629a673a...6205, the ERC-721 named Sorare (SorareTokens.sol line 1832).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

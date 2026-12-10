@@ -105,6 +105,15 @@ checks:
   for:
   - action
   - what
+- id: team
+  source: '0x46f6b38d219e1c08a4283aad0c5b5ef1a4869637'
+  file: contracts/permissioned/permissionGate/main.sol
+  line: 17
+  has: Permissioned Fluid permission gate
+  says: the source describes itself as Fluid's permission gate
+  for:
+  - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -128,6 +137,18 @@ reviews:
     takes real code stops counting; an EIP-7702 delegation keeps working. The owner, an ordinary account, replaces
     signers with setBotSigner. Add a replacement with setBotSigner and remove the old signer before a bot signer''s
     account takes real code. INFORMATIONAL PQ-17 (candidate), kept from the old entry. Refuter agree.'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 17 of permissionGate/main.sol in the verified source reads \"Permissioned Fluid permission gate\"; Fluid's"
+  claims: "a8d8360ae0836c9b5fb9d31d5617288212082e559e4bd147ffb83908ef28d86b"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fluid: main.sol:17 reads \"Permissioned Fluid permission gate\"; all 9 checks and the header facts hold on the node"
+  claims: "d1b2669d8b1a914beee1253ee9b328efc851f6a231234e922ae699e0466dcb21"
 related: []
 ---
 
@@ -154,6 +175,7 @@ _verifyUserAction (main.sol 183-204) resolves the user, then for class 1 or 2 ca
 - Ruled out: a recovery in real use: the one call to this address in the last 90 days is allowUser (tx 0xb8227ef5...), which recovers nothing; the dossier shows no recoveries by this address.
 - Ruled out: a fixed gas amount: the recovery is an ordinary ecrecover in a library with no gas argument, so no rated gas issue here.
 - Ruled out: a second address runs the same code (family of 2); its state was not read here.
+- Team: line 17 of permissionGate/main.sol in the verified source reads "Permissioned Fluid permission gate"; Fluid's public repository reserves the error IDs 501001-501999, the ones this source uses, for FluidPermissionGateError (Instadapp/fluid-contracts-public, SPEC.md line 243 at 404d73f9).
 
 ### Questions
 
@@ -163,3 +185,4 @@ _verifyUserAction (main.sol 183-204) resolves the user, then for class 1 or 2 ca
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

@@ -66,6 +66,7 @@ checks:
   has: The Hyperlane protocol's token contract.
   says: the verified source names it the Hyperlane protocol's token
   for:
+  - project
   - what
 - id: permit
   source: '0x6ea7a6ae662f20a19723acb4d9b25244185873b2'
@@ -210,6 +211,12 @@ reviews:
   note: 're-rated: Row added in this review (HYPER proxy on HyperToken 0x6ea7, the family''s richest in use): permit
     recovers ECDSA only and must equal the named owner (no ERC-1271); approve and transferRemote need no signature;
     592M HYPER held by others, transfers in the last 2,000 blocks. INFORMATIONAL PQ-19, liveness. Refuter agreed.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team hyperlane rests on `hyperlane`: contracts/token/extensions/HyperToken.sol lines 10-13: /// @title HyperToken - The Hyperlane protocol's token contract. /// ..."
+  claims: "0f412891c15d9da9558fa8014ec221233b19dabd3eaaf0f09b3ed37a31499c45"
 related: []
 ---
 

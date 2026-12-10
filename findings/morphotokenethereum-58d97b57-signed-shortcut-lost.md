@@ -166,6 +166,14 @@ checks:
   for:
   - evidence-1
   - what
+- id: team
+  source: '0x4364fd2371b6318159366abfa51f190df5c24852'
+  file: MorphoTokenEthereum.sol
+  line: 7
+  has: '@author Morpho Association'
+  says: 'the verified source names the team: @author Morpho Association'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -191,6 +199,12 @@ reviews:
     and delegateWithSig ECDSA only (no ERC-1271) beside approve and delegate; ~1B MORPHO held by others. INFORMATIONAL
     PQ-19, liveness. Refuter objected only to whose (the $561 is USDC/USDT stuck at the token address); the reader
     unset it and resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team morpho rests on `team`: src/MorphoTokenEthereum.sol lines 7-7: /// @author Morpho Association"
+  claims: "047627896d0ee899fd9b804c34d0b481f4efdd5bcc9fac5c7059d838a8eeb96b"
 related: []
 ---
 

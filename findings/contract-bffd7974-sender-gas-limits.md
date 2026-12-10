@@ -203,7 +203,7 @@ reviews:
     not paused, releases continue. LOW PQ-18, liveness, whose not set, candidate (no more-gas run). Refuter objected
     to the release amount and ''all remaining gas''; the reader fixed both with the refuter''s checks and resubmitted
     ACCEPTED.'
-related: []
+related: [contract-bffd7974-rotate-signer-before-migrating]
 ---
 
 ## What happens

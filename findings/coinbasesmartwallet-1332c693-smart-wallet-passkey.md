@@ -184,6 +184,13 @@ checks:
   for:
   - evidence-3
   - justification
+- id: team
+  source: "0x00000110dcdedc9581cb5ecb8467282f2926534d"
+  file: "src/CoinbaseSmartWallet.sol"
+  line: 20
+  has: "@author Coinbase (https://github.com/coinbase/smart-wallet)"
+  says: "the verified source names Coinbase as the wallet’s author, with its repository"
+  for: [project]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -202,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner slots 0 and 3 read as 64-byte P-256 keys (next=4), verified via WebAuthn.verify (CoinbaseSmartWallet.sol:337,342); one owner suffices to execute/upgrade (242,352)."
   claims: "a84c3a10b8175f9b3328dbf5ca5d1ef498ca41803a9c423760c5354516e373ee"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: src/CoinbaseSmartWallet.sol line 20 names @author Coinbase with its repository, and every other claim re-ran ok at the block."
+  claims: "135846c05b05053ca9eca9cbc47e575e04334df50ace646b4125baa32a7f6c56"
 related: []
 ---
 

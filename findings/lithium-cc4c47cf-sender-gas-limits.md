@@ -176,6 +176,7 @@ checks:
   has: /// @author Hydranet
   says: the verified source names Hydranet as its author
   for:
+  - project
   - what
 sources:
 - study: eip-8151-impact
@@ -199,6 +200,12 @@ reviews:
     gas; the sending party is warm (+200), the counterparty cold (+3,100). Txs 0x9278bf51 (803 spare) and 0x5c9d2001
     (489 spare; author''s and refuter''s eth_call bisects) fail in the EIP-8151 replays; channel parties set their
     limits. LOW PQ-18, liveness, users, candidate (no more-gas run). Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team hydranet rests on `author`: src/Lithium.sol lines 30-30: /// @author Hydranet"
+  claims: "5014a401d9697a0e22853cc886232236ffa0b687be6a2890dc89d4064b15c1d4"
 related: []
 ---
 

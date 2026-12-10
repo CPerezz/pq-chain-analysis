@@ -122,6 +122,7 @@ checks:
   says: 'the proxy''s storage slot is named for matic.network, Polygon''s earlier name'
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -154,6 +155,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team polygon: UpgradableProxy.sol line 9 of the verified source reads \"keccak256(\"matic.network.proxy.implementation\")\"; the card's other checks still hold on the node."
   claims: "28e28c78dff950292ab65fea6d287a1bf780ba051bef0d4ed407eda6f7a04731"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Polygon's improvement proposal PIP-54 lists this address as RootChainProxy (0xPolygon/Polygon-Improvement-Prop"
+  claims: "8ebbae89e1479384d078a08a5b943d1a618a7d37dcebbc940f5e9a3dccf50928"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: polygon: UpgradableProxy.sol:9 reads \"keccak256(\"matic.network.proxy.implementation\")\"; 7 checks and the header facts hold on the node, 4 replays or refs not re-run here"
+  claims: "c2f0cbe191eda6e8963761fc4bdb1cc86f86dbb625cd7eec7915e5cc42fc1ba3"
 related: []
 ---
 
@@ -177,8 +190,10 @@ submitCheckpoint on RootChain (implementation 0x536c55cf, line 861) calls StakeM
 - Team: line 9 of contracts/common/misc/UpgradableProxy.sol in the verified source reads "keccak256("matic.network.proxy.implementation")".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: A gas amount fixed in the code: ecrecover is Solidity's builtin, which forwards all gas (ECVerify.sol line 29); the failure at 300,000 more is the 63/64 rule starving an inner call, not a fixed amount.
+- Team: Polygon's improvement proposal PIP-54 lists this address as RootChainProxy (0xPolygon/Polygon-Improvement-Proposals, PIPs/PIP-54.md line 93 at 82764b3d).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

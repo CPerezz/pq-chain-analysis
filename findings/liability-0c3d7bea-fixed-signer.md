@@ -156,6 +156,15 @@ checks:
   says: the liability holds no XRT
   for:
   - what
+- id: team
+  source: '0xebe4a2835b2615c696491fa5dcf09c67bf870bb7'
+  file: Factory.sol
+  line: 1282
+  has: '@title Robonomics liability factory interface'
+  says: the Liability code is verified with the Robonomics contracts
+  for:
+  - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -187,6 +196,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node at 26438999: forwarder delegates to 0xebe4a283, promisor 0x6e46\u2026 has no code, not finalized, cost 0, no DEUT/XRT; implementation has no ERC-1271 selector."
   claims: "8a27efca9ade6f4bd03cb2baf0e7e7519f1a34822af483cb2340d84fc4e4270f"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the Liability code at 0xebe4a283 is verified together with the Robonomics contracts; line 1282 of its Factory."
+  claims: "76066677ee08362201eac895987af06e4b747304552878390df0168e8afce382"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: robonomics: Factory.sol:1282 reads \"@title Robonomics liability factory interface\"; all 15 checks and the header facts hold on the node"
+  claims: "1caf2939ba126e616b2a20a2713d498dcd6ac9e2e08fb420b78352df12aa67dd"
 related: []
 ---
 
@@ -213,8 +234,10 @@ The 49-byte code at this address delegates every call to the constant Liability 
 - Ruled out: a fixed gas amount: the recovery call forwards all remaining gas (GAS before CALL in the Liability code).
 - Ruled out: a closed path: the lighthouse has one provider and the factory has recorded gas for this liability, so the lighthouse can still finalize it.
 - Ruled out: the other 51 addresses running this forwarder code have their own state and are not judged here.
+- Team: the Liability code at 0xebe4a283 is verified together with the Robonomics contracts; line 1282 of its Factory.sol reads "@title Robonomics liability factory interface".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

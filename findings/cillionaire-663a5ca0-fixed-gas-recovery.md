@@ -250,6 +250,7 @@ checks:
   says: the source's copyright line names Cillionaire
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -278,6 +279,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team cillionaire: Cillionaire.sol line 1019 reads Copyright 2017 Cillionaire /u/cillionaire with the owner address; other checks pass."
   claims: "339e5dc7ccd9ab996fc50dd1d2222e31cb06471e10dc8baadcc9661fe439f9ee"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cillionaire: Cillionaire.sol:1019 reads \"Copyright 2017 Cillionaire /u/cillionaire\"; all 29 checks and the header facts hold on the node"
+  claims: "706f986c513c3270aa759149c3cab904f28b6b47123a3848328863b6a6a7b8a3"
 related: []
 ---
 

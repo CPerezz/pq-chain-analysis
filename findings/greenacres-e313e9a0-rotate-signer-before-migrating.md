@@ -4,7 +4,7 @@ format: 2
 title: 'GreenAcres: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xe313e9a0991fcbb8e76133b8647088d60369760c'
+  file: 'GreenAcres.sol'
+  line: 89
+  has: 'if (phase != activePhase) revert PhaseNotActive();'
+  says: 'mintAllowlist reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe313e9a0991fcbb8e76133b8647088d60369760c'
+  fn: 'activePhase()(uint8)'
+  is: 0
+  says: 'activePhase at the block: mintAllowlist is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe313e9a0991fcbb8e76133b8647088d60369760c'
+  file: 'GreenAcres.sol'
+  lines: [198, 199]
+  has: 'function setActivePhase(Phase phase) external onlyOwner { activePhase = phase;'
+  says: 'the owner can set an allowlist phase with setActivePhase'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe313e9a0991fcbb8e76133b8647088d60369760c'
+  fn: 'owner()(address)'
+  is: '0xd682e1b2f8bd347545974e9be449a0b270f0cc73'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,17 +134,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mintAllowlist recovers with ECDSA (GreenAcres.sol:108) and compares the result with the stored signer (:109). setSigner (:174) is onlyOwner. The signer 0x3a37\u2026476c has no code, and the code holds no 1271 selector."
   claims: "d898192169f5574d81c671cbef90ef15cd6b165490a007ddc56a19791fcfe91f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintAllowlist is shut at the block (activePhase() read; GreenAcres.sol:89); the owner can reopen it with setActivePhase (line 198); recovery against the signer, no 1271 selector."
+  claims: "31c5509fdda2f14ba6733eea15928e36c0944d4de4594201533034674c6f21d1"
 related: []
 ---
 
 ## What happens
 
-GreenAcres accepts a call to mintAllowlist only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+GreenAcres's mintAllowlist checks the stored signer's ECDSA signature, and at the block mintAllowlist is shut: the active phase is Closed. The owner can set an allowlist phase; then a signer that takes real code breaks mintAllowlist. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mintAllowlist](https://etherscan.io/address/0xe313e9a0991fcbb8e76133b8647088d60369760c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xe313e9a0991fcbb8e76133b8647088d60369760c#code) changes the signer; only the owner can call it.
+- [setSigner and setActivePhase](https://etherscan.io/address/0xe313e9a0991fcbb8e76133b8647088d60369760c#code) change the signer and reopen mintAllowlist, which is shut at the block.
 - The signer at the block is [0x3a37…476c](https://etherscan.io/address/0x3a375f18dbed30c28b4fdd9f8fdcc0834b67476c), an account without code.
 
 ## Reviewer notes
@@ -131,7 +163,7 @@ mintAllowlist (project/contracts/GreenAcres.sol, line 81) recovers a signer on l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: activePhase() is 0, Closed, so mintAllowlist reverts at line 89 for any allowlist phase. The owner, an account without code that has sent transactions, can set a phase with setActivePhase (line 198); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +171,4 @@ mintAllowlist (project/contracts/GreenAcres.sol, line 81) recovers a signer on l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -42,6 +42,7 @@ checks:
   says: initiateTransaction is the entry point for thirdweb's swap and bridge transactions
   for:
   - action
+  - project
   - what
 - id: verify
   source: '0x1ae003e6d996e83c31ee870b56487b3c441bdb1d'
@@ -200,6 +201,12 @@ reviews:
     so narrowed to estimates made before activation. LOW PQ-18, liveness, candidate. Refuter''s title, justification,
     what-2 and action fixes applied by the reader; resubmitted ACCEPTED. EntryPoint v0.6 front (392 transfers, unmeasured)
     added as its own gas row.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team thirdweb rests on `thirdweb`: src/UniversalBridgeV1.sol lines 164-166: @notice The purpose of initiateTransaction is to be the entrypoint for all thirdweb p..."
+  claims: "a331a5f2885ccc9095c26fa96106d23b177fefaff01b14d59ee12c72afb644f5"
 related: []
 ---
 

@@ -34,6 +34,7 @@ checks:
   is: Balancer
   says: the token's name on chain is Balancer
   for:
+  - project
   - what
 - id: symbol
   call: '0xba100000625a3754423978a60c9317c58a424e3d'
@@ -145,6 +146,12 @@ reviews:
   note: 're-rated: BalancerGovernanceToken BAL (not upgradeable): permit recovers by plain ecrecover against the
     named owner (no ERC-1271) beside approve and increaseAllowance; 72,374,262.13 BAL. Replay reverts only with
     signer code. LOW -> INFORMATIONAL PQ-19, liveness, users. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team balancer rests on `name`: Balancer"
+  claims: "0cf059836143862faf447a9d10769e92a4ec779d0b78c9809972a12c21c08475"
 related: []
 ---
 

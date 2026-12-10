@@ -174,6 +174,13 @@ checks:
   says: 'owner slot 2 holds a 32-byte address owner'
   for:
   - evidence-3
+- id: team
+  source: "0x00000110dcdedc9581cb5ecb8467282f2926534d"
+  file: "src/CoinbaseSmartWallet.sol"
+  line: 20
+  has: "@author Coinbase (https://github.com/coinbase/smart-wallet)"
+  says: "the verified source names Coinbase as the wallet’s author, with its repository"
+  for: [project]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -186,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned owner reads establish a live P-256 owner; CoinbaseSmartWallet.sol:318-352 and MultiOwnable.sol:271-277 show one forged signature can authorize fund movement and self-call upgrades."
   claims: "7d5531c76b89a84b1ca492b4d3bce2f82b1aef4d4894778998c7fa1d773092fe"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: src/CoinbaseSmartWallet.sol line 20 names @author Coinbase with its repository, and every other claim re-ran ok at the block."
+  claims: "b99b8a69eeb862a326f827d4c332b28c52879bd47daee3b34d04d01c805bb4c9"
 related: []
 ---
 

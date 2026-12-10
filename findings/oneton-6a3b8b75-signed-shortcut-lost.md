@@ -36,6 +36,7 @@ checks:
   says: the verified source is the Raiden Network's contracts
   for:
   - notes
+  - project
 - id: recover
   source: '0x6a3b8b754ade680068669815dd2542592cf14f04'
   file: OneToN.sol
@@ -266,6 +267,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: OneToN.sol:672-675,739-776 requires ECDSA IOUs; lines 559-595 preserve direct withdrawal. Pinned reads show registration remains open with no past registrants; no duplicate is listed."
   claims: "58b17b8bc2329070d6ea82f57f697eb0008eaabd1ba41329ddca8c2044d81e5f"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: OneToN.sol line 5 names the Raiden Network; the contract's creator 0xbbf11c2f...4c0f (Blockscout) is the depre"
+  claims: "df37cef83b180eb71dbd42ddbf837e65411619043c417f83cbbc235112e165d5"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: raiden-network: OneToN.sol:5 reads \"Raiden Network\"; all 21 checks and the header facts hold on the node"
+  claims: "511702e530f41e761d27883ab5aebfb80c659f980d4523b1d6b68dafd60f8474"
 related: []
 ---
 
@@ -293,8 +306,10 @@ claim (lines 739-779) is public and takes the sender and the receiver as argumen
 - Ruled out: a fixed gas amount to the precompile: the Solidity ecrecover builtin (0.5.4) forwards the remaining gas (line 672).
 - Ruled out: a path closed for good: the registry is not deprecated and anyone can still register; its controller 0xbBF11c2f66E1887681C902095CEfB1018C854c0f (an account without code, nonce 44) could deprecate it.
 - Ruled out: the monitoring service contract also moves deposits through its own signed messages; it is another address and another row.
+- Team: OneToN.sol line 5 names the Raiden Network; the contract's creator 0xbbf11c2f...4c0f (Blockscout) is the deprecation executor in Raiden's own deployment data (raiden-network/raiden-contracts, raiden_contracts/data_0.37.0/deployment_mainnet.json line 35 at ce3d253c).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

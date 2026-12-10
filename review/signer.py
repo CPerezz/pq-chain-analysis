@@ -172,7 +172,7 @@ def signer(key: str, d: dict, folder) -> tuple[dict | None, str]:
     target = ((d.get("implementation") or {}).get("facts") or {}).get("name") if logic != a else facts.get("name")
     whole, files = files, G.scope(files, target)  # only the contract the address runs and what it inherits (#543)
     if files is None:
-        return None, f"the contract the address runs ({target or 'no name'}) is not declared in its verified source: a reader"
+        return None, f"the contract the address runs ({target or 'no name'}) is not declared once in its verified source, or it inherits one declared in two files: a reader"
     if logic == a and not alone(run) and any(re.search(r"\b(?:function|def)\s+initialize\s*\(", line) for _, lines in files for line in lines):
         return None, "upgradeable code at its own address (it declares initialize): whether a proxy or beacon runs it is for a reader"
     code = nf.rpc("eth_getCode", [logic, hex(PIN)])[2:]

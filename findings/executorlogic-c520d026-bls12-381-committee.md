@@ -135,6 +135,15 @@ checks:
   is: 3
   says: the admin Safe needs three signatures
   for: [notes]
+- id: team
+  source: '0xc520d0260bb276ef3407979fdc54b0e85ca0cbcc'
+  file: src/libraries/BridgeTypes.sol
+  line: 6
+  has: Shared type definitions for the Highway Bridge Protocol
+  says: the source names the Highway Bridge Protocol
+  for:
+  - notes
+  - project
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -159,6 +168,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignature (ExecutorLogic.sol:404-608) needs 86 of 128 BLS12-381 signers plus a registered operational caller (467; relayer 3031's 0x4d61 read on the registry); release at 365"
   claims: "e7ca46102412cb871e854234fb5de1570c2c20bba4749f25b3ca7f675de702d9"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 6 of src/libraries/BridgeTypes.sol in the verified source reads \"Shared type definitions for the Highway"
+  claims: "4e4e3b1fe9b69524c4c942b0747d63bdb7c33abc4d6b559962cd642e5b98fc05"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team line holds: the bridge's own library header names the Highway Bridge Protocol (line 6); the executor, escrow, committee and Safe checks re-run at the block."
+  claims: "02bcaeead7ddc8fad5039793f3d2934a4d36c49037d5050f2858a62300622b1a"
 related: []
 ---
 
@@ -183,7 +204,9 @@ This executor runs Highway bridge messages. It accepts one when 86 of 128 commit
 - Block 26,588,000: transparent proxy over 0xd74e…d313; its ProxyAdmin 0x1b7c…1dde is owned by Safe 0xd409…D3CE (threshold 3), which can upgrade. The escrow (slot 2) holds 73,826 USDC, $73,816 by the tool's prices; `value.usd` is the escrow's, the proxy holds nothing.
 - Activity: the executor ran messages through the block (delegatecalls listed by Blockscout up to block 26,586,576, where the escrow paid 967 USDC); the 90-day count was not measured.
 - Not checked: whether other escrows or mintable tokens hang off other chain configs; the registry's rules for adding relayers.
+- Team: line 6 of src/libraries/BridgeTypes.sol in the verified source reads "Shared type definitions for the Highway Bridge Protocol".
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000; filed as a candidate, MEDIUM (exposure rubric: the fix is an upgrade).
+- 2026-12-09: team name checked for #582.

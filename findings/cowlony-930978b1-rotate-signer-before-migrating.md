@@ -163,6 +163,15 @@ checks:
   says: the contract holds no ETH
   for:
   - notes
+- id: team
+  source: '0x930978b16c311fa4a5b41bbca6814078b26908c9'
+  file: contracts/Cowlony.sol
+  line: 2
+  has: '// Creator: https://github.com/cowlony-org'
+  says: the source names its creator, the cowlony-org GitHub organisation
+  for:
+  - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -187,6 +196,18 @@ reviews:
     waits until the owner opens a new sale. Replace a sale''s signer with addSale before that signer''s account
     moves to real code. INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree. Reader (overnight
     rule): whose set to null (no check shows whose money it is).'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 2 of contracts/Cowlony.sol in the verified source reads \"// Creator: https://github.com/cowlony-org\"."
+  claims: "8828ee085fd53af77adf539dee1eea925780c186d9ad1186bb8e38c42b0adeda"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cowlony-org: Cowlony.sol:2 reads \"// Creator: https://github.com/cowlony-org\"; all 13 checks and the header facts hold on the node"
+  claims: "778284c03fa3426cda7393f32162dfca585c2b1f6749b44ebc63567a08b61779"
 related: []
 ---
 
@@ -212,8 +233,10 @@ allowlistMint (Cowlony.sol 125-129) calls verify, which calls verifySaleKey (All
 - Ruled out: closed for good: a live owner can call addSale, and burn (ERC721ABurnable.sol 22-24) lowers totalSupply; COLLECTION_SIZE is only lowered by burnUnsoldCows.
 - Ruled out: the three stored signers (0xe12e..., 0x8424..., 0x83c6...) are accounts without code at the block; the dossier shows 2022 recoveries of two of them in calls to this address.
 - Ruled out: a direct path: the public sale 2 mints with no signature, so a signed mint is not the only way in once supply frees.
+- Team: line 2 of contracts/Cowlony.sol in the verified source reads "// Creator: https://github.com/cowlony-org".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

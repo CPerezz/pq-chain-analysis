@@ -115,6 +115,15 @@ checks:
   for:
   - evidence-2
   - what
+- id: team
+  source: '0xed911640fd86f92fd1337526010adda8f3eb8344'
+  file: src.sol/transferDefinitions/Withdraw.sol
+  line: 9
+  has: '@author Connext <support@connext.network>'
+  says: the source names Connext as its author
+  for:
+  - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -153,6 +162,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Withdraw.sol 94-104 needs the responder's ecrecover signature to pay the fee; CMCAdjudicator 324-327 returns the balance at expiry; both node calls match"
   claims: "21dcf06ca537b992b6b783a28867f4923e5b6cfe68c348541e27e0b49a7101f4"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 9 of src.sol/transferDefinitions/Withdraw.sol in the verified source reads \"@author Connext <support@conn"
+  claims: "8f5ee4777c7991f86aacd30acc413d3b20a8b8a70b1668a932b2480bd361c059"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: connext: Withdraw.sol:9 reads \"@author Connext <support@connext.network>\"; all 10 checks and the header facts hold on the node"
+  claims: "66ecf006beaa572514fb3aea1456ee65e7f0176a81dfe82d110eb96c0beb5370"
 related: []
 ---
 
@@ -179,6 +200,7 @@ Withdraw.resolve (lines 77-108) is called by a Connext channel's defundTransfer 
 - Ruled out: an ERC-1271 path: checkSignature only compares the recovered address with the alleged signer (LibChannelCrypto line 18).
 - Ruled out: a fixed gas amount: ECDSA.recover uses Solidity's ecrecover (line 64); the runtime code has no PUSH2 0x0bb8 and calls with GAS STATICCALL.
 - Ruled out: the channel's own co-signed state and withdraw commitment are checked by the ChannelMastercopy, filed as separate cards; this address holds no funds and has no storage or copies in the dossier.
+- Team: line 9 of src.sol/transferDefinitions/Withdraw.sol in the verified source reads "@author Connext <support@connext.network>".
 
 ### Questions
 
@@ -188,3 +210,4 @@ Withdraw.resolve (lines 77-108) is called by a Connext channel's defundTransfer 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

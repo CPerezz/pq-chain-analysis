@@ -114,6 +114,14 @@ checks:
   says: the router holds 14.2 million SHIB
   for:
   - notes
+- id: team
+  source: '0xb2be281e8b11b47fec825973fc8bb95332022a54'
+  file: Router.sol
+  line: 1
+  has: Copyright (C) 2020 Zerion Inc.
+  says: 'the verified source names the team: Copyright (C) 2020 Zerion Inc.'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -134,6 +142,12 @@ reviews:
   note: 're-rated: Zerion DeFi SDK Router: signed startExecution takes the account from ecrecover (no ERC-1271);
     the unsigned overload runs the same request for the caller; no pause or upgrade; still in use (last call found
     2025-12-03). LOW -> INFORMATIONAL PQ-19, liveness, candidate. Refuter agreed.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team zerion rests on `team`: /Users/igor/job/dev/defi-sdk/contracts/core/Router.sol lines 1-1: // Copyright (C) 2020 Zerion Inc. <https://zerion.io>"
+  claims: "4373ae69364c1a2e1d2c10bbb3757ded12c0e503fad5d8360e2c40deb5be9bf0"
 related: []
 ---
 

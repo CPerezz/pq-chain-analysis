@@ -33,6 +33,12 @@ impact: funds-loss
 action: Switch Momiji to a hash-based (STARK or WHIR) batch verifier with updateCircuits or an upgrade.
 evidence_level: bytecode
 checks:
+- id: project-token
+  call: "0x76bc677d444f1e9d57daf5187ee2b7dc852745ae"
+  fn: "name()(string)"
+  is: "Offshift"
+  says: "XFT, the token this contract mints, is named Offshift on chain"
+  for: [project]
 - id: proof-gates-batch
   source: "0x57aa0f70b7ae751916026435625bbf3c4a3786e6"
   file: state.sol
@@ -133,6 +139,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: publish is public and requires verifier.verify (state.sol:535); _handlePayments mints XFT within dailyCap 5 per 1000 of supply a day (431-457); owner EOA can set verifier (159-164)"
   claims: "ea0a2649389cd1d414b78586475c9f4b65da24a83c055041957388f107f28e1c"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Offshift's site offshift.io presents XFT as powered by the Momiji protocol and lists XFT at 0x76bc...45ae, the"
+  claims: "a68cc6844229c5693cad23134aec10156e6ecb08f119a6fe34b275a6ddf391a6"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team is read on chain: the token this contract mints, XFT, answers name() with Offshift at the block; the batch, cap, owner and supply checks re-run too."
+  claims: "6688fd02ec1d6d41077e818b079fc6b9e00a3cf753e0f89e271a4bee2bb045c5"
 related: []
 ---
 
@@ -156,8 +174,10 @@ Momiji is Offshift's shielded batch system for XFT. A batch of private transacti
 - Block 26,588,000: UUPS proxy over 0x57aa…86e6; owner 0x45A2…18a4 (no code, nonce 134); the proxy holds 0.00005 ETH and no priced tokens; XFT supply 8,669,061.8.
 - Activity: the last batch Blockscout lists is in block 25,832,039 (2026-08-25); the 90-day count was not measured.
 - Not checked: whether the verifier is UltraPlonk or Honk; the swap path's price limit.
+- Team: Offshift's site offshift.io presents XFT as powered by the Momiji protocol and lists XFT at 0x76bc...45ae, the token this contract mints; its app at momiji.offshift.io embeds this contract's address (both read 2026-12-09).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000; filed as a candidate, MEDIUM (exposure rubric: the fix is a new verifier set by the owner).
 - 2026-12-09: re-rated MEDIUM to LOW after the second reading (#338), step 2: the owner's `updateCircuits` sets the verifier directly, one known operator changing a setting.
+- 2026-12-09: team name checked for #582.

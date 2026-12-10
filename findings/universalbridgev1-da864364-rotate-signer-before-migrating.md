@@ -41,6 +41,7 @@ checks:
   has: The purpose of initiateTransaction is to be the entrypoint for all thirdweb pay swap / bridge
   says: initiateTransaction is the entry point for thirdweb's swap and bridge transactions
   for:
+  - project
   - what
 - id: verify
   source: '0x1ae003e6d996e83c31ee870b56487b3c441bdb1d'
@@ -163,6 +164,12 @@ reviews:
     ECDSA signature (no ERC-1271; the owner cannot do the user''s transfer, so not the automation ruling); one operator
     in use, 0x1629ce9d; live owner can grant roles. LOW -> INFORMATIONAL PQ-17, liveness. Refuter''s justification
     and what-2 rescoping (gas failures live on this address''s gas row) applied by the reader; resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team thirdweb rests on `thirdweb`: src/UniversalBridgeV1.sol lines 164-166: @notice The purpose of initiateTransaction is to be the entrypoint for all thirdweb p..."
+  claims: "4003c5ed072ea808651e561cb97a9a679224fec8f7bfab5874e5b9190fab0964"
 related: []
 ---
 

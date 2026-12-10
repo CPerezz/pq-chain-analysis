@@ -35,6 +35,7 @@ checks:
   is: Toonswap LPs
   says: the address is a ToonSwap LP token
   for:
+  - project
   - what
 - id: symbol
   call: '0xb69b13b3db8e924347f5450b67921c49849ad728'
@@ -249,6 +250,12 @@ reviews:
     345.08 USDC and ~2.68M SUPRA in reserve; nearly all LP staked in ToonSwap''s farm pool 2 by two accounts that
     are not the team (users); a holder used permit through the router. LOW -> INFORMATIONAL PQ-19, liveness, candidate.
     Refuter objected only to whose; the reader set it with the refuter''s checks and resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team toonswap rests on `name`: Toonswap LPs"
+  claims: "ad044380de57772a8be04a4bf95fe6865b22b210f88153448e3a2307924b941c"
 related: []
 ---
 

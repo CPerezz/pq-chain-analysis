@@ -170,6 +170,14 @@ checks:
   says: the implementation has no upgradeToAndCall of its own
   for:
   - upgradeable
+- id: team
+  source: '0xbd9d4e9ac505ed2cbf62ecfd7a24b7d4a798f6dd'
+  file: PendleERC20Upg.sol
+  line: 12
+  has: Pendle's ERC20 implementation
+  says: 'the verified source names the team: Pendle''s ERC20 implementation'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -196,6 +204,12 @@ reviews:
     PT and YT holders (users); the proxy admin is the ecrecover precompile, so not upgradeable (config-only via
     owner pause/setAdapter). INFORMATIONAL PQ-19, liveness. Refuter objected to ''Upgradeable: yes''; the reader
     set config-only with its checks and fixed a check''s wording, resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team pendle rests on `team`: contracts/sy/contracts/core/erc20/PendleERC20Upg.sol lines 12-12: * @dev Pendle's ERC20 implementation, modified from @openzeppelin ..."
+  claims: "932b5049da1a6fe8e1776697dda1d6e39b56ad6d3ed0f2ad6236623f4f5b4768"
 related: []
 ---
 

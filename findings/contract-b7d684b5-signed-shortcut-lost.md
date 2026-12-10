@@ -71,6 +71,7 @@ checks:
   is: CitySwap LP Token
   says: the LP token's name is CitySwap LP Token
   for:
+  - project
   - what
 - id: token0
   call: '0xb7d684b55c880585c60d089768d1a46a5294ae3d'
@@ -239,6 +240,12 @@ reviews:
     approve; one LP holder without code (mostly staked in a farm''s pool 3); last swap 2026-09-27, reserves unchanged
     to 26,538,999 (in use in the window). LOW -> INFORMATIONAL PQ-19, liveness, candidate. Refuter agreed with no
     objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team cityswap rests on `name`: CitySwap LP Token"
+  claims: "f8b26fa0d9aa9b89ca5ff22b872d7c32534244983439afd9686e539bd15af541"
 related: []
 ---
 

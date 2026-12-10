@@ -90,6 +90,7 @@ checks:
   says: 'the contract''s title is World Liberty Financial''s'
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -118,6 +119,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team world-liberty-financial: WorldLibertyFinancialV4.sol line 12 of the verified source reads \"@title WorldLibertyFinancialV4\"; the card's other checks still hold on the node."
   claims: "8d143522f15901eefeb9a563e70f0a0f8df2005c7a9573f1f4bba9adb4bb4ef0"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: World Liberty Financial's own site, worldlibertyfinancial.com, lists WLFI at this address in its app code (rea"
+  claims: "77d98b5051cccccf11b1402c2512a2a937fca0da86984cadc23fe70ed3125807"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: world-liberty-financial: WorldLibertyFinancialV4.sol:12 reads \"@title WorldLibertyFinancialV4\"; 4 checks and the header facts hold on the node, 3 replays or refs not re-run here"
+  claims: "f9fd2a108885babf115d4fce0c2dab7e473f4acf4e4b53737c3b663bde524e72"
 related: []
 ---
 
@@ -141,8 +154,10 @@ electVestingUpdate (WorldLibertyFinancialV3.sol lines 66-73) hashes the election
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in the code: the recovery forwards all remaining gas.
 - Ruled out: the authorized signer's own migration: that is the token's separate signer notice.
+- Team: World Liberty Financial's own site, worldlibertyfinancial.com, lists WLFI at this address in its app code (read 2026-12-09).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

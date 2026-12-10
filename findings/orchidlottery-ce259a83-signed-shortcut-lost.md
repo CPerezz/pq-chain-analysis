@@ -129,6 +129,15 @@ checks:
   says: the static calls forward all remaining gas
   for:
   - notes
+- id: team
+  source: '0xce259a837137b4515118a07f4fefd1c59eb5c62e'
+  file: lottery.sol
+  line: 2
+  has: The Orchid Authors
+  says: the source is copyright the Orchid authors
+  for:
+  - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -165,6 +174,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: lottery.sol:235-268 establishes the lost ECDSA ticket path and surviving direct give; 187-209 and 271-301 support the corrected payout limits and escrow exit, and the brief lists no duplicate."
   claims: "3a0b9fb6461209afe7aa140fb77fd4431d05d39aff87007b604dedea473b8eae"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 2 of lottery.sol in the verified source reads \"Copyright (C) 2017-2019  The Orchid Authors\"."
+  claims: "6544c28a771fc4e838d955d2ca1503c1ed4f22cc32f6af79fb3bd4adcfdf7c37"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: orchid: lottery.sol:2 reads \"The Orchid Authors\"; all 12 checks and the header facts hold on the node"
+  claims: "d690550b799572f2fd9fd228e36577f225a50c3997b48cfc855d7dcb6ea8d881"
 related: []
 ---
 
@@ -190,8 +211,10 @@ grab (lines 220-263) hashes the ticket, recovers the signer with ecrecover (line
 - Ruled out: an ERC-1271 path for a signer with code: the runtime code has no isValidSignature selector 0x1626ba7e.
 - Ruled out: a fixed gas amount to the precompile: both STATICCALLs in the runtime code take GAS just before the call (bytes 5afa), so all gas is forwarded.
 - Ruled out: a proxy or upgrade path: the tool read no proxy slots and no DELEGATECALL; no owner.
+- Team: line 2 of lottery.sol in the verified source reads "Copyright (C) 2017-2019  The Orchid Authors".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

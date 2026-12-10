@@ -132,6 +132,15 @@ checks:
   for:
   - action
   - what
+- id: team
+  source: '0x049dbde43b4c030191a63b70e16eff7fd50ba42c'
+  file: ZhartaRentingContract.vy
+  line: 5
+  has: '@author [Zharta](https://zharta.io/)'
+  says: the source names Zharta as its author
+  for:
+  - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -154,6 +163,18 @@ reviews:
     code, its signatures stop counting; an EIP-7702 delegation keeps working. The contract is paused at the block;
     the admin can unpause it. Before the admin account takes real code, hand the admin role to another account with
     propose_admin and INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree.'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 5 of ZhartaRentingContract.vy in the verified source reads \"@author [Zharta](https://zharta.io/)\"."
+  claims: "80eebe90616b2cc473e9bbe53d3538192f32de36b4d6f262944801c2d5b1a876"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: zharta: ZhartaRentingContract.vy:5 reads \"@author [Zharta](https://zharta.io/)\"; all 13 checks and the header facts hold on the node"
+  claims: "6f5d09d1929d665a84978baac06d5a2afd36a5922d9df263672aaef3a9d4d898"
 related: []
 ---
 
@@ -182,8 +203,10 @@ start_rentals (line 483) and extend_rentals (line 614) call _check_valid_listing
 - Ruled out: the admin key unset or dead: protocol_admin is an EOA with nonce 1442, 11 sends after the pause transaction at nonce 1431.
 - Ruled out: the owner signature (nft_owner, line 1246) is a separate notice: an NFT owner whose account takes real code cannot sign new listings, but deposit, revoke_listing and withdraw are direct calls. It is not part of this card; the reader links it if filed.
 - Ruled out: the contract holds no APE at the block (balanceOf is 0), and the NFTs sit in per-token vaults, not here, so no value is attributed to the contract; whose is left empty.
+- Team: line 5 of ZhartaRentingContract.vy in the verified source reads "@author [Zharta](https://zharta.io/)".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

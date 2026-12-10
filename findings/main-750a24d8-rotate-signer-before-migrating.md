@@ -140,6 +140,15 @@ checks:
   says: the owner can raise the cap
   for:
   - what
+- id: team
+  source: '0x750a24d8a496d98f2a8cabc68e7a4b08fa59beb8'
+  file: /contracts/Main.sol
+  line: 60
+  has: // Teddy Bear Squad
+  says: the contract's header names Teddy Bear Squad
+  for:
+  - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -164,6 +173,18 @@ reviews:
     stop counting; an EIP-7702 delegation keeps working. The presale is at its cap of 6,767 tokens, so no buy goes
     through now; the owner can raise the cap. Call setSigner with a new key before moving the signer''s account
     to real code; the owner and signer keys INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree.'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 60 of Main.sol in the verified source, the header of the Main contract, reads \"// Teddy Bear Squad\"."
+  claims: "19934c24d67328a657b2a781e2549373539f177549a8fd13efa3ba1f4fdaff66"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: teddy-bear-squad: Main.sol:60 reads \"// Teddy Bear Squad\"; all 14 checks and the header facts hold on the node"
+  claims: "3cde20fb913ecc93aaee0e776560cc761daac6bcd4091def4ac6108b591ef052"
 related: []
 ---
 
@@ -194,8 +215,10 @@ presalePurchase (Main.sol, lines 155-173) calls checkHash(_hash, _signature, _SI
 - Ruled out: meta-transaction path: executeMetaTransaction (NativeMetaTransaction.sol lines 34-68, verify lines 90-106) recovers the user named in the call, a separate signed-shortcut issue; a reader may link its own card. It is not part of this card.
 - Ruled out: use: 2 calls in the 90 days to the block, both setApprovalForAll (0xa22cb465), neither recovered a signature; the public table's 1,024 recoveries of 0x4232... (blocks 14,069,897 to 14,108,133) are the January 2022 presale and are not cited.
 - Ruled out: value: the contract holds 0 ETH and no priced tokens at the block.
+- Team: line 60 of Main.sol in the verified source, the header of the Main contract, reads "// Teddy Bear Squad".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

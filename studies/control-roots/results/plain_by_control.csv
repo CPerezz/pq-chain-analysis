@@ -1,0 +1,20 @@
+set,control,weakest control root,addresses,usd
+census,owner,"one plain account, key exposed",3,3668
+census,admin,"one plain account, key exposed",1,1302
+census,upgrade,"one plain account, key exposed",1,0
+lead,vault allowance,"one plain account, key exposed",1,6854070
+registry,upgrade,"one plain account, key exposed",164,339401786
+registry,own key,"one plain account, key exposed",117,89917498
+registry,upgrade (UUPS: owner),"one plain account, key exposed",161,61037799
+registry,admin,"one plain account, key exposed",80,44319297
+registry,owner,"one plain account, key exposed",5690,38091267
+registry,role admin,"one plain account, key exposed",82,3724607
+registry,owner,"one plain account, key not exposed",100,536765
+registry,role admin,"one plain account, key not exposed",3,227359
+registry,upgrade (UUPS: owner),"one plain account, key not exposed",21,100458
+registry,upgrade,"one plain account, key not exposed",10,11812
+registry,upgrade (beacon owner),"one plain account, key exposed",4,97
+registry,admin,"one plain account, key not exposed",1,0
+token,upgrade,"one plain account, key exposed",4,47661033242
+token,upgrade,"one plain account, key not exposed",1,2628867463
+token,owner,"one plain account, key exposed",2,810691065

@@ -201,12 +201,41 @@ checks:
   says: SPBEAM is also a ward
   for:
   - notes
-- id: team
-  source: '0x4e7991e5c547ce825bdeb665ee14a3274f9f61e0'
-  file: src/SUsds.sol
-  line: 6
-  has: '// Copyright (C) 2021 Dai Foundation'
-  says: the source's copyright line names the Dai Foundation (Sky)
+- id: chainlog
+  call: '0xda0ab1e0017debcd72be8599041a2aa3ba7e740f'
+  fn: getAddress(bytes32)(address)
+  args:
+  - '0x5355534453000000000000000000000000000000000000000000000000000000'
+  is: '0xa3931d71877c0e7a3148cb7eb4463524fec27fbd'
+  says: this on-chain registry returns this address for SUSDS
+  for:
+  - notes
+- id: sky-gov
+  call: '0xda0ab1e0017debcd72be8599041a2aa3ba7e740f'
+  fn: getAddress(bytes32)(address)
+  args:
+  - '0x534b590000000000000000000000000000000000000000000000000000000000'
+  is: '0x56072c95faa701256059aa122697b133aded9279'
+  says: the same registry lists its governance token under the key SKY
+  for:
+  - notes
+  - project
+- id: sky-name
+  source: '0x56072c95faa701256059aa122697b133aded9279'
+  file: src/Sky.sol
+  line: 30
+  has: 'contract Sky {'
+  says: that governance token's verified code declares the contract Sky
+  for:
+  - notes
+  - project
+- id: pause-key
+  call: '0xda0ab1e0017debcd72be8599041a2aa3ba7e740f'
+  fn: getAddress(bytes32)(address)
+  args:
+  - '0x4d43445f50415553455f50524f58590000000000000000000000000000000000'
+  is: '0xbe8e3e3618f7474f8cb1d074a26affef007e98fb'
+  says: the registry lists the pause proxy that is a ward of this token as MCD_PAUSE_PROXY
   for:
   - notes
 sources:
@@ -251,6 +280,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "291fe13695774f82a01bbc33d144ee1eb238be83b3ee708978b139cba6cb6762"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Sky's ChainLog 0xda0ab1e0...e740f returns this address for SUSDS, and Sky's spell of 2024-09-13 names it (sky-"
+  claims: "2a0f568c547cc573c66fbdf5725c8542b333209262fa81e3494914723f106d28"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sky: SUsds.sol:6 reads \"// Copyright (C) 2021 Dai Foundation\"; all 20 checks and the header facts hold on the node"
+  claims: "60dd22b65510e0969b3974779d14a59ea24eef0516fa7eb355f2eca05f5edc16"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: src/SUsds.sol 415-436 returns from the ECDSA branch before asking ERC-1271, and permit requires it (466); wards(pause proxy)=1; src/Sky.sol:30 names the team."
+  claims: "83d47025539ae83eccbc471e75259004dc9aaf13ef4d435fee8ac6095753bc8b"
 related: []
 ---
 
@@ -272,16 +319,17 @@ The address is an ERC-1967 proxy (implementation slot = 0x4e7991e5...61e0, SUsds
 
 ### Checks
 
-- Team: line 6 of src/SUsds.sol in the verified source reads "// Copyright (C) 2021 Dai Foundation".
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path that protects migrated holders: it exists (lines 429-436) but is reached only after the ECDSA branch failed, so a forged ECDSA signature never reaches it.
-- Ruled out: a direct path that makes permit unnecessary: approve (lines 274-280) exists, but it does not stop anyone from submitting a forged permit; the risk is forgery, not a lost shortcut.
+- Ruled out: an ERC-1271 path that protects migrated holders: it exists (lines 429-436) but only after the ECDSA branch fails, so a forged ECDSA signature never reaches it.
+- Ruled out: a direct path that makes permit unnecessary: approve (274-280) exists, but does not stop a forged permit; the risk is forgery, not a lost shortcut.
 - Ruled out: unused implementation: this address is the proxy in use; its implementation slot holds 0x4e7991e5...61e0 at the block, and the study's two-week window shows 42 recoveries of 27 distinct signers here.
-- Ruled out: the EIP-8151 replay of 0xfed7d7c4...9401339 is not cited: its root call (selector 0x6d7b7040) is a router call whose other steps I could not read, and they may check the same signer (for example a USDS permit).
+- Ruled out: the EIP-8151 replay of 0xfed7d7c4...9401339: its router root call (0x6d7b7040) has steps I could not read; they may check the same signer.
 - Ruled out: SPBEAM 0x36b072ed...2b22 is also a ward (wards = 1); I did not read whether its code can call upgradeToAndCall, and the rating does not depend on it.
-- Ruled out: USDS 0xdc035d45...384f has the same signature order and was on the old card; it is its own row and is not described here.
+- Ruled out: USDS 0xdc035d45...384f has the same order; it is its own row, not described here.
+- Team: the ChainLog 0xda0ab1e0...e740f returns this address for SUSDS and lists its governance token under SKY (0x56072c95...d9279), whose verified src/Sky.sol line 30 declares `contract Sky`. No line of this source names Sky.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team evidence replaced for #1005: no line of this source names Sky, so the team rests on the ChainLog's SKY entry and the verified `contract Sky`.

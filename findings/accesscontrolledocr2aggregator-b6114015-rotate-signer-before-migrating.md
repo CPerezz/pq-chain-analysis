@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0xb611401574061947abac7d2406711f115be22a6e'
   name: AccessControlledOCR2Aggregator
-  project: chainlink
+  project:
   code: verified
   code_url: https://etherscan.io/address/0xb611401574061947abac7d2406711f115be22a6e#code
   copies: 382
@@ -487,6 +487,12 @@ reviews:
     from 19 stored oracle signers (no ERC-1271); no owner path writes an answer, so not the automation ruling; the
     owner Safe can replace a key with setConfig; the feed still updates. Holds nothing (whose unset). LOW -> INFORMATIONAL
     PQ-17, liveness. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; the team field is empty, as no verified line or call names one"
+  claims: "082ab1aa65079900b6a3e8f506a990ada38681e7081d138a10ea2f8595c5f964"
 related: []
 ---
 
@@ -521,3 +527,4 @@ transmit (OCR2Aggregator.sol lines 633-700) requires an active transmitter (659)
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: project chainlink emptied: the verified source only mentions Chainlink in a comment; no import path, copyright, SPDX or author line names who wrote it.

@@ -4,7 +4,7 @@ format: 2
 title: 'Surf: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: It is sold out. If the owner raises the supply, a signer with real code breaks presale mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,76 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xe1bfa55317bdf6063fa119ec98811b4aa40e29b0'
+  file: 'contracts/Surf.sol'
+  lines:
+  - 48
+  - 52
+  has: 'totalSupply() + quantity <= presaleSupply,'
+  says: 'presaleMint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xe1bfa55317bdf6063fa119ec98811b4aa40e29b0'
+  fn: 'presaleSupply()(uint256)'
+  is: 6000
+  says: 'At the block presaleSupply() is 6000, the number already minted, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xe1bfa55317bdf6063fa119ec98811b4aa40e29b0'
+  file: 'contracts/Surf.sol'
+  lines:
+  - 187
+  - 188
+  has: 'function setPresaleSupply(uint256 _presaleSupply) external onlyOwner {'
+  says: 'The owner can raise the supply with setPresaleSupply'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xe1bfa55317bdf6063fa119ec98811b4aa40e29b0'
+  fn: 'owner()(address)'
+  is: '0xa46b3fadb461e386cffb8c00c5c08d3414e55c49'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: total-supply
+  call: '0xe1bfa55317bdf6063fa119ec98811b4aa40e29b0'
+  fn: 'totalSupply()(uint256)'
+  is: 6000
+  says: '6000 tokens are minted'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: max-supply
+  call: '0xe1bfa55317bdf6063fa119ec98811b4aa40e29b0'
+  fn: 'maxSupply()(uint256)'
+  is: 6000
+  says: 'maxSupply is 6000'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: max-setter
+  source: '0xe1bfa55317bdf6063fa119ec98811b4aa40e29b0'
+  file: 'contracts/Surf.sol'
+  line: 182
+  has: 'function setMaxSupply(uint256 _maxSupply) external onlyOwner {'
+  says: 'The owner can raise maxSupply with setMaxSupply'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,17 +178,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Surf.sol:74-75 accepts only the stored signer, recovered with ECDSA and with no ERC-1271 path; setSigner (line 78) is owner-only; the signer and the owner have no code."
   claims: "faded9dc0f2e1a8fc3013aa4af41554d7950af705de98e5db46478cc69895b1b"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's dormant reading holds on the node: presaleMint, the signed entry, reverts unless this guard holds; At the block presaleSupply() is 6000, the number already minted, so the guard fails; The owner can raise the supply with setPresaleSupply; The owner is an account without code that can reopen it. Every claim of the card is backed by a check that passed; the migration notice and rating stand."
+  claims: "e678ca047a96f9ffc7cc2fbe460eb8afc59ea9305ab950596b4730557ebe23ab"
 related: []
 ---
 
 ## What happens
 
-Surf checks an ECDSA signature in _verifyPresaleWhitelistSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Surf checks the signer's ECDSA signature for presale mints, but it is sold out. The owner can raise the supply; then a signer that takes real code breaks presale mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verifyPresaleWhitelistSignature](https://etherscan.io/address/0xe1bfa55317bdf6063fa119ec98811b4aa40e29b0#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xe1bfa55317bdf6063fa119ec98811b4aa40e29b0#code) changes the signer; only the owner can call it.
+- [setSigner and setPresaleSupply](https://etherscan.io/address/0xe1bfa55317bdf6063fa119ec98811b4aa40e29b0#code) change the signer and raise the supply, which is sold out; only the owner can call them.
 - The signer at the block is [0x2201…be21](https://etherscan.io/address/0x220118434bf4c2af1234c984702203454fa8be21), an account without code.
 
 ## Reviewer notes
@@ -131,7 +207,7 @@ _verifyPresaleWhitelistSignature (contracts/Surf.sol, line 67) recovers a signer
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: totalSupply() is 6000, equal to presaleSupply() and maxSupply(), so presaleMint, the signed entry, reverts at lines 48-52. The owner, an account without code that has sent transactions, can raise both with setPresaleSupply (line 187) and setMaxSupply (line 182); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +215,4 @@ _verifyPresaleWhitelistSignature (contracts/Surf.sol, line 67) recovers a signer
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the reading for #587 states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

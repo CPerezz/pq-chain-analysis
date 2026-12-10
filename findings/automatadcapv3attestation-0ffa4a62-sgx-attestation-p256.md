@@ -98,7 +98,7 @@ checks:
   line: 18
   has: "@custom:security-contact security@taiko.xyz"
   says: the verified source names Taiko's security contact
-  for: [notes]
+  for: [notes, project]
 - id: shasta-uses
   call: "0x41e79eb4f03abb5df8716b759528dc5d8f6a84ee"
   fn: automataDcapAttestation()(address)
@@ -230,6 +230,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: P-256 chain to Intel root (AutomataDcapV3Attestation.sol:309-318,346-351); SgxVerifier.sol:142 limits registration to the registrar; ZkRequiredVerifier.sol:44-50 needs a ZK leg"
   claims: "75b32fe7d637f78895c94d3244d4d0bb8b283724d1cdafae7f84a34cfb775f6a"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 18 of AutomataDcapV3Attestation.sol in the verified source reads \"@custom:security-contact security@taiko"
+  claims: "e7a812df06c100e4b4be8dce47208c96ceacbb9d74ec1f1d28a4f8be799f651d"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team line holds: the implementation's source names Taiko's security contact (line 18), and Taiko's own verifier and registrar calls read this address; the other checks re-run at the block."
+  claims: "c2dadfc922bc7ed0dabc8129061fd6b7b1b4ecbc8854c9f2e8fbb3b96cbdb617"
 related:
 - automatadcapv3attestation-8d7c9549-sgx-attestation-p256
 ---
@@ -260,8 +272,10 @@ verifyParsedQuote checks the enclave measurement allowlist (on), the QE identity
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Proof composition read from the current inbox's getConfig and ZkRequiredVerifier's source; the signal service's syncer from its implementation's immutables.
 - Ruled out: the old (Pacaya) path as a route to funds: no state-root sync after the fork, and no batch proposed since block 24,792,119.
+- Team: line 18 of AutomataDcapV3Attestation.sol in the verified source reads "@custom:security-contact security@taiko.xyz".
 
 ### History
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written from verified source and reads at block 26,588,000.
+- 2026-12-09: team name checked for #582.

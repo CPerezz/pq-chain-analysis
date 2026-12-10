@@ -166,6 +166,22 @@ checks:
   says: a caller outside the updater whitelist only waits 40 seconds after the last update
   for:
   - what
+- id: team
+  source: '0x46a2b84901410a81c6421104a12d6555ca286021'
+  file: '@redstone-finance/on-chain-relayer/contracts/price-feeds/data-services/MultiFeedAdapterWithoutRoundsPrimaryProd.sol'
+  line: 15
+  has: '0x8BB8F32Df04c8b654987DAaeD53D6B6091e3B774'
+  says: the first fixed signer is RedStone's first production signer
+  for:
+  - notes
+- id: team-package
+  source: '0x46a2b84901410a81c6421104a12d6555ca286021'
+  file: contracts/ethereumMultiFeed/EthereumMultiFeedAdapterWithoutRoundsV2.sol
+  line: 6
+  has: '@redstone-finance/on-chain-relayer/contracts/price-feeds/data-services/MultiFeedAdapterWithoutRoundsPrimaryProd.sol'
+  says: the contract extends RedStone's production adapter, imported from RedStone's own package
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -203,6 +219,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source enforces three of five fixed ECDSA signers with no replacement path, while refreshed reads confirm the empty correct implementation slot, codeless nodes and dormant ETH feed."
   claims: "219b3efd79489d3d6a11e0713083f7d1703bcfd0f7c4dd759d9e79a01964e517"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the five signers fixed in MultiFeedAdapterWithoutRoundsPrimaryProd.sol (lines 15-19) are the production signer"
+  claims: "ecef1956c2f581efac6d4005804f4a6d207478f9d4f5cd2899a04dbd30204250"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redstone: EthereumMultiFeedAdapterWithoutRoundsV2.sol:6 reads \"@redstone-finance/on-chain-relayer/contracts/price-feeds/data-services/MultiFeed...\"; all 19 checks and the header facts hold on the node"
+  claims: "0631bf51d27db69e1c68ff166905daebfb1048bd000bdb0bf6050f20724ce582"
 related: []
 ---
 
@@ -227,6 +255,7 @@ updateDataFeedsValuesPartial (MultiFeedAdapterWithoutRounds.sol line 68) is publ
 - Ruled out: an ERC-1271 or second path for nodes with code: getAuthorisedSignerIndex reverts for any address but the five constants (PrimaryProd line 21), and no other function writes prices.
 - Ruled out: the updater whitelist: it compares msg.sender for timing only, so an updater with real code still sends.
 - Ruled out: closed for good: the five node accounts have no code and the update function is public, so the path can reopen; the copy in use, EthereumMultiFeedAdapterWithoutRoundsV3 behind proxy 0xd72a6ba4, has its own cards.
+- Team: the five signers fixed in MultiFeedAdapterWithoutRoundsPrimaryProd.sol (lines 15-19) are the production signers in RedStone's own repository (redstone-finance/redstone-oracles-monorepo, packages/stellar-connector/stellar/contracts/redstone-adapter/src/config/config_prod.rs lines 12-16 at 6109c58b), whose relayer manifests list this same address as a price feed on Base and Sei.
 
 ### Questions
 
@@ -237,3 +266,4 @@ updateDataFeedsValuesPartial (MultiFeedAdapterWithoutRounds.sol line 68) is publ
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading limits the inactivity claim to the ETH feed, whose timestamp was checked; other feeds update independently.
+- 2026-12-09: team name checked for #582.
