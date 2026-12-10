@@ -1,0 +1,155 @@
+---
+id: axelargatewayproxymultisig-4f449524-operator-quorum
+format: 2
+title: Axelar's gateway pays out locked tokens on keys a quantum computer could forge
+status: candidate
+severity: MEDIUM
+justification: Forged operator signatures pay out the gateway's tokens; the fix is an upgrade through Axelar governance.
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-10
+block: 26598000
+contract:
+  address: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  name: "AxelarGatewayProxyMultisig"
+  project: axelar
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x4f4495243837681061c4743b74b3eedf548d56a5#code
+  proxy_of: '0x16c22cbdd77350b1ac88adda344f691c12f41960'
+  copies: 1
+  family:
+  upgradeable: 'yes'
+  admin: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+value:
+  usd: 17281849
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Move Axelar's Ethereum operators to post-quantum signatures and upgrade the gateway's auth module through governance.
+evidence_level: source
+checks:
+- id: impl
+  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  fn: implementation()(address)
+  is: '0x16c22cbdd77350b1ac88adda344f691c12f41960'
+  says: the proxy runs AxelarGateway at 0x16c22cbd
+  for:
+  - proxy_of
+- id: auth
+  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  fn: authModule()(address)
+  is: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  says: the gateway checks command batches with the auth module at 0x3d3c73e9
+  for:
+  - what
+  - evidence-1
+- id: execute
+  source: '0x16c22cbdd77350b1ac88adda344f691c12f41960'
+  file: AxelarGateway.sol
+  line: 519
+  has: bool allowOperatorshipTransfer = IAxelarAuth(authModule).validateProof(messageHash, proof);
+  says: execute runs a command batch only after the auth module accepts its proof
+  for:
+  - what
+  - evidence-1
+- id: weighted
+  source: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  file: contracts/auth/AxelarAuthWeighted.sol
+  line: 105
+  has: address signer = ECDSA.recover(messageHash, signatures[i]);
+  says: the auth module recovers each operator signature with ECDSA and sums their weights
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: pay
+  source: '0x16c22cbdd77350b1ac88adda344f691c12f41960'
+  file: AxelarGateway.sol
+  line: 747
+  has: IERC20(tokenAddress).safeTransfer(account, amount);
+  says: a mintToken command pays out a locked external token to any account
+  for:
+  - what
+  - evidence-2
+  - justification
+  - whose
+- id: governance
+  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  fn: governance()(address)
+  is: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  says: the gateway's governance is AxelarServiceGovernance at 0x7acbae6c
+  for:
+  - admin
+  - action
+  - evidence-3
+- id: upgrade
+  source: '0x16c22cbdd77350b1ac88adda344f691c12f41960'
+  file: AxelarGateway.sol
+  lines:
+  - 435
+  - 439
+  has: ') external override onlyGovernance {'
+  says: only governance can upgrade the gateway
+  for:
+  - upgradeable
+  - action
+  - justification
+  - evidence-3
+- id: deploy
+  ref: https://github.com/axelarnetwork/axelar-contract-deployments/blob/aabb4cec92b6a6af9acc2908191f99dfd6930c97/axelar-chains-config/info/mainnet.json
+  says: Axelar's own deployment file lists this address as its Ethereum gateway and 0x7acbae6c as its service governance
+  for:
+  - project
+sources:
+- who: "parithosh:01a257ba-645f"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: auth, execute and weighted show batches run on ECDSA operator signatures up to the threshold; pay shows mintToken pays locked tokens; governance and upgrade back the fix"
+  claims: "7c806a4d859ada6093fe08bdc67cbc0e2d5b80427d7cd6a247dbdf6df1a2d8ce"
+related:
+- axelarauthweighted-3d3c73e9-operator-quorum
+---
+
+## What happens
+
+Axelar's Ethereum gateway holds tokens locked for the Axelar network and pays them out when a command batch carries ECDSA signatures from operators whose weight reaches the threshold. A quantum attacker who derives enough operator keys can sign a batch that pays out what it holds.
+
+## Evidence
+
+- [execute](https://etherscan.io/address/0x16c22cbdd77350b1ac88adda344f691c12f41960#code) runs a batch only after the [auth module](https://etherscan.io/address/0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0#code) recovers operator signatures with ECDSA up to the threshold.
+- A [mintToken command](https://etherscan.io/address/0x16c22cbdd77350b1ac88adda344f691c12f41960#code) pays a locked token straight to the account the batch names.
+- Only [Axelar's service governance](https://etherscan.io/address/0x7acbae6cba67d78aaf69e47000884ae00f9b2525#code) can upgrade the gateway.
+
+## Reviewer notes
+
+### Mechanism
+
+execute(input) decodes (data, proof), hashes data as an eth_sign message and calls authModule.validateProof, which recovers each signature with ECDSA, matches the signers against an operator set of the recent epochs and sums their weights up to the threshold. The batch's commands then run through onlySelf handlers: mintToken pays external tokens with safeTransfer (line 747) or mints gateway tokens, approveContractCall and approveContractCallWithMint approve deliveries to apps such as the Interchain Token Service, and transferOperatorship (current operators only) installs the next operator set. Upgrade is onlyGovernance; governance is AxelarServiceGovernance, which acts on proposals the Axelar network sends as approved contract calls through this gateway and on an operator multisig path.
+
+### Checks
+
+- eth_getCode at block 26,598,000: 1,205 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- owner() and admin() at block 26,598,000: no answer
+- Sourcify/Blockscout for 0x4f4495243837681061c4743b74b3eedf548d56a5: verified, name AxelarGatewayProxyMultisig
+- value at block 26,598,000: 0.91 ETH + 23 priced tokens = $17,281,849
+- Value: the header's $17,281,849 counts ETH and priced tokens; unpriced tokens are not counted.
+- The auth module has its own cards (operator quorum and key rotation); this card covers what the gateway pays out on it. No card or review row on this address before.
+- Not filed here: the Interchain Token Service 0xb5fb4be0 (no hit) releases through token managers on calls this gateway approves; its lock-and-unlock managers are leads.
+- Rated MEDIUM: a fix needs a governance upgrade and operators with post-quantum keys (several parties).
+
+### History
+
+- 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
