@@ -168,7 +168,27 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-d6c7bb85, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-42, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Fautor token proxy in use (implementation 0x807f7d9e, removed in batch 2 as not in use): permit
+    and delegateBySig recover the signer with OpenZeppelin ECDSA, no ERC-1271; approve and delegate stay direct
+    and the pause does not block them. A holder whose account takes real code loses only the signed paths. A migration
+    notice: INFORMATIONAL PQ-19 (was LOW). Supply 2.5 billion. No corrections by the reader; refuter agreed.'
+- who: "reader-42"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig recover via ECDSA (ERC20PermitUpgradeable:71-74, ERC20VotesUpgradeable:182-189) beside approve/delegate (141-143, 166-167); all checks ok, no 1271"
+  claims: "cb6a32a374cc0c11799df86192bd1d7a51ac9bbcc149220c4a9208cd19f3ac28"
 related: []
 ---
 
