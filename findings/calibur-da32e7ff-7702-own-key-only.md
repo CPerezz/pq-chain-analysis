@@ -2,7 +2,7 @@
 id: calibur-da32e7ff-7702-own-key-only
 format: 2
 title: Calibur account with no registered key stops signing if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; the own checks show every signed path of the verified logic compares the recovered signer with the account itself; no stored key"
   claims: "8d9cdcccc9a287c94fb9fc6c774d3318b5546f6e204f612c68aa062fcc6c5c1d"
+- who: "skylenet:T-01a261d8-a566-76db-87f5-0458e475661c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: keyCount() is 0 and every signed path ends in KeyLib.verify against the root key, the account's own address (KeyLib.sol:46, 61); register is onlyThis"
+  claims: "a8ae6fd7e44432d9ba277f810df99898ab005cde98bd9c21ec80c27c916ffd28"
 related: []
 ---
 
@@ -156,3 +162,4 @@ The account's code is the EIP-7702 indicator to CaliburEntry at 0x0909babe (veri
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed for #1426 after re-reading at the block.

@@ -2,7 +2,7 @@
 id: contract-e03611a2-7702-own-key-only
 format: 2
 title: Account's own-key signatures stop if it takes this unverified logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; own1271 and other1271 show the ERC-1271 check accepts the account own authorization signature and refuses another key"
   claims: "a564fa3cdc262097a590f69dc1daadb2effe8bf47781d96cf88b05ea4a054f87"
+- who: "skylenet:T-01a261d8-a566-76db-87f5-0458e475661c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own1271/other1271 accept only the account's key; 0x3ca1efee and 0x9110f294 require msg.sender == address(this); 0x31f57072 only a caller the account set"
+  claims: "1984f486420ea76dc27aca87e3d4e96aa4d43dac796cdfd4d041dc332baa48f9"
 related: []
 ---
 
@@ -149,3 +155,4 @@ The address is an EOA delegating to unverified 0x2f9f5799ab8dc8fd501b333ccfebae6
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed for #1426 after re-reading at the block.

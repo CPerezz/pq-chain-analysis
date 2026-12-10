@@ -2,7 +2,7 @@
 id: stealthseller-4521981f-7702-own-key-only
 format: 2
 title: StealthSeller account's signed sales and sends stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; the own checks show every signed path of the verified logic compares the recovered signer with the account itself; no stored key"
   claims: "36b39ed7ac72c1a672b31ab7f065a02b1fd5bc907530d6c6017df4c1d8536323"
+- who: "skylenet:T-01a261d8-a566-76db-87f5-0458e475661c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sell and send run _check (signer == address(this)); isValidSignature answers yes only for address(this); no owner or stored signer"
+  claims: "f36d88207af505013b3cab98b1effd7ff5315486da3f4fd7f8c68eef95570dae"
 related: []
 ---
 
@@ -148,3 +154,4 @@ The account's code is the EIP-7702 indicator to StealthSeller (verified, immutab
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed for #1426 after re-reading at the block.

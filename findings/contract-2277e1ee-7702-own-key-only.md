@@ -2,7 +2,7 @@
 id: contract-2277e1ee-7702-own-key-only
 format: 2
 title: Account's own-key signatures stop if it takes this unverified logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -82,6 +82,21 @@ checks:
   for:
   - evidence-1
   - notes
+- id: selfcall
+  bytecode: '0xca5475429bb2786645e8ad64fceed52bd2c8229c'
+  has: '33301461054d57'
+  says: 0x74b506ec runs its batch at once when the caller is the account itself
+  for:
+  - evidence-2
+  - notes
+- id: sigcheck
+  bytecode: '0xca5475429bb2786645e8ad64fceed52bd2c8229c'
+  has: '3061052661051f88888888610249565b84846108a8565b6001600160a01b03161461054d57'
+  says: for any other caller it runs the batch only when the recovered signer equals the account's own address
+  for:
+  - what
+  - evidence-2
+  - notes
 
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
@@ -108,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; own1271 and other1271 show the ERC-1271 check accepts the account own key only; the bytecode checks name the other caller the card describes"
   claims: "886d3797485b24d39cbb2182fca9fa41fce0d31fb8e9ef71ca4830d02070d211"
+- who: "skylenet:T-01a261d8-a566-76db-87f5-0458e475661c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own1271/other1271 accept only the account's key; selfcall and sigcheck show 0x74b506ec runs for the account itself or a signature recovering to it"
+  claims: "b4df93b2c275f71a36f7f9ff61f811feca3be4e6a58e9a03f7cadf1455777689"
 related: []
 ---
 
@@ -125,7 +146,7 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA delegating to unverified 0xca5475429bb2786645e8ad64fceed52bd2c8229c. From the decompiled code: besides token-receiver hooks and view helpers (domainSeparator, nonceUsed, 0x03742de0, 0x94d0d3a6), the delegate has one call path, 0x74b506ec, which takes a deadline, a list of calls and a 65-byte signature, marks a nonce used and emits Executed; isValidSignature recovers a 65-byte signature and compares it with the account's address. No stored key or fixed caller appears. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
+The address is an EOA delegating to unverified 0xca5475429bb2786645e8ad64fceed52bd2c8229c. From the decompiled code: besides token-receiver hooks and view helpers (domainSeparator, nonceUsed, 0x03742de0, 0x94d0d3a6), the delegate has one call path, 0x74b506ec, which takes a deadline, a list of calls and a 65-byte signature, marks a nonce used and emits Executed. In the bytecode it runs the batch at once when the caller is the account itself (offset 0x04e8); for any other caller it first checks the deadline and requires the recovered signer to equal the account's address (0x0510 to 0x0534). isValidSignature recovers a 65-byte signature and compares it with the account's address. No stored key or fixed caller appears. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
 
 ### Checks
 
@@ -142,7 +163,4 @@ The address is an EOA delegating to unverified 0xca5475429bb2786645e8ad64fceed52
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
-
-### Questions
-
-- The decompile of 0x74b506ec is unclear on whether its signature must recover to the account or the account itself must call; either way only the account's own key acts.
+- 2026-12-10: confirmed for #1426 after re-reading at the block; the open question on 0x74b506ec is settled from the bytecode: a self-call or a signature that recovers to the account, both the account's own key.

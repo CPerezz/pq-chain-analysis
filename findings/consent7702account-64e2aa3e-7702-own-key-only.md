@@ -2,7 +2,7 @@
 id: consent7702account-64e2aa3e-7702-own-key-only
 format: 2
 title: Consent7702Account account's signed transfers stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the delegation; the own checks show every signed path of the verified logic compares the recovered signer with the account itself; no stored key"
   claims: "e911243428a93811bc528e90a93e738793748fb5b2a14b0dbb64d0036cd6edb4"
+- who: "skylenet:T-01a261d8-a566-76db-87f5-0458e475661c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignedTransfer requires _recover(digest, signature) == address(this); no owner, stored signer or ERC-1271 path in the verified source"
+  claims: "9408e2cee13f891814c936fcf79d96aab06b7d08bbc357ec23a974d61040e9de"
 related: []
 ---
 
@@ -138,3 +144,4 @@ The account is an EOA whose code is the EIP-7702 indicator to Consent7702Account
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed for #1426 after re-reading at the block.
