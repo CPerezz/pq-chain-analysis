@@ -123,8 +123,9 @@ The front delegates to unverified logic 0xebaa93de, whose address is in its code
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode beside the verified Prop AMM landing logic (task #558, row 154).
+- 2026-12-10: compared the two codes' full disassemblies (parithosh:01a25b36-9d47): 36 call sites each, one to one with a small offset drift; the landing logic's two extra blocks (about 165 and 146 bytes) contain no call sites, and the recovered-signature call sites sit at matching positions; the tail constants differ. Whether the maker-key comparison itself differs was not read.
 
 ### Questions
 
-- Does the 110-byte difference from the verified landing logic change which key a post is checked against? The logic is unverified.
+- Whether the maker-key comparison itself is the same in the front's logic as in the verified landing logic: the call sites correspond one to one, but the codes differ beyond jump shifts (two extra guard-like blocks in the landing logic, one region with both insertions and deletions, different tail constants), and the logic is unverified.
 - Is any listing live with a bound maker key at the block? Only desk 1 was read; if none is, the path is dormant until a desk opens.

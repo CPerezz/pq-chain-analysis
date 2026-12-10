@@ -68,6 +68,21 @@ checks:
   for:
   - what
   - evidence-1
+- id: signer-slot
+  storage: '0xba14e91804ae0407f8010ac9a58e3138340e2d7b'
+  slot: '0x8f5347fbd5236ebfa53d59e03d9725b9b6dc4236b6416fe74c62beecac8f6814'
+  is: '0x00000000000000000000000090d451015ee4f4e5759618a5c97d1ecabcff7b0f'
+  says: the namespaced slot the recovery path reads holds the saleSigner 0x90d4...7b0f
+  for:
+  - what
+  - notes
+- id: slot-constant
+  bytecode: '0xe5849b17242850cec05b57665bfeb1c5a9f8d35c'
+  has: 8f5347fbd5236ebfa53d59e03d9725b9b6dc4236b6416fe74c62beecac8f6814
+  says: the logic embeds that namespaced slot's constant next to its ecrecover comparison
+  for:
+  - what
+  - evidence-1
 - id: upgrade-owner
   call: '0xba14e91804ae0407f8010ac9a58e3138340e2d7b'
   fn: upgradeToAndCall(address,bytes)()
@@ -108,7 +123,7 @@ This LayerZero sale contract trusts one stored saleSigner key, recovered with EC
 
 ### Mechanism
 
-The address is an EIP-1967 proxy for unverified logic 0xe5849b17. The bytecode sweep of #524 found an ecrecover result compared with a stored address; the stored key is saleSigner (0x90d4...7b0f). The logic has no isValidSignature call. No signed transaction was found to trace in the 20,000 blocks before the block. Under EIP-8151 a key whose account has real code is not recovered.
+The address is an EIP-1967 proxy for unverified logic 0xe5849b17. The bytecode sweep of #524 found an ecrecover result compared with a stored address; the stored key is saleSigner (0x90d4...7b0f). saleSigner() returns that key as a constant, and the same key sits in the namespaced slot 0x8f5347fb...8f6814, which the logic embeds as a constant next to its ecrecover comparison (helper cluster at 0x4349-0x44c0, with a real ecrecover at 0x444f: PUSH32 slot, SLOAD, AND, EQ against the recovered address). The logic has no isValidSignature call. No dispatcher arm reaches the recovery cluster statically (stack-based jumps) and no live transaction in the 90 days before the block used the signature path: the 17 logs in the 90-day window came through selectors 0x467d5fc9, 0xf0dcc8e3, 0x4febf872, 0x4f1ef286 and pause/unpause, none of which reach ecrecover. The logic has no error strings and no ERC-1271 bytes; its two external dependencies (0x2853d8ddabf1d172104447942448c6a23762bb43 and 0x11780b940f7c02c8d1fc72af7e414b853b515c58) are unverified on Sourcify. Under EIP-8151 a key whose account has real code is not recovered.
 
 ### Checks
 
@@ -119,12 +134,16 @@ The address is an EIP-1967 proxy for unverified logic 0xe5849b17. The bytecode s
 - Sourcify/Blockscout for 0xe5849b17242850cec05b57665bfeb1c5a9f8d35c: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Block 26,590,000: holds nothing priced; saleSigner 0x90d4...7b0f has no code.
+- eth_getStorageAt(namespaced slot) at block 26,590,000: 0x90d451015ee4f4e5759618a5c97d1ecabcff7b0f.
+- Disassembly of the runtime bytecode: the constant 0x8f5347fb...8f6814 appears once, inside the recovery cluster; the cluster's compare loads that slot, masks 20 bytes and EQs against the recovered address.
+- eth_getLogs over the 90 days to the block, paged in 30,000-block ranges (17 logs): every emitter is the proxy; the traced selectors do not reach the recovery cluster.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode (task #558, row 106).
+- 2026-12-10: read the recovery cluster from bytecode (real ecrecover at 0x444f comparing the namespaced signer slot), traced the 90-day logs; the carrying entry stays unidentified, so the card stays a candidate with the question narrowed.
 
 ### Questions
 
-- Which call does saleSigner sign, and what does it move or gate? The logic is unverified and no signed call was traced.
+- Which entry carries the ecrecover comparison of the namespaced signer slot 0x8f5347fb...8f6814? The dispatcher reaches the cluster only through stack-based jumps, and no live call in the 90 days before the block used it.
