@@ -2,9 +2,9 @@
 id: beacon-7e780e16-drand-beacon
 format: 2
 title: masque's drand beacon checks rounds with a key a classical attacker can recover
-status: candidate
-severity: MEDIUM
-justification: A recovered drand key lets its holder know rounds early; the beacon cannot change, so consumers must move.
+status: confirmed
+severity: LOW
+justification: A recovered drand key foresees rounds, but its one consumer only reveals a stake reclaim; the beacon cannot change.
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -25,11 +25,11 @@ contract:
 value:
   usd: 0
   whose: users
-  basis: escrow
+  basis: held
 activity:
   txs_90d: 0
   last:
-impact:
+impact: funds-loss
 action: Consumers move to a post-quantum randomness source; this immutable beacon cannot change its key or check.
 evidence_level: source
 checks:
@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Beacon.sol fixes PK_0..PK_7 at construction, pairs the round hash against that key, and returns sha256(signature); the supplied pinned reads confirm the deployed key."
   claims: "3d813f2580fcff73e8db9f62bbbced5bd8721aec2887767897a59f45eb99b49d"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The beacon checks quicknet's key with one pairing, has no owner or storage, and its one consumer's own confirmed card rates the foresight as LOW: a key holder learns which records may reclaim their own stake and takes nothing else; LOW and funds-loss match that consumer."
+  claims: "a38e26926ea4d7cdc5ac831dfc9d5f24f8741a6d14674d7db027ca8c23a60075"
 related: []
 ---
 
@@ -152,8 +158,7 @@ BLS signatures are unique, so it learns rounds early but cannot choose them.
 _check (Beacon.sol 132-210) decompresses the 48-byte G1 signature, hashes the round to G1 (map_fp_to_g1, 0x10) and
 runs the pairing (0x0f, line 201) against the immutable key PK_0..PK_7 (86-93); randomness (126-130) returns
 sha256(signature). Holding the trapdoor of drand's key gives foresight of every round to consumers that pay on one.
-No proxy, owner or storage; the fix is consumers moving to another source: MEDIUM, as an immutable verifier.
-The reported consumer's payout dependency has not been established.
+No proxy, owner or storage, so the beacon cannot change and consumers must move to another source. Its one consumer is masque's game 0x82339f7b, whose confirmed card rates that LOW: a recovered key reveals which records may reclaim their own stake, so nothing beyond that foresight is taken through the beacon.
 
 ### Checks
 
@@ -165,14 +170,9 @@ The reported consumer's payout dependency has not been established.
 
 ### History
 
+- 2026-12-10: judged for #1004: neither the beacon nor its one consumer has ever been called, and the consumer's own confirmed card (contract-82339f7b-drand-round) rates the foresight it grants LOW — a key holder learns which records may reclaim their own stake and takes nothing else; LOW here too.
+- 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: neither the Beacon nor its one consumer has ever been called.
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
 - 2026-12-09: the consumer named: masque's unverified game 0x82339f7b... carries this Beacon's address in its bytecode,
 but its payout rules are not readable, so impact remains empty and the question stands.
 
-### Questions
-
-- Which outcome of masque's game 0x82339f7b a round decides, and whether foresight takes what it pays. The game is
-  unverified. XATU traces from the Beacon's deployment (block 26,083,001) to block 26,595,000 show no call to the
-  Beacon and none to or from the game (deployed at block 26,083,007), so it has never been played; impact stays empty.
-- 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: neither the Beacon nor its one consumer has ever been
-  called; the payout question stays open.

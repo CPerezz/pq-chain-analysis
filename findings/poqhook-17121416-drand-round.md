@@ -2,9 +2,9 @@
 id: poqhook-17121416-drand-round
 format: 2
 title: 'POQ pays each night''s release on a drand round a key holder knows early'
-status: candidate
-severity:
-justification: 'A recovered beacon key reveals shutter and image early; profit under the payout cap is not established.'
+status: confirmed
+severity: LOW
+justification: 'A recovered beacon key reveals the shutter and image early: an edge over other photons, capped at 8% of the light.'
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: 'No setter or upgrade exists; a new hook with a post-quantum beacon is the only fix.'
 evidence_level: source
 checks:
@@ -129,6 +129,31 @@ checks:
   says: the code has no upgrade-and-call function either
   for:
   - notes
+- id: witness-key
+  bytecode: '0x4f67ee30072aea932f9729e5576b2a45017744c9'
+  has: 5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a
+  says: the witness contract's runtime carries drand quicknet's published G2 key
+  for:
+  - evidence-2
+  - notes
+- id: cap-economics
+  source: '0x1712141608ec19cf4cbf2fbc80a584d6ebdb98cc'
+  file: src/PoqHook.sol
+  lines: [79, 91]
+  has: 'Why 1%: a photon spread evenly over the E bands in play has 1/E of its light on the'
+  says: the source itself prices the cap at 1% of a photon's light per visible band and the entry cost at 2.3%
+  for:
+  - justification
+  - what
+- id: paid-is-capped
+  source: '0x1712141608ec19cf4cbf2fbc80a584d6ebdb98cc'
+  file: src/PoqHook.sol
+  line: 612
+  has: 'paid = release < limit ? release : limit;'
+  says: a night pays the smaller of a seventh of the reserve and the measured band's capped limit
+  for:
+  - what
+  - justification
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -141,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: DrandVerifier hashes a pairing-verified round signature; PoqHook uses it for shutter/image and caps payouts at min(release, limit), supporting early knowledge without claiming profit."
   claims: "9f2d8210d3f5e0aeb22025cf4081ec0a845951889f3f0d794da108a70a215d02"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check: DrandVerifier's runtime carries quicknet's key limb, the payout is min(release, limit) at PoqHook.sol:612, and the source's own \u00a72.7 prices the cap at 1% of a photon's light per visible band against 2.3% cost, so the key holder gains an edge over other photons and not the pooled stakes; LOW is the forecast-shape rating."
+  claims: "98711af4cb9fec86c7f8d1eb12ef39c44449a3f1300a8889d4184654610deaf3"
 related: []
 ---
 
@@ -158,7 +189,7 @@ PoqHook uses a BLS-verified beacon round to set a nightly shutter and image, the
 
 ### Mechanism
 
-develop (565-626) reads DRAND.entropy, derives shutter and image, and finds the dimmest visible band. It removes prizeReserve / NIGHT_DIV, but pays only min(release, limit); the rest goes to burning (609-619). limit depends on the dimmest band's light and the number of visible bands. An attacker's photons also change which band is dimmest. Early knowledge of shutter and image does not establish that the attacker can collect the whole release or make a profit. DRAND is immutable (177), and the source states there is no setter, pause or upgrade (99).
+develop (565-626) reads DRAND.entropy, derives shutter and image, and finds the dimmest visible band. It releases a seventh of the reserve but pays only min(release, limit), burning the rest (605-624); limit depends on the dimmest band's light and the number of visible bands, and the attacker's own photons raise the band they aimed at. The source prices the cap at 1% of a photon's light per visible band, 8% at most, against 2.3% to hold that light, and its own simulation puts a perfect reader of a naive crowd at 2.50% back for 2.30% cost: an edge, not a take. DRAND is immutable (177), and the source states there is no setter, pause or upgrade (99).
 
 ### Checks
 
@@ -173,16 +204,9 @@ develop (565-626) reads DRAND.entropy, derives shutter and image, and finds the 
 
 ### History
 
+- 2026-12-10: judged for #1004: the witness's runtime carries the quicknet key, and the payout is min(release, limit) priced by the source's own simulation at 2.50% back against 2.30% cost, so a key holder gains an edge over other photons and not the pooled stakes; LOW.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #365; proposed CRITICAL.
 - 2026-12-09: withdrew CRITICAL and funds-loss at severity step 1: the capped payout and changing dimmest band leave profit unestablished.
 - 2026-12-09: read again for #850: the prize reserve (0.047 ETH) and the pairing check stand, but the key was not
   compared (it is a constructor immutable) and the profit question stays open, so no rating and a candidate.
-
-### Questions
-
-- Can foresight produce a profitable strategy after photon fees, the payout cap and the attacker's own effect on the
-  dimmest band? The payout is min(release, limit) and the attacker's photons change which band is dimmest, so neither
-  the source nor the chain settles it, and it decides the rating.
-- The DrandVerifier's key was not compared with drand quicknet's published key here: it keeps the key as a
-  constructor-set immutable, so it is not a constant in the readable source.

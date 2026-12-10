@@ -2,7 +2,7 @@
 id: contract-55aebb49-sp1-proof
 format: 2
 title: An unverified contract trusts SP1 proofs a quantum computer could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged batch mints this collection's tokens to anyone; Succinct, the gateway's owner, can freeze the route it uses."
 category: classical-exposure
@@ -24,12 +24,12 @@ contract:
   admin: "0xd0d72e3b30e3527490d5526456d58d1ea32905e0"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; this contract takes its verifier from the IBC client."
 evidence_level: bytecode
 checks:
@@ -62,6 +62,18 @@ checks:
   is: "0xd2c392084761cb6e44c544b6f39dcc001fde9775"
   says: batch 1 is proven and held by 0xd2c3…9775
   for: [what]
+- id: collection-size
+  call: '0x55aebb496f306b650048151fe9019d81819c6f47'
+  fn: 'totalSupply()(uint256)'
+  is: 5
+  says: the collection is a five-token test deployment
+  for: [what, notes]
+- id: router-is-uups
+  storage: '0x3af134307d5ee90faa2ba9cdba14ba66414cf1a7'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x00000000000000000000000017fa3a98d0239a399927c7c3ccde142e08deb7b5'
+  says: the router it calls is a proxy of the verified Cosmos ICS26Router
+  for: [what, notes]
 - id: client-verifier
   call: '0x4bb8a05d5b40df7a3b97770e1943461b681b62e9'
   data: '0x08c84e70'
@@ -100,7 +112,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The batch proof is checked through the client's VERIFIER() and anyone may submit; the tokens are a five-token votable test collection whose router is a proxy of the verified ICS26Router, and nothing counts the votes or pays a royalty, so a forged batch mints the claim itself and nothing else is shown. LOW on the route freeze."
+  claims: "d65969c0b2566b657bcd089ce8c75449b2df1cb8771b7a9db4a9718a71c4bd7f"
 related: []
 ---
 
@@ -135,13 +153,9 @@ from the code. It has one CALL opcode, which the claim path needs for the NFT tr
 - Not verified on Sourcify or Blockscout; value at the block: 0.00 ETH + 0 priced tokens = $0.
 - 3 transactions to it, the last at block 26,157,144; proven(1) answers 0xd2c3…9775.
 
-### Questions
-
-- What do this collection's tokens carry? They have votes (delegate, getVotes) and royalties, but nothing on chain is
-  shown to count those votes or pay on them, and the contract holds no ETH; the impact stays empty until one is shown.
-
 ### History
 
+- 2026-12-10: judged for #1004: the tokens are a votable ERC-721 with royalties on a five-token test collection (Bad Kids Test, BKTEST) whose router is a UUPS proxy of Cosmos's ICS26Router; nothing on chain counts the votes or pays a royalty, so a forged batch mints the claim itself and nothing else is shown to follow it; LOW stands on the route freeze.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: read by CPerezz:01a1f881 for #668 with heimdall 0.9.2.

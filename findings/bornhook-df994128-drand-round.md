@@ -2,9 +2,9 @@
 id: bornhook-df994128-drand-round
 format: 2
 title: 'BornHook pays each hour''s pot on a drand round a key holder knows early'
-status: candidate
-severity:
-justification: 'A recovered beacon key reveals the measuring moment and seed early; a profitable strategy is not established.'
+status: confirmed
+severity: CRITICAL
+justification: 'Whoever recovers drand''s key knows the moment and seed early, joins the landing house and drives the register to it.'
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: 'No upgrade or admin path exists; stakers can only leave their houses. A new hook needs a post-quantum beacon.'
 evidence_level: source
 checks:
@@ -151,6 +151,53 @@ checks:
   says: the code has no upgrade-and-call function either
   for:
   - notes
+- id: gate-decoded
+  source: '0xdf994128a26dd123a07f86ef2ebb7462322498cc'
+  file: src/BornHook.sol
+  line: 387
+  has: 'uint32 g = eth < MIN_GATE ? 0 : _program(_abs(p.amountSpecified), ethNamed, !p.zeroForOne);'
+  says: any swap applies the gate its own amount names, so anyone can move the register
+  for:
+  - what
+  - justification
+- id: gate-applied
+  source: '0xdf994128a26dd123a07f86ef2ebb7462322498cc'
+  file: src/BornHook.sol
+  line: 481
+  has: 'Register.gate(st, op, a, b, inverse);'
+  says: the swap applies that gate to the register state
+  for:
+  - what
+  - justification
+- id: moment-from-round
+  source: '0xdf994128a26dd123a07f86ef2ebb7462322498cc'
+  file: src/BornHook.sol
+  line: 534
+  has: 't = s * SHOT + uint256(keccak256(abi.encode(rand, MOMENT))) % SHOT;'
+  says: the measured moment comes from the beacon value alone, so the key holder knows it in advance
+  for:
+  - what
+  - justification
+  - evidence-1
+- id: pending-counts
+  source: '0xdf994128a26dd123a07f86ef2ebb7462322498cc'
+  file: src/BornHook.sol
+  line: 761
+  has: 'if (x.pending != 0 && x.pendingShot < before) {'
+  says: a stake joined one shot early counts for the shot, which is the one move the attacker needs
+  for:
+  - what
+  - justification
+- id: whole-prize
+  source: '0xdf994128a26dd123a07f86ef2ebb7462322498cc'
+  file: src/BornHook.sol
+  line: 552
+  has: 'uint256 share = active * HOUSES >= counting ? prize : FullMath.mulDiv(prize, active * HOUSES, counting);'
+  says: a house holding a thirty-second of the counting stake takes the whole prize
+  for:
+  - what
+  - justification
+  - evidence-3
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -169,12 +216,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Claims settled: BornHook.sol:532/537/556 verify the drand signature, sample the house and credit it; one pairing vs the fixed key; live, lastShot=lastDrandShot=498815; no setter or upgrade"
   claims: "bd81166b0f8df960275a2531c1ecc294507862f715d84a40d7e58f5281d92232"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The hook verifies one pairing against quicknet's key, derives the measured moment and seed from the signature alone (534), counts a stake joined one shot early (761), applies whatever gate a permissionless swap's own amount decodes to (387, 481) and pays the landing house the whole prize once its stake is a thirty-second of the counting one (552): a key holder stakes in the landing house and drives the register to it, and no owner or upgrade path exists, so CRITICAL."
+  claims: "29da8eb56e9fc29f3c18f6cc8a640c44f7b8d8fd8d6b4fcceeed47dcd761c64c"
 related: []
 ---
 
 ## What happens
 
-BornHook samples a house from its trading register using a BLS-verified beacon round and pays that house's stakers from a pot. Recovering the beacon key reveals the sampling time and seed early. The winning house also depends on trades before that time.
+BornHook samples a house from its trading register with a BLS-verified beacon round and pays that house's stakers the pot. Recovering the beacon key gives the sampling moment and seed early, so an attacker stakes in the house that will land and drives the register to it before the shot.
 
 ## Evidence
 
@@ -186,7 +239,7 @@ BornHook samples a house from its trading register using a BLS-verified beacon r
 
 ### Mechanism
 
-measure (512-560) verifies the beacon signature (532), derives a measuring moment and sampling seed (534-537), and samples the register at that moment. Trades can change that register after stakes lock. The landed house's active stake determines its share of the pot (540-556). Knowing the moment and seed does not by itself establish which house wins when stakes are placed. Whether trading with that foresight permits a profitable strategy remains open. The source states there is no setter, pause or upgrade (110).
+measure (512-560) verifies the beacon signature (532), derives the measuring moment t and the sampling seed from it (534-537), and samples the register at t. The register is public and permissionless: every swap applies the gate its own amount decodes to (387, 458, 481) and the whole state is emitted, so anyone can drive it to any basis state before t, and a stake joined one shot earlier counts for the shot (759-780). The landed house's active stake sets its share of the pot, and a house holding a thirty-second of the counting stake takes all of it (545-556). So a holder of the recovered key stakes in the house the seed will land on, drives the register there, and takes the pot. The source states there is no setter, pause or upgrade (110).
 
 ### Checks
 
@@ -201,17 +254,10 @@ measure (512-560) verifies the beacon signature (532), derives a measuring momen
 
 ### History
 
+- 2026-12-10: judged for #1004: the register is permissionless and its state public, so a holder of the recovered key joins the landing house one shot early and drives the register to it (387, 481, 761), taking the whole prize when its stake reaches a thirty-second of the counting stake (549-556); CRITICAL, the shape of the two confirmed drand cards.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #365; proposed CRITICAL.
 - 2026-12-09: withdrew CRITICAL and funds-loss at severity step 1: advance knowledge of the winning house was not established.
 - 2026-12-09: read again for #850: the key question is answered — the four 32-byte limbs at Drand.sol:85-88 are drand
   quicknet's published public key (0x83cf0f…5ece45a from the chain's info endpoint), and `pot()` is 0.00115 ETH at the
   block, so the beacon and the prize are real; the profitability question stays open, so no rating and a candidate.
-
-### Questions
-
-- Can early knowledge of the measuring moment and seed produce a profitable strategy once stake timing and the register
-  the shooter trades are accounted for? The landed house is sampled from the trading register at the measuring moment,
-  which trades still change before it, so whether a final trade can fix the landed house — and so the rating — is not
-  established from the source or the chain.
-- Which team runs it? The source names none.
