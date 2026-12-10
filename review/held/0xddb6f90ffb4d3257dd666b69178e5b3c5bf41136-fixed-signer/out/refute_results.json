@@ -1,0 +1,122 @@
+[
+ {
+  "id": "signers-src",
+  "says": "five fixed signers; any other reverts",
+  "status": "ok",
+  "found": "@redstone-finance/on-chain-relayer/contracts/price-feeds/data-services/MergedPriceFeedAdapterWithRoundsPrimaryProd.sol lines 15-22: if (signerAddress == 0x8BB8F32Df04c8b654987DAaeD53D6B6091e3B774) { return 0; } else if (signerAddress == 0xdEB22f54738d5"
+ },
+ {
+  "id": "update-src",
+  "says": "the update takes its values only from the signed payload",
+  "status": "ok",
+  "found": "@redstone-finance/on-chain-relayer/contracts/core/RedstoneAdapterBase.sol lines 93-102: function updateDataFeedsValues(uint256 dataPackagesTimestamp) public { requireAuthorisedUpdater(msg.sender); _assertMinI"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the implementation",
+  "status": "ok",
+  "found": "absent in 10,764 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs the implementation the card cites",
+  "status": "ok",
+  "found": "0x0000000000000000000000000c2c7ded01ccdfab16f04aff82af766b23d6be0a"
+ },
+ {
+  "id": "feed-id",
+  "says": "the feed is weETH",
+  "status": "ok",
+  "found": "0x7765455448000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "idx3",
+  "says": "the fifth key is accepted by the running code",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "k0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "k1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "k2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "k3",
+  "says": "signer 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "k4",
+  "says": "signer 4 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "admin-owner",
+  "says": "the proxy admin is owned by the Safe",
+  "status": "ok",
+  "found": "0x6906f3a09bcc1b7cd3b0c8626724299618df4472"
+ },
+ {
+  "id": "safe-thr",
+  "says": "the Safe needs two signatures",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "upgrade-sel",
+  "says": "the admin can upgrade",
+  "status": "ok",
+  "found": "0x99a88ec4 present"
+ },
+ {
+  "id": "tx-ok",
+  "says": "a recent signed update succeeded",
+  "status": "ok",
+  "found": "block 26,413,694, to 0xddb6f90ffb4d3257dd666b69178e5b3c5bf41136, succeeded"
+ },
+ {
+  "id": "round",
+  "says": "the feed keeps recording rounds",
+  "status": "ok",
+  "found": "12763"
+ },
+ {
+  "id": "eth0",
+  "says": "the feed holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "replay-8151",
+  "says": "the update succeeds under the change with nobody migrating",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "replay-code",
+  "says": "with code at a signer the update reverts",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-deleg",
+  "says": "with a 7702 delegation the update succeeds",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ }
+]

@@ -1,0 +1,92 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the router's code",
+  "status": "ok",
+  "found": "absent in 14,942 bytes"
+ },
+ {
+  "id": "verifier-call",
+  "says": "the deployed router checks rates against this signer",
+  "status": "ok",
+  "found": "0xc71f6e1e4665d319610afa526be529202ca13bb7"
+ },
+ {
+  "id": "external-const",
+  "says": "the deployed code has the external feed type of the source",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "signer-empty",
+  "says": "the rate signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "router-contract",
+  "says": "the router is a contract of its own",
+  "status": "ok",
+  "found": "contract, 14,942 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the router holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "treasury",
+  "says": "the router was initialised by its constructor with Yodl's fee treasury",
+  "status": "ok",
+  "found": "0x9c48d180e4eee0da2a899ee1e4c533ca5e92db77"
+ },
+ {
+  "id": "verifier-const",
+  "says": "the signer is a constant",
+  "status": "ok",
+  "found": "src/AbstractYodlRouter.sol lines 18-18: address public constant RATE_VERIFIER = 0xc71f6e1e4665d319610afA526BE529202cA13bB7;"
+ },
+ {
+  "id": "recover-line",
+  "says": "the rate is recovered with ECDSA and compared with the constant",
+  "status": "ok",
+  "found": "src/AbstractYodlRouter.sol lines 253-253: return ECDSA.recover(ethSignedMessageHash, priceFeed.signature) == RATE_VERIFIER;"
+ },
+ {
+  "id": "ext-branch",
+  "says": "an external feed reverts unless the signature verifies",
+  "status": "ok",
+  "found": "src/AbstractYodlRouter.sol lines 133-136: if (priceFeeds[0].feedType == EXTERNAL_FEED) { if (!verifyRateSignature(priceFeeds[0])) { revert(\"Invalid signature for "
+ },
+ {
+  "id": "uni-convert",
+  "says": "a payment with a feed converts through exchangeRate, with no gate before it",
+  "status": "ok",
+  "found": "src/routers/YodlTransferRouter.sol lines 76-86: function yodlWithToken(YodlTransferParams calldata params) external payable returns (uint256) { require(params.amount !="
+ },
+ {
+  "id": "ecrecover-line",
+  "says": "ECDSA.recover calls the ecrecover precompile",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "zero-reverts",
+  "says": "an empty recovery is an error, which recover turns into a revert",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 143-145: if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0)); }"
+ },
+ {
+  "id": "sweep-line",
+  "says": "whatever the router holds goes to the fee treasury",
+  "status": "ok",
+  "found": "src/AbstractYodlRouter.sol lines 198-206: function sweep(address token) external { if (token == NATIVE_TOKEN) { // transfer native token out of contract (bool suc"
+ },
+ {
+  "id": "router-name",
+  "says": "the deployed contract is Yodl's router, built from the three Yodl routers",
+  "status": "ok",
+  "found": "src/chains/EthereumYodlRouter.sol lines 10-10: contract YodlRouter is YodlTransferRouter, YodlCurveRouter, YodlUniswapRouter {"
+ }
+]

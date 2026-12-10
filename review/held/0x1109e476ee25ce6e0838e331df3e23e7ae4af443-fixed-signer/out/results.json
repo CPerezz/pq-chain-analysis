@@ -1,0 +1,116 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "a voucher counts only if its ECDSA signer is the stored signer",
+  "status": "ok",
+  "found": "project:/contracts/FLYMinterVoucher.sol lines 69-69: require(dg.recover(sig) == signer, \"Invalid signature\");"
+ },
+ {
+  "id": "immut",
+  "says": "the signer is an immutable, fixed at deployment",
+  "status": "ok",
+  "found": "project:/contracts/FLYMinterVoucher.sol lines 25-25: address public immutable signer;"
+ },
+ {
+  "id": "ctor",
+  "says": "the signer is set only in the constructor",
+  "status": "ok",
+  "found": "project:/contracts/FLYMinterVoucher.sol lines 37-37: signer = _signer;"
+ },
+ {
+  "id": "nft",
+  "says": "the claimant must hold a Pilot NFT",
+  "status": "ok",
+  "found": "project:/contracts/FLYMinterVoucher.sol lines 49-49: require(pilot.xboxIdOf(msg.sender) != 0, \"Pilot NFT not owned\");"
+ },
+ {
+  "id": "mint",
+  "says": "a claim mints new FLY to the claimant",
+  "status": "ok",
+  "found": "project:/contracts/FLYMinterVoucher.sol lines 98-98: fly.mint(who, flyOut);"
+ },
+ {
+  "id": "signer",
+  "says": "the voucher signer at the block",
+  "status": "ok",
+  "found": "0xc90a5663326637d6c852258400ca9643ca4aef5f"
+ },
+ {
+  "id": "owner",
+  "says": "the owner of this contract is the signer account",
+  "status": "ok",
+  "found": "0xc90a5663326637d6c852258400ca9643ca4aef5f"
+ },
+ {
+  "id": "eoa",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "the signer account has sent 78 transactions, so its key is live",
+  "status": "ok",
+  "found": "78"
+ },
+ {
+  "id": "paused",
+  "says": "the minter is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "norole",
+  "says": "this minter does not hold FLY's MINTER_ROLE",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "mintrev",
+  "says": "a FLY mint from this minter reverts for the missing role",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: AccessControl: account 0x1109e476ee25ce6e0838e331df3e23e7ae4af443 is missing role 0x9f2df0fed2c77648de5860)"
+ },
+ {
+  "id": "admin",
+  "says": "the signer account holds FLY's default admin role, which grants roles",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "pilotowner",
+  "says": "the signer account owns Pilot",
+  "status": "ok",
+  "found": "0xc90a5663326637d6c852258400ca9643ca4aef5f"
+ },
+ {
+  "id": "pilotonly",
+  "says": "Pilot's updateMetrics refuses this minter",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000204f)"
+ },
+ {
+  "id": "flyname",
+  "says": "the FLY token is Metaero's",
+  "status": "ok",
+  "found": "Metaero FLY"
+ },
+ {
+  "id": "pilotname",
+  "says": "the Pilot NFT is Metaero's",
+  "status": "ok",
+  "found": "Metaero Pilot"
+ },
+ {
+  "id": "grant",
+  "says": "FLY has grantRole, which its admin uses to grant the minter role",
+  "status": "ok",
+  "found": "0x2f2ff15d present"
+ },
+ {
+  "id": "transfer",
+  "says": "Pilot's owner can hand its ownership to another address",
+  "status": "ok",
+  "found": "0xf2fde38b present"
+ }
+]

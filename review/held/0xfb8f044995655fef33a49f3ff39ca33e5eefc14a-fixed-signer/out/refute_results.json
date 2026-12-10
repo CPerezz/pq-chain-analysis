@@ -1,0 +1,122 @@
+[
+ {
+  "id": "r-signers",
+  "says": "five fixed signer addresses; any other reverts",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/data-services/PrimaryProdDataServiceConsumerBase.sol lines 16-31: function getAuthorisedSignerIndex( address signerAddress ) public view virtual override returns (uint8) { if (signerAddr"
+ },
+ {
+  "id": "r-threshold",
+  "says": "three distinct signers needed",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "r-recover",
+  "says": "recovery is plain ecrecover",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/libs/SignatureLib.sol lines 27-27: signerAddress = ecrecover(signedHash, v, r, s);"
+ },
+ {
+  "id": "r-zero-revert",
+  "says": "a zero recovery reverts the update",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/libs/SignatureLib.sol lines 28-30: if (signerAddress == address(0)) { revert InvalidSignature(signedHash); }"
+ },
+ {
+  "id": "r-insufficient",
+  "says": "fewer than three distinct signers reverts",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/core/RedstoneConsumerBase.sol lines 317-321: if (uniqueSignerCountForDataFeedIds[dataFeedIndex] < uniqueSignersThreshold) { revert InsufficientNumberOfUniqueSigners("
+ },
+ {
+  "id": "r-base",
+  "says": "base asset",
+  "status": "ok",
+  "found": "0x2d1f7226bd1f780af6b9a49dcc0ae00e8df4bdee"
+ },
+ {
+  "id": "r-basename",
+  "says": "base is NVIDIA (Ondo Tokenized)",
+  "status": "ok",
+  "found": "NVIDIA (Ondo Tokenized)"
+ },
+ {
+  "id": "r-quote",
+  "says": "quote is USD (840)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000348"
+ },
+ {
+  "id": "r-cache",
+  "says": "no price ever stored",
+  "status": "ok",
+  "found": "0, 0"
+ },
+ {
+  "id": "r-quote-reverts",
+  "says": "a quote reverts as too stale at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xa6e68d63000000)"
+ },
+ {
+  "id": "r-update",
+  "says": "anyone can post signed data",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/src/adapter/redstone/RedstoneCoreOracle.sol lines 78-78: function updatePrice(uint48 timestamp) external {"
+ },
+ {
+  "id": "r-author",
+  "says": "the code is Euler Labs' adapter",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/src/adapter/redstone/RedstoneCoreOracle.sol lines 10-14: /// @title RedstoneCoreOracle /// @custom:security-contact security@euler.xyz /// @author Euler Labs (https://www.eulerl"
+ },
+ {
+  "id": "r-no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 4,961 bytes"
+ },
+ {
+  "id": "r-no-owner",
+  "says": "no owner() function",
+  "status": "ok",
+  "found": "0x8da5cb5b absent"
+ },
+ {
+  "id": "r-eth",
+  "says": "the adapter holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-s0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-s1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-s2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-s3",
+  "says": "signer 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-s4",
+  "says": "signer 4 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

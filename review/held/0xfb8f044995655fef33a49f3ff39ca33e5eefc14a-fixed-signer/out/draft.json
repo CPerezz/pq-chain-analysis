@@ -1,0 +1,50 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "fixed-signer",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "NVDA price adapter stops updating if three RedStone signers take real code",
+ "justification": {"text": "Breaks only if three of five fixed signer keys move to real code; then only a new deployment restores prices.", "checks": ["signers", "threshold", "recover", "insufficient", "s0", "s1", "s2", "s3", "s4"]},
+ "whose": null,
+ "action": {"text": "Deploy a new adapter with RedStone's current signer keys before three of these five keys move to real code.", "checks": ["signers", "service", "author"]},
+ "what": [
+  {"text": "This Euler adapter prices NVIDIA (Ondo Tokenized) in USD from RedStone data that three of five signer keys fixed in its code must sign.", "checks": ["author", "base", "basename", "quote", "signers", "threshold", "recover", "count"]},
+  {"text": "If three of them move to real code, price updates fail. It has never stored a price, so it gives none today.", "checks": ["insufficient", "cache", "stale"]}
+ ],
+ "evidence": [
+  {"text": "The [verified source](https://etherscan.io/address/0xfb8f044995655fef33a49f3ff39ca33e5eefc14a#code) recovers each package's signer with ECDSA, accepts only five fixed addresses and needs three of them.", "checks": ["recover", "signers", "threshold", "count"]},
+  {"text": "Its stored price and timestamp are zero, so [quotes](https://etherscan.io/address/0xfb8f044995655fef33a49f3ff39ca33e5eefc14a#readContract) revert as stale until someone posts signed data.", "checks": ["cache", "stale", "update"]}
+ ],
+ "facts": {"project": "euler"},
+ "mechanism": "updatePrice (RedstoneCoreOracle.sol lines 78-103) calls getOracleNumericValueFromTxMsg, which walks the signed data packages appended to the calldata. For each package _extractDataPackage recovers the signer with Solidity's ecrecover (SignatureLib line 27) and maps it through getAuthorisedSignerIndex (PrimaryProdDataServiceConsumerBase lines 16-31), which accepts five constant addresses and reverts for any other. _getAggregatedValues reverts unless three distinct authorised signers signed the feed (threshold 3, lines 12-14). There is no setter and no proxy, so the signer list changes only by deploying a new adapter. _getQuote (lines 118-130) reverts when the cached timestamp is older than maxStaleness (300 s); at block 26,438,999 the cache is (0, 0), so the adapter has never stored a price and every quote reverts until someone calls updatePrice with a fresh signed payload, which anyone may do.",
+ "ruled_out": [
+  "an ERC-1271 or code-size branch for signers with code: recoverSignerAddress (SignatureLib lines 11-31) uses ecrecover only and getAuthorisedSignerIndex compares the result with constants.",
+  "a fixed gas amount: the recovery is Solidity's ecrecover, which forwards the remaining gas.",
+  "a key that is already a contract: the five signer addresses have no code and nonce 0 at the block.",
+  "a path closed for good: updatePrice has no owner, pause or phase guard; anyone can post a fresh signed payload, so the dormant adapter can start pricing at any time.",
+  "a lost price for already-stored data: no price was ever stored here, so nothing a migration would void is held."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "author", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/src/adapter/redstone/RedstoneCoreOracle.sol", "lines": [10, 14], "has": "@author Euler Labs", "says": "the adapter is written by Euler Labs and inherits RedStone's primary-prod consumer"},
+  {"id": "service", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/data-services/PrimaryProdDataServiceConsumerBase.sol", "line": 9, "has": "return \"redstone-primary-prod\";", "says": "the signed data comes from RedStone's primary-prod data service"},
+  {"id": "signers", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/data-services/PrimaryProdDataServiceConsumerBase.sol", "lines": [16, 31], "has": "revert SignerNotAuthorised(signerAddress);", "says": "five signer addresses are constants in the code; any other recovered address reverts"},
+  {"id": "threshold", "call": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "fn": "getUniqueSignersThreshold()(uint8)", "is": "3", "says": "three distinct authorised signers are needed"},
+  {"id": "recover", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/libs/SignatureLib.sol", "line": 27, "has": "signerAddress = ecrecover(signedHash, v, r, s);", "says": "each data package's signer is recovered with ecrecover only"},
+  {"id": "count", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/core/RedstoneConsumerBase.sol", "lines": [238, 242], "has": "signerIndex = getAuthorisedSignerIndex(signerAddress);", "says": "the recovered address is mapped through the fixed list"},
+  {"id": "insufficient", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/core/RedstoneConsumerBase.sol", "lines": [317, 321], "has": "revert InsufficientNumberOfUniqueSigners(", "says": "the update reverts with fewer than the threshold of distinct signers"},
+  {"id": "base", "call": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "fn": "base()(address)", "is": "0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE", "says": "the base asset"},
+  {"id": "basename", "call": "0x2d1f7226bd1f780af6b9a49dcc0ae00e8df4bdee", "fn": "name()(string)", "is": "NVIDIA (Ondo Tokenized)", "says": "the base asset is NVIDIA (Ondo Tokenized)"},
+  {"id": "quote", "call": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "fn": "quote()(address)", "is": "0x0000000000000000000000000000000000000348", "says": "the quote is USD (ISO 4217 code 840)"},
+  {"id": "cache", "call": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "fn": "cache()(uint208,uint48)", "is": [0, 0], "says": "no price and no timestamp have ever been stored"},
+  {"id": "stale", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/src/adapter/redstone/RedstoneCoreOracle.sol", "lines": [121, 127], "has": "revert Errors.PriceOracle_TooStale(priceStaleness, maxStaleness);", "says": "quotes revert when the stored timestamp is older than maxStaleness"},
+  {"id": "update", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/src/adapter/redstone/RedstoneCoreOracle.sol", "line": 78, "has": "function updatePrice(uint48 timestamp) external {", "says": "anyone can post signed RedStone data through updatePrice"},
+  {"id": "s0", "code": "0x8bb8f32df04c8b654987daaed53d6b6091e3b774", "is": "empty", "says": "signer 0 has no code"},
+  {"id": "s1", "code": "0xdeb22f54738d54976c4c0fe5ce6d408e40d88499", "is": "empty", "says": "signer 1 has no code"},
+  {"id": "s2", "code": "0x51ce04be4b3e32572c4ec9135221d0691ba7d202", "is": "empty", "says": "signer 2 has no code"},
+  {"id": "s3", "code": "0xdd682daec5a90dd295d14da4b0bec9281017b5be", "is": "empty", "says": "signer 3 has no code"},
+  {"id": "s4", "code": "0x9c5ae89c4af6aa32ce58588dbaf90d18a855b6de", "is": "empty", "says": "signer 4 has no code"}
+ ]
+}

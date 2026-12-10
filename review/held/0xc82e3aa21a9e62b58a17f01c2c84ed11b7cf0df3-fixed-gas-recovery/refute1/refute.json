@@ -1,0 +1,30 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "Own disassembly at block 26,438,999: the only fixed 3,000-gas recovery (0x2788) lies in child init code copied from 0x16c6, past the runtime's last byte 0x16c5, and no runtime jump reaches it; the children 0xf9ad4b7e and 0xbe07ffc1 and the authority 0xbab2ffe4 each carry their own row; isAuthorized does not reach the authority's recovery", "checks": ["one-recovery", "runtime-end", "auth-dispatch", "no-recover-selector"]},
+  {"part": "what-1", "holds": true, "why": "Disassembly at block 26,438,999: the runtime ends with STOP at 0x16c5; the only 0x0bb8 STATICCALL to 0x01 (at 0x2788) lies in the bytes copied from 0x16c6 (CODECOPY offset pushed at 0x10b5) and no jump in the runtime targets that region; every CALL/STATICCALL except the ETH send at 0x28d is preceded by an EXTCODESIZE check", "checks": ["one-recovery", "runtime-end", "initcode-copy"]},
+  {"part": "what-2", "holds": true, "why": "The bytes 0x1ad3..0x2b32 of this code equal the 4,191-byte runtime at 0xf9ad4b7e (compared byte for byte); the CREATE addresses of nonces 1 and 2 computed with cast compute-address are 0xf9ad4b7e… and 0xbe07ffc1…; both have their own rows in review/", "checks": ["nonce", "child1", "child2"]},
+  {"part": "what-3", "holds": true, "why": "In the authority, the recovery routine at 0x75b is reached only from the dispatch branch of selector 0xc3662528 (back-traced through 0x72a, 0x719, 0x701, 0x6dc, 0x6bd, 0x64a, 0x615, 0x20a, 0x1fb, 0x1ef); isAuthorized (0x0a85bb25) dispatches to 0xa8 and validate() is not on that chain; this address's code never contains the selector 0xc3662528", "checks": ["auth-dispatch", "no-recover-selector", "authority-slot"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier's scan is empty (a row added in review): no traces or replays list a recovery by this address; and the only recovery bytes sit in child init code", "checks": ["one-recovery"]},
+  "unnamed-call": {"result": "tried-holds", "note": "every runtime CALL/STATICCALL targets an EXTCODESIZE-checked contract (authority, token, sale) except the ETH send at 0x28d to a caller-given address with value; the facts log reports no DELEGATECALL opcode", "checks": ["runtime-end"]},
+  "other-contract": {"result": "tried-holds", "note": "the gate asks the authority isAuthorized, whose path does not reach the authority's recovery; the authority's signed function 0xc3662528 is never called from here, and the children's signed functions are their own rows", "checks": ["auth-dispatch", "no-recover-selector"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty (scan is empty) and the dossier lists no copies or dependents; no proxy in the study's table points at this address", "checks": []},
+  "disproof-read": {"result": "tried-holds", "note": "re-read the code at block 26,438,999 myself: one 0x0bb8 recovery, at 0x2788, inside the copied region 0x16c6..0x2b32; runtime ends at 0x16c5", "checks": ["one-recovery", "runtime-end"]},
+  "reopened": {"result": "tried-holds", "note": "setFsTKAuthority can swap the authority, but the new authority is only asked isAuthorized/validate through EXTCODESIZE-checked calls; a recovery there would be the authority's own row, and this code itself can never reach the precompile", "checks": ["runtime-end"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "one-recovery", "bytecode": "0xc82e3aa21a9e62b58a17f01c2c84ed11b7cf0df3", "has": "6020816080836001610bb8fa", "says": "the fixed 3,000-gas recovery is in the code (found once, at 0x2788, inside the copied child code)"},
+  {"id": "runtime-end", "bytecode": "0xc82e3aa21a9e62b58a17f01c2c84ed11b7cf0df3", "has": "5600608060405260", "says": "the runtime ends with JUMP then STOP at 0x16c5, and the child init code starts at 0x16c6"},
+  {"id": "initcode-copy", "bytecode": "0xc82e3aa21a9e62b58a17f01c2c84ed11b7cf0df3", "has": "61146c80620016c6833901", "says": "0x146c bytes from offset 0x16c6 are copied as init code"},
+  {"id": "nonce", "nonce": "0xc82e3aa21a9e62b58a17f01c2c84ed11b7cf0df3", "is": 3, "says": "two contracts created"},
+  {"id": "child1", "code": "0xf9ad4b7e377bb0586734a9762ef10ba2caac8917", "is": "contract", "bytes": 4191, "says": "the nonce-1 child holds the embedded runtime"},
+  {"id": "child2", "code": "0xbe07ffc1f34479f38c6cc1fc04dbc665a23b25cf", "is": "contract", "bytes": 4191, "says": "the nonce-2 child holds the same runtime"},
+  {"id": "auth-dispatch", "bytecode": "0xbab2ffe40c73e2983030e5e23fb32cc0f3091659", "has": "8063c3662528146101ef57", "says": "the authority's selector 0xc3662528 dispatches to 0x1ef, the only entry whose path reaches its recovery"},
+  {"id": "no-recover-selector", "bytecode": "0xc82e3aa21a9e62b58a17f01c2c84ed11b7cf0df3", "has": "c3662528", "absent": true, "says": "this code never calls the authority's signed function"},
+  {"id": "authority-slot", "storage": "0xc82e3aa21a9e62b58a17f01c2c84ed11b7cf0df3", "slot": 0, "is": "0x01bab2ffe40c73e2983030e5e23fb32cc0f3091659", "says": "slot 0 holds the authority"}
+ ]
+}

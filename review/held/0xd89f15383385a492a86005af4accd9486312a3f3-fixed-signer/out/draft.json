@@ -1,0 +1,45 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "fixed-signer",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Yodl router's fixed rate signer must keep a plain account to keep rates valid",
+ "justification": {"text": "Signed exchange rates stop verifying only if the fixed rate signer moves its account to real code.", "checks": ["constant", "recover", "verifier-code"]},
+ "whose": {"value": "operator", "checks": ["sweep"]},
+ "action": {"text": "Deploy a router with a replaceable rate verifier before the rate signer's account moves to real code.", "checks": ["constant", "not-proxy"]},
+ "what": [
+  {"text": "Yodl's router converts payment amounts with a signed exchange rate when a payer picks an external price feed.", "checks": ["external", "transfer-gate"]},
+  {"text": "The rate must be signed with ECDSA by one signer fixed in the code, with no setter.", "checks": ["constant", "recover", "verifier-call"]},
+  {"text": "If that signer's account takes real code, these payments fail; an EIP-7702 delegation keeps working.", "checks": ["recover", "ecrecover"]}
+ ],
+ "evidence": [
+  {"text": "[verifyRateSignature](https://etherscan.io/address/0xd89f15383385a492a86005af4accd9486312a3f3#code) recovers the rate signature with ECDSA and compares it with the constant RATE_VERIFIER.", "checks": ["recover", "constant"]}
+ ],
+ "facts": {"project": "yodl"},
+ "mechanism": "yodlWithToken (YodlTransferRouter.sol line 82), yodlWithCurve and yodlWithUniswap call exchangeRate only when a price feed is given. exchangeRate (AbstractYodlRouter.sol lines 133-136) calls verifyRateSignature when the first feed has type EXTERNAL_FEED (2) and reverts on failure. verifyRateSignature (lines 245-254) hashes currency, amount and deadline with the eth_sign prefix, rejects a past deadline, and compares ECDSA.recover (OpenZeppelin, a plain ecrecover, line 142 of ECDSA.sol) with the constant RATE_VERIFIER (line 18). The contract is not a proxy and has no setter for the constant. Chainlink feeds (type 1) and payments without conversion do not touch the signature.",
+ "ruled_out": [
+  "an ERC-1271 path for a rate signer with code: the source has no isValidSignature call; verifyRateSignature is the only check of the rate signature.",
+  "an upgrade or setter: RATE_VERIFIER is a Solidity constant, and the address is not a proxy (no DELEGATECALL, EIP-1967 slots empty).",
+  "a rate signer that already has code: the address has no code and nonce 0 at the block.",
+  "a rated issue: a signed rate is used in the same transaction it is submitted in, so no party holds a signature it already acted on; nothing is locked, since sweep sends any balance to the fee treasury without a signature.",
+  "a fixed gas amount: the recovery is a Solidity ecrecover call, which forwards all gas."
+ ],
+ "questions": [
+  "Who holds the RATE_VERIFIER key (0xc71f6e1e4665d319610afa526be529202ca13bb7)? It has never sent a transaction, and nothing on chain names its holder.",
+  "Is this router still in use? No Yodl payment event was seen in blocks 26,433,000 to 26,438,999, and its activity over 90 days was not read."
+ ],
+ "checks": [
+  {"id": "constant", "source": "0xd89f15383385a492a86005af4accd9486312a3f3", "file": "src/AbstractYodlRouter.sol", "line": 18, "has": "address public constant RATE_VERIFIER = 0xc71f6e1e4665d319610afA526BE529202cA13bB7;", "says": "the rate signer is a constant in the code, so no function can replace it"},
+  {"id": "recover", "source": "0xd89f15383385a492a86005af4accd9486312a3f3", "file": "src/AbstractYodlRouter.sol", "line": 253, "has": "return ECDSA.recover(ethSignedMessageHash, priceFeed.signature) == RATE_VERIFIER;", "says": "the rate signature is recovered with ECDSA and must match RATE_VERIFIER"},
+  {"id": "ecrecover", "source": "0xd89f15383385a492a86005af4accd9486312a3f3", "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol", "line": 142, "has": "address signer = ecrecover(hash, v, r, s);", "says": "ECDSA.recover calls the ecrecover precompile, with no ERC-1271 fallback"},
+  {"id": "external", "source": "0xd89f15383385a492a86005af4accd9486312a3f3", "file": "src/AbstractYodlRouter.sol", "lines": [133, 136], "has": "if (!verifyRateSignature(priceFeeds[0])) {", "says": "an external price feed reverts the conversion unless the rate signature verifies"},
+  {"id": "transfer-gate", "source": "0xd89f15383385a492a86005af4accd9486312a3f3", "file": "src/routers/YodlTransferRouter.sol", "lines": [82, 86], "has": "exchangeRate(params.priceFeeds, params.amount)", "says": "a payment converts its amount through exchangeRate when a price feed is given"},
+  {"id": "verifier-call", "call": "0xd89f15383385a492a86005af4accd9486312a3f3", "fn": "RATE_VERIFIER()(address)", "args": [], "is": "0xc71f6e1e4665d319610afA526BE529202cA13bB7", "says": "the deployed router checks rates against this signer"},
+  {"id": "verifier-code", "code": "0xc71f6e1e4665d319610afa526be529202ca13bb7", "is": "empty", "says": "the rate signer has no code at the block, so its signatures still verify"},
+  {"id": "verifier-nonce", "nonce": "0xc71f6e1e4665d319610afa526be529202ca13bb7", "is": 0, "says": "the rate signer has never sent a transaction"},
+  {"id": "not-proxy", "code": "0xd89f15383385a492a86005af4accd9486312a3f3", "is": "contract", "says": "the router is a contract of its own (the scaffold found no proxy slots and no upgrade function)"},
+  {"id": "sweep", "source": "0xd89f15383385a492a86005af4accd9486312a3f3", "file": "src/AbstractYodlRouter.sol", "lines": [198, 206], "has": "TransferHelper.safeTransfer(token, yodlFeeTreasury, IERC20(token).balanceOf(address(this)));", "says": "whatever the router holds is fees or slippage sent to Yodl's fee treasury"}
+ ]
+}

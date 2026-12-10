@@ -1,0 +1,60 @@
+{
+ "cold_read": {
+  "what_is_wrong": "FLY reward claims need a voucher signed by one key fixed in the code; if that key's account takes real code, claims stop for good (a 7702 delegation still works).",
+  "how_bad": "INFORMATIONAL notice: only breaks if the signer migrates; claims already fail at this block for lack of FLY minter role and Pilot ownership.",
+  "whose_money": "Users' would-be FLY rewards (newly minted); the address holds $0.",
+  "what_can_the_team_do": "Deploy a new minter with a new signer before moving the signer account to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "FLYMinterVoucher.sol line 49 requires a Pilot xboxId, line 69 compares the recovered signer with the immutable signer (line 25, set only at line 37), line 98 mints FLY to the claimant", "checks": ["r-nft", "r-ecdsa", "r-immut", "r-ctor", "r-mint"]},
+  {"part": "what-2", "holds": true, "why": "minter lacks FLY MINTER_ROLE (hasRole false) and Pilot owner is the signer account, so updateMetrics (onlyOwner per its revert) fails from the minter; signer account holds FLY DEFAULT_ADMIN_ROLE and owns Pilot", "checks": ["r-norole", "r-admin", "r-pilotowner", "r-signer", "r-fly", "r-pilot"]},
+  {"part": "what-3", "holds": true, "why": "signer is immutable with no setter in the source and no ERC-1271 selector in the code; the signer account is an EOA today, so a 7702 delegation still recovers", "checks": ["r-immut", "r-no1271", "r-eoa"]},
+  {"part": "evidence-1", "holds": true, "why": "line 69 recover == signer; signer immutable, assigned only in the constructor", "checks": ["r-ecdsa", "r-immut", "r-ctor"]},
+  {"part": "evidence-2", "holds": true, "why": "hasRole(MINTER_ROLE, minter) false; signer has DEFAULT_ADMIN_ROLE on FLY and owns Pilot", "checks": ["r-norole", "r-admin", "r-pilotowner"]},
+  {"part": "title", "holds": true, "why": "claims are FLY rewards and stop for good once the fixed signer's account has real code", "checks": ["r-ecdsa", "r-immut"]},
+  {"part": "justification", "holds": true, "why": "key fixed in code; claims blocked at block by missing role", "checks": ["r-immut", "r-norole"]},
+  {"part": "severity", "holds": true, "why": "nothing fails with nobody migrating (signer is an EOA, no fixed gas); vouchers are not PQ-15 because the signer is the owner and can already pause claims and withholds the role, so migrating adds nothing: INFORMATIONAL", "checks": ["r-eoa", "r-owner", "r-pause"]},
+  {"part": "pattern", "holds": true, "why": "recovered address compared with an immutable: PQ-17", "checks": ["r-ecdsa", "r-immut"]},
+  {"part": "action", "holds": true, "why": "no setter for signer and not upgradeable, so a new deployment is the only fix; the signer account, as FLY admin and Pilot owner, can wire a new minter", "checks": ["r-immut", "r-ctor", "r-admin", "r-pilotowner"]},
+  {"part": "whose", "holds": true, "why": "rewards minted to claiming users; the contract holds nothing of the operator's", "checks": ["r-mint"]},
+  {"part": "facts", "holds": true, "why": "project metaero: FLY is named 'Metaero FLY'", "checks": ["r-flyname"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the runtime code; single recover path at line 69", "checks": ["r-no1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target (dossier proxy_of null, no copies); the address is the minter users call, owned and configured with immutables"},
+  "key-state": {"result": "tried-holds", "note": "signer() is 0xc90a…ef5f, an EOA with no code and nonce 78", "checks": ["r-signer", "r-eoa", "r-nonce"]},
+  "setter": {"result": "tried-holds", "note": "card names no setter for the signer; there is none (immutable, set at line 37); the new-deployment action relies on FLY grantRole and Pilot ownership held by the live signer account", "checks": ["r-immut", "r-ctor", "r-admin", "r-pilotowner"]},
+  "path-closed": {"result": "tried-holds", "note": "claims fail today but the live signer account (nonce 78) is FLY admin and Pilot owner and can grant the role and transfer ownership, so the path can reopen; the card states the dormancy", "checks": ["r-admin", "r-pilotowner", "r-nonce", "r-notpaused"]},
+  "direct-path": {"result": "tried-holds", "note": "the only mint path is claim with a voucher; no other external function calls fly.mint", "checks": ["r-mint"]},
+  "rechecked-later": {"result": "tried-holds", "note": "the signer is also this contract's owner and can pause claims (line 147) without migrating, and the minter lacks the role anyway, so users holding vouchers rely on nothing the signer cannot already take back", "checks": ["r-owner", "r-pause", "r-norole"]},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source matches the runtime: fly(), pilot(), signer() read at the block are the addresses the card names", "checks": ["r-fly", "r-pilot", "r-signer"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH balance 0, holds no tokens by design (mints); $0 for this address only", "checks": ["r-eth"]},
+  "children": {"result": "tried-holds", "note": "the signature is checked here (line 69); FLY and Pilot are only called for mint and metrics", "checks": ["r-ecdsa"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; OZ ECDSA recover uses the ecrecover builtin forwarding all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "signer is an EOA so recovery keeps working under EIP-8151; no fixed gas amount; nothing breaks with nobody migrating", "checks": ["r-eoa"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-nft", "source": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "file": "project:/contracts/FLYMinterVoucher.sol", "line": 49, "has": "require(pilot.xboxIdOf(msg.sender) != 0", "says": "claimant must hold a Pilot NFT"},
+  {"id": "r-ecdsa", "source": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "file": "project:/contracts/FLYMinterVoucher.sol", "line": 69, "has": "require(dg.recover(sig) == signer", "says": "the recovered address must equal the stored signer"},
+  {"id": "r-immut", "source": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "file": "project:/contracts/FLYMinterVoucher.sol", "line": 25, "has": "address public immutable signer;", "says": "the signer is immutable"},
+  {"id": "r-ctor", "source": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "file": "project:/contracts/FLYMinterVoucher.sol", "line": 37, "has": "signer = _signer;", "says": "the signer is set in the constructor"},
+  {"id": "r-mint", "source": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "file": "project:/contracts/FLYMinterVoucher.sol", "line": 98, "has": "fly.mint(who, flyOut);", "says": "a claim mints FLY to the claimant"},
+  {"id": "r-pause", "source": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "file": "project:/contracts/FLYMinterVoucher.sol", "line": 147, "has": "function pause() external onlyOwner", "says": "the owner can pause claims"},
+  {"id": "r-signer", "call": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "fn": "signer()(address)", "is": "0xc90a5663326637d6c852258400ca9643ca4aef5f", "says": "the voucher signer"},
+  {"id": "r-owner", "call": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "fn": "owner()(address)", "is": "0xc90a5663326637d6c852258400ca9643ca4aef5f", "says": "the owner is the signer account"},
+  {"id": "r-notpaused", "call": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "fn": "paused()(bool)", "is": false, "says": "the minter is not paused"},
+  {"id": "r-fly", "call": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "fn": "fly()(address)", "is": "0x045fbcd8b31ca40f60f0535040cef485025c18f6", "says": "the FLY token it mints"},
+  {"id": "r-pilot", "call": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "fn": "pilot()(address)", "is": "0x0b9365a1b03bf1c4e5c01fcc02c8dde414ec5b3f", "says": "the Pilot NFT it reads and updates"},
+  {"id": "r-eoa", "code": "0xc90a5663326637d6c852258400ca9643ca4aef5f", "is": "empty", "says": "the signer account has no code"},
+  {"id": "r-nonce", "nonce": "0xc90a5663326637d6c852258400ca9643ca4aef5f", "is": 78, "says": "the signer key is live"},
+  {"id": "r-no1271", "bytecode": "0x1109e476ee25ce6e0838e331df3e23e7ae4af443", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "r-norole", "call": "0x045fbcd8b31ca40f60f0535040cef485025c18f6", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0x1109e476ee25ce6e0838e331df3e23e7ae4af443"], "is": false, "says": "the minter lacks FLY MINTER_ROLE"},
+  {"id": "r-admin", "call": "0x045fbcd8b31ca40f60f0535040cef485025c18f6", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xc90a5663326637d6c852258400ca9643ca4aef5f"], "is": true, "says": "the signer account is FLY's default admin"},
+  {"id": "r-pilotowner", "call": "0x0b9365a1b03bf1c4e5c01fcc02c8dde414ec5b3f", "fn": "owner()(address)", "is": "0xc90a5663326637d6c852258400ca9643ca4aef5f", "says": "the signer account owns Pilot"},
+  {"id": "r-flyname", "call": "0x045fbcd8b31ca40f60f0535040cef485025c18f6", "fn": "name()(string)", "is": "Metaero FLY", "says": "FLY is Metaero's"},
+  {"id": "r-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x1109e476ee25ce6e0838e331df3e23e7ae4af443"], "is": 0, "says": "the minter holds no ETH"}
+ ]
+}

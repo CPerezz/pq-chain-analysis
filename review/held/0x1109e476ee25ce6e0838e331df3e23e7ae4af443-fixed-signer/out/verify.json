@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "PQ-17 fits: line 69 recovers only against the immutable signer (line 25, set in ctor line 37, no setter); node checks confirm the signer account and the dormant, reopenable claim path",
+ "notes": [
+  "claims already revert at this block (no MINTER_ROLE, updateMetrics not owner); card discloses this and the signer can reopen via grantRole and transferOwnership",
+  "sources rating MEDIUM is the study's internal rating; the category rule fixes migration-notice at INFORMATIONAL"
+ ],
+ "claims": "c22b6a57ef4fddffbeb779a027e8d6dac3bb6cc7ee332692d2367629d0d7f050",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-09T20:13:14Z"
+}

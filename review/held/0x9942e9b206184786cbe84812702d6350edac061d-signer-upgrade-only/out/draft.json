@@ -1,0 +1,150 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "bytecode",
+ "title": "Signed approvals stop if its fixed owner key's account takes real code",
+ "justification": {
+  "text": "Works until the owner's account takes real code; the key is fixed in the code, and the owner can still call directly.",
+  "checks": [
+   "owner-eq",
+   "recover",
+   "direct-owner",
+   "direct-other"
+  ]
+ },
+ "whose": {
+  "value": "operator",
+  "checks": [
+   "direct-owner",
+   "direct-other"
+  ]
+ },
+ "action": {
+  "text": "Act through the owner's direct calls, or deploy a contract that asks the owner through ERC-1271, before its account takes real code.",
+  "checks": [
+   "owner-eq",
+   "no-proxy",
+   "direct-owner"
+  ]
+ },
+ "what": [
+  {
+   "text": "It runs calls and transfers for one owner, and approves an ERC-1271 signature only when ECDSA recovers that owner, a key fixed in its code.",
+   "checks": [
+    "owner-eq",
+    "recover",
+    "direct-owner",
+    "direct-other"
+   ]
+  },
+  {
+   "text": "If the owner's account takes real code, signatures stop counting (an EIP-7702 delegation still works); the owner can still call it directly.",
+   "checks": [
+    "recover",
+    "owner-eq",
+    "direct-owner"
+   ]
+  },
+  {
+   "text": "It holds no ETH.",
+   "checks": [
+    "eth"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[isValidSignature](https://etherscan.io/address/0x9942e9b206184786cbe84812702d6350edac061d#code) returns the approval value only when the recovered address equals a constant owner address in the code.",
+   "checks": [
+    "owner-eq",
+    "recover"
+   ]
+  },
+  {
+   "text": "[makeCalls](https://etherscan.io/address/0x9942e9b206184786cbe84812702d6350edac061d#code) refuses a direct call from any address but that owner, and accepts the owner's.",
+   "checks": [
+    "direct-owner",
+    "direct-other"
+   ]
+  }
+ ],
+ "facts": {
+  "label": "deployed by 1inch: Deployer 5"
+ },
+ "mechanism": "Unverified code, read from the disassembly. isValidSignature(bytes32,bytes) (0x1626ba7e) takes a 65-byte or 64-byte signature, rejects a high s, calls the ecrecover precompile with all remaining gas (PUSH1 1, GAS, STATICCALL at 0xb58) and compares the result with the owner address pushed as a 32-byte constant (0xaa3), returning 0x1626ba7e on a match and zero otherwise. makeCalls compares CALLER with the same constant and reverts with 0x0a86c02a(owner) otherwise. The runtime code has no SLOAD, SSTORE or DELEGATECALL: the owner cannot be changed and the code cannot be upgraded. The owner 0xa3bf91a1... is an account without code at the block, nonce 14,887.",
+ "ruled_out": [
+  "an upgrade or a setter for the owner: the owner is a constant in the code, the code has no SSTORE, SLOAD or DELEGATECALL, and the EIP-1967 slot is empty, so the old root issue (replaceable by an upgrade) does not fit; it is a fixed signer.",
+  "a fixed gas amount: the precompile gets all remaining gas (5a fa), so nothing breaks under EIP-8151 with nobody migrating.",
+  "an ERC-1271 path for an owner with code: isValidSignature never calls the owner; it only recovers.",
+  "funds locked: the owner can still call every function directly after moving to real code, since the check is on CALLER; and the address holds no ETH."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "owner-eq",
+   "bytecode": "0x9942e9b206184786cbe84812702d6350edac061d",
+   "has": "73ffffffffffffffffffffffffffffffffffffffff807f000000000000000000000000a3bf91a131fccfecc43999c9ff4612a25a57285916911614610af5575b7fffffffff00000000000000000000000000000000000000000000000000000000905191168152f35b7f1626ba7e",
+   "says": "the recovered address is compared with the constant 0xa3bf91a1...; on a match the function returns 0x1626ba7e, otherwise zero"
+  },
+  {
+   "id": "recover",
+   "bytecode": "0x9942e9b206184786cbe84812702d6350edac061d",
+   "has": "5f9160809135815282805260015afa50",
+   "says": "the signature is recovered by a static call to the ecrecover precompile (address 1) with all remaining gas"
+  },
+  {
+   "id": "sel",
+   "selector": "0x9942e9b206184786cbe84812702d6350edac061d",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "says": "the code dispatches ERC-1271 isValidSignature"
+  },
+  {
+   "id": "direct-owner",
+   "call": "0x9942e9b206184786cbe84812702d6350edac061d",
+   "data": "0x7856202800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0xa3bf91a131fccfecc43999c9ff4612a25a572859",
+   "is": "0x",
+   "says": "makeCalls with an empty list succeeds when the owner calls it directly"
+  },
+  {
+   "id": "direct-other",
+   "call": "0x9942e9b206184786cbe84812702d6350edac061d",
+   "data": "0x7856202800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dead",
+   "reverts_with": "0x0a86c02a000000000000000000000000a3bf91a131fccfecc43999c9ff4612a25a572859",
+   "says": "makeCalls reverts for any other caller, naming the owner"
+  },
+  {
+   "id": "owner-eoa",
+   "code": "0xa3bf91a131fccfecc43999c9ff4612a25a572859",
+   "is": "empty",
+   "says": "the owner is an account without code at the block"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0xa3bf91a131fccfecc43999c9ff4612a25a572859",
+   "min": 14887,
+   "says": "the owner key has sent transactions"
+  },
+  {
+   "id": "no-proxy",
+   "storage": "0x9942e9b206184786cbe84812702d6350edac061d",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "no EIP-1967 implementation is set"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x9942e9b206184786cbe84812702d6350edac061d"
+   ],
+   "is": "0",
+   "says": "the address holds no ETH"
+  }
+ ]
+}

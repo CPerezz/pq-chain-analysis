@@ -1,0 +1,12 @@
+evidence: /tmp/pq-verify/cards/contract-9942e9b2-signed-shortcut-lost.mjc6w3zb
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Checks settle it: isValidSignature recovers and compares a fixed owner constant; makeCalls takes only that owner; owner is a code-less EOA; lost signed path beside a live direct call fits PQ-19.",
+ "notes": [
+  "sources still list the study's original PQ-17/MEDIUM; the card's PQ-19/INFORMATIONAL follows the choosing rule since makeCalls keeps the act open by direct call",
+  "brief's whose line says None while the card says operator; metadata only, nothing is held or locked"
+ ]
+}
+saved: review/work/out/0x9942e9b206184786cbe84812702d6350edac061d-signer-upgrade-only/verify.json
+exit 0

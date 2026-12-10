@@ -1,0 +1,62 @@
+[
+ {
+  "id": "constant",
+  "says": "the rate signer is a constant in the code, so no function can replace it",
+  "status": "ok",
+  "found": "src/AbstractYodlRouter.sol lines 18-18: address public constant RATE_VERIFIER = 0xc71f6e1e4665d319610afA526BE529202cA13bB7;"
+ },
+ {
+  "id": "recover",
+  "says": "the rate signature is recovered with ECDSA and must match RATE_VERIFIER",
+  "status": "ok",
+  "found": "src/AbstractYodlRouter.sol lines 253-253: return ECDSA.recover(ethSignedMessageHash, priceFeed.signature) == RATE_VERIFIER;"
+ },
+ {
+  "id": "ecrecover",
+  "says": "ECDSA.recover calls the ecrecover precompile, with no ERC-1271 fallback",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol lines 142-142: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "external",
+  "says": "an external price feed reverts the conversion unless the rate signature verifies",
+  "status": "ok",
+  "found": "src/AbstractYodlRouter.sol lines 133-136: if (priceFeeds[0].feedType == EXTERNAL_FEED) { if (!verifyRateSignature(priceFeeds[0])) { revert(\"Invalid signature for "
+ },
+ {
+  "id": "transfer-gate",
+  "says": "a payment converts its amount through exchangeRate when a price feed is given",
+  "status": "ok",
+  "found": "src/routers/YodlTransferRouter.sol lines 82-86: if (params.priceFeeds[0].feedType != NULL_FEED || params.priceFeeds[1].feedType != NULL_FEED) { { int256[2] memory price"
+ },
+ {
+  "id": "verifier-call",
+  "says": "the deployed router checks rates against this signer",
+  "status": "ok",
+  "found": "0xc71f6e1e4665d319610afa526be529202ca13bb7"
+ },
+ {
+  "id": "verifier-code",
+  "says": "the rate signer has no code at the block, so its signatures still verify",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "verifier-nonce",
+  "says": "the rate signer has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "not-proxy",
+  "says": "the router is a contract of its own (the scaffold found no proxy slots and no upgrade function)",
+  "status": "ok",
+  "found": "contract, 14,942 bytes"
+ },
+ {
+  "id": "sweep",
+  "says": "whatever the router holds is fees or slippage sent to Yodl's fee treasury",
+  "status": "ok",
+  "found": "src/AbstractYodlRouter.sol lines 198-206: function sweep(address token) external { if (token == NATIVE_TOKEN) { // transfer native token out of contract (bool suc"
+ }
+]

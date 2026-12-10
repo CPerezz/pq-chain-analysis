@@ -1,0 +1,56 @@
+[
+ {
+  "id": "one-recovery",
+  "says": "the fixed 3,000-gas recovery is in the code (found once, at 0x2788, inside the copied child code)",
+  "status": "ok",
+  "found": "present in 11,115 bytes"
+ },
+ {
+  "id": "runtime-end",
+  "says": "the runtime ends with JUMP then STOP at 0x16c5, and the child init code starts at 0x16c6",
+  "status": "ok",
+  "found": "present in 11,115 bytes"
+ },
+ {
+  "id": "initcode-copy",
+  "says": "0x146c bytes from offset 0x16c6 are copied as init code",
+  "status": "ok",
+  "found": "present in 11,115 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "two contracts created",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "child1",
+  "says": "the nonce-1 child holds the embedded runtime",
+  "status": "ok",
+  "found": "contract, 4,191 bytes"
+ },
+ {
+  "id": "child2",
+  "says": "the nonce-2 child holds the same runtime",
+  "status": "ok",
+  "found": "contract, 4,191 bytes"
+ },
+ {
+  "id": "auth-dispatch",
+  "says": "the authority's selector 0xc3662528 dispatches to 0x1ef, the only entry whose path reaches its recovery",
+  "status": "ok",
+  "found": "present in 3,056 bytes"
+ },
+ {
+  "id": "no-recover-selector",
+  "says": "this code never calls the authority's signed function",
+  "status": "ok",
+  "found": "absent in 11,115 bytes"
+ },
+ {
+  "id": "authority-slot",
+  "says": "slot 0 holds the authority",
+  "status": "ok",
+  "found": "0x000000000000000000000001bab2ffe40c73e2983030e5e23fb32cc0f3091659"
+ }
+]

@@ -1,0 +1,80 @@
+[
+ {
+  "id": "recover",
+  "says": "the signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "src/SigningTools.sol lines 26-26: address recoveredAddress = ECDSA.recover(messageHash, v, r, s);"
+ },
+ {
+  "id": "signer",
+  "says": "the trusted signer is a constant in the code",
+  "status": "ok",
+  "found": "src/SigningTools.sol lines 9-9: address constant public EXPECTED_SIGNER = 0x1234519DCA2ef23207E1CA7fd70b96f281893bAa;"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the constant signer",
+  "status": "ok",
+  "found": "src/SigningTools.sol lines 28-28: return (recoveredAddress == EXPECTED_SIGNER);"
+ },
+ {
+  "id": "authorize",
+  "says": "authorizeAirdrop2 checks the signature and then authorizes the caller in Airdrop 2",
+  "status": "ok",
+  "found": "src/launch/BootstrapBallot.sol lines 112-122: function authorizeAirdrop2( uint256 saltAmount, bytes calldata signature ) external nonReentrant { require( saltAmount !"
+ },
+ {
+  "id": "finalize",
+  "says": "finalizeAirdrop2 opens Airdrop 2 claims, with no caller restriction",
+  "status": "ok",
+  "found": "src/launch/BootstrapBallot.sol lines 126-131: function finalizeAirdrop2() external nonReentrant { require( block.timestamp >= claimableTimestamp2, \"Airdrop 2 cannot b"
+ },
+ {
+  "id": "ad2",
+  "says": "this ballot's Airdrop 2 contract",
+  "status": "ok",
+  "found": "0x6aa7751a2d83c37ae38aeade340296d612c5f1ed"
+ },
+ {
+  "id": "ballot",
+  "says": "the InitialDistribution names this address as the ballot Airdrop 2 accepts",
+  "status": "ok",
+  "found": "0x1be728c969142beea30201a609df9f3fa4caeef0"
+ },
+ {
+  "id": "immutable",
+  "says": "the ballot address is immutable in InitialDistribution",
+  "status": "ok",
+  "found": "src/launch/InitialDistribution.sol lines 24-24: IBootstrapBallot immutable public bootstrapBallot;"
+ },
+ {
+  "id": "onlyballot",
+  "says": "Airdrop 2 accepts authorizeWallet only from the ballot",
+  "status": "ok",
+  "found": "src/launch/Airdrop.sol lines 48-48: require( msg.sender == address(exchangeConfig.initialDistribution().bootstrapBallot()), \"Only the BootstrapBallot can ca"
+ },
+ {
+  "id": "gate",
+  "says": "no wallet can be authorized once claiming starts",
+  "status": "ok",
+  "found": "src/launch/Airdrop.sol lines 49-49: require( claimingStartTimestamp == 0, \"Cannot authorize after claiming is allowed\" );"
+ },
+ {
+  "id": "notstarted",
+  "says": "Airdrop 2 claiming has not started at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "held",
+  "says": "Airdrop 2 holds 3,000,000 SALT",
+  "status": "ok",
+  "found": "3000000000000000000000000"
+ },
+ {
+  "id": "nocode",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Checks settle it: isValidSignature recovers and compares a fixed owner constant; makeCalls takes only that owner; owner is a code-less EOA; lost signed path beside a live direct call fits PQ-19.",
+ "notes": [
+  "sources still list the study's original PQ-17/MEDIUM; the card's PQ-19/INFORMATIONAL follows the choosing rule since makeCalls keeps the act open by direct call",
+  "brief's whose line says None while the card says operator; metadata only, nothing is held or locked"
+ ],
+ "claims": "e4745b0c5ac5889a1217bf152b311d5d7f3615d382f5f1c0cfe63a3f29fe3028",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-10T01:04:48Z"
+}

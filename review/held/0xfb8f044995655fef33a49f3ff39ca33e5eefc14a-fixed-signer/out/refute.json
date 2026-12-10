@@ -1,0 +1,60 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The adapter accepts RedStone price data only when three of five signer addresses fixed in its code sign it with ECDSA; if three of those key holders move their accounts to real code, no price update can pass.",
+  "how_bad": "INFORMATIONAL: it breaks only if signers migrate; then the adapter can never update again, and it has never stored a price anyway.",
+  "whose_money": "Nobody's directly: the adapter holds nothing; vaults that would price NVDA through it would lose their price feed.",
+  "what_can_the_team_do": "Deploy a new adapter with RedStone's current signer keys before three of the five keys move to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "RedstoneCoreOracle.sol inherits PrimaryProdDataServiceConsumerBase; base() is NVIDIA (Ondo Tokenized), quote() is 0x...0348 (USD), feedId is 'NVDA'; PrimaryProd lines 16-31 list five fixed signers and line 12-14 threshold 3; SignatureLib recovers with ecrecover only", "checks": ["r-signers", "r-threshold", "r-recover", "r-base", "r-basename", "r-quote"]},
+  {"part": "what-2", "holds": true, "why": "A migrated signer's ecrecover returns zero and SignatureLib reverts InvalidSignature; with three gone only two distinct signers remain, below the threshold, so _getAggregatedValues reverts. cache() is (0,0) and getQuote reverts PriceOracle_TooStale at the block", "checks": ["r-zero-revert", "r-insufficient", "r-cache", "r-quote-reverts"]},
+  {"part": "evidence-1", "holds": true, "why": "SignatureLib line 27 ecrecover; RedstoneConsumerBase maps the recovered address through getAuthorisedSignerIndex, which reverts for any other address; threshold 3", "checks": ["r-recover", "r-signers", "r-threshold"]},
+  {"part": "evidence-2", "holds": true, "why": "cache() is (0,0); getQuote for 1e18 NVDAon->USD reverts PriceOracle_TooStale(…, 300); updatePrice is external with no caller restriction", "checks": ["r-cache", "r-quote-reverts", "r-update"]},
+  {"part": "title", "holds": true, "why": "NVDA feed adapter (feedId NVDA, base NVDAon); updates stop once three of five signers are refused", "checks": ["r-basename", "r-threshold"]},
+  {"part": "justification", "holds": true, "why": "Five signers are constants, threshold 3 is a pure constant, no setter, no proxy (facts: not upgradeable); all five signer accounts have no code and nonce 0 at the block", "checks": ["r-signers", "r-threshold", "r-s0", "r-s1", "r-s2", "r-s3", "r-s4"]},
+  {"part": "severity", "holds": true, "why": "Nothing breaks with nobody migrating: updatePrice forwards the caller's gas to ecrecover with no fixed budget, and only fresh signed data is checked; a break needs key holders to move to code, which is a migration notice (INFORMATIONAL)", "checks": ["r-recover", "r-update"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17 fixed signer set: the signer list is hard-coded in getAuthorisedSignerIndex with no way to replace it", "checks": ["r-signers"]},
+  {"part": "action", "holds": true, "why": "The adapter is immutable with no admin; the only remedy is a new deployment with other signer keys, which is what the action says", "checks": ["r-signers", "r-no-owner"]},
+  {"part": "whose", "holds": true, "why": "The address holds 0 ETH and nothing it prices has ever been read; it is an oracle, no funds pass through it", "checks": ["r-eth"]},
+  {"part": "facts", "holds": true, "why": "project euler: the verified source names Euler Labs as author and Euler's security contact; the deployer of this copy was not read (no traces), so this rests on the source only", "checks": ["r-author"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No isValidSignature call in the sources and the ERC-1271 selector is not in the runtime code; SignatureLib only uses ecrecover", "checks": ["r-no-1271", "r-recover"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: the adapter is called directly by Euler vaults/routers through base()/quote(); facts show no proxy slots and it holds its own cache state"},
+  "key-state": {"result": "tried-holds", "note": "The five addresses the code checks are the ones the card speaks of; each has empty code at the block (not a contract, no 7702 delegation)", "checks": ["r-signers", "r-s0", "r-s1", "r-s2", "r-s3", "r-s4"]},
+  "setter": {"result": "tried-holds", "note": "The card names no setter; it says only a new deployment helps, and the contract has no owner() and the signer list is a pure function", "checks": ["r-no-owner", "r-signers"]},
+  "path-closed": {"result": "tried-holds", "note": "updatePrice is open to anyone with signed data and is not paused or disabled; the card states the dormancy (never stored a price)", "checks": ["r-update", "r-cache"]},
+  "direct-path": {"result": "tried-holds", "note": "The only writes to cache are in updatePrice after getOracleNumericValueFromTxMsg; no unsigned way to set a price", "checks": ["r-update"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Price packages are fresh (timestamp within maxStaleness 300s); nobody holds an older signature the contract checks later"},
+  "taken-back": {"result": "does-not-apply", "note": "This is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "The card's facts (threshold 3, base, quote, cache) are read from this address at the block", "checks": ["r-threshold", "r-base", "r-cache"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at this address; the card shows $0 for this address only", "checks": ["r-eth"]},
+  "children": {"result": "does-not-apply", "note": "The adapter deploys nothing and calls no verifier; the recovery is inline in its own code"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; Solidity ecrecover forwards all remaining gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "No fixed gas amount around the ecrecover call; the signers are code-free EOAs, so EIP-8151 alone changes nothing but the recovery price paid from the caller's gas", "checks": ["r-recover", "r-s0"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-signers", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/data-services/PrimaryProdDataServiceConsumerBase.sol", "lines": [16, 31], "has": "revert SignerNotAuthorised(signerAddress);", "says": "five fixed signer addresses; any other reverts"},
+  {"id": "r-threshold", "call": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "fn": "getUniqueSignersThreshold()(uint8)", "is": "3", "says": "three distinct signers needed"},
+  {"id": "r-recover", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/libs/SignatureLib.sol", "line": 27, "has": "signerAddress = ecrecover(signedHash, v, r, s);", "says": "recovery is plain ecrecover"},
+  {"id": "r-zero-revert", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/libs/SignatureLib.sol", "lines": [28, 30], "has": "revert InvalidSignature(signedHash);", "says": "a zero recovery reverts the update"},
+  {"id": "r-insufficient", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/core/RedstoneConsumerBase.sol", "lines": [317, 321], "has": "revert InsufficientNumberOfUniqueSigners(", "says": "fewer than three distinct signers reverts"},
+  {"id": "r-base", "call": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "fn": "base()(address)", "is": "0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE", "says": "base asset"},
+  {"id": "r-basename", "call": "0x2d1f7226bd1f780af6b9a49dcc0ae00e8df4bdee", "fn": "name()(string)", "is": "NVIDIA (Ondo Tokenized)", "says": "base is NVIDIA (Ondo Tokenized)"},
+  {"id": "r-quote", "call": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "fn": "quote()(address)", "is": "0x0000000000000000000000000000000000000348", "says": "quote is USD (840)"},
+  {"id": "r-cache", "call": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "fn": "cache()(uint208,uint48)", "is": [0, 0], "says": "no price ever stored"},
+  {"id": "r-quote-reverts", "call": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "fn": "getQuote(uint256,address,address)(uint256)", "args": ["1000000000000000000", "0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE", "0x0000000000000000000000000000000000000348"], "reverts": true, "says": "a quote reverts as too stale at the block"},
+  {"id": "r-update", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/src/adapter/redstone/RedstoneCoreOracle.sol", "line": 78, "has": "function updatePrice(uint48 timestamp) external {", "says": "anyone can post signed data"},
+  {"id": "r-author", "source": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "file": "dependencies/euler-price-oracle-1/src/adapter/redstone/RedstoneCoreOracle.sol", "lines": [10, 14], "has": "@author Euler Labs", "says": "the code is Euler Labs' adapter"},
+  {"id": "r-no-1271", "bytecode": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "r-no-owner", "selector": "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a", "fn": "owner()", "absent": true, "says": "no owner() function"},
+  {"id": "r-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xfb8f044995655fef33a49f3ff39ca33e5eefc14a"], "is": "0", "says": "the adapter holds no ETH"},
+  {"id": "r-s0", "code": "0x8bb8f32df04c8b654987daaed53d6b6091e3b774", "is": "empty", "says": "signer 0 has no code"},
+  {"id": "r-s1", "code": "0xdeb22f54738d54976c4c0fe5ce6d408e40d88499", "is": "empty", "says": "signer 1 has no code"},
+  {"id": "r-s2", "code": "0x51ce04be4b3e32572c4ec9135221d0691ba7d202", "is": "empty", "says": "signer 2 has no code"},
+  {"id": "r-s3", "code": "0xdd682daec5a90dd295d14da4b0bec9281017b5be", "is": "empty", "says": "signer 3 has no code"},
+  {"id": "r-s4", "code": "0x9c5ae89c4af6aa32ce58588dbaf90d18a855b6de", "is": "empty", "says": "signer 4 has no code"}
+ ]
+}

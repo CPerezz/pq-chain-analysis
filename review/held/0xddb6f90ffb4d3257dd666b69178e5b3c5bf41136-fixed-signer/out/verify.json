@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "signer-list claim settled: source recovers via ecrecover to five fixed addresses, threshold 2, no setter; node confirms proxy admin, Safe owner, succeeded update tx",
+ "notes": [
+  "replay-today/8151/code/delegated skipped here, taken as stated; CI re-runs them before merge",
+  "cited tx not traced (gateway lacks debug_traceTransaction); its success rests on the receipt check"
+ ],
+ "claims": "1166412171434080dce3e0fa26a782c35a3f6df52da857c6cf41b143c88ad3ed",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-09T23:21:11Z"
+}

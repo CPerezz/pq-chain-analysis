@@ -1,0 +1,12 @@
+evidence: /tmp/pq-verify/cards/yodlrouter-d89f1538-fixed-signer.s2586tf_
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "RATE_VERIFIER is a constant (AbstractYodlRouter.sol:18) compared with plain ECDSA.recover (:253), no setter, no ERC-1271 path, not a proxy; PQ-17 fits and no duplicate is filed",
+ "notes": [
+  "second-slot external feed is treated as a Chainlink feed and never signature-checked (separate issue)",
+  "router's current use unconfirmed: no Yodl payment events in the sampled blocks"
+ ]
+}
+saved: review/work/out/0xd89f15383385a492a86005af4accd9486312a3f3-fixed-signer/verify.json
+exit 0

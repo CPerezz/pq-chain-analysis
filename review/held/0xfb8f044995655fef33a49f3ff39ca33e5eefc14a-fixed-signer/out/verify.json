@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "signers, threshold, recover, count, insufficient checks and source show 3-of-5 fixed ecrecover signers with no setter or proxy; s0-s4 codeless; PQ-17 fits",
+ "notes": [
+  "PQ-5 also describes this 3-of-5 price committee (forging); this card claims only the EIP-8151 migration loss",
+  "maxStaleness 300 s and signer nonce 0 appear only in reviewer notes without node checks; not load-bearing"
+ ],
+ "claims": "bee26ebc9206bfe20e0f27f03886bbb35c6a37dca09cac8d0729f145bc11d7a9",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-09T19:28:30Z"
+}

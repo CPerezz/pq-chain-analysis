@@ -1,0 +1,56 @@
+[
+ {
+  "id": "owner-eq",
+  "says": "the recovered address is compared with the constant 0xa3bf91a1...; on a match the function returns 0x1626ba7e, otherwise zero",
+  "status": "ok",
+  "found": "present in 4,709 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "the signature is recovered by a static call to the ecrecover precompile (address 1) with all remaining gas",
+  "status": "ok",
+  "found": "present in 4,709 bytes"
+ },
+ {
+  "id": "sel",
+  "says": "the code dispatches ERC-1271 isValidSignature",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "direct-owner",
+  "says": "makeCalls with an empty list succeeds when the owner calls it directly",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "direct-other",
+  "says": "makeCalls reverts for any other caller, naming the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x0a86c02a000000000000000000000000a3bf91a131fccfecc43999c9ff4612a25a572859'})"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is an account without code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner key has sent transactions",
+  "status": "ok",
+  "found": "14887"
+ },
+ {
+  "id": "no-proxy",
+  "says": "no EIP-1967 implementation is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

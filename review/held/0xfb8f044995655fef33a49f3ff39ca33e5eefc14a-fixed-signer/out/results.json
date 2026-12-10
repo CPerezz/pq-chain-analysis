@@ -1,0 +1,110 @@
+[
+ {
+  "id": "author",
+  "says": "the adapter is written by Euler Labs and inherits RedStone's primary-prod consumer",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/src/adapter/redstone/RedstoneCoreOracle.sol lines 10-14: /// @title RedstoneCoreOracle /// @custom:security-contact security@euler.xyz /// @author Euler Labs (https://www.eulerl"
+ },
+ {
+  "id": "service",
+  "says": "the signed data comes from RedStone's primary-prod data service",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/data-services/PrimaryProdDataServiceConsumerBase.sol lines 9-9: return \"redstone-primary-prod\";"
+ },
+ {
+  "id": "signers",
+  "says": "five signer addresses are constants in the code; any other recovered address reverts",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/data-services/PrimaryProdDataServiceConsumerBase.sol lines 16-31: function getAuthorisedSignerIndex( address signerAddress ) public view virtual override returns (uint8) { if (signerAddr"
+ },
+ {
+  "id": "threshold",
+  "says": "three distinct authorised signers are needed",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "recover",
+  "says": "each data package's signer is recovered with ecrecover only",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/libs/SignatureLib.sol lines 27-27: signerAddress = ecrecover(signedHash, v, r, s);"
+ },
+ {
+  "id": "count",
+  "says": "the recovered address is mapped through the fixed list",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/core/RedstoneConsumerBase.sol lines 238-242: signerAddress = SignatureLib.recoverSignerAddress( signedHash, calldataNegativeOffset + SIG_BS ); signerIndex = getAutho"
+ },
+ {
+  "id": "insufficient",
+  "says": "the update reverts with fewer than the threshold of distinct signers",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/dependencies/@redstone-finance-evm-connector-0.8.0/contracts/core/RedstoneConsumerBase.sol lines 317-321: if (uniqueSignerCountForDataFeedIds[dataFeedIndex] < uniqueSignersThreshold) { revert InsufficientNumberOfUniqueSigners("
+ },
+ {
+  "id": "base",
+  "says": "the base asset",
+  "status": "ok",
+  "found": "0x2d1f7226bd1f780af6b9a49dcc0ae00e8df4bdee"
+ },
+ {
+  "id": "basename",
+  "says": "the base asset is NVIDIA (Ondo Tokenized)",
+  "status": "ok",
+  "found": "NVIDIA (Ondo Tokenized)"
+ },
+ {
+  "id": "quote",
+  "says": "the quote is USD (ISO 4217 code 840)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000348"
+ },
+ {
+  "id": "cache",
+  "says": "no price and no timestamp have ever been stored",
+  "status": "ok",
+  "found": "0, 0"
+ },
+ {
+  "id": "stale",
+  "says": "quotes revert when the stored timestamp is older than maxStaleness",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/src/adapter/redstone/RedstoneCoreOracle.sol lines 121-127: Cache memory _cache = cache; if (block.timestamp > _cache.priceTimestamp) { // No need to check price timestamps in the "
+ },
+ {
+  "id": "update",
+  "says": "anyone can post signed RedStone data through updatePrice",
+  "status": "ok",
+  "found": "dependencies/euler-price-oracle-1/src/adapter/redstone/RedstoneCoreOracle.sol lines 78-78: function updatePrice(uint48 timestamp) external {"
+ },
+ {
+  "id": "s0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s3",
+  "says": "signer 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s4",
+  "says": "signer 4 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

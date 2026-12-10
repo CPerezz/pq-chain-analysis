@@ -1,0 +1,12 @@
+evidence: /tmp/pq-verify/cards/bootstrapballot-1be728c9-fixed-signer.gj0gbytq
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "fixed-signer claim holds: ECDSA.recover compared to constant EXPECTED_SIGNER (SigningTools 9,26,28); Airdrop 2 authorizeWallet only from this ballot, claimingStartTimestamp 0 at block",
+ "notes": [
+  "claimableTimestamp2=1717568891 and signer nonce 0 are stated without checks; not load-bearing",
+  "PQ-17 fits: constant comparison and no direct call reaches authorizeWallet, so PQ-19 does not apply"
+ ]
+}
+saved: review/work/out/0x1be728c969142beea30201a609df9f3fa4caeef0-fixed-signer/verify.json
+exit 0
