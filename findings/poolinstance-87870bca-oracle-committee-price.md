@@ -2,7 +2,7 @@
 id: poolinstance-87870bca-oracle-committee-price
 format: 2
 title: "Aave lends its reserves on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged price report lets a borrower take the reserves; Aave governance or Chainlink can switch the feed."
 category: quantum-exposure
@@ -175,12 +175,25 @@ checks:
   is: 3643914967742
   says: "aWBTC holds 36,439 WBTC"
   for: [notes]
+- id: r-fallback
+  call: '0x54586be62e3c3580375ae3723c145253060ca0c2'
+  fn: getFallbackOracle()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: the pool's oracle has no fallback oracle
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f93c-7500-b60e-dcbc2f01b310"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at 26,600,000; the borrow path values collateral at a Chainlink answer accepted on f+1 ECDSA signatures, no guard bounds it, the feed is switchable by governance: MEDIUM"
+  claims: "d2faf0d2877c4516d64f39d89d1d899343d6c0ccf460f751aafe74756b78837c"
 related: []
 ---
 
@@ -204,14 +217,13 @@ Pool.borrow (Pool.sol line 239) passes ADDRESSES_PROVIDER.getPriceOracle(), Aave
 - Value basis escrow: the priced underlying tokens held by the aTokens of the pool's reserves at block 26,600,000, read with getReserveData and balanceOf and priced as the scaffold prices a holding: $10,009,173,606. The largest are weETH, wstETH and WBTC (checks v-weeth, v-wsteth, v-wbtc). Unpriced reserves are not counted. Borrow caps limit each reserve's total debt, not one borrower's share.
 - Who can fix it: Aave's governance executor 0x5300a1a1 is a pool admin and can call setAssetSources (AaveOracle line 64); the Chainlink proxy's owner 0x21f73d42 can point WETH's proxy at another aggregator. Either needs a feed whose reports carry post-quantum signatures, which does not exist yet.
 - Only WETH's source was followed to its aggregator; the other reserves' sources were not read one by one.
-- eth_getCode at block 26,600,000: 2,400 bytes
 - EIP-1967 implementation slot at block 26,600,000: 0x4295fe69b3e978eb511e4558b4407ad871612fcb
 - The proxy keeps its admin in an immutable: admin() called from the PoolAddressesProvider returns the provider, whose owner is the governance executor.
-- Sourcify/Blockscout for 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2: verified, name InitializableImmutableAdminUpgradeabilityProxy
-- Sourcify/Blockscout for 0x4295fe69b3e978eb511e4558b4407ad871612fcb: verified, name PoolInstance
 - value held at block 26,600,000 by the pool itself: 0.00 ETH + 6 priced tokens = $842
+- Review (#1365): an inflated collateral price lets a borrower draw any reserve up to its liquidity and cap; a deflated one makes positions liquidatable. Nothing bounds it: no fallback oracle (r-fallback), capped LST adapters cap only the exchange rate, not the ETH / USD base, and pauses come after the fact. Governance (0x5300a1a1) or the feed's owner can switch feeds; MEDIUM holds.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-10: confirmed MEDIUM for #1365.

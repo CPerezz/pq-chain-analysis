@@ -2,7 +2,7 @@
 id: cometwithextendedassetlist-a17581a9-oracle-committee-price
 format: 2
 title: "Compound's WETH market lends on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged cbETH price lets a borrower take the market's WETH; Compound governance or Chainlink can switch feeds."
 category: quantum-exposure
@@ -131,12 +131,39 @@ checks:
   is: 10833955800363020077668
   says: "the market holds 10,834 WETH"
   for: [notes]
+- id: r-guardian
+  call: '0xa17581a9e3356d9a858b789d68b4d866e593ae94'
+  fn: pauseGuardian()(address)
+  is: '0xbbf3f1421d886e9b2c5d716b5192ac998af2012c'
+  says: a pause guardian can pause the market's actions
+  for:
+  - notes
+- id: r-paused
+  call: '0xa17581a9e3356d9a858b789d68b4d866e593ae94'
+  fn: isWithdrawPaused()(bool)
+  is: 'false'
+  says: withdrawals (and so borrows) are not paused at the block
+  for:
+  - notes
+- id: r-governor
+  call: '0xa17581a9e3356d9a858b789d68b4d866e593ae94'
+  fn: governor()(address)
+  is: '0x6d903f6003cca6255d85cca4d3b5e5146dc33925'
+  says: the market's governor is Compound's timelock
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f93c-7500-b60e-dcbc2f01b310"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at 26,600,000; the borrow path values collateral at a Chainlink answer accepted on f+1 ECDSA signatures, no guard bounds it, the feed is switchable by governance: MEDIUM"
+  claims: "a5ba4ccb2b10e16eeca07f01783b9092406ee573783269968e36ebc202945a7c"
 related: []
 ---
 
@@ -166,8 +193,10 @@ withdraw (line 930) reaches withdrawBase, which lets the base balance go negativ
 - Sourcify/Blockscout for 0xa17581a9e3356d9a858b789d68b4d866e593ae94: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout for 0x2a0c96f742dbe81bab9b13628f7f070ff1a5c8f9: verified, name CometWithExtendedAssetList
 - value at block 26,600,000: 0.00 ETH + 11 priced tokens = $84,905,118
+- Review (#1365): an inflated collateral price lets a borrower draw the market's base asset up to what it holds; a deflated one makes healthy positions absorbable. Nothing bounds it: getPrice rejects only non-positive prices, maxAnswer is huge, and the pause guardian 0xbbf3f142 acts only after the fact (r-guardian, r-paused). The timelock 0x6d903f60 (r-governor) or the feed's owner can switch feeds; MEDIUM holds.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-10: confirmed MEDIUM for #1365.

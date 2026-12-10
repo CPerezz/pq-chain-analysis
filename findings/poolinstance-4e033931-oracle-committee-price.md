@@ -2,7 +2,7 @@
 id: poolinstance-4e033931-oracle-committee-price
 format: 2
 title: "Aave's Lido pool lends on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged ETH price report lets a borrower take the reserves; Aave governance or Chainlink can switch the feed."
 category: quantum-exposure
@@ -174,12 +174,25 @@ checks:
   is: 14569416269568713477871
   says: "the wstETH aToken holds 14,569 wstETH"
   for: [notes]
+- id: r-fallback
+  call: '0xe3c061981870c0c7b1f3c4f4bb36b95f1f260be6'
+  fn: getFallbackOracle()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: the pool's oracle has no fallback oracle
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f93c-7500-b60e-dcbc2f01b310"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at 26,600,000; the borrow path values collateral at a Chainlink answer accepted on f+1 ECDSA signatures, no guard bounds it, the feed is switchable by governance: MEDIUM"
+  claims: "9d8066756c72a12360af9ba808dbd5a76ffffa6e9d2ba1fe2cfe31b202cd3d2e"
 related: []
 ---
 
@@ -204,14 +217,13 @@ Pool.borrow (Pool.sol line 239) passes ADDRESSES_PROVIDER.getPriceOracle(), Aave
 - Who can fix it: Aave's governance executor 0x5300a1a1 is a pool admin and can call setAssetSources (AaveOracle line 64); the Chainlink proxy's owner 0x21f73d42 can point the ETH / USD proxy at another aggregator. Either needs a feed whose reports carry post-quantum signatures, which does not exist yet.
 - Only wstETH's source was followed to its aggregator; the other reserves' sources were not read one by one.
 - The proxy keeps its admin in an immutable: admin() called from the PoolAddressesProvider returns the provider, whose owner is the governance executor.
-- eth_getCode at block 26,600,000: 1,909 bytes
 - EIP-1967 implementation slot at block 26,600,000: 0x13fa6017a1d0479ad3117e7e80b785cc1372d0f3
 - EIP-1967 admin slot empty and no upgrade function in the implementation; upgradeable left empty
-- Sourcify/Blockscout for 0x4e033931ad43597d96d6bcc25c280717730b58b1: verified, name InitializableImmutableAdminUpgradeabilityProxy
-- Sourcify/Blockscout for 0x13fa6017a1d0479ad3117e7e80b785cc1372d0f3: verified, name PoolInstance
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+- Review (#1365): an inflated collateral price lets a borrower draw any reserve up to its liquidity and cap; a deflated one makes positions liquidatable. Nothing bounds it: no fallback oracle (r-fallback), capped LST adapters cap only the exchange rate, not the ETH / USD base, and pauses come after the fact. Governance (0x5300a1a1) or the feed's owner can switch feeds; MEDIUM holds.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-10: confirmed MEDIUM for #1365.
