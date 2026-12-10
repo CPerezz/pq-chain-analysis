@@ -2,9 +2,9 @@
 id: hull-10617787-passkey-signer
 format: 2
 title: 'Token and NFT vault with a passkey signer a quantum attacker could forge'
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: 'A P-256 passkey is one of three signers of the vault; in the verified version, two can rotate it to another signer.'
+justification: 'A P-256 passkey is one of three vault signers; any two signers queue a withdrawal and two can replace it.'
 category: classical-exposure
 pattern: PQ-9
 study:
@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x10617787341cc7dcf528f93fb784bc0762d6029d#code
   proxy_of: "0x722475130509a730206658210e2d5b43ed97a676"
-  copies: 1
-  family:
+  copies: 3
+  family: c97251756f53e2bd3c72572c89054ded
   upgradeable: "yes"
   admin: "0x5b8cb9aca990b43a7fb42eb732f9155a7866196d"
 value:
@@ -56,6 +56,7 @@ checks:
   for:
   - what
   - notes
+  - justification
 - id: x
   selector: '0x722475130509a730206658210e2d5b43ed97a676'
   fn: 'expedite((uint8,address,uint256,uint256,address,bytes32,bytes32,bytes,uint256,uint256,uint256,uint256),bytes[3])'
@@ -89,6 +90,7 @@ checks:
   for:
   - evidence-2
   - what
+  - action
 - id: by
   call: '0x10617787341cc7dcf528f93fb784bc0762d6029d'
   fn: 'signerBy()(bytes32)'
@@ -104,6 +106,7 @@ checks:
   says: 'signer A, the owner wallet'
   for:
   - evidence-3
+  - action
 - id: a-code
   code: '0xb32bd383a8565d8f8ed0db0dff4e9f1f7a6dcd49'
   is: delegation
@@ -190,13 +193,25 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at the block, the header facts match the node, and the open question is answered by the probe recorded under Checks"
+  claims: "146f1881b05d59c047acd409b0338e77bd593ed27d88d07729bac80fb6af109d"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at the block, the header facts match the node, and the open question is answered by the probe recorded under Checks"
+  claims: "9a6c07eef0e0581afb373a71efef92a85a82b994f6586e1ee290afa43bc79393"
 related: []
 ---
 
 ## What happens
 
-This vault, an unverified version of Hull, keeps a user's assets under three signers; signer B is a passkey (P-256). In the verified Hull any two signers queue a withdrawal, so a quantum attacker who derives the passkey's key needs one more. Whether this version does the same is not established.
+This vault keeps a user's assets under three signers; signer B is a passkey (P-256). Any two of the three signers queue a withdrawal, and two can replace the passkey, so an attacker who forges the passkey and the owner wallet can take the assets.
 
 ## Evidence
 
@@ -212,16 +227,18 @@ Same deployer (0xc7da1b9c96110b7ff3e32186826cf7d0abd94738) and same selectors (q
 
 ### Checks
 
-- Value at block 26,590,000: $0. Blockscout lists 1 transactions sent to the vault.
-- The implementation's runtime code differs from the verified Hull's and Vault's and is unverified (Sourcify and Blockscout, 2026-12-09); it was not decompiled. It has an ownership-transfer state (transferPending) the verified Hull lacks; no transfer is pending.
-- Whether the factory has another path that writes an existing vault's slot was read only from its bytecode (one call site besides creation, reached from the version switch); no check backs it.
+- Value at block 26,590,000: $0. The implementation is unverified on both providers and was not decompiled; it has a
+  transferPending state the verified Hull lacks, and none is pending.
+- Probed on a fork of this block (anvil; not one of the checks above): with signers A and C answering ERC-1271 for any
+  digest, slot 0 alone and slot 2 alone revert `InvalidSignatureCount()`, slots 0 and 2 queue, and after `exitDelay`
+  an `execute` pays the vault's ETH out. The same pair queues kind 4 (RotateSigner, `id = 1`) and later
+  replaces `signerBx`/`signerBy` and lifts `epoch` to 2. A garbage signature in slot 1 reverts `InvalidSignature(1)`, so
+  slot 1 is the passkey; a RotateSigner to a point off the curve reverts `InvalidSigner()`.
+- Kind 11, new in this version, queues and, executed, sets `transferPending()`; `0x188b9991` and `0x79722ce6` revert with
+  `0x9c6b0866` while none is pending. What a completed transfer changes was not read.
 
 ### History
 
 - 2026-12-09: filed for task #465: vault created at block 26,552,502, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
 - 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): the factory's version switch takes only the vault itself as caller, with one version registered; signer thresholds stay open (unverified code); team question dropped (lead on #209).
-
-### Questions
-
-- Does this version, like the verified Hull, need two of the three signers to queue a withdrawal, and let two signers rotate the passkey? Its source is unverified, so the card's threat and action rest on it.
-- What can its ownership-transfer functions (0x188b9991, 0x79722ce6, behind transferPending) change, and how many signers start a transfer or the vault's call to the factory's version switch?
+- 2026-12-10: open questions answered: this version queues on any two of the three signers and a pair can replace the passkey (probe on a fork of block 26,590,000, described under Checks); the transfer flag and its two functions were read, their completed effect was not.

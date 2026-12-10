@@ -1,0 +1,47 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The vault accepts marketplace orders (ERC-1271) only when an ECDSA recovery gives its signer, fixed at deployment; if that signer account takes real code, no signed order is approved.",
+  "how_bad": "Informational: nothing breaks unless the signer migrates; the owner keeps trading and withdrawing directly.",
+  "whose_money": "The vault owner's: about $1,805 in WETH held at this address.",
+  "what_can_the_team_do": "Keep the signer free of real code, or use a new vault with a new signer and withdraw from this one first."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "PersonalBotVault.sol 67-73: isValidSignature recovers the hash and returns the magic value only if it equals `signer`; `signer` is written only at line 34 in the constructor (no other function assigns it, lines 45-73)", "checks": ["rf-recover", "rf-ctor"]},
+  {"part": "what-2", "holds": true, "why": "Only ECDSA recovery is used (OZ ECDSA, no code-size or ERC-1271 branch), so a signer with real code under EIP-8151 recovers nothing; a 7702 delegation still recovers. exchangeOpenSea (51-55), withdraw (57-61) and withdrawAsset (63-65) are onlyOwner with no signature", "checks": ["rf-recover", "rf-exchange", "rf-withdraw", "rf-signer-code"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 67-73 and 34 say exactly that", "checks": ["rf-recover", "rf-ctor"]},
+  {"part": "title", "holds": true, "why": "Signer is stored state set once; the owner is immutable and the only setter (updateOpenSeaData) touches the conduit, not the signer", "checks": ["rf-ctor"]},
+  {"part": "justification", "holds": true, "why": "No setter for signer; the owner's direct path is onlyOwner exchangeOpenSea/withdraw", "checks": ["rf-exchange", "rf-withdraw"]},
+  {"part": "severity", "holds": true, "why": "Notice-level: nothing fails without a migration and the funds stay withdrawable by the owner, an EOA", "checks": ["rf-owner-code", "rf-withdraw"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17 (a fixed signer key a new deployment must replace). Not PQ-19: the signer 0xfEAB…69F6 differs from the owner 0xFFFB…F8DA at the block, and every direct function is onlyOwner, so the signer itself keeps no direct path for the same act", "checks": ["rf-signer", "rf-owner"]},
+  {"part": "action", "holds": true, "why": "Owner can withdraw WETH and NFTs and deploy a vault with a new signer; note the factory (84-96) allows one vault per msg.sender, so a new vault for the same owner goes through a direct deployment or a new owner account, which the sentence does not exclude", "checks": ["rf-withdraw"]},
+  {"part": "whose", "holds": true, "why": "1 WETH held at this address; withdraw sends it to the owner, so it is the vault user's money", "checks": ["rf-weth", "rf-withdraw"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "isValidSignature only compares hash_.recover(signature_) with signer; no call to the signer, no code-size branch", "checks": ["rf-recover"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target (scan.implementation_of empty); the address holds 1 WETH itself and has owner and signer set"},
+  "key-state": {"result": "tried-holds", "note": "signer() is 0xfEAB…69F6, an account with no code, and it is the variable the code compares", "checks": ["rf-signer", "rf-signer-code"]},
+  "setter": {"result": "tried-holds", "note": "the card names no setter for the signer, correctly; withdraw is callable by the live EOA owner", "checks": ["rf-ctor", "rf-owner-code"]},
+  "path-closed": {"result": "tried-holds", "note": "WETH approval to the conduit is set and the signer is a live EOA; nothing on chain closes the signed order path", "checks": ["rf-signer-code"]},
+  "direct-path": {"result": "tried-holds", "note": "the direct calls exist but are owner-only; signer differs from owner at the block, so the signer has no direct path of its own (PQ-19 does not apply); the card's claim that the owner trades and withdraws directly holds", "checks": ["rf-exchange", "rf-withdraw", "rf-signer", "rf-owner"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "ERC-1271 is checked when the order fills; an unfilled order signed before migrating just stops validating, nothing held by another party is lost"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "verified source for this address is PersonalBotVault with the cited lines", "checks": ["rf-recover"]},
+  "value-whose": {"result": "tried-holds", "note": "this address alone holds 1 WETH (~$1,805), not a family total", "checks": ["rf-weth"]},
+  "children": {"result": "does-not-apply", "note": "the recovery is in this contract; it calls only WETH, ERC-721 and the exchange the owner names"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; isValidSignature is a view called with the caller's gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "signer has no code today, so recovery keeps working under EIP-8151 alone; no fixed gas amount in the contract", "checks": ["rf-signer-code"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "rf-recover", "source": "0x8cd055e9642f92021b75fe3098f6556a89648f98", "file": "contracts/PersonalBotVault.sol", "lines": [67, 73], "has": "address signer_ = hash_.recover(signature_);", "says": "isValidSignature only recovers and compares to the stored signer"},
+  {"id": "rf-ctor", "source": "0x8cd055e9642f92021b75fe3098f6556a89648f98", "file": "contracts/PersonalBotVault.sol", "lines": [23, 38], "has": "signer = signer_;", "says": "the signer is written in the constructor"},
+  {"id": "rf-exchange", "source": "0x8cd055e9642f92021b75fe3098f6556a89648f98", "file": "contracts/PersonalBotVault.sol", "lines": [51, 55], "has": "external onlyOwner", "says": "the direct exchange call is owner-only"},
+  {"id": "rf-withdraw", "source": "0x8cd055e9642f92021b75fe3098f6556a89648f98", "file": "contracts/PersonalBotVault.sol", "lines": [57, 65], "has": "wrappedEther.transfer(owner, balance);", "says": "the owner withdraws WETH and NFTs to itself"},
+  {"id": "rf-signer", "call": "0x8cd055e9642f92021b75fe3098f6556a89648f98", "fn": "signer()(address)", "is": "0xfEAB427B94f59a84EE39e087Fe357d9f19be69F6", "says": "the stored signer"},
+  {"id": "rf-owner", "call": "0x8cd055e9642f92021b75fe3098f6556a89648f98", "fn": "owner()(address)", "is": "0xFFFBEd6Df8F0A624dFa821a9e3BB9c51Bd05f8DA", "says": "the owner, a different account from the signer"},
+  {"id": "rf-signer-code", "code": "0xfeab427b94f59a84ee39e087fe357d9f19be69f6", "is": "empty", "says": "the signer has no code"},
+  {"id": "rf-owner-code", "code": "0xfffbed6df8f0a624dfa821a9e3bb9c51bd05f8da", "is": "empty", "says": "the owner is an EOA that can still call"},
+  {"id": "rf-weth", "call": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", "fn": "balanceOf(address)(uint256)", "args": ["0x8cd055e9642f92021b75fe3098f6556a89648f98"], "is": "1000000000000000000", "says": "the vault holds 1 WETH"}
+ ]
+}

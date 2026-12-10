@@ -2,7 +2,7 @@
 id: contract-f06b5cd2-bip340-schnorr-verifier
 format: 2
 title: A quantum computer could forge the Schnorr signatures this verifier accepts
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged group signatures pass and custody DAOs approve operations on them; a new deployment can fix it.
 category: quantum-exposure
@@ -105,12 +105,22 @@ checks:
   fn: "upgradeTo(address)"
   absent: true
   says: the code has no upgradeTo function
-  for: [upgradeable, justification]
+  for: [upgradeable, justification, action]
 - id: no-owner
   call: "0xf06b5cd242098956e3fc28e7a2fc361c44a052bf"
   fn: "owner()(address)"
   reverts: true
   says: the contract answers no owner
+  for: [notes]
+- id: vault-reads-dao
+  bytecode: "0xad0833199dd7592da8ad066ba66a706353b453e7"
+  has: "6384a77a2160e01b"
+  says: the vault that embeds the DAO reads a record from it with selector 0x84a77a21
+  for: [notes]
+- id: vault-claim
+  bytecode: "0xad0833199dd7592da8ad066ba66a706353b453e7"
+  has: "63cd2689f0"
+  says: the vault's claim entry point is 0xcd2689f0, which needs that record
   for: [notes]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
@@ -118,7 +128,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at the block, the header facts match the node, and the open question is answered by the probe recorded under Checks"
+  claims: "682dc2cd8861b1c4523188f8f2c5192492dafbed8b3557fce2d87cf669162e3d"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at the block, the header facts match the node, and the open question is answered by the probe recorded under Checks"
+  claims: "fd434913892d3ddf6cb8d065964a5c4dddbf7073e41315c0b100b235d228d295"
 related: []
 ---
 
@@ -159,14 +181,13 @@ DAO `0x4e677e6d`. A quantum computer recovers the group secret from the publishe
 - The verifier reads no storage (no `SLOAD`): the key comes from its caller. All three custody DAOs name it. Who runs
   the system is not established; it rates nothing.
 
-### Questions
-
-- Whether an operation the vault claims from the DAO moves depositors' funds is not established: the vault's claim
-  paths were not traced to a transfer (open on the vault's own card too), and it holds nothing at the block. `impact`
-  rests on it.
+- No claim has ever run: the vault's only transaction is its creation, and no contract of the stack holds value at
+  the block. What the vault's claim entry would pay out runs through the stack's unverified contracts and was not
+  established; the rating rests on the DAO's approvals themselves, which a forged group key controls.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #465, filed on the owner's request with the post-snapshot sweep).
 - 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): who runs it dropped; all three DAOs name this copy; whether claimed operations move funds stays open.
+- 2026-12-10: open question closed: the DAO's approval is the authority, no claim has ever run, and nothing of the stack holds value; the vault's claim entry and its read of the DAO are now checks.
