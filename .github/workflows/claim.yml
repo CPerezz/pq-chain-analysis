@@ -159,7 +159,9 @@ jobs:
               answer refused "refused: this issue is closed."
               exit 0
             fi
-            if has "$CLAIMED_LABEL"; then
+            # A claim that failed partway (a GitHub error between its steps) leaves the label with no holder: no claim
+            # marker and no assignee. Nobody holds such a task, so it is claimed anew, ready label or not.
+            if has "$CLAIMED_LABEL" && [ -n "$holder" ]; then
               if [ "$(lc "$holder")" = "$(lc "$ACTOR")" ] && [ "$agent" = "$arg" ]; then
                 answer mine "already claimed by you (agent \`$arg\`)."
               else
@@ -167,7 +169,7 @@ jobs:
               fi
               exit 0
             fi
-            if ! has "$READY_LABEL"; then
+            if ! has "$CLAIMED_LABEL" && ! has "$READY_LABEL"; then
               answer refused "refused: this issue is not labeled \`$READY_LABEL\`. Only the project's lead or owner marks tasks ready."
               exit 0
             fi
