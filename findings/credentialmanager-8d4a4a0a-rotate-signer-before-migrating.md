@@ -2,9 +2,9 @@
 id: credentialmanager-8d4a4a0a-rotate-signer-before-migrating
 format: 2
 title: Node attestations stop if an operator's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if an operator key takes real code; the operator set can be rotated to a keyless key first.
+justification: Breaks only if an operator key takes real code; each operator can rotate to a key without code first.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Rotate each operator to a key that stays without code, with scheduleRotateOperator and a council vote, before it migrates.
+action: Rotate each operator to a key that stays without code, with scheduleRotateOperator then executeRotateOperator, before it migrates.
 evidence_level: source
 checks:
 - id: submit
@@ -61,6 +61,20 @@ checks:
   has: "isOperator[newOperator] = true;"
   says: executeRotateOperator replaces an operator
   for: [justification, action, evidence-2]
+- id: schedule
+  source: "0x4d098c7f1e037f102815acc6d5c01b3b3db5faae"
+  file: src/CredentialManager.sol
+  lines: [568, 581]
+  has: "_requireOperatorRotation(msg.sender, newOperator, newPublicKey);"
+  says: an operator schedules its own rotation by a direct call; only the new key signs
+  for: [justification, action, evidence-2]
+- id: delay
+  source: "0x4d098c7f1e037f102815acc6d5c01b3b3db5faae"
+  file: src/governance/GovernanceCore.sol
+  lines: [559, 564]
+  has: "if (block.timestamp < op.upperEtaSeconds) revert NotReady(op.upperEtaSeconds);"
+  says: a scheduled operation executes without council signatures once its upper delay has passed
+  for: [action, evidence-2]
 - id: facet
   call: "0x8d4a4a0a1046fd6689cf92e344ad679b96fd2f95"
   fn: attestationFacet()(address)
@@ -115,7 +129,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a261f3-1b6f-7282-a4be-f9fc8308d10e, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: acceptAttestation requires ECDSA.recover == operator (AttestationFacet.sol:51-52); rotation runs after its delay without council (GovernanceCore.sol:559-564)"
+  claims: "b9a0ead44188920f1cfccff72aa0081222f98d72f0a45c43554ad7a738cd9343"
 related:
 - contract-1d5fb204-rotate-signer-before-migrating
 ---
@@ -127,14 +147,14 @@ This credential manager takes a node's attestation only if the packet is signed 
 ## Evidence
 
 - [submitNodeAttestationOnChain](https://etherscan.io/address/0x4d098c7f1e037f102815acc6d5c01b3b3db5faae#code) recovers the operator's signature with ECDSA in its attestation facet and compares it with the operator.
-- [executeRotateOperator](https://etherscan.io/address/0x4d098c7f1e037f102815acc6d5c01b3b3db5faae#code) replaces an operator after a council vote.
+- [scheduleRotateOperator and executeRotateOperator](https://etherscan.io/address/0x4d098c7f1e037f102815acc6d5c01b3b3db5faae#code) replace an operator after a delay, without its old key's signature.
 - [Both operators](https://etherscan.io/address/0x8d4a4a0a1046fd6689cf92e344ad679b96fd2f95#readProxyContract) are accounts without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an ERC-1967 proxy of CredentialManager 0x4d098c7f. submitNodeAttestationOnChain (line 660) delegatecalls the attestation facet's acceptAttestation (AttestationFacet lines 39-63), which recovers the packet signature with ECDSA.recover (CredentialManagerStorage line 216) and requires it to equal the claimed operator, then isOperator. Under EIP-8151 an operator with real code is not recovered and its attestations revert. An operator schedules its own rotation (scheduleRotateOperator, line 568, signed by the new key) and the council executes it (executeRotateOperator, lines 619-645); council signatures go through Solady's code-first checker.
+The address is an ERC-1967 proxy of CredentialManager 0x4d098c7f. submitNodeAttestationOnChain (line 660) delegatecalls the attestation facet's acceptAttestation (AttestationFacet lines 39-63), which recovers the packet signature with ECDSA.recover (CredentialManagerStorage line 216) and requires it to equal the claimed operator, then isOperator. Under EIP-8151 an operator with real code is not recovered and its attestations revert. An operator schedules its own rotation (scheduleRotateOperator, line 568, signed by the new key) and the council executes it (executeRotateOperator, lines 619-645); with no council signatures it executes once the rotation's upper delay has passed, and council approval (Solady's code-first checker) shortens it to the lower delay (GovernanceCore lines 559-564).
 
 ### Checks
 
@@ -153,3 +173,4 @@ The address is an ERC-1967 proxy of CredentialManager 0x4d098c7f. submitNodeAtte
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified implementation and its facet (task #561).
+- 2026-12-10: second reading (#1449): the rotation needs no council vote, only its delay; justification, action and evidence corrected.

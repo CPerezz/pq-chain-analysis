@@ -2,7 +2,7 @@
 id: simplexnamepolicy-5147b65f-signed-shortcut-lost
 format: 2
 title: Name buyers lose signed terms acceptance if their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a buyer moves to code without ERC-1271; each signed acceptance has a direct twin.
 category: migration-notice
@@ -88,7 +88,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a261f3-1b6f-7282-a4be-f9fc8308d10e, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: WithSig functions use OZ 4.9 SignatureChecker, ECDSA first (lines 636-637); direct twins such as commitUnderGeneralTerms record the same acceptance (257-261)"
+  claims: "03ac27249372fc39f79fabf4616cf72a9102cea3e9ea4366dc6231754e0dd23f"
 related: []
 ---
 

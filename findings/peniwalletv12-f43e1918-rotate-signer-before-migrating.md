@@ -2,7 +2,7 @@
 id: peniwalletv12-f43e1918-rotate-signer-before-migrating
 format: 2
 title: Signed swap plans stop if the quote signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the quote signer key takes real code; the Validator's owner can set another signer first.
 category: migration-notice
@@ -110,6 +110,27 @@ checks:
   reverts: true
   says: anyone else is refused
   for: [justification]
+- id: key-registered
+  logs: "0x43190cb39bd30c100391392e58c28247bcae38ae"
+  topic: "0xd28126e43b1b94b54f4c84ccd328a87faa93abc360f99c0f245ade7dd72452a3"
+  from: 26429881
+  to: 26429881
+  count: 1
+  has: "2b776932f141f2ec3e5a92a2ae9af30c0d76935c72aa2e20be75df3f8a159f83"
+  says: the Validator registers its only key, 0x2b776932, at block 26,429,881
+  for: [notes]
+- id: key-count
+  storage: "0x43190cb39bd30c100391392e58c28247bcae38ae"
+  slot: "0x4"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: the Validator's key counter is 1 at the block
+  for: [notes]
+- id: key-flags
+  storage: "0x43190cb39bd30c100391392e58c28247bcae38ae"
+  slot: "0x394b1e2a909432c0e7c34617127f5f70ea4a3a8291779786f1bfaa6a0a601d5c"
+  is: "0x00000000010101010000001e5b2ba9a29472e1846b259249d20a4ded51bdfded"
+  says: that key's settings word has the signed-plan flag (byte at bit 200) set
+  for: [what, notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -123,14 +144,20 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a261f3-1b6f-7282-a4be-f9fc8308d10e, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifyPlanSignature compares ecrecover with quoterSigner (lines 1735-1764); the one key's flag word is set at the block; the owner's setQuoterSigner goes through"
+  claims: "d09dd78cc89f24aa5f62d2aafd85f09ac3c4454537dcbd9595c9d46d0f977c70"
 related:
 - peniwalletstorage-d6fceb73-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This swap core, used directly or as an EIP-7702 delegate, checks signed swap plans in aggregator calls against its Validator's quote signer, recovered with ecrecover. If that signer's account takes real code, plans it signs are refused until the Validator's owner sets another signer.
+This swap core checks the signed swap plans its Validator requires for aggregator calls under its one registered key against the Validator's quote signer, recovered with ecrecover. If that signer's account takes real code, its plans are refused until the Validator's owner sets another signer.
 
 ## Evidence
 
@@ -149,6 +176,8 @@ swap (line 548) asks the Validator 0x43190cb3, an immutable, to authorize the ca
 - Header facts at block 26,590,000; row 433 of the post-snapshot rows (#524), an EIP-7702 delegate target alone in its family.
 - The Validator is unverified: setQuoterSigner (0x452e4700) is in its code, an eth_call from its owner 0x174e6a95 (no code, nonce 34) succeeds and one from another address reverts with Unauthorized (0x82b42900).
 - The quote signer 0x4a9ff9cf has no code and nonce 0.
+- Key settings live in the Validator's mapping at slot 2, two words per key; authorize returns requiresSignedPlan from byte 25 (bit 200) of the second word (pc 0x1978). The key counter (slot 4) is 1: one key, 0x2b776932, registered at block 26,429,881 (owner-only 0x0d73269d). Its second word at the block has that byte set, so aggregator swaps under it need the quote signer's plan signature. The owner-only 0x455a50d8 rewrites these settings per key.
+- The Validator's core() names another core, 0x5168dc6e; authorize does not check its caller against it, so this core still gets the key's answer.
 - Delegated swaps, transfers and sprays also need the relayer permit and user signatures checked by the storage contract 0xd6fceb73, which has its own card; this card covers only the quote signer.
 - eth_getCode at block 26,590,000: 18,740 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
@@ -161,7 +190,4 @@ swap (line 548) asks the Validator 0x43190cb3, an immutable, to authorize the ca
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified core and calls to its unverified Validator (task #561).
-
-### Questions
-
-- For which caller keys the Validator requires a signed plan was not read; if none, the check is dormant until the owner turns it on.
+- 2026-12-10: second reading (#1449): the Validator's one key read; it requires signed plans, so the question is closed.

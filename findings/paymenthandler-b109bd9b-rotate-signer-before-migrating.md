@@ -2,7 +2,7 @@
 id: paymenthandler-b109bd9b-rotate-signer-before-migrating
 format: 2
 title: Debt payouts cannot start if the price reporter's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the reporter key takes real code; a payment admin can grant the role to another key first.
 category: migration-notice
@@ -13,7 +13,7 @@ block: 26590000
 contract:
   address: "0xb109bd9b3d08c5d5a0cf4028a6cca4785560298a"
   name: "PaymentHandler"
-  project:
+  project: brickken
   label:
   code: verified
   code_url: https://etherscan.io/address/0xb109bd9b3d08c5d5a0cf4028a6cca4785560298a#code
@@ -88,6 +88,20 @@ checks:
   reverts: true
   says: anyone else is refused
   for: [justification]
+- id: team
+  source: "0x96afc41bab0e6bac8caa569ee19ba6d7455f3c4c"
+  file: contracts/utils/SignatureAuth.sol
+  line: 16
+  has: "/// @custom:security-contact tech@brickken.com"
+  says: the verified source names Brickken as its security contact
+  for: [project]
+- id: price-needed
+  source: "0x96afc41bab0e6bac8caa569ee19ba6d7455f3c4c"
+  file: contracts/handlers/payments/PaymentHandler.sol
+  line: 231
+  has: "require(_debtData(tokenizedAsset).capitalPricePerToken != 0, DebtErrors.CapitalPriceNotSet(tokenizedAsset));"
+  says: a debt repayment reverts until the capital price is set
+  for: [what]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -101,7 +115,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a261f3-1b6f-7282-a4be-f9fc8308d10e, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setInitialCapitalPrice needs an ECDSA report from a price reporter (PaymentHandler.sol:257-263), repayments need the price (231); a payment admin grants the role"
+  claims: "6ce795f03aa19387fa32f708b991abebd1d542f18f1ef1c0aad9116fa754f617"
 related: []
 ---
 
@@ -123,7 +143,7 @@ The address is an ERC-1967 proxy of PaymentHandler 0x96afc41b. setInitialCapital
 ### Checks
 
 - Header facts at block 26,590,000; row 422 of the post-snapshot proxy rows (#524), family `0x6a95925c`, alone in its family.
-- RoleGranted and RoleRevoked logs from creation (block 26,456,259) to the block: 0xb8912c44 got PAYMENT_ADMIN_ROLE and DEBT_PRICE_REPORTER_ROLE at creation, nothing revoked; the default admin is the contract 0xfa7578ce.
+- RoleGranted and RoleRevoked logs from creation (block 26,456,259) to the block: 0xb8912c44 got PAYMENT_ADMIN_ROLE and DEBT_PRICE_REPORTER_ROLE at creation, nothing revoked; the default admin is the contract 0xfa7578ce, which also holds PAYMENT_ADMIN_ROLE (initialize, lines 46-60). The verified source names Brickken (security contact).
 - eth_getCode at block 26,590,000: 76 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0x96afc41bab0e6bac8caa569ee19ba6d7455f3c4c
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,590,000: no answer
@@ -136,3 +156,4 @@ The address is an ERC-1967 proxy of PaymentHandler 0x96afc41b. setInitialCapital
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified implementation and its role logs (task #561).
+- 2026-12-10: second reading (#1449): team named from the verified source; the repayment's need for the price backed by its line.
