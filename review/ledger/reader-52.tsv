@@ -16,7 +16,6 @@ at	key	who	step	outcome	detail
 2026-12-10T10:00:05Z	rotate-signer-before-migrating|0x0751bc866a6828872d5d3feb45539261def02c73	reader-52	take		
 2026-12-10T10:00:05Z	rotate-signer-before-migrating|0x0a35bbdb6123691b843abbb105e1528e0e729dec	reader-52	take		
 2026-12-10T10:00:05Z	rotate-signer-before-migrating|0x1036846e5d4e2b161472b9a2b77cd56d336e47cc	reader-52	take		
-2026-12-10T10:00:05Z	rotate-signer-before-migrating|0x136a17836cbb7eb9af624aaebac237a9e649e3b7	reader-52	take		
 2026-12-10T10:00:05Z	rotate-signer-before-migrating|0x1485e9852ac841b52ed44d573036429504f4f602	reader-52	take		
 2026-12-10T10:00:05Z	rotate-signer-before-migrating|0x1801a5c5e72d174c3989399047975f962cf61c01	reader-52	take		
 2026-12-10T10:00:05Z	rotate-signer-before-migrating|0x194ba014ff695c4a2caeb3231d0b0fd589f0ab3b	reader-52	take		
@@ -164,7 +163,6 @@ at	key	who	step	outcome	detail
 2026-12-10T10:32:37Z	signed-shortcut-lost|0xcc55893d98a35714a7147a17b3629f0d7b9f7abb	r-cc55893d	refuter	agree	
 2026-12-10T10:33:11Z	signed-shortcut-lost|0xcc55893d98a35714a7147a17b3629f0d7b9f7abb	reader-52	reader	re-rated	Unverified Aurus Token (Au), Paxos-style code with a signed transfer through a whitelisted delegate; no whitelister or delegate is set at the block, but the owner (a live EOA) can set one, so the card states it as dormant. No ERC-1271 path; plain transfer stays open. A migration notice (PQ-19, INFORMATIONAL, was LOW); a candidate on bytecode evidence. Refuter agreed; no corrections.
 2026-12-10T10:33:35Z	rotate-signer-before-migrating|0x3b929708ccfbd49f34497ca5a8979ff2132ce2a4	a-3b929708	author	not-affected	not-affected
-2026-12-10T10:33:42Z	rotate-signer-before-migrating|0x136a17836cbb7eb9af624aaebac237a9e649e3b7	a-136a1783	author	not-affected	not-affected
 2026-12-10T10:33:55Z	signed-shortcut-lost|0x6ec97504f8c4548c5ad9eca026bc833d38b86fd1	a-6ec97504	author	not-affected	not-affected
 2026-12-10T10:33:57Z	rotate-signer-before-migrating|0x0a35bbdb6123691b843abbb105e1528e0e729dec	r-0a35bbdb	refuter	agree	
 2026-12-10T10:34:58Z	rotate-signer-before-migrating|0x1badd316d1e2112f73655a46ab7092a2ffad0064	a-1badd316	author	not-affected	not-affected
@@ -179,11 +177,9 @@ at	key	who	step	outcome	detail
 2026-12-10T10:37:37Z	rotate-signer-before-migrating|0x3b929708ccfbd49f34497ca5a8979ff2132ce2a4	r-3b929708	refuter	agree	
 2026-12-10T10:37:41Z	signed-shortcut-lost|0x01d5c5dd546f10af4c3199578a52c7141f6ea017	reader-52	reader	moved	Unverified four-signature wallet with one function: a call runs only when four different signers from a list stored at deployment sign it with ECDSA, and nothing can change the list, so a signer whose account takes real code stops counting for good. Moved from signed-shortcut-lost to wallets-fixed-signers (PQ-17, INFORMATIONAL); a candidate on bytecode evidence with its questions on the list and the key holders. Reader correction after the refuter: the empty action now tells the signers to move anything sent to the wallet before migrating.
 2026-12-10T10:38:24Z	signed-shortcut-lost|0x0491981ad3089530c7eb6e2f6c354650b35bb631	a-0491981a	author	not-affected	not-affected
-2026-12-10T10:38:32Z	rotate-signer-before-migrating|0x136a17836cbb7eb9af624aaebac237a9e649e3b7	r-136a1783	refuter	unsure	disproof: it says validateUserOp is the only signed path. But selector 0x5e605fde is open to the trusted forwarder set in slot 2 (0x84a0856b…8693, which has code), which relays requests it signs off on. The disproof does not address that path, so 'closed for good' is not shown; other-contract: whether this account depends on a signer key through the forwarder path was not checked; it needs the forwarder's verification and what 0x5e605fde does with the relayed sender
 2026-12-10T10:38:35Z	rotate-signer-before-migrating|0x4fee588f5f23474cdaf78e17d2feaa2e3234ed78	a-4fee588f	author	finding	confirmed INFORMATIONAL PQ-17 as multisigwallet-4fee588f-rotate-signer-before-migrating
 2026-12-10T10:38:50Z	rotate-signer-before-migrating|0x1badd316d1e2112f73655a46ab7092a2ffad0064	r-1badd316	refuter	agree	
 2026-12-10T10:38:55Z	signed-shortcut-lost|0x6ec97504f8c4548c5ad9eca026bc833d38b86fd1	r-6ec97504-2	refuter	agree	
-2026-12-10T10:39:20Z	rotate-signer-before-migrating|0x136a17836cbb7eb9af624aaebac237a9e649e3b7	reader-52	reader	question	Unverified ERC-4337-style account. Its validateUserOp is in the v0.7 form while the EntryPoint fixed in its code is v0.6, so that path cannot be reached; but the account also accepts calls relayed by a trusted forwarder set in its storage, and whether that path makes it depend on a signer key could not be settled from the code. The author proposed not-affected; the refuter was unsure on that path. Left for the owner.
 2026-12-10T10:39:28Z	rotate-signer-before-migrating|0x3b929708ccfbd49f34497ca5a8979ff2132ce2a4	r-3b929708-2	refuter	disagree	proxies: the proxy 0x9e28...349e runs this code live (owner set, EOA signer 0x3459...e264 with nonce 8, 0.001 ETH) and has no row, card or triage entry; the notice must be filed at the proxy (move this row there), not dropped with this removal
 2026-12-10T10:39:28Z	rotate-signer-before-migrating|0x49460ce0230406d1547bcd7eae0ca171b7f431e7	r-49460ce0	refuter	agree	
 2026-12-10T10:39:42Z	rotate-signer-before-migrating|0x5f0e9b7596ec9d6fd2f1f8c27ebfaeae33699be5	r-5f0e9b75-2	refuter	agree	
