@@ -184,6 +184,23 @@ def about(path: Path, address: str) -> bool:
     return bool(re.search(rf"^  address: ['\"]?{address}['\"]?$", path.read_text(), re.M))
 
 
+def overwrites(path: Path, key: str, c, block: int) -> str | None:
+    """Why writing this row's card to PATH would replace a card the row does not own: one already confirmed (or
+    reproduced), or read at a later block than BLOCK, that this row never filed (#900 overwrote contract-42310a08's
+    card, confirmed by a confirm task at block 26,590,000, with its own reading at 26,438,999); else None."""
+    if not path.exists() or c.execute("SELECT 1 FROM ledger WHERE key = ? AND step = 'file' AND detail = ?",
+                                      (key, f"findings/{path.name}")).fetchone():
+        return None
+    text = path.read_text()
+    status = (re.search(r"(?m)^status:\s*['\"]?(\w+)", text) or [None, ""])[1]
+    filed_at = int((re.search(r"(?m)^block:\s*(\d+)", text) or [None, "0"])[1])
+    if status in ("confirmed", "reproduced") or filed_at > block:
+        return (f"findings/{path.name} is already filed ({status or 'no status'}, block {filed_at:,}) and this row never filed it: "
+                "settle the row as covered by it (`review.sheet settle --as covered --by ID`), or correct that card in a pull "
+                "request of its own")
+    return None
+
+
 def main():
     if sys.argv[1:2] == ["--rerender"]:
         for k in sys.argv[2:]:
@@ -245,6 +262,10 @@ def main():
                 continue
             text, head = text.replace(f"id: {head['id']}\n", f"id: {longer}\n", 1), dict(head, id=longer)
             target = REGISTRY / "findings" / f"{longer}.md"
+        why_not = target and overwrites(target, key, c, int(head.get("block") or 0))
+        if why_not:
+            problems.append(f"{key}: {why_not}")
+            continue
         if target:  # the check that let it in is recorded in the card: who ran it, with which model, on these claims
             v = json.loads((WORK / "out" / key_dir(key) / "verify.json").read_text())
             text = verify_card.stamped(text, args.who, v, v["model"])
