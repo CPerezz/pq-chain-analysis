@@ -2,9 +2,9 @@
 id: rollupprocessorv3-ff1f2b4a-proof-signatures
 format: 2
 title: A quantum attacker can withdraw Aztec Connect users' notes to any address
-status: candidate
-severity: HIGH
-justification: Users' Grumpkin keys are public; a forged signature in an honest proof withdraws their notes, and nobody can change it.
+status: confirmed
+severity: MEDIUM
+justification: Forged signatures in honest proofs withdraw the notes left; the only fix is holders exiting, several parties acting.
 category: quantum-exposure
 pattern: PQ-27
 study:
@@ -161,6 +161,27 @@ checks:
   ref: 'https://github.com/AztecProtocol/aztec-connect/blob/9374aae687ec5ea01adeb651e7b9ab0d69a1b33b/yarn-project/barretenberg.js/src/viewing_key/index.ts#L11-L16'
   says: note data is encrypted with an ECDH secret on Grumpkin with the owner's account public key
   for: [evidence-3, notes]
+- id: escape-hatch-closed
+  call: '0xff1f2b4adb9df6fc8eafecdcbf96a2b351680455'
+  fn: getEscapeHatchStatus()(bool,uint256)
+  is:
+  - 'false'
+  - '360'
+  says: the escape hatch view is false at the block
+  for: [justification, notes]
+- id: escape-delay-max
+  call: '0xff1f2b4adb9df6fc8eafecdcbf96a2b351680455'
+  fn: delayBeforeEscapeHatch()(uint32)
+  is: '4294967295'
+  says: the delay before the hatch can open is the uint32 maximum, about 136 years
+  for: [justification, notes]
+- id: escape-delay-setter
+  source: '0x7d657ddcf7e2a5fd118dc8a6ddc3dc308adc2728'
+  file: src/core/processors/RollupProcessorV3.sol
+  line: 546
+  has: 'function setDelayBeforeEscapeHatch(uint32 _delay) external onlyRole(OWNER_ROLE) noReenter {'
+  says: only an OWNER_ROLE holder can shorten the delay; every such holder was revoked
+  for: [justification, notes]
 - id: project
   source: '0x7d657ddcf7e2a5fd118dc8a6ddc3dc308adc2728'
   file: src/core/processors/RollupProcessorV3.sol
@@ -173,7 +194,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every state read settles it: all roles revoked, ProxyAdmin ownerless, processRollup open to any proof, and the payee is a public input signed by a public Grumpkin key"
+  claims: "68ae728ab75549391afda38b49511178d0778b3fb441101c916e9e3094b0baae"
 related: []
 ---
 
@@ -191,22 +218,22 @@ Aztec Connect pays a withdrawal to the address the user's proof names. The proof
 
 ### Mechanism
 
-A variant of this pattern: the signature checked inside the proof is the user's own key, not another chain's validators'. processRollup (RollupProcessorV3 lines 665-677) decodes a rollup, verifies its PLONK proof and, for each withdrawal (proof id 2), pays publicValue of the asset to publicOwner (lines 1203, 1248-1249). It checks no rollup provider and no escape-hatch window, only that the contract is not paused, so anyone may submit a rollup. Inside the proof, each join-split takes the account's Grumpkin private key as a witness (circuit lines 202-205), and verifies a Schnorr signature by the account key, or by a registered spending key when the notes require one (lines 213-215, 257-283), over a message that includes public_owner (verify_signature.hpp). The account and spending public keys are published in offchain account data, posted to offchainData (line 764) as calldata; note data is encrypted to the account key, so the same key reads the notes. A quantum attacker derives the keys, decrypts a user's notes, signs a withdrawal to its own address and submits the rollup; the honest proof of that forged signature verifies, and a post-quantum proof system would not stop it.
+A variant: the signature inside the proof is the user's own key, not another chain's validators'. processRollup (lines 665-677) verifies the rollup's PLONK proof and, for each withdrawal (proof id 2), pays publicValue to publicOwner (lines 1203, 1248-1249); it checks only the pause flag, so anyone may submit. Each join-split takes the account's Grumpkin private key as a witness (circuit lines 202-205) and verifies a Schnorr signature by the account key or a registered spending key (213-215, 257-283) over a message including public_owner. Account and spending public keys are posted in offchain account data to offchainData (line 764); note data is encrypted to the account key, so the same key reads the notes. A quantum attacker derives the keys, decrypts the notes, signs a withdrawal to itself and submits; the honest proof of the forged signature verifies.
+
+The escape hatch is dead while the submission path stays open. getEscapeHatchStatus (line 1459) is a view no function enforces; its window needs timestamp at least lastRollupTimeStamp + delay, which reads 4294967295, the uint32 maximum, so the view stays false. Only an OWNER_ROLE holder could shorten it (setDelayBeforeEscapeHatch, line 546), and every OWNER_ROLE holder was revoked at block 19,768,410, so it can never be shortened. Nothing on chain reads the window: processRollup accepts any proof that verifies against the frozen verifier and chains the state hash and data start index, so the open path serves attacker and exiting holder alike.
 
 ### Checks
 
-- eth_getCode at block 26,601,000: 2,739 bytes
-- EIP-1967 implementation slot at block 26,601,000: 0x7d657ddcf7e2a5fd118dc8a6ddc3dc308adc2728
-- EIP-1967 admin slot at block 26,601,000: 0xc5b735d05c26579b701be9bed253bb588503b26b
-- Sourcify/Blockscout for 0xff1f2b4adb9df6fc8eafecdcbf96a2b351680455: verified, name TransparentUpgradeableProxy
-- Sourcify/Blockscout for 0x7d657ddcf7e2a5fd118dc8a6ddc3dc308adc2728: verified, name RollupProcessorV3
-- value at block 26,601,000: 0.00 ETH + 1 priced token = $0
-- Roles: the contract's RoleGranted history lists holders 0xa173bddf, 0xe298a769, 0x23f80081, 0x68a36aa8 (lister) and 0x62415c92 (resume); hasRole is false for every admin, owner and emergency holder at the block; five RoleRevoked events at block 19,768,410 (the default admin renounced its own role). No _setRoleAdmin in the source, so every role's admin is the default admin.
-- Upgrade: the EIP-1967 admin is ProxyAdmin 0xc5b735d0, whose owner() is zero.
-- The circuit source is AztecProtocol/aztec-connect at 9374aae6 (its last commit); no tag ties it to the deployed verification key.
-- Ruled out of this card: deposits approve with secp256k1 ECDSA (validateShieldSignatureUnpacked), a different issue.
+- eth_getCode at block 26,601,000: 2,739 bytes; EIP-1967 implementation slot 0x7d657ddcf7e2a5fd118dc8a6ddc3dc308adc2728; admin slot 0xc5b735d05c26579b701be9bed253bb588503b26b
+- Sourcify verified both: 0xff1f2b4a proxy, 0x7d657ddc RollupProcessorV3
+- value at block 26,601,000: 0.00 ETH + 1 priced token = $0; eth_getBalance re-read 0
+- Roles: RoleGranted history lists 0xa173bddf, 0xe298a769, 0x23f80081, 0x68a36aa8 (lister), 0x62415c92 (resume); hasRole false for every former admin, owner and emergency holder at the block; five RoleRevoked at block 19,768,410; no _setRoleAdmin in the source, so every role's admin is the default admin; ProxyAdmin 0xc5b735d0 owner() is zero.
+- Circuit source: AztecProtocol/aztec-connect at 9374aae6; no tag ties it to the deployed verification key.
+- Escape hatch at the block: getEscapeHatchStatus() is (false, 360); delayBeforeEscapeHatch() is 4294967295; the window is read by nothing on chain.
+- Ruled out: deposits approve with secp256k1 ECDSA (validateShieldSignatureUnpacked), a different issue.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26601000.
 - 2026-12-10: judgment written for issue #1275.
+- 2026-12-10: re-rated HIGH to MEDIUM by rubric step 3, the fix: the exit path stays open to each holder, so the fix is several parties acting (MEDIUM); confirmed by parithosh:01a25b36-9d47 (Zhipu), not the finder.
