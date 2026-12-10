@@ -2,7 +2,7 @@
 id: gldt-084b8b98-voucher-and-admin-signers
 format: 2
 title: GLDT mints and admin calls rest on two stored keys a signed execute replaces
-status: candidate
+status: confirmed
 severity: LOW
 justification: One stored key authorises mint vouchers and another all admin calls; a signed execute replaces both.
 category: quantum-exposure
@@ -46,7 +46,7 @@ checks:
   line: 173
   has: "if (ECDSA.recover(digest, signature) != $.adminSigner) revert BadSignature();"
   says: execute runs arbitrary calls on a signature of the stored adminSigner
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, evidence-2]
 - id: setters-src
   source: "0x3edee9cc86d58036587fb00a8b6f68a81572b708"
   file: src/GLDT.sol
@@ -72,7 +72,13 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-4
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: claimFromIcp mints against vouchers of the stored icpSigner and execute runs admin calls on the stored adminSigner (claim-src, execute-src); a signed execute replaces both (setters-src, icp-signer, admin-signer)"
+  claims: "1cf53e17f33d5c221f1376b11dffc56176dcd0d5b0ea6e7079775450e12481ae"
 related: []
 ---
 

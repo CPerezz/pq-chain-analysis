@@ -2,7 +2,7 @@
 id: tokenizedstrategy-7aa20ba5-signed-shortcut-lost
 format: 2
 title: Yearn v3 vault holders lose permit if their account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The permit path stops for a holder whose account takes real code; approve and transfer stay direct.
 category: migration-notice
@@ -53,14 +53,20 @@ checks:
   lines: [2015, 2070]
   has: "function transfer(address to, uint256 amount) external returns (bool)"
   says: transfer and approve are direct calls, no signature
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: permit recovers the owner by ecrecover with no ERC-1271 fallback (permit-head, permit-recover); transfer and approve stay direct (direct-paths)"
+  claims: "db1b6084c4154f7f9a415776ed0e5155f6c30ec44d871d51fc5d2cda93361654"
 related: []
 ---
 

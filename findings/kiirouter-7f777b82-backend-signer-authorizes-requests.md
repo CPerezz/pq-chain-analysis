@@ -2,7 +2,7 @@
 id: kiirouter-7f777b82-backend-signer-authorizes-requests
 format: 2
 title: KiiRouter requests execute on one stored backend key the owner can replace
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged backend key drives every request; the owner rotates the signer by a call.
 category: quantum-exposure
@@ -46,14 +46,20 @@ checks:
   lines: [301, 306]
   has: "function setBackendSigner("
   says: the owner grants or revokes backend signers by a call
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-4
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: execute runs a request's actions only on a backend signature recovering into the stored signer set (execute-src); the owner rotates signers by a call (setter-src)"
+  claims: "38b765e10a68977780a492a72248ecc70ef1402cda721ce673a5ddcda71da3d8"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: carryrouter-70ace3d4-signed-shortcut-lost
 format: 2
 title: CarryRouter borrowers lose agent-funded margin if the agent's account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The relayed funding needs an agent signature; the borrower's direct sellAndFund stays.
 category: migration-notice
@@ -47,14 +47,26 @@ checks:
   lines: [243, 259]
   has: "return _sellAndFund(msg.sender, msg.sender, loanId, fundingKind, amountUCD, minUSDC, maxFee, minFinalityThreshold);"
   says: sellAndFund funds the caller's loan by direct call, no signature
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: sellAndFundFor recovers the agent's EIP-712 signature against the registry (source ok); the direct sellAndFund remains, which is PQ-19's shape"
+  claims: "5d7fde296d053994846c66abfc3bbe9050f4f1c128d30715abd3243fef700144"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: sellAndFundFor recovers the agent's EIP-712 signature against the registry (source ok); the direct sellAndFund remains, which is PQ-19's shape"
+  claims: "379328393af1e746f39f1f3e816f00d0a58a35d9a06079aa5fdb1883f5b5ea29"
 related: []
 ---
 

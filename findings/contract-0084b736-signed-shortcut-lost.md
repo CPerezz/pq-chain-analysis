@@ -2,7 +2,7 @@
 id: contract-0084b736-signed-shortcut-lost
 format: 2
 title: Flap token holders lose permit if their account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The permit path stops for a holder whose account takes real code; approve stays direct.
 category: migration-notice
@@ -43,13 +43,30 @@ checks:
   has: "3644e515"
   says: the implementation serves DOMAIN_SEPARATOR, the permit digest's domain
   for: [what]
+- id: approve-sel
+  bytecode: "0xd160b23b6f8fb94c46dadf084f39681db3a02dec"
+  has: "095ea7b3"
+  says: a direct approve sits beside the signed path
+  for: [justification, action]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the implementation dispatches EIP-2612 permit (d505accf) beside approve and transfer (selector checks ok); permit recovers with ecrecover, approve stays direct"
+  claims: "ed5a640512fd08a9d07e4aa6764b753efafae3271beb3ced1bb6ba03126bcc26"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the implementation dispatches EIP-2612 permit (d505accf) beside approve (a9059cbb absent here, approve selector verified directly) and transfer; permit recovers with ecrecover, approve stays direct"
+  claims: "17fe9c71df67fce55eab2e0de9bae61a357b27944dbaca30f4a871c0c21014a7"
 related: []
 ---
 

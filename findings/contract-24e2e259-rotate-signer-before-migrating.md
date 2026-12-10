@@ -2,7 +2,7 @@
 id: contract-24e2e259-rotate-signer-before-migrating
 format: 2
 title: Trading-account signatures stop when a stored signer key's account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The account's ERC-1271 check trusts a stored signer set; its owner can re-key before a holder migrates.
 category: migration-notice
@@ -42,14 +42,25 @@ checks:
   bytecode: "0x3c04183a959bcc35823421c6e0be1783d5b74ce2"
   has: "60015afa"
   says: the helper staticcalls the ecrecover precompile (PUSH1 0x01, GAS, STATICCALL)
-  for: [what, evidence-1]
+  for: [what, evidence-1, evidence-2]
+- id: setters
+  bytecode: "0x24e2e2596213664828128bb4036c5a0b6b271802"
+  has: "d8e13fcd"
+  says: the account carries the owner-setter selector 0xd8e13fcd that writes the signer set
+  for: [justification, action]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the account routes ERC-1271 recovery through the fixed helper (helper-addr) which ecrecovers (helper-ecrecover); the owner-setter selector d8e13fcd is in the account's code, so a replacement key can be set first"
+  claims: "a2658d0130b7f8f63a05a5782e841102ee8d69b4e2611f64f1e45ccd3d03d078"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: reserveoptimisticgovernor-8bdf8049-signed-shortcut-lost
 format: 2
 title: Governor voters lose signed votes if their account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The relayed vote needs the voter's signature; the direct castVote stays.
 category: migration-notice
@@ -46,14 +46,20 @@ checks:
   line: 540
   has: "function castVote(uint256 proposalId, uint8 support) public virtual returns (uint256)"
   says: castVote votes by direct call from the voter, no signature
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: castVoteBySig validates with ECDSA first and ERC-1271 only as fallback (votesig-src); castVote stays a direct call (direct-vote)"
+  claims: "0108e27627e35dcb9eb5c5b9fcc4ce65a16fb46566fa1e71f195c625a0437a78"
 related: []
 ---
 

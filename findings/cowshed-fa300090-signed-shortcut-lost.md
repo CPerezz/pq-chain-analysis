@@ -2,7 +2,7 @@
 id: cowshed-fa300090-signed-shortcut-lost
 format: 2
 title: COWShed user loses signed hooks if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the user moves its account to real code; the admin can still run hooks directly.
 category: migration-notice
@@ -46,14 +46,20 @@ checks:
   lines: [67, 70]
   has: "function trustedExecuteHooks(Call[] calldata calls) external onlyTrustedExecutor {"
   says: the trusted executor runs the same calls directly, with no signature
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: executeHooks checks the user with ERC-1271 when it has code, else ecrecover (auth-src); trustedExecuteHooks runs the same calls directly (trusted-src)"
+  claims: "4d6647e9d4d40c196357fb1c0a52bdc9b80342380a54cb5fcdc867be38e9433d"
 related: []
 ---
 
