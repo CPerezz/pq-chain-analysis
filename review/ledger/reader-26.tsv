@@ -642,3 +642,10 @@ at	key	who	step	outcome	detail
 2026-12-09T22:53:08Z	signer-upgrade-only|0xabea9132b05a70803a4e85094fd0e1800777fbef	reader-26	file	removed	findings/zksync-abea9132-signer-upgrade-only.md
 2026-12-09T23:01:48Z	rotate-signer-before-migrating|0x0701202173ebf83eff0f735115497b5baa2afb8f	reader-26	reopen		Not settled here; released unsettled.
 2026-12-09T23:01:55Z	rotate-signer-before-migrating|0x0701202173ebf83eff0f735115497b5baa2afb8f	reader-26	release		
+2026-12-10T00:23:14Z	entry-by-own-signature-only|0x2cbe14b7f60fbe6a323cba7db56f2d916c137f3c	reader-26	take		
+2026-12-10T00:23:14Z	rotate-signer-before-migrating|0x0701202173ebf83eff0f735115497b5baa2afb8f	reader-26	take		
+2026-12-10T00:24:29Z	rotate-signer-before-migrating|0x0701202173ebf83eff0f735115497b5baa2afb8f	reader-26	release		
+2026-12-10T00:30:24Z	entry-by-own-signature-only|0x2cbe14b7f60fbe6a323cba7db56f2d916c137f3c	a-2cbe14b7-e	author	finding	confirmed INFORMATIONAL PQ-21 as sealedartmarket-2cbe14b7-entry-by-own-signature-only
+2026-12-10T00:33:26Z	entry-by-own-signature-only|0x2cbe14b7f60fbe6a323cba7db56f2d916c137f3c	r-2cbe14b7-e	refuter	agree	
+2026-12-10T00:34:02Z	entry-by-own-signature-only|0x2cbe14b7f60fbe6a323cba7db56f2d916c137f3c	reader-26	reader	re-rated	The sealed-bid art market (verified): settleAuction settles a sealed auction only on the winner's own ECDSA-signed bid, and no function takes a bid from the caller directly; no ERC-1271 path. A bidder whose account takes real code can no longer win a sealed auction: a migration notice (PQ-21, a row added in review), INFORMATIONAL, impact liveness, since deposits still leave with no signature (a revealed sealed funding, then the timed withdrawal). Not a duplicate: this address's PQ-19 card covers matchOrders offers and rules sealed bids out, and its PQ-17 card covers the sequencer keys. The refuter agreed. Read by the reader; no correction.
+2026-12-10T03:30:22Z	entry-by-own-signature-only|0x2cbe14b7f60fbe6a323cba7db56f2d916c137f3c	reader-26	file	re-rated	findings/sealedartmarket-2cbe14b7-entry-by-own-signature-only.md
