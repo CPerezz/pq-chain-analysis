@@ -16,7 +16,7 @@ contract:
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0xe5c29e6212b2bd9f17766107bda54fbd2643cf6f#code
+  code_url: https://sourcify.dev/#/lookup/0x00000000029d9c8b864dd51d6bb0d99fb72d650b
   proxy_of: '0x00000000029d9c8b864dd51d6bb0d99fb72d650b'
   copies: 1
   family: null
@@ -204,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: WebAuthnValidator is the account's only validator and checks one P-256 passkey whose public key sits on chain; no other signature path is installed."
   claims: "5fcb9a6e3c0b26221889e28b4c9eb3c8c8301f2f436af838df24dd1f40284b6d"
+- who: "skylenet:T-01a26047-4b23-77e1-8498-a99fa98a3df9, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check holds on the node: WebAuthnValidator is the account's only validator and stores its P-256 key; Nexus validates through it and execute runs only via the EntryPoint"
+  claims: "9841d1ee2dfa97669e47dd2153ee0c950c0c4557d4686f272d85630f4dd3c437"
 related: []
 ---
 
@@ -235,3 +241,4 @@ An ERC-1967 proxy of HorizonNexus 0x00000000029d9c8b864dd51d6bb0d99fb72d650b, a 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source and on-chain calls (task #557, row 46 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading; the uninstall and default-validator questions answered from ModuleManager.sol (task #849).
+- 2026-12-10: code_url points at the implementation's Sourcify page, where its verified source is; Etherscan has no source for the proxy (task #1249).
