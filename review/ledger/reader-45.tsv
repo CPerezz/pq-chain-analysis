@@ -581,3 +581,66 @@ at	key	who	step	outcome	detail
 2026-12-10T12:32:28Z	rotate-signer-before-migrating|0xfd242ec6dd4643b4e1be6cac58780162929ead67	reader-45	add		EIP-1967 proxy of unverified implementation 0xc83a27a9 (implementation slot points there at block 26,438,999), initialized with owner 0x9f74..., program address 0xb1c2... and withdrawer 0x8260...; holds the family's value of about 0. The only proxy found.
 2026-12-10T12:32:29Z	7702-own-key-only|0x0055079c877f564f9f624a7b81a3479d8fd05500	reader-45	file	removed	findings/sureswap7702account-0055079c-7702-own-key-only.md
 2026-12-10T12:32:29Z	rotate-signer-before-migrating|0xc83a27a9b67b2afd201fb6df63f2d2f224f0f0a5	reader-45	file	removed	findings/c83a27a9-rotate-signer-before-migrating.md
+2026-12-10T12:38:18Z	rotate-signer-before-migrating|0x7a6a9e182342f544278301024238653f8e3c05fc	a-7a6a9e18	author	finding	confirmed INFORMATIONAL PQ-17 as smartwalletprod-7a6a9e18-rotate-signer-before-migrating
+2026-12-10T12:40:42Z	rotate-signer-before-migrating|0x8c75bb9a6a97acc1253630478c90b95f069aa458	a-8c75bb9a	author	finding	candidate INFORMATIONAL PQ-17 as contract-8c75bb9a-rotate-signer-before-migrating
+2026-12-10T12:41:41Z	7702-own-key-only|0x07914d9fb3ab5b5331af38b53cfcae2765177e5a	reader-45	take		
+2026-12-10T12:41:41Z	rotate-signer-before-migrating|0x5e9a8aa213c912bf54c86bf64adb8ed6a79c04d1	reader-45	take		
+2026-12-10T12:41:41Z	rotate-signer-before-migrating|0x7f498db12682dde784cb30a4a5b8e93e4854ae16	reader-45	take		
+2026-12-10T12:41:41Z	rotate-signer-before-migrating|0x839171b4d097580800b6e00c2af1d394f1e23604	reader-45	take		
+2026-12-10T12:41:41Z	rotate-signer-before-migrating|0xa47f02fbe22d541b70be1799416d30cd987540ab	reader-45	take		
+2026-12-10T12:42:11Z	rotate-signer-before-migrating|0x7a6a9e182342f544278301024238653f8e3c05fc	r-7a6a9e18	refuter	agree	
+2026-12-10T12:44:23Z	rotate-signer-before-migrating|0x7a6a9e182342f544278301024238653f8e3c05fc	reader-45	reader	re-rated	SmartWalletProd proxy (copy of removed implementation 0x4afb647d): signed issue, redeem and admin adds recover with zos-lib OpenZeppelin 2.x ECDSA and require a wallet admin, no ERC-1271; the admin can add a new key with addWhitelistAdmin and withdraw directly. INFORMATIONAL migration notice (PQ-17); live. Refuter agrees; verify_card accepted. Admins added after creation not established.
+2026-12-10T12:45:14Z	7702-own-key-only|0x07914d9fb3ab5b5331af38b53cfcae2765177e5a	a-07914d9f	author	finding	confirmed INFORMATIONAL PQ-20 as contract-07914d9f-7702-own-key-only
+2026-12-10T12:45:44Z	rotate-signer-before-migrating|0x5e9a8aa213c912bf54c86bf64adb8ed6a79c04d1	a-5e9a8aa2	author	finding	confirmed INFORMATIONAL PQ-17 as omniportal-5e9a8aa2-rotate-signer-before-migrating
+2026-12-10T12:47:22Z	rotate-signer-before-migrating|0x8c75bb9a6a97acc1253630478c90b95f069aa458	r-8c75bb9a-2	refuter	agree	
+2026-12-10T12:47:27Z	rotate-signer-before-migrating|0x839171b4d097580800b6e00c2af1d394f1e23604	a-839171b4	author	finding	candidate INFORMATIONAL PQ-17 as contract-839171b4-rotate-signer-before-migrating
+2026-12-10T12:47:42Z	rotate-signer-before-migrating|0x7f498db12682dde784cb30a4a5b8e93e4854ae16	a-7f498db1	author	finding	candidate INFORMATIONAL PQ-17 as ethenaminting-7f498db1-rotate-signer-before-migrating
+2026-12-10T12:49:35Z	rotate-signer-before-migrating|0xa47f02fbe22d541b70be1799416d30cd987540ab	a-a47f02fb	author	finding	candidate INFORMATIONAL PQ-17 as contract-a47f02fb-rotate-signer-before-migrating
+2026-12-10T12:50:28Z	rotate-signer-before-migrating|0x8c75bb9a6a97acc1253630478c90b95f069aa458	reader-45	reader	question	Not settled here; released unsettled.
+2026-12-10T12:51:49Z	7702-own-key-only|0x07914d9fb3ab5b5331af38b53cfcae2765177e5a	r-07914d9f	refuter	agree	
+2026-12-10T12:52:41Z	rotate-signer-before-migrating|0xa47f02fbe22d541b70be1799416d30cd987540ab	r-a47f02fb	refuter	agree	
+2026-12-10T12:53:32Z	rotate-signer-before-migrating|0x839171b4d097580800b6e00c2af1d394f1e23604	r-839171b4	refuter	agree	
+2026-12-10T12:53:37Z	rotate-signer-before-migrating|0x5e9a8aa213c912bf54c86bf64adb8ed6a79c04d1	r-5e9a8aa2	refuter	agree	
+2026-12-10T12:53:38Z	rotate-signer-before-migrating|0x7f498db12682dde784cb30a4a5b8e93e4854ae16	r-7f498db1	refuter	agree	
+2026-12-10T12:54:36Z	7702-own-key-only|0x07914d9fb3ab5b5331af38b53cfcae2765177e5a	reader-45	reader	re-rated	EIP-7702 account delegated to verified UGTPAccount logic: signed calls and isValidSignature accept only a signature recovering to the account itself, execute only the account or EntryPoint v0.8, no validateUserOp. As real code its 0.24 USDT and 0.01 USDC would lock unless a session key moves them. LOW to INFORMATIONAL notice (PQ-20). Refuter agrees; verify_card accepted.
+2026-12-10T12:54:37Z	rotate-signer-before-migrating|0xa47f02fbe22d541b70be1799416d30cd987540ab	reader-45	reader	re-rated	Unverified investment pool: Extract pays investors only on an ECDSA certificate from the key in slot 10, no ERC-1271; only the owner, a live plain account, replaces it with verifySign; pool 7 payouts open. LOW to INFORMATIONAL migration notice (PQ-17), candidate (bytecode). Refuter agrees; verify_card accepted.
+2026-12-10T12:54:38Z	rotate-signer-before-migrating|0x839171b4d097580800b6e00c2af1d394f1e23604	reader-45	reader	re-rated	Unverified withdrawal contract: withdraw pays only when ecrecover returns the verify key in slot 1, no ERC-1271; the owner, a plain account, replaces it with changeVerifyAddress; holds 20 USDT. LOW to INFORMATIONAL migration notice (PQ-17), candidate (bytecode). Refuter agrees; verify_card accepted. Open: whose the 20 USDT is.
+2026-12-10T12:54:39Z	rotate-signer-before-migrating|0x5e9a8aa213c912bf54c86bf64adb8ed6a79c04d1	reader-45	reader	re-rated	OmniPortal proxy: incoming cross-chain messages need ECDSA signatures (OpenZeppelin 5.0.0, no ERC-1271) from validators with over two thirds of a recent set's power; a new set signed by the current validators can drop a validator. LOW to INFORMATIONAL migration notice (PQ-17); not paused, no calls in the 90 days before the block. Refuter agrees; verify_card accepted.
+2026-12-10T12:54:40Z	rotate-signer-before-migrating|0x7f498db12682dde784cb30a4a5b8e93e4854ae16	reader-45	reader	re-rated	EthenaMinting (MegaUSD), verified on Sourcify: orders need an OpenZeppelin 4.9 ECDSA signature from the benefactor or a signer it delegated; a separate ERC-1271 path asks only the benefactor, so a delegated signer with real code stops counting until the benefactor redelegates. LOW to INFORMATIONAL migration notice (PQ-17), candidate. Refuter agrees; verify_card accepted. Open: whether any delegated signer is accepted at the block.
+2026-12-10T12:54:54Z	rotate-signer-before-migrating|0x1b1da834a4eb9fece00e8c02422957d980030471	reader-45	take		
+2026-12-10T12:54:54Z	signed-shortcut-lost|0x002043ead35d81b1f5847d8aad1d18ddef20389a	reader-45	take		
+2026-12-10T12:54:54Z	signed-shortcut-lost|0x4b5ad00f6868295840f38e9e146233f14bd81342	reader-45	take		
+2026-12-10T12:54:54Z	signed-shortcut-lost|0x5917d05cbf1278448809f16af5ff9ce7122a3bc7	reader-45	take		
+2026-12-10T12:54:54Z	signed-shortcut-lost|0x7731a73252371de56fb37f7f428abd9f0e54c737	reader-45	take		
+2026-12-10T12:58:43Z	signed-shortcut-lost|0x7731a73252371de56fb37f7f428abd9f0e54c737	a-7731a732	author	finding	confirmed INFORMATIONAL PQ-19 as iqlend-7731a732-signed-shortcut-lost
+2026-12-10T12:58:46Z	signed-shortcut-lost|0x5917d05cbf1278448809f16af5ff9ce7122a3bc7	a-5917d05c	author	not-affected	not-affected
+2026-12-10T12:59:57Z	signed-shortcut-lost|0x002043ead35d81b1f5847d8aad1d18ddef20389a	a-002043ea	author	finding	confirmed INFORMATIONAL PQ-19 as tlcpair-002043ea-signed-shortcut-lost
+2026-12-10T13:00:00Z	rotate-signer-before-migrating|0x1b1da834a4eb9fece00e8c02422957d980030471	a-1b1da834	author	finding	confirmed INFORMATIONAL PQ-19 as contract-1b1da834-signed-shortcut-lost
+2026-12-10T13:00:36Z	signed-shortcut-lost|0x4b5ad00f6868295840f38e9e146233f14bd81342	a-4b5ad00f	author	finding	confirmed INFORMATIONAL PQ-19 as contract-4b5ad00f-signed-shortcut-lost
+2026-12-10T13:02:17Z	signed-shortcut-lost|0x7731a73252371de56fb37f7f428abd9f0e54c737	r-7731a732	refuter	agree	
+2026-12-10T13:02:19Z	signed-shortcut-lost|0x5917d05cbf1278448809f16af5ff9ce7122a3bc7	r-5917d05c	refuter	agree	
+2026-12-10T13:03:05Z	signed-shortcut-lost|0x002043ead35d81b1f5847d8aad1d18ddef20389a	r-002043ea	refuter	agree	
+2026-12-10T13:03:29Z	rotate-signer-before-migrating|0x1b1da834a4eb9fece00e8c02422957d980030471	r-1b1da834	refuter	agree	
+2026-12-10T13:03:32Z	signed-shortcut-lost|0x4b5ad00f6868295840f38e9e146233f14bd81342	r-4b5ad00f	refuter	disagree	whose: the $20 is the seed deposit whose LP shares belong to the pool's governance key 0x9eb1…69de9 (8e15 of 9e15, rest locked at zero), no positions open: operator, not users; title/what-3: 'pool position holders' is one holder, the pool's governance account; the card should say the only position is the operator's seed liquidity
+2026-12-10T13:04:20Z	signed-shortcut-lost|0x4b5ad00f6868295840f38e9e146233f14bd81342	reader-45	author	finding	confirmed INFORMATIONAL PQ-19 as contract-4b5ad00f-signed-shortcut-lost
+2026-12-10T13:04:46Z	signed-shortcut-lost|0x5917d05cbf1278448809f16af5ff9ce7122a3bc7	r-5917d05c-2	refuter	agree	
+2026-12-10T13:05:19Z	signed-shortcut-lost|0x7731a73252371de56fb37f7f428abd9f0e54c737	reader-45	reader	re-rated	IQLend setAuthorizationWithSig: ecrecover only, setAuthorization stays open; PQ-19 INFORMATIONAL. Refuter agreed.
+2026-12-10T13:05:20Z	signed-shortcut-lost|0x002043ead35d81b1f5847d8aad1d18ddef20389a	reader-45	reader	re-rated	TlcPair permit: ecrecover only, approve stays open; PQ-19 INFORMATIONAL. Refuter agreed.
+2026-12-10T13:05:22Z	signed-shortcut-lost|0x4b5ad00f6868295840f38e9e146233f14bd81342	reader-45	reader	re-rated	Hyperdrive permitForAll: ecrecover only, setApprovalForAll stays open; PQ-19 INFORMATIONAL. Refuter objected that the held seed is the operator's (governance holds all live LP, no positions); fixed: whose operator, title and what-3 rewritten, backed by the refuter's gov, gov-lp, zero-lp and no-positions checks.
+2026-12-10T13:05:23Z	rotate-signer-before-migrating|0x1b1da834a4eb9fece00e8c02422957d980030471	reader-45	reader	moved	ERC-6551 account (AccountV3, OZ 5.0): only the owner's ECDSA shortcut is lost, ERC-1271 v=0 signatures and execute stay open; moved to signed-shortcut-lost, PQ-19 INFORMATIONAL. Refuter agreed.
+2026-12-10T13:05:24Z	signed-shortcut-lost|0x5917d05cbf1278448809f16af5ff9ce7122a3bc7	reader-45	reader	removed	ConvexStrategy has no signed path: no permit, ecrecover or ERC-1271; not a proxy. Two refuters agreed.
+2026-12-10T13:52:01Z	7702-own-key-only|0xc869bb98d295adde2f0beba3f92e7c4c5a7080dd	reader-45	take		
+2026-12-10T13:52:01Z	rotate-signer-before-migrating|0x99c8b2d32707e6c9aae8ccd3040b7778d110173a	reader-45	take		
+2026-12-10T13:52:01Z	rotate-signer-before-migrating|0xfd242ec6dd4643b4e1be6cac58780162929ead67	reader-45	take		
+2026-12-10T13:52:01Z	signed-shortcut-lost|0x0000cd6340617bb7cdf3c394320d5c00ec600000	reader-45	take		
+2026-12-10T13:55:47Z	7702-own-key-only|0x07914d9fb3ab5b5331af38b53cfcae2765177e5a	reader-45	file	re-rated	findings/contract-07914d9f-7702-own-key-only.md
+2026-12-10T13:55:47Z	rotate-signer-before-migrating|0x1b1da834a4eb9fece00e8c02422957d980030471	reader-45	file	moved	findings/contract-1b1da834-signed-shortcut-lost.md
+2026-12-10T13:55:47Z	rotate-signer-before-migrating|0x5e9a8aa213c912bf54c86bf64adb8ed6a79c04d1	reader-45	file	re-rated	findings/omniportal-5e9a8aa2-rotate-signer-before-migrating.md
+2026-12-10T13:55:47Z	rotate-signer-before-migrating|0x7a6a9e182342f544278301024238653f8e3c05fc	reader-45	file	re-rated	findings/smartwalletprod-7a6a9e18-rotate-signer-before-migrating.md
+2026-12-10T13:55:47Z	rotate-signer-before-migrating|0x7f498db12682dde784cb30a4a5b8e93e4854ae16	reader-45	file	re-rated	findings/ethenaminting-7f498db1-rotate-signer-before-migrating.md
+2026-12-10T13:55:47Z	rotate-signer-before-migrating|0x839171b4d097580800b6e00c2af1d394f1e23604	reader-45	file	re-rated	findings/contract-839171b4-rotate-signer-before-migrating.md
+2026-12-10T13:55:47Z	rotate-signer-before-migrating|0xa47f02fbe22d541b70be1799416d30cd987540ab	reader-45	file	re-rated	findings/contract-a47f02fb-rotate-signer-before-migrating.md
+2026-12-10T13:55:47Z	signed-shortcut-lost|0x002043ead35d81b1f5847d8aad1d18ddef20389a	reader-45	file	re-rated	findings/tlcpair-002043ea-signed-shortcut-lost.md
+2026-12-10T13:55:47Z	signed-shortcut-lost|0x4b5ad00f6868295840f38e9e146233f14bd81342	reader-45	file	re-rated	findings/contract-4b5ad00f-signed-shortcut-lost.md
+2026-12-10T13:55:47Z	signed-shortcut-lost|0x5917d05cbf1278448809f16af5ff9ce7122a3bc7	reader-45	file	removed	
+2026-12-10T13:55:47Z	signed-shortcut-lost|0x7731a73252371de56fb37f7f428abd9f0e54c737	reader-45	file	re-rated	findings/iqlend-7731a732-signed-shortcut-lost.md
