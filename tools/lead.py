@@ -246,6 +246,14 @@ def idle_refusal(n: int, author: str, kinds: list[str], hours: float) -> str:
     return f"- #{n} by @{author}: refused ({', '.join(kinds)}) {hours:.1f} h ago, no push since: {step}"
 
 
+def after_defect(n: int, author: str, defects: list[str], pushed: str) -> str | None:
+    """A Waiting line when the latest of DEFECTS (times of comments with a **defect** verdict on pull request N) is
+    newer than its head commit (PUSHED): it waits on its author, not on a reader (#861, 2026-12-09); else None."""
+    if defects and max(defects) > pushed:
+        return f"- #{n} by @{author}: a defect verdict at {max(defects)[11:16]} UTC and no push since: its author's; its next look gets a new review task"
+    return None
+
+
 def untasked(waiting: list[int], issues: list[dict]) -> list[str]:
     """The pull requests in WAITING (each waits for a reader's verdict: an owner's tier) that no open issue names in its
     title: readers take tasks, so a review asked for in a comment waits (#700 and #715, 2026-12-09)."""
@@ -548,6 +556,13 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
             pushed = gate.gh("api", f"repos/{repo}/commits/{p['sha']}", "--jq", ".commit.committer.date").strip()
             if pushed < last[0]["at"]:  # a push that draws the same refusal posts nothing new: the head's date tells
                 waiting.append(idle_refusal(n, p["author"], sorted(set(last[0]["kinds"]) - BENIGN), age(last[0]["at"]) * 24))
+    for n in list(reader):
+        defects = [c["at"] for c in comments if c["issue"] == n and re.search(r"\*\*defect\*\*", c["body"] or "", re.I)]
+        line = defects and after_defect(n, prs[n]["author"], defects, gate.gh("api", f"repos/{repo}/commits/{prs[n]['sha']}", "--jq",
+                                                                                ".commit.committer.date").strip())
+        if line:
+            reader.remove(n)
+            waiting.append(line)
     waiting += [f"- {x}" for x in untasked(reader, issues)]
     held = json.loads(gate.gh("api", "-X", "GET", f"repos/{repo}/actions/runs", "-f", "status=action_required", "-f", "per_page=30"))["workflow_runs"]
     waiting += [f"- run {r['id']} (`{r['name']}`, branch `{r['head_branch']}`, by @{r['actor']['login']}) waits for approval: when its author is "
@@ -776,6 +791,9 @@ def selftest() -> int:
         "a pull request waiting for a reader with no task naming it is due (#700, #715)"
     assert idle_refusal(784, "p", ["team-unchecked"], 1.5).endswith("quote the fix on the pull request and @mention the author") and \
         "lease applies" in idle_refusal(811, "s", ["ci-failed"], 3.2), "a refused pull request idle an hour asks its author; idle three, its task's lease"
+    assert after_defect(861, "c", ["2026-12-09T22:07:00Z"], "2026-12-09T21:00:00Z").startswith("- #861 by @c: a defect verdict at 22:07") and \
+        after_defect(861, "c", ["2026-12-09T22:07:00Z"], "2026-12-09T22:30:00Z") is None and after_defect(9, "c", [], "x") is None, \
+        "a defect verdict newer than the head waits on the author; a push after it, or no verdict, waits on a reader"
     e = lambda k: f"triage/card{k}-0000000{k}-issue.md"
     tl = (f"@7200\tMerge pull request #900 from x/y\n{e(3)}\n\n@3600\tMerge pull request #769 from s/a\n{e(1)}\n{e(2)}\n{e(9)}\n\n"
           f"@3000\tMerge pull request #700 from s/b\n{e(4)}\n@2000\ta direct commit\n{e(5)}\n")
