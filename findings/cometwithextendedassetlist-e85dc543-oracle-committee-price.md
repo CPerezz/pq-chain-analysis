@@ -2,7 +2,7 @@
 id: cometwithextendedassetlist-e85dc543-oracle-committee-price
 format: 2
 title: "Compound's WBTC market lends on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged low BTC price inflates USDC collateral and lets a borrower take the WBTC; governance can switch feeds."
 category: quantum-exposure
@@ -136,7 +136,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawBase gates borrows on isBorrowCollateralized (line 993) at getPrice; USDC feed 0x40fcee8c divides by BTC/USD (line 79) over a DualAggregator checking f+1 ecrecover signatures"
+  claims: "4e8d28aa53cdf789964004fb6268efc8b227e4687fdf0cb793b22c984ed44dd7"
 related: []
 ---
 

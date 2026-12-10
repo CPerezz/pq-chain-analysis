@@ -2,7 +2,7 @@
 id: morpho-bbbbbbbb-oracle-committee-price
 format: 2
 title: "Morpho Blue lends on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged BTC price lets a borrower take a market's USDC; a market's oracle is fixed, so lenders must move."
 category: quantum-exposure
@@ -157,7 +157,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: borrow needs _isHealthy at oracle price (Morpho.sol:258,518,535); oracle scales immutable BASE_FEED_1, Chainlink BTC/USD, whose OCR aggregator takes f+1 ecrecover sigs (OCR2Aggregator:665,677)"
+  claims: "2355b1d500307e7883607b93d783979272ad0a39afd9b8f08cd13559c00bdd3e"
 related: [morpho-bbbbbbbb-authorization-signature]
 ---
 

@@ -2,7 +2,7 @@
 id: borroweroperations-24179cd8-oracle-committee-price
 format: 2
 title: "Liquity mints LUSD on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged ETH price mints unbacked LUSD that redeems other borrowers' ETH; Liquity cannot change its oracle."
 category: quantum-exposure
@@ -152,6 +152,12 @@ checks:
   is: "0x21f73d42eb58ba49ddb685dc29d3bf5c0f0373ca"
   says: "the Chainlink proxy's owner 0x21f73d42 can point it at another aggregator"
   for: [justification, action, notes]
+- id: feed-safe
+  call: "0x21f73d42eb58ba49ddb685dc29d3bf5c0f0373ca"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "that owner is a live Safe needing 4 signatures"
+  for: [justification, notes]
 - id: redeem-price
   source: "0xa39739ef8b0231dbfa0dcda07d7e29faabcf4bb2"
   file: "contracts/TroveManager.sol"
@@ -203,7 +209,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: openTrove prices ETH via PriceFeed (BorrowerOperations.sol:160,179,454), fixed to Chainlink proxy 0x5f4ec3df whose OCR aggregator ecrecovers f+1 signatures (OCR2Aggregator.sol:665,677)"
+  claims: "6da96f8d71cbbb21dc1e987703572b11e6f5096eb1fe447ed59cb7aaa6a6c271"
 related: []
 ---
 
@@ -225,7 +237,7 @@ openTrove calls fetchPrice (line 160), values msg.value at that price (line 179)
 ### Checks
 
 - Value basis escrow: the ETH in the ActivePool 0xdf9eb223 that redemption pays out, 68,967 ETH (check v-eth) priced as the scaffold prices a holding: $102,297,181. BorrowerOperations itself holds about $4,001. An upper bound: redemption needs the system's ratio at or above 110% (line 1491) and charges a fee, so at the real price a forged mint can reach about the collateral over 1.1 less the 24.5M LUSD of debt (check v-debt), before fees.
-- Who can fix it: nobody on Liquity's side. The contracts are not proxies, ownership was given up once the addresses were set (line 151), and the PriceFeed's aggregator cannot be changed. Chainlink's proxy owner 0x21f73d42 can point ETH / USD at another aggregator, which needs a feed whose reports carry post-quantum signatures; that does not exist yet.
+- Who can fix it: nobody on Liquity's side. The contracts are not proxies, ownership was given up once the addresses were set (line 151), and the PriceFeed's aggregator cannot be changed. Chainlink's proxy owner 0x21f73d42 can point ETH / USD at another aggregator, which needs a feed whose reports carry post-quantum signatures; that does not exist yet. That owner is a 4-signature Safe, so the verification can change and one reachable party acts after a new deployment: MEDIUM, not CRITICAL.
 - Not read: the Tellor fallback, and liquidations at a forged low price.
 - eth_getCode at block 26,600,000: 14,129 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
@@ -234,11 +246,8 @@ openTrove calls fetchPrice (line 160), values msg.value at that price (line 179)
 - Sourcify/Blockscout for 0x24179cd81c9e782a4096035f7ec97fb8b783e007: verified, name BorrowerOperations
 - value at block 26,600,000: 0.00 ETH + 2 priced tokens = $4,001
 
-### Questions
-
-- Does Chainlink repointing its ETH / USD proxy count as a fix that can be counted on? If not, Liquity cannot change its verification and its users cannot all move, which reads as CRITICAL; proposed MEDIUM to match the other Chainlink consumers.
-
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-10: checked by parithosh:01a25a43-beea: the open question answered by rubric step 2. Chainlink's 4-signature Safe can repoint the ETH / USD proxy the PriceFeed reads, so the verification can change: MEDIUM kept.
