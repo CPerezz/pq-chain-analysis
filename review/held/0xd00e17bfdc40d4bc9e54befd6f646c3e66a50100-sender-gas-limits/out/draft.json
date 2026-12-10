@@ -1,0 +1,39 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-18",
+ "issue": "sender-gas-limits",
+ "severity": "LOW",
+ "impact": "liveness",
+ "evidence_level": "executed",
+ "used_decompiled": true,
+ "title": "Relayed transfers sent with a tight gas limit fail once recovery costs more",
+ "justification": {"text": "A real relayed call breaks with nobody migrating; whoever sends it can set a higher gas limit.", "checks": ["today", "eip8151", "rec"]},
+ "whose": {"value": "users", "checks": ["tx", "allow"]},
+ "action": {"text": "Re-estimate the gas limit of relayed calls under EIP-8151 instead of sending them with a small margin.", "checks": ["eip8151", "rec"]},
+ "what": [
+  {"text": "This contract runs a call a user signed and moves that user's tokens with an allowance the user gave it.", "checks": ["tx", "allow", "rec"]},
+  {"text": "A real relayed USDC transfer succeeds today and reverts under EIP-8151 with the gas limit its sender chose, because the signature check costs more.", "checks": ["tx", "today", "eip8151", "nocode"]}
+ ],
+ "evidence": [
+  {"text": "[A relayed USDC transfer](https://etherscan.io/tx/0x603246d35bfbf58963fa53fe94ddb912cbe9002bc8981e9bb191d1752f2163e6) succeeds today; replayed under EIP-8151 with the same gas limit, it reverts.", "checks": ["tx", "today", "eip8151"]},
+  {"text": "[The signature check](https://etherscan.io/address/0xd00e17bfdc40d4bc9e54befd6f646c3e66a50100#code) gives the recovery all remaining gas, so the higher price comes out of the sender's limit.", "checks": ["rec"]}
+ ],
+ "mechanism": "Unverified code. Selector 0x2f917b1c takes a struct (signer, relayer, calls, hash, deadline), one 65-byte signature and extra data. The signature check is a SignatureCheckerLib-style routine: staticcall(gas(), 1, 0, 0x80, 1, 0x20) to the ecrecover precompile at 0x265c-0x2664, followed by an ERC-1271 isValidSignature fallback at 0x267e. The inner call 0xb9b8bc50(to, token, amount) moves the token with transferFrom (selector present at 0x2281) using the signer's allowance; the signer 0x1134fd2d... had an unlimited USDC allowance to this contract before the transaction. The transaction 0x603246d3... had a 96,471 gas limit and used 89,991; under EIP-8151 the replay reverts at 96,259 gas used, and also reverts with the signer delegated, while the signer is a plain account with no code. No gas amount is fixed in the code, so the limit chosen by the sender (0x174ff657..., also named as relayer in the signed struct) is what fails.",
+ "ruled_out": [
+  "a fixed gas amount for the recovery: the precompile call uses GAS (all remaining gas), bytecode 0x6020600160805f60015afa.",
+  "the signer moving to code: the signer 0x1134fd2d... has no code at the transaction's block, and the replay with the signer only delegated fails the same way, so the failure comes from the price change.",
+  "a second recovery in another contract: USDC moves by transferFrom on an unlimited allowance, not by a USDC permit or authorization.",
+  "the contract holds no value (0 USD at the block); it is not upgradeable per the scaffold's read."
+ ],
+ "questions": [
+  "No replay of this transaction with more gas is recorded; that a higher gas limit fixes it rests on the code passing all remaining gas to the recovery. A run eip8151_more_gas of 0x603246d35bfbf58963fa53fe94ddb912cbe9002bc8981e9bb191d1752f2163e6 would confirm it and give the extra gas used."
+ ],
+ "checks": [
+  {"id": "tx", "tx": "0x603246d35bfbf58963fa53fe94ddb912cbe9002bc8981e9bb191d1752f2163e6", "to": "0xd00e17bfdc40d4bc9e54befd6f646c3e66a50100", "ok": true, "says": "the relayed transfer calls this contract and succeeds on chain"},
+  {"id": "today", "replay": "0x603246d35bfbf58963fa53fe94ddb912cbe9002bc8981e9bb191d1752f2163e6", "run": "today", "ok": true, "says": "replayed under today's rules, the transaction succeeds"},
+  {"id": "eip8151", "replay": "0x603246d35bfbf58963fa53fe94ddb912cbe9002bc8981e9bb191d1752f2163e6", "run": "eip8151", "ok": false, "says": "replayed under EIP-8151 with its own gas limit, the transaction reverts"},
+  {"id": "rec", "bytecode": "0xd00e17bfdc40d4bc9e54befd6f646c3e66a50100", "has": "6020600160805f60015afa", "says": "the call to the ecrecover precompile passes all remaining gas (GAS before STATICCALL to address 1)"},
+  {"id": "allow", "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "fn": "allowance(address,address)(uint256)", "args": ["0x1134fd2d6b9fe0f267c4ca8b9a6b02301d68496c", "0xd00e17bfdc40d4bc9e54befd6f646c3e66a50100"], "is": "115792089237316195423570985008687907853269984665640564039457584007912633139935", "at": 26368583, "says": "the signer had given this contract an unlimited USDC allowance before the transfer"},
+  {"id": "nocode", "code": "0x1134fd2d6b9fe0f267c4ca8b9a6b02301d68496c", "is": "empty", "at": 26368584, "says": "the signer of the replayed transaction has no code, so only the price change makes it fail"}
+ ]
+}

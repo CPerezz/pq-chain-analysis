@@ -1,0 +1,47 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A relayer submits user-signed calls that move the user's tokens by allowance; the signature recovery gets all remaining gas, so when recovery costs more under EIP-8151 a transaction sent with a tight gas limit reverts.",
+  "how_bad": "LOW: a liveness failure of individual relayed transactions; nothing is taken or locked and the sender can raise the gas limit.",
+  "whose_money": "Users' tokens, held in their own accounts and spent through their allowance to this contract; the contract itself holds $0.",
+  "what_can_the_team_do": "Re-estimate the gas limit of relayed calls under EIP-8151 instead of sending them with a small margin."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "The replayed tx is sent by relayer 0x174ff6 (not the signer), its calldata carries signer 0x1134fd, a deadline, a call list and a 65-byte signature; the receipt shows a USDC Transfer from the signer to 0x86954f and the signer had an unlimited USDC allowance to this contract the block before.", "checks": ["tx-ok", "allow-before"]},
+  {"part": "what-2", "holds": true, "why": "Receipt: gas limit 96,471, used 89,991 today. The study's replay record: eip8151 run reverts after 96,259 gas; the signer 0x1134fd has no code, so the code-signer rule plays no part; the only difference is the recovery price.", "checks": ["tx-ok", "signer-empty"]},
+  {"part": "evidence-1", "holds": true, "why": "Same tx and replay record (today ok, eip8151 Revert, gas 96,259 against a 96,471 limit).", "checks": ["tx-ok"]},
+  {"part": "evidence-2", "holds": true, "why": "Disassembly at 0x265a: PUSH1 0x20 PUSH1 0x01 PUSH1 0x80 PUSH0 PUSH1 0x01 GAS STATICCALL (solady-style ecrecover with all gas). All 18 GAS opcodes in the code feed a CALL or STATICCALL directly; there is no gasleft() comparison, so no gas budget is fixed in code and the sender's limit decides.", "checks": ["rec-allgas"]},
+  {"part": "title", "holds": true, "why": "Matches what-1/what-2: relayed transfers, tight limit, higher recovery price.", "checks": ["tx-ok"]},
+  {"part": "justification", "holds": true, "why": "The replay fails with nobody migrating (EOA signer); the signed payload has no gas field and the code has no gasleft check, so the relayer's gas limit is the only constraint.", "checks": ["rec-allgas", "signer-empty"]},
+  {"part": "severity", "holds": true, "why": "AGENTS.md protocol-change rubric: LOW when a sender's gas limit fixes it; not PQ-14 since no gas amount is fixed in code.", "checks": ["rec-allgas"]},
+  {"part": "pattern", "holds": true, "why": "patterns.md: a real transaction that fails only on its sender's gas limit is PQ-18.", "checks": ["rec-allgas"]},
+  {"part": "action", "holds": true, "why": "Raising the relayer's gas limit is sufficient since the precompile call receives all remaining gas and nothing in code caps it.", "checks": ["rec-allgas"]},
+  {"part": "whose", "holds": true, "why": "Contract holds 0 ETH and 0 USDC; tokens moved belong to the signer and are pulled by allowance.", "checks": ["eth-zero", "usdc-zero", "allow-before"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "does-not-apply", "note": "A gas card about EOA signers: the code does fall back to isValidSignature (0x1626ba7e at 0x267e) after a failed ecrecover, but that does not save an EOA signer whose recovery runs out of gas; the replay still reverts.", "checks": ["has-1271"]},
+  "unused-implementation": {"result": "tried-holds", "note": "The address is called directly (3,546 txs in 90 days, a relayed call succeeded at block 26,344,414); scan.implementation_of is empty, no proxy points at it.", "checks": ["recent-tx"]},
+  "key-state": {"result": "tried-holds", "note": "The signer of the replayed tx has no code at the pinned block, so it recovers under EIP-8151.", "checks": ["signer-empty"]},
+  "setter": {"result": "does-not-apply", "note": "The card names no setter; the fix is the sender's gas limit."},
+  "path-closed": {"result": "tried-holds", "note": "Relayed calls continue: 505 recoveries up to block 26,438,868 in the dossier window; a relayed transfer succeeded at block 26,344,414.", "checks": ["recent-tx"]},
+  "direct-path": {"result": "does-not-apply", "note": "The card claims no direct path and a liveness failure fixed by gas, not by an alternative path."},
+  "rechecked-later": {"result": "does-not-apply", "note": "The signature is checked in the same transaction that executes it; no third party holds it for later."},
+  "taken-back": {"result": "does-not-apply", "note": "Not a PQ-15 signature finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The code read at the pinned block (14,757 bytes) contains the ecrecover call the card cites; the address is not a proxy.", "checks": ["rec-allgas"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH and 0 USDC at the address; no copies; users' tokens move by allowance.", "checks": ["eth-zero", "usdc-zero"]},
+  "children": {"result": "does-not-apply", "note": "The recovery happens in this code (STATICCALL to address 1 at 0x2664); no delegatecalls per scan.codes."},
+  "gas": {"result": "tried-holds", "note": "The call is to the precompile (address 1) with GAS (all remaining gas), no constant; its failure is not handled in a way that saves the tx (falls to ERC-1271 then reverts, as the replay shows).", "checks": ["rec-allgas"]},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "Not a notice; the card is already a rated breaks-at-activation finding."}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "tx-ok", "tx": "0x603246d35bfbf58963fa53fe94ddb912cbe9002bc8981e9bb191d1752f2163e6", "to": "0xd00e17bfdc40d4bc9e54befd6f646c3e66a50100", "ok": true, "says": "the replayed relayed transfer calls this contract and succeeded"},
+  {"id": "recent-tx", "tx": "0x28d7c5e8f445c38599a2daac242e7f4902f708419ac58af029b9c523f3be356d", "to": "0xd00e17bfdc40d4bc9e54befd6f646c3e66a50100", "ok": true, "says": "another relayed USDC transfer through this address succeeded at block 26,344,414"},
+  {"id": "signer-empty", "code": "0x1134fd2d6b9fe0f267c4ca8b9a6b02301d68496c", "is": "empty", "says": "the signer of the replayed tx has no code at the pinned block"},
+  {"id": "rec-allgas", "bytecode": "0xd00e17bfdc40d4bc9e54befd6f646c3e66a50100", "has": "6020600160805f60015afa", "says": "staticcall(gas(), 1, 0, 0x80, 1, 0x20): ecrecover receives all remaining gas"},
+  {"id": "has-1271", "bytecode": "0xd00e17bfdc40d4bc9e54befd6f646c3e66a50100", "has": "631626ba7e", "says": "an ERC-1271 fallback exists after ecrecover"},
+  {"id": "allow-before", "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "fn": "allowance(address,address)(uint256)", "args": ["0x1134fd2d6b9fe0f267c4ca8b9a6b02301d68496c", "0xd00e17bfdc40d4bc9e54befd6f646c3e66a50100"], "is": "115792089237316195423570985008687907853269984665640564039457584007912633139935", "at": 26368583, "says": "the signer's USDC allowance to this contract before the transfer"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xd00e17bfdc40d4bc9e54befd6f646c3e66a50100"], "is": "0", "says": "the contract holds no ETH"},
+  {"id": "usdc-zero", "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "fn": "balanceOf(address)(uint256)", "args": ["0xd00e17bfdc40d4bc9e54befd6f646c3e66a50100"], "is": "0", "says": "the contract holds no USDC"}
+ ]
+}

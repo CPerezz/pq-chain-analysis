@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "both execute paths recover ECDSA only to vault.vaultOwner() (CustomEIP712.sol:26, automator lines 82-93) with no ERC-1271 call, and the owner's direct multicall succeeds (direct-owner)",
+ "notes": [
+  "SignatureChecker is imported but never called, matching the card's ruled-out note",
+  "example tx not traced; evidence-2 rests on the succeeded tx plus selector 0x9d83fd7f"
+ ],
+ "claims": "f7cf28a2477aac3031efed2b945c1a0789f6186d7e6a372d0b2bc10e500ff031",
+ "model": "cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}",
+ "at": "2026-12-10T18:50:24Z"
+}

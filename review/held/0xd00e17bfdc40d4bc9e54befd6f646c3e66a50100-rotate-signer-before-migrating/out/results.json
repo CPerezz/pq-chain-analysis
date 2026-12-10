@@ -1,0 +1,50 @@
+[
+ {
+  "id": "today",
+  "says": "the relayed transfer to this contract succeeds as sent under today's rules",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "e8151",
+  "says": "the same transaction reverts under EIP-8151 with no account migrating",
+  "status": "ok",
+  "found": "eip8151: failed"
+ },
+ {
+  "id": "deleg",
+  "says": "it also reverts when the signer holds an EIP-7702 delegation, so the failure is not about the signer's code",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: failed"
+ },
+ {
+  "id": "allgas",
+  "says": "one recovery is a STATICCALL to precompile 0x01 given all remaining gas (GAS)",
+  "status": "ok",
+  "found": "present in 14,757 bytes"
+ },
+ {
+  "id": "ozrec",
+  "says": "the other recovery is a STATICCALL to precompile 0x01 given all remaining gas",
+  "status": "ok",
+  "found": "present in 14,757 bytes"
+ },
+ {
+  "id": "erc1271",
+  "says": "when the signer has code (EXTCODESIZE non-zero) the check jumps to the ERC-1271 branch",
+  "status": "ok",
+  "found": "present in 14,757 bytes"
+ },
+ {
+  "id": "magic",
+  "says": "that branch calls isValidSignature(bytes32,bytes), selector 0x1626ba7e",
+  "status": "ok",
+  "found": "present in 14,757 bytes"
+ },
+ {
+  "id": "sender",
+  "says": "the account that sent the relayed transaction, and set its gas limit, is a plain key account",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "stored",
+  "says": "the key is the one the calling wallet stored for the permission",
+  "status": "ok",
+  "found": "src/ECDSASigner.sol lines 20-20: address owner = signer[id][msg.sender];"
+ },
+ {
+  "id": "recover",
+  "says": "the operation's signature is recovered with ECDSA and compared with the stored key",
+  "status": "ok",
+  "found": "src/ECDSASigner.sol lines 22-22: if (owner == ECDSA.recover(userOpHash, sig)) {"
+ },
+ {
+  "id": "recover1271",
+  "says": "message signatures are also checked only by ECDSA recovery",
+  "status": "ok",
+  "found": "src/ECDSASigner.sol lines 40-40: if (owner == ECDSA.recover(hash, sig)) {"
+ },
+ {
+  "id": "install",
+  "says": "installing the permission writes the calling wallet's key",
+  "status": "ok",
+  "found": "src/ECDSASigner.sol lines 51-55: function _signerOninstall(bytes32 id, bytes calldata _data) internal override { require(signer[id][msg.sender] == addres"
+ },
+ {
+  "id": "uninstall",
+  "says": "uninstalling deletes the calling wallet's key",
+  "status": "ok",
+  "found": "src/ECDSASigner.sol lines 57-61: function _signerOnUninstall(bytes32 id, bytes calldata) internal override { require(signer[id][msg.sender] != address(0)"
+ },
+ {
+  "id": "key",
+  "says": "a wallet in use stores this key for a permission",
+  "status": "ok",
+  "found": "0xa53835d3eb7a8a6666c4771c29bc4db546137b56"
+ },
+ {
+  "id": "keycode",
+  "says": "the stored key's account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

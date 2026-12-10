@@ -1,0 +1,50 @@
+[
+ {
+  "id": "name",
+  "says": "the token's name on chain is RWA #0",
+  "status": "ok",
+  "found": "RWA #0"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol on chain is PI-RANGE",
+  "status": "ok",
+  "found": "PI-RANGE"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the code calls the ecrecover precompile with all remaining gas",
+  "status": "ok",
+  "found": "present in 17,087 bytes"
+ },
+ {
+  "id": "typehash",
+  "says": "the code holds the EIP-2612 Permit typehash",
+  "status": "ok",
+  "found": "present in 17,087 bytes"
+ },
+ {
+  "id": "permit-signer",
+  "says": "permit recovers the signer and reverts with ERC2612InvalidSigner when it is not the owner named in the call",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x4b800e46000000000000000000000000bb9558d843143de335f5f71c225d7faaa89df0c70000000000000000000000)"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "approve-direct",
+  "says": "a holder can approve a spender directly, with no signature",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "supply",
+  "says": "the pool has about 0.118 shares outstanding",
+  "status": "ok",
+  "found": "118390642713415752"
+ }
+]
