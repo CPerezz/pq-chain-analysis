@@ -1,0 +1,212 @@
+---
+id: contract-5772e60d-rotate-signer-before-migrating
+format: 2
+title: Vault signing keys must be reassigned before their accounts take real code
+status: candidate
+severity: INFORMATIONAL
+justification: Breaks only if a role holder moves its account to real code; the scheme's live owner can reassign
+  the role first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x5772e60d62f0d670d0523d516cd47419fe832e47'
+  code: bytecode
+  code_url: https://etherscan.io/address/0x5772e60d62f0d670d0523d516cd47419fe832e47#code
+  proxy_of: '0x62c9e5e52351e02635f48072fa20c03bb650f787'
+  copies: 216
+  family: 10059bd17031e81adebc528438e7818b
+  upgradeable: 'yes'
+  admin: '0xb0fb6f46ffa03bd5affd7b8bc25e2b2ec82d0976'
+value:
+  usd: 2298
+  basis: held
+activity: {}
+impact: liveness
+action: Assign the signing role to a new key with assignRole and revoke the old one before a role holder's account
+  moves to real code.
+evidence_level: bytecode
+checks:
+- id: ivs
+  bytecode: '0x62c9e5e52351e02635f48072fa20c03bb650f787'
+  has: 5b5f805f6103d88585611912565b90925090505f8160048111156103f0576103f0613769565b1461040857506001600160e01b031991506104439050565b61041982630b135d3f60e11b61195456
+  says: isValidSignature recovers the signer, returns 0xffffffff if that fails, else checks the signer's permission
+    for 0x1626ba7e
+  for:
+  - evidence-1
+  - what
+- id: ecr
+  bytecode: '0x62c9e5e52351e02635f48072fa20c03bb650f787'
+  has: 60019060a0016020604051602081039080840390855afa
+  says: the one recovery is a staticcall to precompile 1 with all remaining gas
+  for:
+  - evidence-1
+  - what
+- id: lookup2
+  bytecode: '0x62c9e5e52351e02635f48072fa20c03bb650f787'
+  has: 600654604051631231560560e31b81526001600160a01b0386811660048301525f60248301529091169063918ab028
+  says: if the caller has none, it asks for the given account's role with vault zero (a scheme-wide role)
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: perm
+  bytecode: '0x62c9e5e52351e02635f48072fa20c03bb650f787'
+  has: 600654604051630128732f60e11b81526004810183905230602482018190526001600160e01b03198616604483015260648201526001600160a01b0390911690630250e65e
+  says: it then asks the scheme whether that role may call the selector on this vault
+  for:
+  - what
+- id: botrole
+  call: '0x0618275ceadd535c315eba326a8cde50aa1f3382'
+  data: '0x918ab028000000000000000000000000931250786dfd106b1e63c7fd8f0d854876a452000000000000000000000000000000000000000000000000000000000000000000'
+  is: '0xc9a4a6cd676ac95ddb937b6c21090ec28bc76d3ad271bd20e0e812676784c901'
+  says: 0x931250786dfd106b1e63c7fd8f0d854876a45200 holds scheme-wide role 0xc9a4a6cd...c901
+  for:
+  - evidence-2
+  - what
+- id: botcode
+  code: '0x931250786dfd106b1e63c7fd8f0d854876a45200'
+  is: empty
+  says: the role holder is a plain account today
+  for:
+  - evidence-2
+  - what
+- id: botnonce
+  nonce: '0x931250786dfd106b1e63c7fd8f0d854876a45200'
+  is: 9003
+  says: the role holder has nonce 9003
+  for:
+  - evidence-2
+- id: sowner
+  call: '0x0618275ceadd535c315eba326a8cde50aa1f3382'
+  fn: owner()(address)
+  is: '0x828F86BC497849043D6dDFc9a72EC3aeE18F15DF'
+  says: the security scheme's owner
+  for:
+  - evidence-3
+- id: owrole
+  call: '0x0618275ceadd535c315eba326a8cde50aa1f3382'
+  data: '0x918ab028000000000000000000000000828f86bc497849043d6ddfc9a72ec3aee18f15df0000000000000000000000000000000000000000000000000000000000000000'
+  is: '0xa1355dd41f15a95ecd1d69947cd354e0ee3548640b9d1efa558da0764d8ac88c'
+  says: the owner holds the scheme's admin role
+  for:
+  - action
+  - evidence-3
+- id: owcode
+  code: '0x828f86bc497849043d6ddfc9a72ec3aee18f15df'
+  is: empty
+  says: the owner is a plain account
+  for:
+  - justification
+- id: ownonce
+  nonce: '0x828f86bc497849043d6ddfc9a72ec3aee18f15df'
+  is: 211
+  says: 'the owner has nonce 211: a live key'
+  for:
+  - evidence-3
+  - justification
+- id: assignok
+  call: '0x0618275ceadd535c315eba326a8cde50aa1f3382'
+  data: '0xd1801851c9a4a6cd676ac95ddb937b6c21090ec28bc76d3ad271bd20e0e812676784c9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0x828f86bc497849043d6ddfc9a72ec3aee18f15df'
+  is: 0x
+  says: the owner can assign that scheme-wide role to a new key at the block
+  for:
+  - action
+  - evidence-3
+  - justification
+- id: revokeok
+  call: '0x0618275ceadd535c315eba326a8cde50aa1f3382'
+  data: '0x79b9123ac9a4a6cd676ac95ddb937b6c21090ec28bc76d3ad271bd20e0e812676784c9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000931250786dfd106b1e63c7fd8f0d854876a45200'
+  from: '0x828f86bc497849043d6ddfc9a72ec3aee18f15df'
+  is: 0x
+  says: the owner can revoke the role from 0x931250786dfd106b1e63c7fd8f0d854876a45200 at the block
+  for:
+  - action
+- id: impl
+  storage: '0x5772e60d62f0d670d0523d516cd47419fe832e47'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x00000000000000000000000062c9e5e52351e02635f48072fa20c03bb650f787'
+  says: this proxy runs implementation 0x62c9e5e52351e02635f48072fa20c03bb650f787
+  for:
+  - what
+- id: scheme
+  call: '0x5772e60d62f0d670d0523d516cd47419fe832e47'
+  fn: securitySchemeAddress()(address)
+  is: '0x0618275ceadd535c315eba326a8cde50aa1f3382'
+  says: this vault's security scheme
+  for:
+  - what
+- id: botperm
+  call: '0x0618275ceadd535c315eba326a8cde50aa1f3382'
+  data: '0x0250e65ec9a4a6cd676ac95ddb937b6c21090ec28bc76d3ad271bd20e0e812676784c9010000000000000000000000005772e60d62f0d670d0523d516cd47419fe832e471626ba7e000000000000000000000000000000000000000000000000000000000000000000000000000000005772e60d62f0d670d0523d516cd47419fe832e47'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the role that 0x9312...5200 holds may pass this vault's isValidSignature
+  for:
+  - evidence-2
+  - what
+- id: usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x5772e60d62f0d670d0523d516cd47419fe832e47'
+  is: '2298820500'
+  says: the vault holds 2,298.82 USDC
+  for:
+  - what
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x5772e60d62f0d670d0523d516cd47419fe832e47'
+  is: '0'
+  says: the vault holds no ETH
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+reviews:
+- who: "reader-53"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ivs/ecr/lookup2 show ECDSA recovery then a scheme role check with no ERC-1271 path; role holder and live owner (assignok/revokeok) are plain accounts, fitting PQ-17."
+  claims: "24ae8639a3a67235836bae364f58e30174856b3389cd8060491121263058f904"
+related: []
+---
+
+## What happens
+
+This vault accepts a message as its own signature (ERC-1271) when an account with a scheme-wide role in its security scheme signs it with ECDSA. It holds 2,298 USDC. If such an account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- [isValidSignature](https://etherscan.io/address/0x62c9e5e52351e02635f48072fa20c03bb650f787#code) recovers the signer with ECDSA and checks its scheme-wide role; no ERC-1271 call.
+- [0x931250786dfd106b1e63c7fd8f0d854876a45200](https://etherscan.io/address/0x931250786dfd106b1e63c7fd8f0d854876a45200), nonce 9003, holds a scheme-wide role allowed to sign for this vault.
+- [0x828f86bc497849043d6ddfc9a72ec3aee18f15df](https://etherscan.io/address/0x828f86bc497849043d6ddfc9a72ec3aee18f15df), nonce 211, owns the security scheme and can assign and revoke roles.
+
+## Reviewer notes
+
+### Mechanism
+
+Unverified EIP-1967 proxy of 0x62c9...f787, the implementation of the filed card for 0x0f8dd218...5e62. isValidSignature recovers the signer with ECDSA (all gas) and then asks the security scheme in slot 6 for the caller's role on this vault, else the signer's scheme-wide role; the scheme must allow selector 0x1626ba7e or it reverts. The scheme's role holder 0x9312...5200 passes here as well. The scheme owner assigns and revokes roles.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 216 addresses run this code.
+- Ruled out: erc1271: the recovery is the only signer check; the signer is never called.
+- Ruled out: use: this address's own calls cannot be listed without logs; it holds USDC at the block, and the filing rests on that.
+- Ruled out: whose: not shown by any check, left empty.
+- Ruled out: copies: other vaults of this code have their own state and are not described here.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.
