@@ -1,0 +1,156 @@
+---
+id: bridgeimplementation-3ee18b22-guardian-signatures
+format: 2
+title: Wormhole's token bridge pays out on guardian keys a quantum computer could forge
+status: candidate
+severity: MEDIUM
+justification: Forged guardian signatures release every locked token and can upgrade the bridge; the fix needs a guardian vote.
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-10
+block: 26598000
+contract:
+  address: "0x3ee18b2214aff97000d974cf647e7c347e8fa585"
+  name: "BridgeImplementation"
+  project: wormhole
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x3ee18b2214aff97000d974cf647e7c347e8fa585#code
+  proxy_of: "0x381752f5458282d317d12c30d2bd4d6e1fd8841e"
+  copies: 1
+  family:
+  upgradeable: 'yes'
+  admin:
+value:
+  usd: 230541078
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Have the guardians move to post-quantum signatures and upgrade the core bridge and this token bridge to check them.
+evidence_level: source
+checks:
+- id: core
+  call: '0x3ee18b2214aff97000d974cf647e7c347e8fa585'
+  fn: wormhole()(address)
+  is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  says: the token bridge verifies messages with Wormhole's core bridge
+  for:
+  - what
+  - evidence-1
+- id: verify
+  source: '0x381752f5458282d317d12c30d2bd4d6e1fd8841e'
+  file: Bridge.sol
+  line: 496
+  has: (IWormhole.VM memory vm, bool valid, string memory reason) = wormhole().parseAndVerifyVM(encodedVm);
+  says: completing a transfer starts by verifying the guardian-signed message
+  for:
+  - what
+  - evidence-1
+- id: pay
+  source: '0x381752f5458282d317d12c30d2bd4d6e1fd8841e'
+  file: Bridge.sol
+  line: 573
+  has: SafeERC20.safeTransfer(transferToken, transferRecipient, transferAmount);
+  says: the bridge then pays the amount in the message to its recipient
+  for:
+  - what
+  - evidence-2
+  - justification
+  - whose
+- id: ecdsa
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Messages.sol
+  line: 93
+  has: if(ecrecover(hash, sig.v, sig.r, sig.s) != guardianSet.keys[sig.guardianIndex]){
+  says: the core bridge recovers each guardian signature with ECDSA
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: quorum
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Messages.sol
+  lines:
+  - 54
+  - 56
+  has: 'if (vm.signatures.length < quorum(guardianSet.keys.length)){ return (false, "no quorum");'
+  says: a message needs a quorum of guardian signatures
+  for:
+  - what
+  - evidence-1
+- id: coreimpl
+  call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  fn: getCurrentGuardianSetIndex()(uint32)
+  is: '7'
+  says: the current guardian set is index 7
+  for:
+  - notes
+- id: upgrade
+  source: '0x381752f5458282d317d12c30d2bd4d6e1fd8841e'
+  file: BridgeGovernance.sol
+  line: 43
+  has: function upgrade(bytes memory encodedVM) public {
+  says: the token bridge is upgraded only by a guardian-signed governance message
+  for:
+  - upgradeable
+  - action
+  - justification
+  - evidence-3
+- id: sdk
+  ref: https://github.com/wormhole-foundation/wormhole-sdk-ts/blob/9008e5cd24262c34a5884fbc9c47621901d29691/core/base/src/constants/contracts/tokenBridge.ts
+  says: Wormhole's own SDK lists this address as the Ethereum token bridge
+  for:
+  - project
+sources:
+- who: "parithosh:01a257ba-645f"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: core, verify, ecdsa and quorum show transfers verified on ECDSA guardian signatures; pay shows the payout; upgrade shows upgrades also run on guardian messages"
+  claims: "aece014520144ca0e9ad7737040c064202df2593c705833cddec5cc57aad0148"
+related:
+- wormhole-98f3c9e6-guardian-signatures
+- bridgeimplementation-3ee18b22-sender-gas-limits
+---
+
+## What happens
+
+Wormhole's token bridge holds the tokens users send from Ethereum and pays them out when a transfer message is signed with ECDSA by a quorum of Wormhole's guardians. A quantum attacker who derives a quorum of guardian keys can sign transfers that empty it.
+
+## Evidence
+
+- Transfers are verified by the [core bridge](https://etherscan.io/address/0x98f3c9e6e3face36baad05fe09d375ef1464288b), which [recovers each guardian signature](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) with ECDSA.
+- [completeTransfer](https://etherscan.io/address/0x381752f5458282d317d12c30d2bd4d6e1fd8841e#code) then pays the amount in the message to its recipient.
+- The bridge is [upgraded](https://etherscan.io/address/0x381752f5458282d317d12c30d2bd4d6e1fd8841e#code) only by a governance message the same guardians sign.
+
+## Reviewer notes
+
+### Mechanism
+
+completeTransfer and its variants (_completeTransfer, line 495) call wormhole().parseAndVerifyVM on the encoded VAA, require the emitter to be the registered token bridge of the source chain (verifyBridgeVM), mark the hash completed, and for a token native to Ethereum safeTransfer the normalized amount to the recipient (line 573); wrapped tokens are minted instead. The core bridge (0x98f3c9e6, implementation 0x3c3d457f) checks that enough signatures for quorum of the guardian set are present and recovers each with ecrecover against the guardian key at its index (Messages.sol 93). The guardian set rotates only by a governance message signed by the current set. BridgeGovernance.upgrade and registerChain also run on governance VAAs, so the same forged quorum can replace this contract's code.
+
+### Checks
+
+- eth_getCode at block 26,598,000: 680 bytes
+- EIP-1967 implementation slot at block 26,598,000: 0x381752f5458282d317d12c30d2bd4d6e1fd8841e
+- EIP-1967 admin slot empty and no upgrade function in the implementation; upgradeable left empty
+- Sourcify/Blockscout for 0x3ee18b2214aff97000d974cf647e7c347e8fa585: verified, name TokenBridge
+- Sourcify/Blockscout for 0x381752f5458282d317d12c30d2bd4d6e1fd8841e: verified, name BridgeImplementation
+- value at block 26,598,000: 3.30 ETH + 39 priced tokens = $230,541,078
+- Header facts: the EIP-1967 admin slot is empty; the upgrade is the governance function, backed by the upgrade check.
+- Value: the header's $230,541,078 counts ETH and priced tokens; unpriced tokens are not counted.
+- The core bridge has its own card (guardian signatures, same pattern); this card covers what the token bridge pays out on it. The PQ-18 card on this address is a different issue.
+- Rated MEDIUM as the core bridge: a fix needs the guardians to agree on new keys and a governance upgrade (several parties).
+
+### History
+
+- 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
