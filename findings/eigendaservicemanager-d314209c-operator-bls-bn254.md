@@ -2,9 +2,9 @@
 id: eigendaservicemanager-d314209c-operator-bls-bn254
 format: 2
 title: "EigenDA service manager trusts BN254 operator signatures quantum can forge"
-status: candidate
+status: confirmed
 severity: LOW
-justification: "No confirmer was named at set-up and no batch was ever confirmed; the owner Safe would have to name one."
+justification: "No confirmer was ever named, so nothing can be submitted until the owner Safe names one."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -114,24 +114,29 @@ checks:
   says: batchId() reads 0, so this manager has never confirmed a batch
   for:
   - notes
-- id: init-no-confirmer
+- id: no-confirmer
   logs: '0xd314209ce0ae9adfd7643bb9d8becd62290d826a'
   topic: '0x5c3265f5fb462ef4930fe47beaa183647c97f19ba545b761f41bc8cd4621d414'
   from: 22740046
-  to: 22740081
+  to: 26590000
   count: 0
-  says: no batch confirmer was named when this manager was set up (block 22,740,081)
+  says: no batch confirmer was named or removed from this manager's creation to the block
   for:
   - what
   - justification
   - notes
-- id: init-logs
-  logs: '0xd314209ce0ae9adfd7643bb9d8becd62290d826a'
-  topic: '0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0'
-  from: 22740046
-  to: 22740081
-  count: 1
-  says: that range holds the set-up, where the owner is named
+- id: before-creation
+  code: '0xd314209ce0ae9adfd7643bb9d8becd62290d826a'
+  at: 22740045
+  is: empty
+  says: the address has no code the block before the window starts
+  for:
+  - notes
+- id: at-creation
+  code: '0xd314209ce0ae9adfd7643bb9d8becd62290d826a'
+  at: 22740046
+  is: contract
+  says: and has code from block 22,740,046, where the no-confirmer window starts
   for:
   - notes
 - id: gate-guard
@@ -173,13 +178,19 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every write to isBatchConfirmer goes through _setBatchConfirmer (EigenDAServiceManager.sol:151-153), which emits the event; no-confirmer count 0 from creation block 22,740,046 proves dormant"
+  claims: "badd91a09e4d2123d499625bdb7ec5d31ef2de1d001d9ccf3c00cd583c3bc663"
 related: []
 ---
 
 ## What happens
 
-This EigenDA service manager records a batch as signed by its operators after checking their aggregate BLS signature on BN254. Their keys are on chain, but only a named confirmer may submit a batch and none was named when it was set up. It has never confirmed a batch.
+This EigenDA service manager records a batch as signed by its operators after checking their aggregate BLS signature on BN254. Their keys are on chain, but only a named confirmer may submit a batch and none has been named. It has never confirmed a batch.
 
 ## Evidence
 
@@ -190,12 +201,12 @@ This EigenDA service manager records a batch as signed by its operators after ch
 
 ### Mechanism
 
-confirmBatch (src/core/EigenDAServiceManager.sol line 84) checks the aggregate signature with checkSignatures (line 115), requires each quorum's signed stake to meet its threshold, then stores the result (line 136). The operator keys and stakes come from the RegistryCoordinator and BLSApkRegistry of this AVS. Only an address the owner names may call confirmBatch (onlyBatchConfirmer, guard line 37). None was named at set-up (init-no-confirmer). Naming or removing one emits BatchConfirmerStatusChanged (line 153); a scan of every log of this address after set-up (blocks 22,740,082 to 26,590,000, 1,925 windows of 2,000 blocks, read once, not a check) found none, so none was added since: see Questions. The owner Safe, not a confirmer itself, can name one (line 146). Rated LOW (exposure rubric, step 3): nothing can be taken through the check until the owner acts.
+confirmBatch (src/core/EigenDAServiceManager.sol line 84) checks the aggregate signature with checkSignatures (line 115), requires each quorum's signed stake to meet its threshold, then stores the result (line 136). The operator keys and stakes come from the RegistryCoordinator and BLSApkRegistry of this AVS. Only an address the owner names may call confirmBatch (onlyBatchConfirmer, guard line 37). None has been named: naming or removing one emits BatchConfirmerStatusChanged (line 153, emit-line) and the no-confirmer check finds none from the manager's creation (block 22,740,046; before-creation, at-creation) to the block. The owner Safe, not a confirmer itself, can name one (line 146). Rated LOW (exposure rubric, step 3): nothing can be taken through the check until the owner acts.
 
 ### Checks
 
 - Upgrade path: the proxy admin 0x21c86acc is owned by 0x002721b4, a 2-owner-approval Safe, at the block.
-- Path state: closed: no address is a confirmer; not paused; never used (batch-id).
+- Path state: dormant: no address is a confirmer until the owner names one; not paused; never used (batch-id).
 - Owner: a Safe 0x002721b4; the implementation sits behind a proxy whose admin (header) can upgrade it.
 - A reader of its batches would find none: batchId() is 0.
 - eth_getCode at block 26,590,000: 2,151 bytes
@@ -205,12 +216,8 @@ confirmBatch (src/core/EigenDAServiceManager.sol line 84) checks the aggregate s
 - Sourcify/Blockscout for 0x736de9fa48733f0bd07ac82e8be8ad7504250042: verified, name EigenDAServiceManager
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 
-### Questions
-
-- Does a `logs` check (topic BatchConfirmerStatusChanged, blocks 22,740,046 to 26,590,000, count 0) pass? It needs a node serving 10,000-block windows; the gateway here serves 2,000, where the same range read 0 logs. If it passes, add it and confirm the card at LOW: no confirmer is named, so nothing can be submitted.
-
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: second reading on #1639: stays a candidate: batchId() is 0 (no batch ever confirmed) and no reader is established; proxy admin owner (a 2-owner-approval Safe) read.
-- 2026-12-11: #1732: third reading: no confirmer named at set-up, none since by a one-off scan, so the reader question is moot; rated LOW; the wide log check is the open question.
+- 2026-12-11: #1732: third reading: no confirmer was ever named (log check from creation), so the reader question is moot; rated LOW.
