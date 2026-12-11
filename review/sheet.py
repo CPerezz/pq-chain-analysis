@@ -59,6 +59,7 @@ def reopen(key: str, who: str, note: str) -> str:
         gone = f"; deleted {filed[0]}"
     c.execute("UPDATE rows SET state = 'taken', who = ?, taken_at = ?, settled_at = NULL, outcome = NULL, reason = NULL WHERE key = ?",
               (who, R.now(), key))
+    out_dir(key).joinpath("stamped.json").unlink(missing_ok=True)  # a recipe's stamp backs one settle, not a corrected draft
     R.log(c, key, who, "reopen", None, note + gone)
     if not out_dir(key).joinpath("draft.json").exists():  # settled and filed in another clone: review/work is not committed
         return f"reopened {key}{gone}; its folder is not in this clone: settle --as redo to send it to a fresh author"
