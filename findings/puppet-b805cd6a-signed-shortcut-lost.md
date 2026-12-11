@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0xb805cd6a4591b962ec684bfc80cd03f192dd1295'
   name: Puppet
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xb805cd6a4591b962ec684bfc80cd03f192dd1295#code
   copies: 2
   family: 2063f829ac17c551d77853fe90620be9
@@ -27,7 +27,7 @@ activity:
 impact: liveness
 action: Tell holders to delegate by a direct call, or sign their delegation before moving their accounts to real
   code.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: name
   call: '0xb805cd6a4591b962ec684bfc80cd03f192dd1295'
@@ -76,10 +76,30 @@ checks:
 - id: typehash
   bytecode: '0xb805cd6a4591b962ec684bfc80cd03f192dd1295'
   has: e48329057bfd03d55e49b547132e39cffd9c1820ad7b9d4c5307691425d15adf
-  says: the signed struct is Delegate(address delegatee,uint256 nonce,uint256 expiry)
+  says: the signed struct is Delegation(address delegatee,uint256 nonce,uint256 expiry)
   for:
   - evidence-1
   - what
+- id: recover-src
+  source: '0xb805cd6a4591b962ec684bfc80cd03f192dd1295'
+  file: lib/openzeppelin-contracts/contracts/governance/utils/Votes.sol
+  lines: [143, 156]
+  has: address signer = ECDSA.recover(
+  says: delegateBySig recovers the signature with ECDSA.recover over the typed Delegation hash and delegates from
+    the recovered signer
+  for:
+  - evidence-1
+  - what
+- id: direct-src
+  source: '0xb805cd6a4591b962ec684bfc80cd03f192dd1295'
+  file: lib/openzeppelin-contracts/contracts/governance/utils/Votes.sol
+  lines: [135, 138]
+  has: address account = _msgSender();
+  says: delegate delegates from the caller's own account with no signature
+  for:
+  - evidence-2
+  - justification
+  - action
 - id: sig-ok
   call: '0xb805cd6a4591b962ec684bfc80cd03f192dd1295'
   fn: delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)()
@@ -197,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers the delegator with ecrecover and reverts when the precompile returns nothing (0xf645eedf), while delegate(address) sets the caller's own delegate without a signature; the code has no ERC-1271 selector and a real delegation by a contract is on chain."
   claims: "f664adbe568fd2ab52c54200b899a8f6dd7de3eb461efa1e3060919e1b205277"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block, now on verified source: delegateBySig recovers with ECDSA.recover over the Delegation typehash and reverts ECDSAInvalidSignature on an empty recovery (0xf645eedf), while delegate(address) delegates from the caller's own account with no signature; a real delegation by an account with code is on chain, and no ERC-1271 selector exists. The card's code fact was stale (the contract was verified after filing) and was corrected before this check."
+  claims: "68f03be4f846bd5a1f89af67fc47bcf9dc8de5a1f6dd86cead56322db6bffc99"
 related: []
 ---
 
@@ -219,6 +245,8 @@ delegateBySig (entry 0x0a3b) rejects an expiry in the past, hashes Delegate(addr
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- The contract was verified on an explorer after this card was filed: the code field follows the verified source,
+  and recover-src and direct-src cite it.
 - Ruled out: An ERC-1271 path for a holder with code: neither isValidSignature selector is in the code (no-1271, no-1271-legacy), and the recovered address is compared with nothing but the nonce.
 - Ruled out: A fixed gas budget on the recovery: the call to 0x01 forwards all remaining gas (GAS then STATICCALL, check ecrecover), so the higher price of a cold recovery does not fail it by itself.
 - Ruled out: Another signed function: permit is absent (no-permit), and the one STATICCALL in the runtime is the ecrecover call.
@@ -231,3 +259,5 @@ delegateBySig (entry 0x0a3b) rejects an expiry in the past, hashes Delegate(addr
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: the contract was verified on an explorer after filing; the code field follows the verified source,
+  and the typehash label now matches it (sample of #1796).
