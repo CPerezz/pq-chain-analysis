@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: processPayment recovers via OZ ECDSA (line 269) and compares trustedSigner (271); not paused; replay as in the dossier"
   claims: "dde7ead70f3eff7c9e72edbc6e418a022eb60fa8f70cb00c38befffa47dea441"
+- who: "skylenet:T-01a2645f-2eb8-7158-bd60-437e93290338, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: eth_call of tx 0x100a1dd1 at its parent block succeeds at its 102,306 limit and runs out of gas at 100,306, so +3,100 for a cold recovery breaks it; OZ ecrecover forwards all gas"
+  claims: "dde7ead70f3eff7c9e72edbc6e418a022eb60fa8f70cb00c38befffa47dea441"
 related: [blaqpayv1-2e1081ff-rotate-signer-before-migrating]
 ---
 
