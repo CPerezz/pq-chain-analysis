@@ -69,7 +69,7 @@ An EIP-1167 clone of 0x3b76db8a with 0x02b51336 appended (the header's admin), s
 
 ### Checks
 
-- Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
+- Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order. It held 0 ETH at the block; the explorer lists no token on it, and no token balance was read. Its code is not verified, so its fund-moving exits were not read.
 
 ### History
 

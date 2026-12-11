@@ -300,6 +300,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: generateOrder recovers the submission signer with ECDSA and pulls that account's assets, no ERC-1271 path exists, and the contract is not paused."
   claims: "d36f0b8881a5d2cee323c0304c669c4eb8a217b5a8f5f3494a70ac619945effd"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: generateOrder recovers the submission signer with ECDSA and pulls its assets, no ERC-1271 selector exists, and the contract is not paused."
+  claims: "d36f0b8881a5d2cee323c0304c669c4eb8a217b5a8f5f3494a70ac619945effd"
 related: []
 ---
 
