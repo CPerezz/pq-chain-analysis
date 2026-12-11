@@ -1,10 +1,10 @@
 ---
 id: contract-06b2e39b-fixed-signer
 format: 2
-title: This swap router checks benchmark attestations against a fixed attestor key
+title: This router's Permit2-direct swaps stop if its fixed attestor key takes code
 status: candidate
-severity:
-justification:
+severity: INFORMATIONAL
+justification: Breaks only if the fixed attestor key takes real code; the router's other swap entries run without it.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -24,12 +24,12 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
+impact: liveness
 action:
 evidence_level: bytecode
 checks:
@@ -69,6 +69,32 @@ checks:
   has: "7f00000000000000000000000045183c1809583b41f1dde514ad9b6d1b8d2cca0a6001600160a01b0316"
   says: the attestor constant is pushed and masked beside the attestation hash
   for: [evidence-2]
+- id: err-route
+  bytecode: "0x06b2e39bff129fe54fc08eb4076d3404fc340604"
+  has: "6313a2ca8b"
+  says: the runtime reverts RouteNotAttested (0x13a2ca8b)
+  for: [what, evidence-2]
+- id: not-paused
+  call: "0x06b2e39bff129fe54fc08eb4076d3404fc340604"
+  data: "0x5c975abb"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the router is not paused at the block
+  for: [notes]
+- id: mandatory
+  bytecode: "0x06b2e39bff129fe54fc08eb4076d3404fc340604"
+  has: "7f00000000000000000000000045183c1809583b41f1dde514ad9b6d1b8d2cca0a6001600160a01b03169491"
+  says: the attestor pushed and masked before the recovery whose mismatch jumps to RouteNotAttested
+  for: [what, evidence-2]
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
+  for: [what]
+- id: p2-open
+  call: "0x06b2e39bff129fe54fc08eb4076d3404fc340604"
+  data: "0x2b9b6043"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: permit2DirectPaused() is false at the block, so the attested entries are live
+  for: [what, notes]
 sources:
 - who: "skylenet:01a26141-773e-73fc-8448-f1b9387575c2"
   date: 2026-12-10
@@ -80,18 +106,18 @@ related: []
 
 ## What happens
 
-A swap router across several venues. Its guardian acts only by direct calls (pause, unpause, settings); no signature is compared with it. The ecrecover in the runtime serves benchmark attestations, checked against the fixed BENCHMARK_ATTESTOR. Whether a swap needs an attestation is not read.
+A swap router whose guardian only makes direct calls. Its Permit2-direct entries 0x4bb708e4 and 0x9a7e7e3e require a route attestation that ecrecover returns the fixed BENCHMARK_ATTESTOR for, else RouteNotAttested. They are not paused at the block. If that key takes real code, those swaps stop.
 
 ## Evidence
 
 - GUARDIAN() 0x03db...82e9 is compared only with CALLER in the runtime ([bytecode](https://etherscan.io/address/0x06b2e39bff129fe54fc08eb4076d3404fc340604#code)).
-- BENCHMARK_ATTESTOR() is 0x4518...ca0a, an immutable pushed next to the attestation digest ([bytecode](https://etherscan.io/address/0x06b2e39bff129fe54fc08eb4076d3404fc340604#code)).
+- [0x4bb708e4 and 0x9a7e7e3e](https://etherscan.io/address/0x06b2e39bff129fe54fc08eb4076d3404fc340604#code) recover a route attestation and revert RouteNotAttested unless it is BENCHMARK_ATTESTOR 0x4518...ca0a.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Every use of the guardian constant compares it with CALLER (for example pc 0x8ff, 0xbe1, 0x1601). The attestor constant is pushed beside a keccak of the attestation fields before the routine that calls ecrecover (pc 0x1006, ecrecover at 0x444a). At pc 0x2e86 and 0x3017 the code skips that routine when an input is zero or the attestor is unset, which suggests the attestation is optional and sets a surplus fee only. This was not followed to the end.
+0x4bb708e4 and 0x9a7e7e3e first check the permit2DirectPaused flag (slot 6, low byte), then require Permit2 and the attestor to be set (else a revert at 0x134c), recover the attestation through the helper at 0x4312/0x43b5 (ecrecover at pc 0x444a) and revert RouteNotAttested (pc 0x1201) when the result is not the attestor (pc 0x1006 to 0x1046). The four other swap entries (0x1b2039f7, 0x35813824, 0x3de14dfd, 0xda0d9bb6) call the benchmark check at pc 0x3967, which returns true when no attestor is set; how their caller-supplied fields decide whether it runs was not decoded. The attestor is an immutable; nothing replaces it but a new deployment.
 
 ### Checks
 
@@ -102,12 +128,16 @@ Every use of the guardian constant compares it with CALLER (for example pc 0x8ff
 - Sourcify/Blockscout for 0x06b2e39bff129fe54fc08eb4076d3404fc340604: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Second reading at block 26,590,000: the guardian is a caller gate, not a signer; the signing key is the benchmark attestor.
+- Third reading, from the runtime at block 26,590,000; RouteNotAttested found among the runtime's selectors and its revert walked back to the two Permit2-direct entries.
+- Read at the block: the router is not paused, and permit2DirectPaused() is false.
+- The four other swap entries call the benchmark check at pc 0x3967, which returns false for an expired, malformed or foreign attestation; whether they then revert (0x4afb288c at 0x19eb) or swap on is not settled from the stack. The router's swap event (topic 0x37e0e3ea, pc 0x47a7) has no log in blocks 26,585,001 to 26,590,000, so no past swap was there to read.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: second reading (#1506): the guardian is a caller gate; the signer is the benchmark attestor; question narrowed.
+- 2026-12-11: third reading (#1548): the attestation is mandatory in the Permit2-direct entries, which are live; whether the other entries swap without it is still open.
 
 ### Questions
 
-- Is the recovered address compared with BENCHMARK_ATTESTOR, and does a swap without an attestation still run (an empty attestation skipping the check, pc 0x2e86 and 0x3017)? If yes, an attestor with code only loses the surplus fee path.
+- Do the four other swap entries (0x1b2039f7, 0x35813824, 0x3de14dfd, 0xda0d9bb6) let a user make the same swap without an attestation? If yes, the card is not affected (another path does the same act); if no, it is a PQ-17 notice and can be confirmed with the action filled.
