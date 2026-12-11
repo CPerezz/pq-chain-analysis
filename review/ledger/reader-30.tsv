@@ -562,3 +562,18 @@ at	key	who	step	outcome	detail
 2026-12-10T19:57:19Z	rotate-signer-before-migrating|0xc1c3039eb11fc1558879c5a25d77adc875d9cc98	reader-30	file	removed	findings/c1c3039e-rotate-signer-before-migrating.md
 2026-12-10T19:57:19Z	signed-shortcut-lost|0x2b22318792d6dbb7914840fa5eee7a6089588327	reader-30	file	removed	findings/uniwartokenimpl-2b223187-signed-shortcut-lost.md
 2026-12-10T22:08:30Z	signed-shortcut-lost|0xa4282798c2199a1c58843088297265acd748168c	reader-30	add		The proxy that runs OMDAOLLC_V4 implementation 0xc037dfc6 (removed as never initialized): the review's copies_at_block data lists it with the EIP-1967 implementation slot; its own state needs its own reading.
+2026-12-11T14:01:16Z	rotate-signer-before-migrating|0x6fe40f415448d930166f9110d3bbe2146383bc66	reader-30	take		
+2026-12-11T14:01:16Z	rotate-signer-before-migrating|0x784e6df1490ee2b49a293405e443e2f72279cb25	reader-30	take		
+2026-12-11T14:01:16Z	rotate-signer-before-migrating|0x85c557426be98bbdc6cad3bd96ba096ca4b230ec	reader-30	take		
+2026-12-11T14:01:16Z	rotate-signer-before-migrating|0x95ccddc90266f5a31732efef6ab69baf53a54e50	reader-30	take		
+2026-12-11T14:01:16Z	rotate-signer-before-migrating|0xb4f6e946e12200f4e0ba3b352b8dbf0a66635b53	reader-30	take		
+2026-12-11T14:04:50Z	rotate-signer-before-migrating|0x6fe40f415448d930166f9110d3bbe2146383bc66	reader-30	release		
+2026-12-11T14:04:50Z	rotate-signer-before-migrating|0x784e6df1490ee2b49a293405e443e2f72279cb25	reader-30	release		
+2026-12-11T14:04:50Z	rotate-signer-before-migrating|0x85c557426be98bbdc6cad3bd96ba096ca4b230ec	reader-30	release		
+2026-12-11T14:04:50Z	rotate-signer-before-migrating|0x95ccddc90266f5a31732efef6ab69baf53a54e50	reader-30	release		
+2026-12-11T14:04:50Z	rotate-signer-before-migrating|0xb4f6e946e12200f4e0ba3b352b8dbf0a66635b53	reader-30	release		
+2026-12-11T14:50:04Z	signed-shortcut-lost|0xa4282798c2199a1c58843088297265acd748168c	reader-30	take		
+2026-12-11T14:50:44Z	signed-shortcut-lost|0xa4282798c2199a1c58843088297265acd748168c	a-a4282798	author	finding	confirmed INFORMATIONAL PQ-19 as omdaollc-v4-a4282798-signed-shortcut-lost
+2026-12-11T15:10:29Z	signed-shortcut-lost|0xa4282798c2199a1c58843088297265acd748168c	r-a4282798	refuter	agree	
+2026-12-11T15:12:28Z	signed-shortcut-lost|0xa4282798c2199a1c58843088297265acd748168c	reader-30	reader	re-rated	OMDAOLLC_V4 behind the transparent proxy 0xa4282798 is an OpenZeppelin 4.9 upgradeable ERC20 ('OM DAO LLC', OMD) bought and sold 1:1 for USDT, with a permit path. permit() recovers the signature with ecrecover and has no ERC-1271 branch (selector absent from the verified source and the runtime code), so a holder whose account takes real code loses only the gasless permit; approve(), transfers and sells are direct calls that keep working, and an EIP-7702 delegation keeps permit working. The signed path is live at the block: pause flag 0, fee 0, canonical DOMAIN_SEPARATOR; 2,998,976.25 OMD outstanding backed by the same number of USDT units held by the contract (users' redeemable reserve; the owner is a two-signature Safe that can sweep). Migration notice, PQ-19, INFORMATIONAL down from the study's LOW: nothing locks, and value and activity never change a rating. Fix: tell holders to approve spenders with the direct call before moving their account to real code. Corrections: none; the refuter agreed on every part, and I re-read the ERC-1271 absence in the source and the supply/reserve/decimals reads myself.
+2026-12-11T15:15:17Z	signed-shortcut-lost|0xa4282798c2199a1c58843088297265acd748168c	reader-30	file	re-rated	findings/omdaollc-v4-a4282798-signed-shortcut-lost.md
