@@ -1,0 +1,98 @@
+[
+ {
+  "id": "domain",
+  "says": "eip712Domain() names the signing domain SynX.FactoryRouter, version 1, on this address",
+  "status": "ok",
+  "found": "0x0f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000012000000000"
+ },
+ {
+  "id": "init",
+  "says": "the proxy is initialized (OpenZeppelin Initializable version 1)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the implementation calls the ecrecover precompile (address 1) forwarding all gas",
+  "status": "ok",
+  "found": "present in 21,366 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "ECDSA.recover calls tryRecover on the digest and signature",
+  "status": "ok",
+  "found": "present in 21,366 bytes"
+ },
+ {
+  "id": "role-a",
+  "says": "after ECDSA.recover, the recovered address is passed with OPERATOR_ROLE to the role check (first request path)",
+  "status": "ok",
+  "found": "present in 21,366 bytes"
+ },
+ {
+  "id": "role-b",
+  "says": "after ECDSA.recover, the recovered address is passed with OPERATOR_ROLE to the role check (second request path)",
+  "status": "ok",
+  "found": "present in 21,366 bytes"
+ },
+ {
+  "id": "unauthorized",
+  "says": "the role check reverts with AccessControlUnauthorizedAccount when the account lacks the role",
+  "status": "ok",
+  "found": "present in 21,366 bytes"
+ },
+ {
+  "id": "operator-role",
+  "says": "the role the signature checks use is OPERATOR_ROLE",
+  "status": "ok",
+  "found": "0x97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929"
+ },
+ {
+  "id": "no-1271",
+  "says": "the implementation never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "absent in 21,366 bytes"
+ },
+ {
+  "id": "grant",
+  "says": "grantRole reads the role's admin role, checks that the caller holds it, then grants the role",
+  "status": "ok",
+  "found": "present in 21,366 bytes"
+ },
+ {
+  "id": "revoke",
+  "says": "revokeRole reads the role's admin role, checks that the caller holds it, then revokes the role",
+  "status": "ok",
+  "found": "present in 21,366 bytes"
+ },
+ {
+  "id": "only-role",
+  "says": "onlyRole checks the caller (msg.sender), not a signature",
+  "status": "ok",
+  "found": "present in 21,366 bytes"
+ },
+ {
+  "id": "role-admin",
+  "says": "the default admin role administers OPERATOR_ROLE",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin",
+  "says": "0x00000e6b... holds the default admin role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin-live",
+  "says": "the admin account has sent 272 transactions, so it is a live key",
+  "status": "ok",
+  "found": "272"
+ },
+ {
+  "id": "admin-eoa",
+  "says": "the admin is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]
