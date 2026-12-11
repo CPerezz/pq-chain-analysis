@@ -2,7 +2,7 @@
 id: contract-23321c0a-entry-by-own-signature-only
 format: 2
 title: SWEEP fund investors whose accounts take real code can no longer get shares
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Getting shares needs the investor''s own ECDSA signature; it breaks only if the investor moves its account to real code.'
 category: migration-notice
@@ -58,7 +58,7 @@ checks:
   bytecode: '0x1c68762d3b1263f9baabe8abc885cc08022c050a'
   has: '61393c565b90505f612ba8611d9a565b9050806001600160a01b0316826001600160a01b031614'
   says: "in the function behind 0x83cf57f7 the recovered address is compared with the sender helper at pc 0x1d9a"
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 - id: f1-order
   bytecode: '0x1c68762d3b1263f9baabe8abc885cc08022c050a'
   has: '5b5f5f5f611524888888612a06565b9250925092506001846004015f8581526020019081526020015f205f6101000a81548160ff0219169083151502179055506001846005015f8a60c0013581526020019081526020015f205f6101000a81548160ff021916908315150217905550876040013594506115a78860200160208101906115a19190614a81565b86612bfb56'
@@ -275,12 +275,29 @@ checks:
   min: 1
   says: it has sent transactions, so its key is presumed live
   for: [notes]
+- id: live-use
+  tx: "0x46be41718fc4d3ea51a71a0a249bf2f4caf01cfbce107c14e8c7e3f2a113a615"
+  ok: true
+  says: "a transaction that XATU's traces show calling 0xbb37f0ff (a signed share entry) on this proxy succeeded at block 26,536,105"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover helper compared with the sender, no 1271 selectors; mint helper reached only after the check (jumps 0x15a3, 0x2deb); path live (signed entry used at 26,536,105)"
+  claims: "5b46259c48a1805992cd3abd998225d997bb4c27a68da411d72f96ffd3871f44"
+- who: "parithosh:01a257b2-5f1e, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover helper compared with the sender, no 1271 selectors; mint helper reached only after the check; path live (signed entry used at 26,536,105)"
+  claims: "6c6c4377d126d245d3e023333584eb99690b325ea13ee251b0eb6d299a1f1f9c"
 related: []
 ---
 
@@ -308,14 +325,13 @@ The helper at pc 0x393c is an OpenZeppelin-style ECDSA.recover(hash, signature):
 - Sourcify/Blockscout for 0x1c68762d3b1263f9baabe8abc885cc08022c050a: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a fixed gas for the recovery: the call forwards all gas.
-- Not read: the library 0x8bcf3f75 and the contract at 0xa07262f1.
+- Path state: live: 0xbb37f0ff was called here 8 times in XATU's traces, last at block 26,536,105 (`live-use`).
+- Not read: the contract at 0xa07262f1.
+- Second reading (cast disassemble, not a check): three CALLs (pcs 0x2c50, 0x3b79, 0x4805), no CREATE or SELFDESTRUCT; the mint helper 0x2bfb is jumped to only at 0x15a3 and 0x2deb, after the check; the three libraries have no CALL, DELEGATECALL, CREATE or SELFDESTRUCT. No mint path skips the signature.
+- Not read: other upgrade-role holders; the rating does not depend on them.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: judged from the implementation's bytecode (task 561, row 431).
-
-### Questions
-
-- Does any function mint without the signature? The reader found three CALL instructions in the implementation (pcs 0x2c50 flowMint, 0x3b79 a permit attempt, 0x4805 a token transfer), and the mint helper is entered only by the jumps at pcs 0x15a3 and 0x2deb, both after the check. The three delegatecalled libraries have no CALL, CALLCODE, DELEGATECALL, CREATE or SELFDESTRUCT instruction in an opcode scan. A second reader should confirm these counts; if a path is found, the card is PQ-19, not PQ-21.
-- Is 0x859250c8 the only account that can upgrade? The accepted call and the policy's owner show that it can; other role holders were not listed, so contract.admin names the one account shown.
+- 2026-12-11: confirmed by parithosh:01a257b2-5f1e: opcode counts re-read; path live.
