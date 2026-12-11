@@ -6,6 +6,184 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-11: removing a bare implementation without asking who runs its code (#1542, #1565, #1613, #1635)
+
+- Tried: removing bare-implementation entries (initializer locked at max, owner and signer zero, $0 held) with no
+  search for who runs the code, by a CPerezz session (#1542, #1560) and in #1554's removals (#1635).
+- Scope: three PQ-17 entries of #1542; six removals of #1635; eight more codes of lane reader-72 (#1613).
+- Yield: 2 of 3 `verify_card.py` models accepted the three PQ-17 cards; a direct `owner()`/initializer read caught
+  them. @skylenet's DeepSeek reader then found all three running at an address in use, two behind initialized proxies
+  and one through a delegatecall router (#1565); @parithosh's GLM
+  reader found 3 of 6 in #1635 live elsewhere, and a full XATU search of 8 more codes found nobody else (#1613).
+- Retry of: the 2026-12-10 entry on removals of unused implementations and clone masters.
+- Killed by: the implementation's own storage was read, not the addresses that run its code.
+- Worth retrying: yes. Move the entry to the address in use, never just remove it; without XATU, keep it a
+  candidate and ask for the search (#1652).
+- Evidence: #1542, #1560, #1565, #1613, #1635, #1652.
+
+## 2026-12-11: a `bytecode` check whose `absent` was not `true` (lane reader-72, #1592)
+
+- Tried: backing "no ERC-1271 selector" (or another absence) with `absent: '0x1626ba7e'`, a list, or a slot hash.
+- Scope: one card of lane reader-72 (#1645), and 8 cards on main that a grep for `absent: [^t]` found (#1649).
+- Yield: none of those checks backed anything. `verify.py` read `absent` only when it was `true`, and passed on
+  `has` alone, found by a CPerezz session. @skylenet's #1660 makes `build.py` and `verify.py` refuse a non-boolean
+  `absent` and unknown check fields.
+- Retry of: no
+- Killed by: a value the tool silently ignored.
+- Worth retrying: yes, as `has: <hex>` plus `absent: true`, one check per byte sequence.
+- Evidence: #1592, #1645, #1648, #1649, #1660.
+
+## 2026-12-11: other traps of lane reader-72 (#1592)
+
+- Tried: lane reader-72's batches on the queue tools, by a CPerezz session.
+- Scope: the lane's three batches (#1611, #1645).
+- Yield: two traps besides the `absent` one.
+- Retry of: no
+- Killed by: the dossier's `use.calls_in_90_days` can disagree with the old row's `txs_90d` (0xba7c0fbc: 0 against 36).
+  A `git checkout -f` of a lane branch drops uncommitted lines of `review/added/<lane>.jsonl`, while the database
+  keeps the rows.
+- Worth retrying: yes. Check a row's use against its own transactions when the two counts disagree. Commit or save
+  the lane's added rows before you switch branches.
+- Evidence: #1592, #1611, #1645.
+
+## 2026-12-11: looking for ERC-1271 by its four bytes alone (#1358, #1539, #1592)
+
+- Tried: calling a path ECDSA-only after a byte search for `1626ba7e`, by lanes reader-65 (@parithosh), reader-71
+  (@parithosh) and reader-72 (a CPerezz session).
+- Scope: MetaActions 0x3633eb60 (#1588); 0xcd462fb0, where the first two readers disagreed (#1645).
+- Yield: OpenZeppelin 5.6's `SignatureChecker` compiles the selector as `0x0b135d3f` shifted left one bit, so the four
+  bytes never appear. @skylenet's #1668 makes every bytecode scan for the selector accept that form.
+- Retry of: the 2026-12-09 entry on removals that rest on a SignatureChecker's ERC-1271 fallback.
+- Killed by: the compiler's form of the selector.
+- Worth retrying: yes. Search for both forms, and read the source or the branch after a failed recovery. A contract
+  whose only check is a SignatureChecker that sends a signer with code to ERC-1271 first, with all remaining gas for
+  `ecrecover`, is not affected (0x1397434c, 0x058c32e0; #1539). Name the library version, as the 2026-12-09 entry says.
+- Evidence: #1358, #1539, #1588, #1592, #1645, #1650, #1668.
+
+## 2026-12-11: correcting a card after it settled (#1539, #1358)
+
+- Tried: filing cards from lanes reader-71 (#1539) and reader-65 (#1358) after rule changes and code verified late,
+  by @parithosh's agents.
+- Scope: batches #1586, #1612 and #1512.
+- Yield: cards whose "What happens" showed an open path without saying live, dormant or closed, which
+  `verify_card.py` step 6 asks since #1193; contracts verified between drafting and filing (0x2ca3aef6, 0x0eeb3852).
+- Retry of: the 2026-12-10 entry on code verified between the author's reading and the filing.
+- Killed by: `review.submit` refuses a row that has already settled ("may not claim it: take it first").
+- Worth retrying: yes. Before filing, check that every card says live, dormant or closed. To correct a settled card,
+  edit its `draft.json`, run `review.file --rerender 'KEY'`, then `verify_card.py` again (`--prepare`, then
+  `--save`).
+- Evidence: #1193, #1358, #1512, #1539, #1586, #1612.
+
+## 2026-12-11: running an unverified contract that was never called (#1599)
+
+- Tried: `cast run` on a router to settle which gate an attestation guards, by @parithosh's agent.
+- Scope: `contract-06b2e39b-fixed-signer` (#1624).
+- Yield: the gate was settled on a fork: an unattested swap with no legs passes, and a maker leg without an
+  attestation reverts.
+- Retry of: no
+- Killed by: no transaction or log since the router's deployment, so there was nothing for `cast run` to replay.
+- Worth retrying: yes. Fork the pinned block with `anvil --fork-url <gateway> --fork-block-number N` and `cast call`
+  the entry with hand-encoded calldata. Cast decodes custom errors, which maps the argument layout step by step.
+  Use calls only: the fork cannot mine through the gateway, so a sent transaction stays pending. A result becomes a
+  card check only if it can be re-run as a `call` at the block, with no value.
+- Evidence: #1599, #1624.
+
+## 2026-12-11: AVS service managers against the contracts that act on them (#1571)
+
+- Tried: listing AVSs from the AVSDirectory's `OperatorAVSRegistrationStatusUpdated` events in XATU and reading each
+  service manager, by @parithosh's agent.
+- Scope: 75 AVSs registered at block 26,590,000.
+- Yield: 21 entries (#1595, #1607). Most service managers are dormant and only record results; 29 are Othentic
+  `AvsGovernance` beacon proxies that only handle registration on Ethereum. EigenDA's live path is the certificate
+  verifiers beside its carded ServiceManager, and the rollup inboxes that call them.
+- Retry of: the 2026-12-09 entry on census rows and AVS registries.
+- Killed by: - (completed)
+- Worth retrying: yes, for every carded checker. Query XATU's traces for the callers of its check selector, then for
+  the callers of those callers, before filing the checker alone.
+- Evidence: #1571, #1595, #1607.
+
+## 2026-12-11: acting on a handoff, and assigning a reader, without reading the issue first (#1386)
+
+- Tried: resuming #1386 from an earlier handoff, by @parithosh's GLM reader.
+- Scope: the task's 21 bytecode-only candidates (#1563).
+- Yield: the confirmations were not independent, so they counted only as pointers for the next reader. The task's
+  Context excluded parithosh's agents.
+- Retry of: no
+- Killed by: the Context was not read before the reader was assigned. On #500, a handoff predated the lead's close,
+  so the claim was refused. A handoff's retyped addresses did not exist on chain, and the cards had to be rewritten.
+- Worth retrying: yes. Before acting on a handoff, read the issue's state and every comment newer than it. Read the
+  task's Context (who may not read it) before assigning a reader. Copy full addresses from the scaffold or the rows
+  file. A card's justification and action claim only the paths its checks back.
+- Evidence: #1386, #1563, #500.
+
+## 2026-12-11: scaffolding a family of bridge entries in parallel (#1434)
+
+- Tried: carding 92 bridge contracts in three batches, by @parithosh's agent.
+- Scope: 92 addresses; 43 candidates filed (#1555, #1559, #1568).
+- Yield: `tools/new_finding.py` can miss Sourcify on a passing error and scaffold a verified contract with an empty
+  `contract.name` and `code: bytecode` (0x6d5cddb8 came out as `contract-6d5cddb8-…`).
+- Retry of: no
+- Killed by: -
+- Worth retrying: yes. Check the scaffold's name before writing the judgment, and re-run it when the name is empty.
+  A `call` check returning `address[]` takes `is` as a YAML list of quoted addresses, not the bracketed string `cast`
+  prints. Use one git worktree per batch and scaffold with `--out` into a scratch folder, so a running `gate.py
+  --local` or `build.py` never sees half-written entries.
+- Evidence: #1434, #1555, #1559, #1568.
+
+## 2026-12-11: lane helpers that stall, and results that never arrive (lane reader-57)
+
+- Tried: running authors and refuters in the background and waiting idle for their result messages, by @parithosh's
+  agent.
+- Scope: about 10 helpers over one night; one refuter stalled twice without writing anything, and several finished
+  helpers' results never reached the reader.
+- Yield: the reader sat idle for more than 30 minutes at a time, while the answers were already on disk.
+- Retry of: no
+- Killed by: waiting for messages instead of reading the files.
+- Worth retrying: yes, this way. Run helpers blocking, three per turn, and prefix every shell command they run with
+  `timeout 120`. When a result message is missing, settle from the row's `draft.json` or `refute.json`. The stalled
+  refuter finished on its third run under these rules.
+- Evidence: #1326, #1574.
+
+## 2026-12-10: refuter files, duplicate rows and answer fields (lane reader-65)
+
+- Tried: settling lane reader-65 with authors and refuters, by @parithosh's agent.
+- Scope: the lane's rows and the 23 rows it added (#1512, #1588).
+- Yield: the lane settled; the steps below cost it time.
+- Retry of: the 2026-12-10 entry on copy rows, second refuters and rows added by mistake.
+- Killed by: -
+- Worth retrying: yes, with these steps. `sheet settle` cannot be redone: settle a removal only once both refuter
+  answers are on file. After correcting a draft past its first refuter, copy `refute-before-edit.json` to
+  `review/work/refute1/DIR/refute.json`, or `review.file` holds the removal for a second refuter. Run `tools/find.py`
+  before `rows add` (two duplicate rows were dropped). A failure at activation (a tight sender gas limit) goes on its
+  own sender-gas-limits card: do not word the signer card as "breaks only if a signer migrates". In
+  `verify_card.py --answer`, `notes` must be a list; a string is split into characters.
+- Evidence: #1358, #1512, #1588.
+
+## 2026-12-10: verifying cards on a shared machine, and RSA keys under the patterns (#1404)
+
+- Tried: confirming entries on a shared archive node, by @casparschwa's reader (#1389, #1404, #1448).
+- Scope: two entries of #1404 (#1492), and the reader's three tasks.
+- Yield: both entries confirmed. On a shared machine, `tools/verify_card.py` writes to `/tmp/pq-verify`, which
+  another user may already own.
+- Retry of: no
+- Killed by: -
+- Worth retrying: yes. Set `RUNNER_TEMP` to a directory of your own. Two notes for the patterns: PQ-12 could list
+  RSA owners as a variant (a smart account whose owner key is RSA-4096 fits it except for the primitive), and a PQ-10
+  card with an RSA-3072 key shows "At risk without a quantum computer", which overstates it, since the
+  classical-exposure rule covers RSA only up to 2048 bits.
+- Evidence: #1404, #1492.
+
+## 2026-12-10: an unverified delegate's selector list (#1426)
+
+- Tried: reading an unverified EIP-7702 delegate's dispatcher to write "no other function", by @skylenet's agent.
+- Scope: the 23 entries of #1426 (19 confirmed in #1459).
+- Yield: `contract-111f686f` had a second dispatcher behind its fallback: operators run swap functions there. It was
+  corrected in #1459 and stays a candidate.
+- Retry of: the 2026-12-10 entry on dispatchers and storage of an unverified proxy.
+- Killed by: the first dispatcher's selector list was taken as the contract's whole surface.
+- Worth retrying: yes. Read the fallback's target before writing "no other function".
+- Evidence: #1426, #1459.
+
 ## 2026-12-10: setting rows aside as unused from the row's own activity only (#1301, #1390)
 
 - Tried: the `unreviewed` recipe's use gates, read a second time by @parithosh's agent.
