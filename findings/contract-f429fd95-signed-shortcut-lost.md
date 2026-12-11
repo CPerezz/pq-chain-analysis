@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit/delegateBySig probes pass and a wrong signer reverts ERC2612InvalidSigner; neither 1626ba7e nor 0b135d3f in code; supply 1e9 at 18 dp; owner zero"
   claims: "fc482e8917e5e83ddd112e490fbf8ce45eecfb7ae901bfe49f56bc3c9a78c30a"
+- who: "skylenet:T-01a26608-2e5f-7085-9286-4aa73d0398a9, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig probes pass and a wrong signer reverts ERC2612InvalidSigner; no 1626ba7e, 20c13b0b or OZ 5.6 0b135d3f in the 9,684 bytes; approve and delegate stay open"
+  claims: "fc482e8917e5e83ddd112e490fbf8ce45eecfb7ae901bfe49f56bc3c9a78c30a"
 related: []
 ---
 
