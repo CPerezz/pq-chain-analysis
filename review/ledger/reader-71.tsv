@@ -175,3 +175,82 @@ at	key	who	step	outcome	detail
 2026-12-11T02:03:00Z	signed-shortcut-lost|0x806228fe1baa66e585b520d8e7159b810a8a91dd	reader-71	file	re-rated	findings/contract-806228fe-signed-shortcut-lost.md
 2026-12-11T02:03:00Z	signed-shortcut-lost|0x9cbf36b98676567577f59531ff3f9f7151fe5e10	reader-71	file	removed	findings/superstaterestrictedwrappedasset-9cbf36b9-signed-shortcut-lost.md
 2026-12-11T02:03:00Z	signed-shortcut-lost|0xb4467e8d621105312a914f1d42f10770c0ffe3c8	reader-71	file	re-rated	findings/flashtoken-b4467e8d-signed-shortcut-lost.md
+2026-12-11T02:16:24Z	signed-shortcut-lost|0xa5f5dbdfc6bafc69bb4107af97ca79519304dbd7	reader-71	take		
+2026-12-11T02:16:24Z	signed-shortcut-lost|0xc9e9c85b33e87fde85c44dbf72b4b842a071551d	reader-71	take		
+2026-12-11T02:16:24Z	signed-shortcut-lost|0xdd6942bda15c793a61d2c1efea56410881a94583	reader-71	take		
+2026-12-11T02:18:42Z	signed-shortcut-lost|0xa5f5dbdfc6bafc69bb4107af97ca79519304dbd7	a-a5f5dbdf	author	finding	confirmed INFORMATIONAL PQ-19 as liquiditygaugev6-a5f5dbdf-signed-shortcut-lost
+2026-12-11T02:18:53Z	signed-shortcut-lost|0xc9e9c85b33e87fde85c44dbf72b4b842a071551d	a-c9e9c85b	author	finding	confirmed INFORMATIONAL PQ-19 as pendlesyrupsy-c9e9c85b-signed-shortcut-lost
+2026-12-11T02:20:01Z	signed-shortcut-lost|0xdd6942bda15c793a61d2c1efea56410881a94583	a-dd6942bd	author	finding	candidate INFORMATIONAL PQ-19 as contract-dd6942bd-signed-shortcut-lost
+2026-12-11T02:21:39Z	signed-shortcut-lost|0xc9e9c85b33e87fde85c44dbf72b4b842a071551d	r-c9e9c85b	refuter	agree	
+2026-12-11T02:21:43Z	signed-shortcut-lost|0xa5f5dbdfc6bafc69bb4107af97ca79519304dbd7	r-a5f5dbdf	refuter	agree	
+2026-12-11T02:23:34Z	signed-shortcut-lost|0xdd6942bda15c793a61d2c1efea56410881a94583	r-dd6942bd	refuter	disagree	whose: the owner Safe holds all but 2 wei of the supply, so the tokens at stake are the operator's: whose should be operator, not users
+2026-12-11T02:24:09Z	signed-shortcut-lost|0xdd6942bda15c793a61d2c1efea56410881a94583	reader-71	author	finding	candidate INFORMATIONAL PQ-19 as contract-dd6942bd-signed-shortcut-lost
+2026-12-11T02:24:46Z	signed-shortcut-lost|0xa5f5dbdfc6bafc69bb4107af97ca79519304dbd7	reader-71	reader	re-rated	Curve LiquidityGaugeV6: permit ECDSA-only and live (no pause; no deposits at the block); approve works; ERC-1271 declared but never called. PQ-19 INFORMATIONAL. Refuter agreed.
+2026-12-11T02:24:47Z	signed-shortcut-lost|0xc9e9c85b33e87fde85c44dbf72b4b842a071551d	reader-71	reader	re-rated	PendleSyrupSY: permit ECDSA-only and live, not paused; approve works; project pendle from the verified source. PQ-19 INFORMATIONAL. Refuter agreed.
+2026-12-11T02:24:48Z	signed-shortcut-lost|0xdd6942bda15c793a61d2c1efea56410881a94583	reader-71	reader	re-rated	Unverified token: permit ECDSA-only and live; approve works. Refuter objected on whose: the owner Safe holds all but 2 wei of supply; corrected to operator with owner, supply and balance checks. PQ-19 INFORMATIONAL candidate.
+2026-12-11T02:24:49Z	rotate-signer-before-migrating|0x103b5edd21d0ac63ccf6ac6753c01ef7f7bc3011	reader-71	take		
+2026-12-11T02:24:49Z	rotate-signer-before-migrating|0x4f0d07c0837219690ee59ff31ff5bb477a815da9	reader-71	take		
+2026-12-11T02:24:49Z	rotate-signer-before-migrating|0x65c37f752d14d58cb3cee9ad1524db2bccc19498	reader-71	take		
+2026-12-11T02:26:44Z	rotate-signer-before-migrating|0x65c37f752d14d58cb3cee9ad1524db2bccc19498	a-65c37f75	author	not-affected	not-affected
+2026-12-11T02:27:33Z	rotate-signer-before-migrating|0x4f0d07c0837219690ee59ff31ff5bb477a815da9	a-4f0d07c0	author	finding	confirmed INFORMATIONAL PQ-17 as interchaingaspaymaster-4f0d07c0-rotate-signer-before-migrating
+2026-12-11T02:27:42Z	rotate-signer-before-migrating|0x103b5edd21d0ac63ccf6ac6753c01ef7f7bc3011	a-103b5edd	author	not-affected	not-affected
+2026-12-11T02:28:09Z	rotate-signer-before-migrating|0x6cb1057c64e78eb9254d05d6f5efcc3c4d9f2334	reader-71	add		The BSKTUtils proxy in use (EIP-1967 slot points at 0x65c37f75): signer 0xe54c0c99…5c82 set, owner 0x14a770b0…0194; the implementation row is removed.
+2026-12-11T02:28:09Z	rotate-signer-before-migrating|0xf4404070f63a7e19be0b1dd89a5fb88e12c0173a	reader-71	add		The Everscale bridge proxy in use (relay round 241) whose implementation is 0x103b5edd; owner 0xe29b04b9…5de0 and its round submitter can replace relays.
+2026-12-11T02:28:31Z	rotate-signer-before-migrating|0x65c37f752d14d58cb3cee9ad1524db2bccc19498	a-65c37f75	author	not-affected	not-affected
+2026-12-11T02:28:33Z	rotate-signer-before-migrating|0x103b5edd21d0ac63ccf6ac6753c01ef7f7bc3011	a-103b5edd	author	not-affected	not-affected
+2026-12-11T02:29:56Z	rotate-signer-before-migrating|0x4f0d07c0837219690ee59ff31ff5bb477a815da9	r-4f0d07c0	refuter	agree	
+2026-12-11T02:30:31Z	rotate-signer-before-migrating|0x4f0d07c0837219690ee59ff31ff5bb477a815da9	reader-71	reader	re-rated	Hyperlane InterchainGasPaymaster proxy: signed fee quotes need a stored ECDSA quote signer; the set is empty (dormant) and the live owner can fill it. PQ-17 INFORMATIONAL. Four copies unnamed in the dossier. Refuter agreed.
+2026-12-11T02:30:32Z	rotate-signer-before-migrating|0xa00faa929ac0a4287ede1976d9b69c5b6bc43998	reader-71	take		
+2026-12-11T02:31:30Z	rotate-signer-before-migrating|0x65c37f752d14d58cb3cee9ad1524db2bccc19498	r-65c37f75	refuter	agree	
+2026-12-11T02:31:43Z	rotate-signer-before-migrating|0x103b5edd21d0ac63ccf6ac6753c01ef7f7bc3011	r-103b5edd	refuter	agree	
+2026-12-11T02:32:27Z	rotate-signer-before-migrating|0xa00faa929ac0a4287ede1976d9b69c5b6bc43998	a-a00faa92	author	not-affected	not-affected
+2026-12-11T02:33:51Z	rotate-signer-before-migrating|0xa00faa929ac0a4287ede1976d9b69c5b6bc43998	r-a00faa92	refuter	agree	
+2026-12-11T02:34:06Z	rotate-signer-before-migrating|0x65c37f752d14d58cb3cee9ad1524db2bccc19498	r-65c37f75-2	refuter	agree	
+2026-12-11T02:34:12Z	rotate-signer-before-migrating|0x103b5edd21d0ac63ccf6ac6753c01ef7f7bc3011	r-103b5edd-2	refuter	agree	
+2026-12-11T02:34:24Z	rotate-signer-before-migrating|0x65c37f752d14d58cb3cee9ad1524db2bccc19498	reader-71	reader	removed	BSKTUtils implementation only: initializers disabled, owner and signer zero, no upgrade function. The proxy 0x6cb1057c is added to this review as a row of its own. Two refuters agreed.
+2026-12-11T02:34:25Z	rotate-signer-before-migrating|0x103b5edd21d0ac63ccf6ac6753c01ef7f7bc3011	reader-71	reader	removed	Everscale bridge implementation: its own rounds expired, holds nothing, no external calls; the MultiVault trusts the proxy 0xf4404070, which is added to this review as a row of its own. Two refuters agreed.
+2026-12-11T02:34:27Z	signed-shortcut-lost|0x378fa6c08c86d76f0c2511a8addd9464d3dfc723	reader-71	take		
+2026-12-11T02:34:27Z	signed-shortcut-lost|0x5071479276ad65a5d7e04230c226c25e2522891a	reader-71	take		
+2026-12-11T02:35:43Z	rotate-signer-before-migrating|0xa00faa929ac0a4287ede1976d9b69c5b6bc43998	r-a00faa92-2	refuter	agree	
+2026-12-11T02:36:21Z	signed-shortcut-lost|0x378fa6c08c86d76f0c2511a8addd9464d3dfc723	a-378fa6c0	author	finding	confirmed INFORMATIONAL PQ-19 as pendlehgethsy-378fa6c0-signed-shortcut-lost
+2026-12-11T02:37:00Z	signed-shortcut-lost|0x5071479276ad65a5d7e04230c226c25e2522891a	a-50714792	author	finding	confirmed INFORMATIONAL PQ-19 as pendlestratasy-50714792-signed-shortcut-lost
+2026-12-11T02:37:23Z	rotate-signer-before-migrating|0xa00faa929ac0a4287ede1976d9b69c5b6bc43998	reader-71	reader	removed	MochiMo NFT: both signed mints are closed for good; all 4,444 of the constant MAX_SUPPLY are minted, no burn, not upgradeable. Two refuters agreed.
+2026-12-11T02:37:25Z	signed-shortcut-lost|0x56c2435c1fd3192c640657bd86a029821dbbad79	reader-71	take		
+2026-12-11T02:38:38Z	signed-shortcut-lost|0x378fa6c08c86d76f0c2511a8addd9464d3dfc723	r-378fa6c0	refuter	agree	
+2026-12-11T02:38:49Z	signed-shortcut-lost|0x5071479276ad65a5d7e04230c226c25e2522891a	r-50714792	refuter	agree	
+2026-12-11T02:44:43Z	signed-shortcut-lost|0x56c2435c1fd3192c640657bd86a029821dbbad79	a-56c2435c	author	finding	candidate INFORMATIONAL PQ-19 as securitiestoken-56c2435c-signed-shortcut-lost
+2026-12-11T02:45:15Z	signed-shortcut-lost|0x378fa6c08c86d76f0c2511a8addd9464d3dfc723	reader-71	reader	re-rated	Pendle SY-hgETH: permit ECDSA-only and live (pause gates transfers only); approve works; project from PendleERC20 lines. PQ-19 INFORMATIONAL. Refuter agreed.
+2026-12-11T02:45:16Z	signed-shortcut-lost|0x5071479276ad65a5d7e04230c226c25e2522891a	reader-71	reader	re-rated	Pendle SY-jrUSDe proxy: permit ECDSA-only and live; approve works; upgradeable by a ProxyAdmin owned by a 3-of-5 Safe. PQ-19 INFORMATIONAL. Refuter agreed.
+2026-12-11T02:45:18Z	signed-shortcut-lost|0xac9e24c9c2cd8fa7e7b7885aff08b851044f4700	reader-71	take		
+2026-12-11T02:46:25Z	signed-shortcut-lost|0xac9e24c9c2cd8fa7e7b7885aff08b851044f4700	a-ac9e24c9	author	not-affected	not-affected
+2026-12-11T02:47:55Z	signed-shortcut-lost|0x56c2435c1fd3192c640657bd86a029821dbbad79	r-56c2435c	refuter	agree	
+2026-12-11T02:48:20Z	signed-shortcut-lost|0x56c2435c1fd3192c640657bd86a029821dbbad79	reader-71	reader	re-rated	obb7 bond SecuritiesToken (unverified implementation): permit ECDSA-only; allowances dormant while OTC is off, admins can enable it; increaseAllowance is the direct fallback. PQ-19 INFORMATIONAL candidate. Refuter agreed.
+2026-12-11T02:48:27Z	signed-shortcut-lost|0xecf9c4b0fcf0f5bd8092a94860fe41591b53e066	reader-71	add		The ConiToken proxy in use (EIP-1967 slot points at 0xac9e24c9; holds the 100M CONI supply); the implementation row is removed.
+2026-12-11T02:48:34Z	sender-gas-limits|0x1612c1db1e373019b35748e3e57bddef8a8c8fde	reader-71	take		
+2026-12-11T02:48:34Z	signed-shortcut-lost|0xc7d1bca0fb4bb6112b13ad820a519bead35648d6	reader-71	take		
+2026-12-11T02:48:39Z	signed-shortcut-lost|0xac9e24c9c2cd8fa7e7b7885aff08b851044f4700	a-ac9e24c9	author	not-affected	not-affected
+2026-12-11T02:50:44Z	signed-shortcut-lost|0xc7d1bca0fb4bb6112b13ad820a519bead35648d6	a-c7d1bca0	author	not-affected	not-affected
+2026-12-11T02:51:04Z	signed-shortcut-lost|0xac9e24c9c2cd8fa7e7b7885aff08b851044f4700	r-ac9e24c9	refuter	agree	
+2026-12-11T02:53:08Z	sender-gas-limits|0x1612c1db1e373019b35748e3e57bddef8a8c8fde	a-1612c1db	author	finding	candidate LOW PQ-18 as signerregistry-1612c1db-sender-gas-limits
+2026-12-11T02:53:46Z	sender-gas-limits|0xf94b9835f8c02950cb92a1a7c7f0e85309fa3eb2	reader-71	add		A copy of SignerRegistry in use: the old claim's transaction 0xdacc8b54 calls this address, not 0x1612c1db.
+2026-12-11T02:54:37Z	signed-shortcut-lost|0xc7d1bca0fb4bb6112b13ad820a519bead35648d6	r-c7d1bca0	refuter	agree	
+2026-12-11T02:54:50Z	signed-shortcut-lost|0xac9e24c9c2cd8fa7e7b7885aff08b851044f4700	r-ac9e24c9-2	refuter	agree	
+2026-12-11T02:56:22Z	sender-gas-limits|0x1612c1db1e373019b35748e3e57bddef8a8c8fde	r-1612c1db	refuter	disagree	what-2: it says the recoveries cost 6,200 more than the rotations leave; they cost 6,200 more, about 600 more than the 5,612 spare gas; say that.; title: both real rotations set their limit at exactly gasUsed + 5,612, so the wallet estimates each one; only rotations estimated before activation run out of gas, which the card should say instead of 'revert'.; project: the verified source names the team (line 71, 'SodaxSignerRegistry'), so project could be 'sodax' with that source check rather than 
+2026-12-11T02:56:39Z	signed-shortcut-lost|0xac9e24c9c2cd8fa7e7b7885aff08b851044f4700	reader-71	reader	removed	ConiToken implementation only: initialized-disabled, supply 0, upgrade only through the proxy. The proxy 0xecf9c4b0 is added to this review as a row of its own. Two refuters agreed.
+2026-12-11T02:57:03Z	sender-gas-limits|0x1612c1db1e373019b35748e3e57bddef8a8c8fde	reader-71	author	finding	candidate LOW PQ-18 as signerregistry-1612c1db-sender-gas-limits
+2026-12-11T02:57:16Z	sender-gas-limits|0x1612c1db1e373019b35748e3e57bddef8a8c8fde	reader-71	reader	re-rated	SignerRegistry: rotations estimated before EIP-8151 run out (6,200 added vs 5,612 spare); recovery takes all gas, so PQ-18 LOW candidate (no replay). Refuter objected on wording; fixed: the 6,200-vs-5,612 sentence, the title (estimated rotations), and project sodax from SignerRegistry.sol line 71. Copy 0xf94b9835 added as its own row.
+2026-12-11T02:57:53Z	signed-shortcut-lost|0xc7d1bca0fb4bb6112b13ad820a519bead35648d6	r-c7d1bca0-2	refuter	agree	
+2026-12-11T02:58:04Z	signed-shortcut-lost|0xc7d1bca0fb4bb6112b13ad820a519bead35648d6	reader-71	reader	removed	TRVA never recovers a signer: it inherits only Ownable and ReentrancyGuard; no permit, nonces or ERC-1271 selector; its only low-level call is to itself. Two refuters agreed.
+2026-12-11T02:58:47Z	rotate-signer-before-migrating|0x103b5edd21d0ac63ccf6ac6753c01ef7f7bc3011	reader-71	file	removed	findings/bridge-103b5edd-rotate-signer-before-migrating.md
+2026-12-11T02:58:47Z	rotate-signer-before-migrating|0x4f0d07c0837219690ee59ff31ff5bb477a815da9	reader-71	file	re-rated	findings/interchaingaspaymaster-4f0d07c0-rotate-signer-before-migrating.md
+2026-12-11T02:58:47Z	rotate-signer-before-migrating|0x65c37f752d14d58cb3cee9ad1524db2bccc19498	reader-71	file	removed	findings/bsktutils-65c37f75-rotate-signer-before-migrating.md
+2026-12-11T02:58:47Z	rotate-signer-before-migrating|0xa00faa929ac0a4287ede1976d9b69c5b6bc43998	reader-71	file	removed	findings/mochimo-a00faa92-rotate-signer-before-migrating.md
+2026-12-11T02:58:47Z	sender-gas-limits|0x1612c1db1e373019b35748e3e57bddef8a8c8fde	reader-71	file	re-rated	findings/signerregistry-1612c1db-sender-gas-limits.md
+2026-12-11T02:58:47Z	signed-shortcut-lost|0x378fa6c08c86d76f0c2511a8addd9464d3dfc723	reader-71	file	re-rated	findings/pendlehgethsy-378fa6c0-signed-shortcut-lost.md
+2026-12-11T02:58:47Z	signed-shortcut-lost|0x5071479276ad65a5d7e04230c226c25e2522891a	reader-71	file	re-rated	findings/pendlestratasy-50714792-signed-shortcut-lost.md
+2026-12-11T02:58:47Z	signed-shortcut-lost|0x56c2435c1fd3192c640657bd86a029821dbbad79	reader-71	file	re-rated	findings/securitiestoken-56c2435c-signed-shortcut-lost.md
+2026-12-11T02:58:47Z	signed-shortcut-lost|0xa5f5dbdfc6bafc69bb4107af97ca79519304dbd7	reader-71	file	re-rated	findings/liquiditygaugev6-a5f5dbdf-signed-shortcut-lost.md
+2026-12-11T02:58:47Z	signed-shortcut-lost|0xac9e24c9c2cd8fa7e7b7885aff08b851044f4700	reader-71	file	removed	findings/conitokenwithwhitelist-ac9e24c9-signed-shortcut-lost.md
+2026-12-11T02:58:47Z	signed-shortcut-lost|0xc7d1bca0fb4bb6112b13ad820a519bead35648d6	reader-71	file	removed	
+2026-12-11T02:58:47Z	signed-shortcut-lost|0xc9e9c85b33e87fde85c44dbf72b4b842a071551d	reader-71	file	re-rated	findings/pendlesyrupsy-c9e9c85b-signed-shortcut-lost.md
+2026-12-11T02:58:47Z	signed-shortcut-lost|0xdd6942bda15c793a61d2c1efea56410881a94583	reader-71	file	re-rated	findings/contract-dd6942bd-signed-shortcut-lost.md
