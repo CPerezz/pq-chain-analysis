@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode at 0x32d1 accepts isIssuer(recovered) and skips owner==recovered since slot 2 flag is 1; isIssuer is ISSUER_ROLE (0x5210) or defaultAdmin, an EOA that holds grantRole"
   claims: "e08ca8e602669463701d52894298b8ab2558472db541a614439eb454445acf78"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit-cmp re-read at the block: permits accept only an issuer's ECDSA signature (owner branch off, flag 1), the live default admin counts as issuer and grants the role; all checks matched"
+  claims: "e08ca8e602669463701d52894298b8ab2558472db541a614439eb454445acf78"
 related: []
 ---
 
