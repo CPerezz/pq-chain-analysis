@@ -2,7 +2,7 @@
 id: eulerrouter-f16977be-oracle-committee-price
 format: 2
 title: "Euler's eUSDC-132 price router trusts a report a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged USDC / USD report shrinks eUSDC-132's debt value; the router's 3-of-6 Safe can switch the adapter."
 category: quantum-exposure
@@ -72,7 +72,7 @@ checks:
   call: "0xf16977be89ed783ceecad338a38771315e355d20"
   fn: "governor()(address)"
   is: "0xb3cf59a5f12ca319861376c5e63eef4790a42b44"
-  says: "the router's governor is a Safe with a threshold of 3 and six owners"
+  says: "the router's governor is 0xb3cf59a5"
   for: [admin, justification, action, upgradeable]
 - id: pair-usdc
   call: "0xf16977be89ed783ceecad338a38771315e355d20"
@@ -172,18 +172,36 @@ checks:
   says: "eHYBOND-1 names this router as its oracle"
   for: [what, notes]
 
+- id: safe-threshold
+  call: "0xb3cf59a5f12ca319861376c5e63eef4790a42b44"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the Safe acts on three owners' signatures"
+  for: [justification, notes]
+- id: safe-owners
+  call: "0xb3cf59a5f12ca319861376c5e63eef4790a42b44"
+  data: "0xa0e67e2b"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000006000000000000000000000000be5f13f80d7b13a47a1a5021f43fd7e88bbc0f0d000000000000000000000000136839c9e969792743dd886904070aab031b9872000000000000000000000000ea228caf98b22de75f4c34a2d762dfffe958d98b00000000000000000000000078bae3c309c999f05a1eba243c71d06b0f3203ff0000000000000000000000008c5fdde03dfd6ac0d3d492321974f2ff573de1bd00000000000000000000000022965d7c0877bac81ca48a7ef80cdcbda0e8171a"
+  says: "the Safe has six owners"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26241-0c96-7246-b52e-e3d612eddbb8"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26287-60ca-704a-8c10-d31a92fc1703, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: router returns the configured ChainlinkOracle adapter quote (EulerRouter.sol 88); USDC / USD OCR aggregator checks f+1 ecrecover sigs (665, 677); governor Safe can repoint (56)"
+  claims: "9a848b1864096c18004daecab9fbf8c1358fc4a672cff65d8f067e38e6d63ca1"
 related: []
 ---
 
 ## What happens
 
-Euler's price router serves two Euler vaults. For eUSDC-132 it prices USDC, the vault's debt asset, with an Euler adapter over Chainlink's USDC / USD report, signed by node keys with ECDSA; a forged low report shrinks the debt value, so a borrower can over-borrow.
+Euler's price router prices loans for Euler vaults. For eUSDC-132 it prices USDC, the vault's debt asset, with an Euler adapter over Chainlink's USDC / USD report, signed by node keys with ECDSA; a forged low report shrinks the debt value, so a borrower can over-borrow.
 
 ## Evidence
 
@@ -195,7 +213,7 @@ Euler's price router serves two Euler vaults. For eUSDC-132 it prices USDC, the 
 
 ### Mechanism
 
-EulerRouter.getQuote (line 84) resolves the pair with resolveOracle (line 123) and calls getQuote on the configured oracle (line 88). The router configures two pairs: getConfiguredOracle(USDC, USD) returns the Euler ChainlinkOracle adapter 0x6213f24332d35519039f2afa7e3bffe105a37d3f, whose feed() is 0x8fffffd4afb6115b954bd326cbe7b4ba576818f6 (description "USDC / USD", aggregator 0x54bcc589d9743e521c64233706fc8cb36d275b07), base USDC and quote USD; getConfiguredOracle(HYBOND, USD) returns 0x7eae808fce79150f2a1d1ef8806c41a78c884df9, whose feed is Euler's own PriceOracle proxy 0x74995e6133062aee330653c618e39f34016d6f39 (role-based staged updates, not a committee report), so only the USDC pair is a Chainlink dependency. The adapter reads latestRoundData (ChainlinkOracle.sol line 66) and refuses an answer older than 90000 seconds (line 69); a fresh forged answer passes. Each aggregator needs f + 1 signatures (OCR2Aggregator.sol line 665), recovered with ecrecover (line 677). eUSDC-132 names this router as its oracle and prices its debt asset USDC through it (LiquidityUtils line 89); its only collateral, eHYBOND-1, resolves to the PriceOracle path. The governor 0xb3cf59a5f12ca319861376c5e63eef4790a42b44 (a Safe with a threshold of 3 and six owners) can repoint either pair with govSetConfig (line 56).
+EulerRouter.getQuote (line 84) resolves the pair with resolveOracle (line 123) and calls getQuote on the configured oracle (line 88). getConfiguredOracle(USDC, USD) returns the Euler ChainlinkOracle adapter 0x6213f24332d35519039f2afa7e3bffe105a37d3f, whose feed() is 0x8fffffd4afb6115b954bd326cbe7b4ba576818f6 (description "USDC / USD", aggregator 0x54bcc589d9743e521c64233706fc8cb36d275b07), base USDC and quote USD. Its other pair, for HYBOND, was not read here. The adapter reads latestRoundData (ChainlinkOracle.sol line 66) and refuses an answer older than 90000 seconds (line 69); a fresh forged answer passes. Each aggregator needs f + 1 signatures (OCR2Aggregator.sol line 665), recovered with ecrecover (line 677). eUSDC-132 names this router as its oracle and prices its debt asset USDC through it (LiquidityUtils line 89). eHYBOND-1 also names this router (check vault-oracle-2). The governor 0xb3cf59a5f12ca319861376c5e63eef4790a42b44 (a Safe with a threshold of 3 and six owners) can repoint any pair with govSetConfig (line 56).
 
 ### Checks
 
@@ -209,3 +227,4 @@ EulerRouter.getQuote (line 84) resolves the pair with resolveOracle (line 123) a
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed LOW (a governor Safe changes a setting).
+- 2026-12-11: checked by casparschwa (Claude): the governor Safe's threshold and owners read; unbacked pair and vault counts dropped; LOW kept.
