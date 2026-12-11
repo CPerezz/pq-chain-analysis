@@ -13,7 +13,7 @@ block: 26590000
 contract:
   address: "0x02b8d1329b653d6f53a8420c8ddbbbb5518f51b2"
   name: "BunnyInbox"
-  project:
+  project: megaeth
   label:
   code: verified
   code_url: https://etherscan.io/address/0x02b8d1329b653d6f53a8420c8ddbbbb5518f51b2#code
@@ -125,6 +125,12 @@ checks:
   for:
   - notes
   - justification
+- id: team
+  ref: https://github.com/megaeth-labs/documentation/blob/7cca9d99009e31fc8b4528b3fa90c657a9369872/docs/dev/send-tx/contracts.md
+  says: "MegaETH's own contract list names 0x1ed92e1b as its SystemConfigProxy on Ethereum"
+  for:
+  - project
+  - notes
 - id: config-owner
   call: '0x1ed92e1bc9a2735216540eddd0191144681cb77e'
   fn: "owner()(address)"
@@ -158,9 +164,11 @@ fallback (BunnyInbox.sol line 44) strips a 4-byte prefix, RLP-decodes an EigenDA
 
 ### Checks
 
-- Path state: open, and idle. The fallback has no guard and the verifier is set. SystemConfig 0x1ed92e1b names this contract as its chain's batch inbox and 0xb98c6b1a as its batcher. The latest transaction to the inbox that Etherscan lists is 0xe0ae71da, from that batcher, in block 24,875,098; from block 24,875,178 its transactions with the same prefix go to 0x00656c60, an address without code (one in block 26,589,993). The transaction lists and senders are read from Etherscan and eth_getTransactionByHash, not checks.
-- The inbox sits behind a proxy whose admin (header) is a Safe that needs 6 owner approvals; it also owns the SystemConfig.
-- The finder's traces: 12,592 calls to the verifier in the 200,000 blocks to 24,875,098 (read from XATU, not a check).
+- Path state: open, and idle. The fallback has no guard and the verifier is set. SystemConfig 0x1ed92e1b names this contract as its chain's batch inbox and 0xb98c6b1a as its batcher. The latest transaction to the inbox that Etherscan lists is 0xe0ae71da, from that batcher, in block 24,875,098; from block 24,875,178 its transactions with the same prefix go to 0x00656c60, an address without code (one in block 26,589,993). Transaction lists and senders: Etherscan and eth_getTransactionByHash, not checks.
+- Its proxy admin is a Safe needing 6 owner approvals; it also owns the SystemConfig.
+- The team: MegaETH's documentation lists the SystemConfig 0x1ed92e1b as its own.
+- Leads, not checks: L2BEAT's MegaETH config (commit 2712f555abfc327280a518ebcf02b7a6dd7b253f) counts batches here only from 2026-02-09 to 2026-04-14, to 0x00656c60 before and after; the chain has switched inboxes twice.
+- The finder's traces: 12,592 calls to the verifier in the 200,000 blocks to 24,875,098 (XATU).
 - eth_getCode at block 26,590,000: 2,739 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0x59888ea06a54bdc7d495c24513ed5b7a58ed7804
 - EIP-1967 admin slot at block 26,590,000: 0x92e0e0b15e3e99b32c9ed9ad284f939553c7b7d6
@@ -170,9 +178,10 @@ fallback (BunnyInbox.sol line 44) strips a 4-byte prefix, RLP-decodes an EigenDA
 
 ### Questions
 
-- Do the chain's nodes still take batches from this inbox? Its SystemConfig names it, but its batcher has sent certificates to an address without code since block 24,875,178. A check cannot settle it: the rule is in the nodes' configuration, so it needs the team or the chain's published rollup configuration. If they do not, this is a retired copy.
+- Do MegaETH's nodes still accept batches sent to this inbox, or only to 0x00656c60? Its SystemConfig names it, and its admin Safe can point the batcher back without a code change. A check cannot settle it: the rule is in the nodes' rollup configuration, which MegaETH does not publish. If they do not and will not, this is a retired copy and the entry is removed.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: second reading on #1693: stays a candidate. The SystemConfig that names it and its admin Safe read; path state corrected from live to open and idle since block 24,875,098; the question narrowed to whether the chain still reads this inbox.
+- 2026-12-11: checked on #1840: stays a candidate. Team named from its own documentation; outside readings say batches left this inbox on 2026-04-14, but the chain has moved back to an inbox before, so whether its nodes still read it needs MegaETH.
