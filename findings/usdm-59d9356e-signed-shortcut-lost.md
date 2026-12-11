@@ -208,7 +208,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-59d9356e, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-62, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: USDM (Mountain Protocol), verified. Its EIP-2612 permit recovers the holder with ECDSA only and compares
+    the result with the owner named in the call; no ERC-1271 selector and no code test. A holder whose account takes
+    real code loses the gasless approval, while a direct approve from that account still works, so nothing is locked:
+    PQ-19, INFORMATIONAL. The 1.28M figure is totalSupply at the block, not what this address holds (it holds nothing);
+    the evidence permit sits inside a CoW settlement and emitted the matching Approval, and that holder''s account
+    carries a 23-byte delegation, which the change still recovers. Refuter agreed.'
+- who: "reader-62"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA and requires the recovered address to equal the owner (USDM.sol:733, 735), the runtime has neither ERC-1271 selector, and approve from the account stays open (USDM.sol:553-554), so only a holder's own migration loses the gasless approval."
+  claims: "c7e2cf8dac5e84939422b6fd3610864ae2801edfee353c44adcc6a9fe5a9f6b1"
 related: []
 ---
 
@@ -243,4 +265,4 @@ permit (contracts/USDM.sol lines 718-740) checks the deadline, builds the EIP-71
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.
