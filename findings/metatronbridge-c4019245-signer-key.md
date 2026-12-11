@@ -2,7 +2,7 @@
 id: metatronbridge-c4019245-signer-key
 format: 2
 title: MetatronBridge pays out tokens and ETH on one signer's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged signer key pays out the bridge's tokens and ETH; no upgrade, so the owner must move funds and redeploy.
 category: quantum-exposure
@@ -24,13 +24,13 @@ contract:
   admin: "0x9a8db93f25a2953bbe39b87f3d49782c43085791"
 value:
   usd: 1
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move the funds out with the owner's failsafe and deploy a bridge that checks post-quantum signatures.
+action: Move the funds out with the owner's failsafe and coinRecovery and deploy a bridge that checks post-quantum signatures.
 evidence_level: source
 checks:
 - id: recover
@@ -107,12 +107,43 @@ checks:
   for:
   - evidence-3
   - justification
+- id: tokendeposit
+  source: '0xc40192456694344a3dae4c739f34d596f78d8e58'
+  file: MetatronBridge.sol
+  line: 676
+  has: function tokenDeposit(IERC20 token,uint _amount)public isLock isContractCheck(msg.sender) {
+  says: anyone deposits tokens into the bridge
+  for:
+  - whose
+- id: coindeposit
+  source: '0xc40192456694344a3dae4c739f34d596f78d8e58'
+  file: MetatronBridge.sol
+  line: 691
+  has: function coinDeposit() public payable isLock isContractCheck(msg.sender) {
+  says: anyone deposits ETH into the bridge
+  for:
+  - whose
+- id: coinrecovery
+  source: '0xc40192456694344a3dae4c739f34d596f78d8e58'
+  file: MetatronBridge.sol
+  line: 741
+  has: function coinRecovery(address user,uint amount)public onlyOwner{
+  says: the owner can move ETH out without a signature
+  for:
+  - evidence-3
+  - action
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-75f5-7758-8658-351f94a2aa31, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validate recovers with ECDSA and requires the stored signer (706-707); claimToken/coinClaim pay any token or ETH (686/698); no upgrade, onlyOwner failsafe/coinRecovery (626)."
+  claims: "d76fdb509b631d19317864cf8e7e6fea1b7f8072e9ec28280492e63e2dc4ba14"
 related: []
 ---
 
@@ -124,13 +155,13 @@ This bridge pays tokens or ETH to a user when one stored signer signs the user, 
 
 - [validate](https://etherscan.io/address/0xc40192456694344a3dae4c739f34d596f78d8e58#code) recovers the signature with ECDSA and requires the stored signer.
 - [claimToken and coinClaim](https://etherscan.io/address/0xc40192456694344a3dae4c739f34d596f78d8e58#code) then pay the signed amount of a token or of ETH to the signed user.
-- The [bridge](https://etherscan.io/address/0xc40192456694344a3dae4c739f34d596f78d8e58#code) has no upgrade; setSigner installs only another ECDSA key, and failsafe moves funds.
+- The [bridge](https://etherscan.io/address/0xc40192456694344a3dae4c739f34d596f78d8e58#code) has no upgrade; setSigner installs only another ECDSA key, failsafe moves tokens and coinRecovery moves ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-claimToken (MetatronBridge.sol 682-689) and coinClaim (695-701), any caller while not locked, hash user, amount and time and call validate (703-708): refuse a hash used before, recover with ECDSA (706), require signer (707). claimToken then transfers the token the caller passes (686); coinClaim sends ETH (698). The token is not in the signed message. addToken (667) is how the owner funds it; failsafe (735) and setSigner (730) are onlyOwner; the contract inherits only Ownable. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is the owner moving funds out and a new contract.
+claimToken (MetatronBridge.sol 682-689) and coinClaim (695-701), any caller while not locked, hash user, amount and time and call validate (703-708): refuse a hash used before, recover with ECDSA (706), require signer (707). claimToken then transfers the token the caller passes (686); coinClaim sends ETH (698). The token is not in the signed message. The owner funds it through addToken (667), and anyone deposits through tokenDeposit (676) and coinDeposit (691); failsafe (735), coinRecovery (741) and setSigner (730) are onlyOwner; the contract inherits only Ownable. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is the owner moving funds out and a new contract.
 
 ### Checks
 
@@ -145,3 +176,4 @@ claimToken (MetatronBridge.sol 682-689) and coinClaim (695-701), any caller whil
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked by a second reader (task #1578): whose corrected to mixed (public deposits), coinRecovery named for ETH; MEDIUM kept, confirmed.

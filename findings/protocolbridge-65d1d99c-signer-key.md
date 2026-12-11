@@ -2,7 +2,7 @@
 id: protocolbridge-65d1d99c-signer-key
 format: 2
 title: ProtocolBridge pays out its token on one signer's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged signer key pays out the bridge's token; no upgrade, so the owner must move funds and redeploy.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xf37fc019a09183080ddd73236d5d8a7632b0a338"
 value:
   usd: 0
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -98,30 +98,46 @@ checks:
   for:
   - evidence-3
   - justification
+- id: userdeposit
+  source: '0x65d1d99c75ae49a9d79532930c6412038b6ca88c'
+  file: ProtocolBridge.sol
+  line: 273
+  has: tokenSafeTransferFrom(token,msg.sender,address(this),_amount);
+  says: anyone deposits the bridge's token through deposit
+  for:
+  - whose
+  - what
+  - evidence-2
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-75f5-7758-8658-351f94a2aa31, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim recovers with ECDSA, requires the stored signer and pays the bridge's token (ProtocolBridge.sol:286-288); deposit/addToken fund it; only Ownable, so setSigner stays ECDSA"
+  claims: "bec9d816d23dd1681f0c9ac95e4f826ed81f1fb9f040d0dcbbe2ed7d94ca87db"
 related: []
 ---
 
 ## What happens
 
-This bridge pays its token out to a user when one stored signer signs the user, amount and time with ECDSA; the owner funds it. A quantum attacker who derives the signer key can sign claims that pay out all the token the bridge holds.
+This bridge pays its token out to a user when one stored signer signs the user, amount and time with ECDSA; users and the owner fund it. A quantum attacker who derives the signer key can sign claims that pay out all the token the bridge holds.
 
 ## Evidence
 
 - [claim](https://etherscan.io/address/0x65d1d99c75ae49a9d79532930c6412038b6ca88c#code) recovers the signature with ECDSA, requires the stored signer, and pays the signed amount.
-- The [owner](https://etherscan.io/address/0x65d1d99c75ae49a9d79532930c6412038b6ca88c#code) funds the bridge through addToken and can take the token back with failsafe.
+- Users fund the [bridge](https://etherscan.io/address/0x65d1d99c75ae49a9d79532930c6412038b6ca88c#code) through deposit and the owner through addToken; the owner can take the token back with failsafe.
 - The [bridge](https://etherscan.io/address/0x65d1d99c75ae49a9d79532930c6412038b6ca88c#code) has no upgrade; setSigner installs only another ECDSA key.
 
 ## Reviewer notes
 
 ### Mechanism
 
-claim (ProtocolBridge.sol 279-291, any caller while not locked) hashes user, amount and time, refuses a hash used before, recovers the signature with ECDSA (286), requires signer (287) and transfers the bridge's token to the user (288). addToken (262-265) is how the owner funds it; failsafe (318) and setSigner (313) are onlyOwner; the contract inherits only Ownable. It holds no priced tokens at the block. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is the owner moving the token out and a new contract.
+claim (ProtocolBridge.sol 279-291, any caller while not locked) hashes user, amount and time, refuses a hash used before, recovers the signature with ECDSA (286), requires signer (287) and transfers the bridge's token to the user (288). Users fund it through deposit (271-277) and the owner through addToken (262-265); failsafe (318) and setSigner (313) are onlyOwner; the contract inherits only Ownable. It holds no priced tokens at the block. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is the owner moving the token out and a new contract.
 
 ### Checks
 
@@ -136,3 +152,4 @@ claim (ProtocolBridge.sol 279-291, any caller while not locked) hashes user, amo
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked by a second reader (task #1578): whose corrected to mixed (public deposit); MEDIUM kept, confirmed.

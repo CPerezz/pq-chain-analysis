@@ -2,7 +2,7 @@
 id: hashbridge-fbb2089a-signer-key
 format: 2
 title: HashBridge releases sellers' offered tokens on one signer's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged signer key releases sellers' tokens to unpaid orders; no upgrade, so a new contract is the fix.
 category: quantum-exposure
@@ -95,20 +95,35 @@ checks:
   has: contract HashBridge is Ownable {
   says: the contract inherits no upgrade mechanism
   for:
+  - action
   - evidence-3
   - justification
+- id: sellerwithdraw
+  source: '0xfbb2089a40488449ed2440740185bf1041eb50fb'
+  file: HashBridge.sol
+  line: 82
+  has: TransferHelper.safeTransfer(offers[_offerId].token, msg.sender, offers[_offerId].amount - _amount);
+  says: a seller takes back the unreserved part of an offer through updateOffer
+  for:
+  - action
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-75f5-7758-8658-351f94a2aa31, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all checks ok: withdrawTokens releases sellers' offered tokens once _verifySign ecrecovers against the stored signer (HashBridge.sol:166-167,144); no upgrade, signer set at block"
+  claims: "81ad0734850251830969678705d31375344742d2a9b02b8fa2e0924d8ab99e8e"
 related: []
 ---
 
 ## What happens
 
-Sellers deposit tokens here as offers; a buyer opens an order, pays on another chain, and the order's tokens are released once the stored signer signs that payment with ECDSA. A quantum attacker who derives the signer key can open orders and sign payments it never made, taking sellers' tokens.
+Sellers deposit tokens here as offers; a buyer opens an order and pays the seller, and the order's tokens are released once the stored signer signs that payment with ECDSA. A quantum attacker who derives the signer key can open orders and sign payments it never made, taking sellers' tokens.
 
 ## Evidence
 
@@ -136,3 +151,4 @@ addOffer (HashBridge.sol 64-72) takes a seller's tokens in. addOrder (105) lets 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked by a second reader (task #1578): payment wording corrected (payOrder pays in this contract); MEDIUM kept, confirmed.

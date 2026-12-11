@@ -2,7 +2,7 @@
 id: qubitsbridge-71c1020a-attester-signatures
 format: 2
 title: QubitsBridge releases locked tokens on two attesters' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged attester keys release the locked tokens; no upgrade, so a new bridge users move to is the fix.
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a bridge that checks post-quantum attester signatures and move the locked tokens to it.
+action: Deploy a bridge that checks post-quantum attester signatures and have the attesters release the locked tokens to it.
 evidence_level: source
 checks:
 - id: recover
@@ -70,6 +70,7 @@ checks:
   - what
   - evidence-2
   - justification
+  - action
 - id: lock
   source: '0x71c1020abf460342a3d5b6a96c719b95d1dfee40'
   file: src/QubitsBridge.sol
@@ -109,7 +110,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-75f5-7758-8658-351f94a2aa31, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim settled: release recovers 2 stored-attester ECDSA sigs (QubitsBridge.sol:88-89, threshold=2) and pays locked tokens (99); not paused, no upgrade, no owner withdrawal"
+  claims: "730283fc22a706854c790b88cd3890403cc6fe1172e4e97c6ba95c1c8c57a300"
 related: []
 ---
 
@@ -127,7 +134,7 @@ Users lock a token here to bridge it, and the bridge releases it on a batch that
 
 ### Mechanism
 
-release (QubitsBridge.sol 83-102, any caller, whenNotPaused) hashes the batch, requires threshold (2) signatures, each recovered with ECDSA (88), a stored attester (89) and ascending; then for each unreleased id it sends the token to r.to (99). lock (73-78) takes users' tokens in. setAttesters (124) is onlyOwner; the contract inherits Ownable2Step and Pausable, with no upgrade. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new bridge.
+release (QubitsBridge.sol 83-102, any caller, whenNotPaused) hashes the batch, requires threshold (2) signatures, each recovered with ECDSA (88), a stored attester (89) and ascending; then for each unreleased id it sends the token to r.to (99). lock (73-78) takes users' tokens in. setAttesters (124) is onlyOwner, and no owner function moves the locked token: only a signed release does; the contract inherits Ownable2Step and Pausable, with no upgrade. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new bridge.
 
 ### Checks
 
@@ -142,3 +149,4 @@ release (QubitsBridge.sol 83-102, any caller, whenNotPaused) hashes the batch, r
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked by a second reader (task #1578): action corrected (no owner withdrawal: only attester-signed releases move the token); MEDIUM kept, confirmed.
