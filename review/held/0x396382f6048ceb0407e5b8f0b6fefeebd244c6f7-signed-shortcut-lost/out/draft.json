@@ -1,0 +1,150 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "PalladiumV3 holders whose accounts take real code lose permit",
+ "justification": {
+  "text": "A holder loses only the signed way, and only by moving its account to real code; the direct call still works.",
+  "checks": ["recover", "signer-match", "no-1271", "approve-body"]
+ },
+ "whose": null,
+ "action": {
+  "text": "Tell holders that permit stops once their account takes real code; a direct approve call keeps working.",
+  "checks": ["permit-body", "approve-body", "approve-fn"]
+ },
+ "what": [
+  {
+   "text": "The PalladiumV3 token lets a holder approve a spender with an ECDSA-signed permit or a direct approve call.",
+   "checks": ["permit-fn", "permit-body", "recover", "recover-lib", "ecdsa", "signer-match", "approve-fn", "approve-body", "symbol"]
+  },
+  {
+   "text": "A holder whose account takes real code loses permit; an EIP-7702 delegation keeps working.",
+   "checks": ["ecdsa", "recover", "recover-lib", "signer-match", "no-1271", "no-1271-legacy", "permit-body"]
+  },
+  {
+   "text": "The token is not paused, has a supply, and permit has no pause check, so the path is live.",
+   "checks": ["paused", "supply", "permit-body"]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[permit](https://etherscan.io/address/0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7#code) recovers the signer with ECDSA and reverts unless it is the holder; permit never asks the holder's account.",
+   "checks": ["permit-body", "recover", "recover-lib", "signer-match", "ecdsa", "no-1271", "no-1271-legacy"]
+  },
+  {
+   "text": "[approve](https://etherscan.io/address/0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7#code) sets the caller's own allowance without a signature.",
+   "checks": ["approve-fn", "approve-body"]
+  }
+ ],
+ "facts": {},
+ "mechanism": "permit (ERC20Permit, lines 4909-4932) builds an EIP-712 digest, recovers the signer with ECDSA.recover (line 4926), which calls the ecrecover precompile (line 1096), and reverts unless the recovered address is the holder named in the call (lines 4927-4929); it then sets that holder's allowance (line 4931). It never asks the holder's account: neither ERC-1271 selector is in the runtime code. approve (ERC20, lines 433-435) sets the caller's own allowance with no signature. Under EIP-8151 the recovery returns nothing for an account with real code, so a holder with real code cannot use permit and can still approve; an EIP-7702 delegation still recovers. The token is in use (totalSupply 52,643,000 at the block) and not paused, and permit has no pause check, so the path is live.",
+ "ruled_out": [
+  "an ERC-1271 or code-size branch for holders with real code: neither isValidSignature selector is in the runtime code, and permit calls ECDSA.recover directly (lines 4909-4932).",
+  "a pause, window or cap that stops the signed path: permit's whole body (lines 4909-4932) has no pause check, only the deadline the signer gives and the signer match; the token is not paused and its supply is 52,643,000.",
+  "another signed function left out of this card: ecrecover appears once in the source, inside ECDSA.recover, and ECDSA.recover is called only by permit (line 4926).",
+  "a fixed gas amount given to the recovery: the call is Solidity's built-in ecrecover (line 1096), which forwards all gas, not an assembly staticcall with a gas argument.",
+  "a transaction that fails on its own gas limit: the dossier lists no replay of this code, so none is cited.",
+  "another address running this code: the row counts two copies, and this card's reads are this address's own."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "permit-fn",
+   "selector": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the code has the permit function"
+  },
+  {
+   "id": "approve-fn",
+   "selector": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "approve(address,uint256)",
+   "says": "the code has a direct approve function"
+  },
+  {
+   "id": "permit-body",
+   "source": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "file": "PalladiumV3.sol",
+   "lines": [4909, 4932],
+   "has": "function permit( address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s ) public virtual { if (block.timestamp > deadline) { revert ERC2612ExpiredSignature(deadline); } bytes32 structHash = keccak256(abi.encode(PERMIT_TYPEHASH, owner, spender, value, _useNonce(owner), deadline)); bytes32 hash = _hashTypedDataV4(structHash); address signer = ECDSA.recover(hash, v, r, s); if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); } _approve(owner, spender, value); }",
+   "says": "permit's whole body: a deadline check, the digest, an ECDSA recovery, the signer check, the approval"
+  },
+  {
+   "id": "recover",
+   "source": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "file": "PalladiumV3.sol",
+   "line": 4926,
+   "has": "address signer = ECDSA.recover(hash, v, r, s);",
+   "says": "permit recovers the signer with ECDSA"
+  },
+  {
+   "id": "signer-match",
+   "source": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "file": "PalladiumV3.sol",
+   "lines": [4927, 4929],
+   "has": "if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); }",
+   "says": "the recovered address must be the holder named in the call, or permit reverts"
+  },
+  {
+   "id": "recover-lib",
+   "source": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "file": "PalladiumV3.sol",
+   "lines": [1108, 1112],
+   "has": "function recover(bytes32 hash, uint8 v, bytes32 r, bytes32 s) internal pure returns (address) { (address recovered, RecoverError error, bytes32 errorArg) = tryRecover(hash, v, r, s);",
+   "says": "ECDSA.recover goes to tryRecover for these arguments"
+  },
+  {
+   "id": "ecdsa",
+   "source": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "file": "PalladiumV3.sol",
+   "line": 1096,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "tryRecover calls the ecrecover precompile that EIP-8151 changes"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the code holds no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the code holds no legacy isValidSignature selector"
+  },
+  {
+   "id": "approve-body",
+   "source": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "file": "PalladiumV3.sol",
+   "lines": [433, 435],
+   "has": "function approve(address spender, uint256 value) public virtual returns (bool) { address owner = _msgSender(); _approve(owner, spender, value);",
+   "says": "approve sets the caller's own allowance with no signature"
+  },
+  {
+   "id": "supply",
+   "call": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "totalSupply()(uint256)",
+   "is": 52643000000000000000000000,
+   "says": "the token has a supply at this address, so it is in use here"
+  },
+  {
+   "id": "symbol",
+   "call": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "symbol()(string)",
+   "is": "PLLDv3",
+   "says": "the token's symbol is PLLDv3"
+  },
+  {
+   "id": "paused",
+   "call": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the token is not paused at the block"
+  }
+ ]
+}
