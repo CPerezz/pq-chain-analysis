@@ -115,7 +115,31 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-1614629e, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-41, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Kept as an INFORMATIONAL migration notice. The account 0x1614…faef delegates to 4,147 bytes of transfer
+    logic that accepts only signatures recovering to the account itself (masked ADDRESS;EQ at two sites, revert
+    0x05312688) and answers no ERC-1271 request; under EIP-8151 an account with real code recovers nothing and EIP-3607
+    stops its sending, so its 99,967,000,000 wei would lock if the holder took this logic as real code. My refuter
+    agreed after 13 checks at block 26438999 and added two live eth_calls: the signed ETH path with guards passed
+    reverts 0x05312688 on a zeroed signature, and the batch executor runs its sub-calls unsigned with a literal
+    0 value, so no unauthenticated path can move the account''s ETH. Row 12 of the lane: held for the lead''s sample
+    per the issue body, not filed in batch 1.'
+- who: "reader-41"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 23-byte delegation, masked self-compare with revert 0x05312688, both ERC-1271 selectors absent, counter at 46; live eth_calls confirm no unsigned path moves the ETH."
+  claims: "8eb959ec07ce76c37be68c63d96a4fe58a30587aa806161b382d47d48d4ee8ff"
 related: []
 ---
 
@@ -154,4 +178,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 4,147 bytes of unv
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.
