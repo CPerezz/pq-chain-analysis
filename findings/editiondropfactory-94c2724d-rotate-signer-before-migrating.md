@@ -2,7 +2,7 @@
 id: editiondropfactory-94c2724d-rotate-signer-before-migrating
 format: 2
 title: Drop factory's attestations stop verifying if its attester takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the attester's account takes real code, and the owner re-keys the attester without a migration.
 category: migration-notice
@@ -71,6 +71,19 @@ checks:
   absent: true
   says: the code has no upgrade selector, so the deployment is not upgradeable
   for: [upgradeable]
+- id: signed-drop
+  tx: "0xa8da82b5540dbd77a2373e767f779f7ef14bc267c2aec0ae7d1b605aad76e15c"
+  to: "0x94c2724d7ca77ec3c71701d3f1e826564622a174"
+  ok: true
+  says: a createEditionDropWithCoreAttestation call succeeded at block 26,567,519, so the signed path runs
+  for: [what, notes]
+- id: approved-path
+  source: "0x94c2724d7ca77ec3c71701d3f1e826564622a174"
+  file: EditionDropFactory.sol
+  line: 66
+  has: _requireApprovedCreatorCore(msg.sender, creator, uint8(tokenStandard));
+  says: the unsigned createEditionDrop serves only creator cores the owner approved, other terms than the attested path
+  for: [notes]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L479
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -84,13 +97,19 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover (CreatorCoreFactoryBase.sol 182-194) compares the attestation signer with creatorCoreAttester, rekey is owner-only; step 6: live, signed-drop tx at 26,567,519, no pause"
+  claims: "685f13fb2170a5a37a6e86591d7bec678d914116519d8c6cd9678b30c9c72383"
 related: []
 ---
 
 ## What happens
 
-A verified drop factory deploys creator editions only against attestations signed by the stored creatorCoreAttester over the creator, implementation and approved codehashes. The attester is an EIP-7702-delegated account at the block, which still recovers under EIP-8151.
+A verified drop factory deploys creator editions for creator cores the owner has not approved only against attestations signed by the stored creatorCoreAttester. The attester is a plain key at the block, and the signed path runs: a signed deployment succeeded on 2026-12-06.
 
 ## Evidence
 
@@ -107,12 +126,10 @@ EditionDropFactory (CreatorCoreFactoryBase) provisions creator drop contracts: a
 
 - Sourcify full match; the owner reads a plain-key account and feeRecipient is configured at the block
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- The signed path is live at the block: it has no pause, the attester is set to a plain key, and createEditionDropWithCoreAttestation succeeded at block 26,567,519. The unsigned createEditionDrop serves only owner-approved creator cores, other terms, so it is no twin.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from verified source (task #536, rows 421 to 500).
-
-### Questions
-
-- Who operates the attester key (the platform's deployment service), and whether drops were deployed after the block.
+- 2026-12-11: checked by parithosh:01a257b2-46d3 (task #1614): the attester is a plain key, not a 7702 delegation; the signed path is live; confirmed.
