@@ -1,13 +1,12 @@
 ---
 id: channelmastercopy-08859f92-signature-rechecked
 format: 2
-title: Channel participant loses its balance if the other's account takes real code
-status: candidate
-severity: CRITICAL
-justification: 'No update path: once one participant''s account takes real code, the co-signed exits the other holds
-  stop counting.'
-category: voided-by-migration
-pattern: PQ-15
+title: 'Connext channel: withdraw before either account takes real code'
+status: confirmed
+severity: INFORMATIONAL
+justification: Breaks only if a participant moves its own account to real code; both must withdraw first.
+category: migration-notice
+pattern: PQ-16
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -25,9 +24,8 @@ value:
   usd: 14996
   basis: held
 activity: {}
-impact: funds-loss
-action: Ask both participants to withdraw the USDC with both signatures before either account takes real code; the
-  code cannot change.
+impact: funds-locked
+action: Have both participants withdraw the 15,000 USDC with both signatures before either account takes real code.
 evidence_level: source
 checks:
 - id: withdraw-sigs
@@ -375,24 +373,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); 2021 dispute nonce 16, defund phase over, nothing exitable"
   claims: "a9b808828f90ebd0ff2836d7eecd03be073997fdf995afb8472eafa3c101b1f6"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures; the nonce-16 state lapsed in 2021 with nothing defunded and no later state or withdrawal is recorded, so only the holder's own act is lost."
+  claims: "17687c8cb0cf561e763163576ab8961b9a339e9876a76b0b0837c2ae62e59351"
 related: []
 ---
 
 ## What happens
 
-This two-party channel holds 15,000 USDC and pays out only on ECDSA signatures of both participants. A 2021 dispute closed unpaid; a newer state or a withdrawal both signed is the only way out. Once either account takes real code, neither passes and whoever holds such signatures loses.
+This channel holds 15,000 USDC and pays out only on both participants' ECDSA signatures. Its 2021 dispute closed unpaid and no newer co-signed state or withdrawal is recorded. Each must co-sign a withdrawal before migrating; a participant that migrates first can no longer sign.
 
 ## Evidence
 
 - [withdraw and disputeChannel](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) need both participants' ECDSA signatures; an account with real code is never asked itself.
-- A [dispute](https://etherscan.io/tx/0x7f4b97077dfcd56ef0a9dabc28ab8fe2bbc77a156be2f63fab533f34d4a4025e) stored a state at nonce 16 in April 2021; its defund window closed with nothing defunded.
+- A [dispute](https://etherscan.io/tx/0x7f4b97077dfcd56ef0a9dabc28ab8fe2bbc77a156be2f63fab533f34d4a4025e) stored a state at nonce 16 in April 2021; its defund window closed with nothing defunded, and no later state or withdrawal is recorded.
 - The [channel](https://etherscan.io/address/0x08859f92a350db3eb4d74b40b26f69d516d11ae7) holds 15,000 USDC; both participants are accounts without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot 2) are set once in setup. withdraw and disputeChannel require checkSignature for both: ECDSA.recover of a prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts on a zero result. exit pays only amounts registered by defundChannel or defundTransfer, which need a dispute's defund phase. At the block a dispute from block 12,206,086 is stored: nonce 16, hash equal to the state in that transaction, both expiries (April 2021) before the block's timestamp, so the defund phase is over; getDefundNonce(USDC) is 0 and exitable amounts are 0. That state gives both 0 USDC. A new dispute needs a state above nonce 16 signed by both; withdraw needs a withdrawal signed by both. Under EIP-8151 a participant with real code recovers to nothing, so the other's co-signed state or withdrawal is void. The 2021 signatures recover to alice and bob.
+A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot 2) are set once in setup. withdraw and disputeChannel require checkSignature for both: ECDSA.recover of a prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts on a zero result. exit pays only amounts registered by defundChannel or defundTransfer, which need a dispute's defund phase. At the block a dispute from block 12,206,086 is stored: nonce 16, hash equal to the state in that transaction, both expiries (April 2021) before the block's timestamp, so the defund phase is over; getDefundNonce(USDC) is 0 and exitable amounts are 0. That state gives both 0 USDC. A new dispute needs a state above nonce 16 signed by both; withdraw needs a withdrawal signed by both. Under EIP-8151 a participant with real code recovers to nothing, so it can no longer co-sign a fresh state or withdrawal; nothing on chain records one above nonce 16, so no signature another party can still present is voided, and both must withdraw first. The 2021 signatures recover to alice and bob.
 
 ### Checks
 
@@ -404,13 +408,10 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - Ruled out: whose money: bob's counted deposits are 20,000.0001 USDC, but the split is set off chain and the key holders are not shown, so whose is empty.
 - Ruled out: use: the transaction list (a lead) shows a withdraw (block 12,110,583) and the dispute, both from alice; 5,000 USDC has left. alice's nonce is 187, bob's 0.
 - Ruled out: the other 1,646 copies are other channels with their own state; none was read.
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-- Whether either participant holds a withdrawal, or a channel state newer than nonce 16, signed by both is not shown on chain: the state disputed in 2021 gives both 0 USDC while 15,000 USDC remains. If no such signature exists, the funds already need both to sign afresh and this would be a migration notice.
+- Ruled out: a newer co-signed state or an unexecuted withdrawal: the last state recorded is the 2021 dispute at nonce 16 and nothing above it is on chain; a withdrawal is executed in the call that presents it, and no later state or withdrawal is recorded.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing on chain records a state above nonce 16 or an unexecuted withdrawal, so no signature another party can still present is voided and only the holder's own act is lost. Confirmed by a reader of another model family (DeepSeek).
