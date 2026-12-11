@@ -163,7 +163,34 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-621ef982, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-41, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: A Curve factory gauge (LiquidityGaugeV6, the silocrvUSD/crvUSD pool) whose permit recovers the holder''s
+    ECDSA signature with ecrecover and requires it to equal the owner named in the call (line 573), with neither
+    ERC-1271 selector in its 10,725-byte runtime code despite the comment above permit promising contract-wallet
+    support: a holder whose account takes real code loses the gasless permit and keeps the direct approve (line
+    514), so it is PQ-19 signed-shortcut-lost, INFORMATIONAL under the migration-notice rubric (nothing breaks until
+    the holder itself moves its account to code, and an EIP-7702 delegation still recovers). At the block the gauge
+    is live (is_killed false) with total supply zero, so no one holds its tokens today and a deposit reopens the
+    signed path; it holds about 464 CRV of registered reward money, paid to stakers by share, so whose is users.
+    The refuter agreed cold with no objections - all 13 attempts made (6 tried-holds with re-run checks, 7 does-not-apply),
+    state re-read at the block matching the card (totalSupply 0, is_killed false) - and no correction to the draft
+    was needed.'
+- who: "reader-41"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Vyper source settles it: permit's ecrecover must equal the owner argument (line 573), approve is the direct path, both ERC-1271 selectors absent; supply zero, gauge not killed."
+  claims: "a7d512046d18edbb209323650b1a91e0666b59220456de04a4db4936d4f9fa8b"
 related: []
 ---
 
@@ -195,4 +222,4 @@ permit (lines 534-582) takes the owner as an argument, builds the EIP-712 digest
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.

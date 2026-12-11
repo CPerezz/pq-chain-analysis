@@ -151,7 +151,35 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-00346845, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-41, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: House of Panda''s staker pays USDT rewards on a signature from one stored admin key: collectRewardsBy
+    requires _isSigner(admin, message, sig) (Staker.sol:453), one bare ecrecover compared with the stored admin
+    (SigVerifier.sol:34-39), so under EIP-8151 every signed claim reverts once the admin key''s account takes real
+    code, until the owner installs another key with changeAdmin (onlyOwner, Staker.sol:122-124; owner 0x75a056b5
+    is an account without code, nonce 9, so a real key can call it). The unsigned paths need no key: stake, unstake,
+    collectRewards (pays a caller''s own stake), the owner''s withdrawTo and pause; the contract is not paused at
+    the block and holds 94,893,151 USDT (about 95 dollars) of reward money whose claimants the checks could not
+    enumerate (stakes are a mapping; the card''s open question, so it files a candidate). The author''s candidate
+    card and the refuter''s cold read agree on every part: the refuter''s 13 attempts (12 tried-holds re-run at
+    the block - ERC-1271 selectors absent, no meta-transaction module in the runtime code, admin key live EOA, owner-only
+    setter, not paused - and 7 does-not-apply) found nothing to correct, so the card settles as written, INFORMATIONAL
+    under the migration-notice rubric: nothing breaks unless the admin key holder itself moves that account to code.'
+- who: "reader-41"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source and live reads settle it: bare-ecrecover against the stored admin (line 453), owner-only changeAdmin, admin key codeless but live (123 txs), contract not paused."
+  claims: "c618b188e75cf0037734926a5fe6289e3f98b69e18bfe3d7001b18741e0da770"
 related: []
 ---
 
@@ -188,4 +216,4 @@ collectRewardsBy (Staker.sol lines 429-487) is the contract's one signed functio
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.
