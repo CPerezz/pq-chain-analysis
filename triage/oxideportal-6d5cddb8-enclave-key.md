@@ -4,7 +4,7 @@ format: 2
 title: Oxide DAI portal checks one enclave's ECDSA key beside a rollup proof
 status: candidate
 severity: MEDIUM
-justification: A forged enclave key passes one of two checks; a payout also needs a proven rollup message or proof.
+justification: A forged enclave key and a forged BN254 rollup proof pay out the escrow; nothing can change either check.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -100,6 +100,7 @@ checks:
   for:
   - whose
   - evidence-2
+  - action
 - id: owner
   call: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
   fn: owner()(address)
@@ -108,6 +109,7 @@ checks:
   for:
   - evidence-3
   - justification
+  - action
 - id: approve
   source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
   file: src/core/OxidePortal.sol
@@ -171,6 +173,74 @@ checks:
   for:
   - what
   - notes
+- id: underlying
+  call: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  fn: UNDERLYING()(address)
+  is: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  says: the token the portal escrows is DAI
+  for:
+  - what
+  - evidence-2
+- id: limit
+  call: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  fn: GLOBAL_LIMIT()(uint256)
+  is: '50000000000000000000000'
+  says: the global limit is the value the cached allowance still holds, so no deposit has used any of it
+  for:
+  - what
+  - notes
+- id: markusage
+  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  file: src/core/Caps.sol
+  line: 34
+  has: $cachedAvailable = available - _amount;
+  says: every deposit lowers the cached allowance below the limit
+  for:
+  - what
+  - notes
+- id: initialized
+  call: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  fn: $initialized()(bool)
+  is: true
+  says: the portal is initialized, so deposits and withdrawals can run
+  for:
+  - what
+  - notes
+- id: rollup
+  call: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  fn: ROLLUP()(address)
+  is: '0x91ff8bbd8ebb07893010d50a48a1609e5ebd8e34'
+  says: the portal reads proven checkpoints from this rollup
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: epoch-verifier
+  call: '0x91ff8bbd8ebb07893010d50a48a1609e5ebd8e34'
+  fn: getEpochProofVerifier()(address)
+  is: '0x098f47c00f4df22a8030746eb11378236c24b4bc'
+  says: the rollup checks its epoch proofs with this verifier
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: bn254
+  bytecode: '0x098f47c00f4df22a8030746eb11378236c24b4bc'
+  has: 30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001
+  says: the verifier embeds the BN254 scalar field modulus, so the rollup proof is a BN254 SNARK
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: verifier-fixed
+  source: '0x91ff8bbd8ebb07893010d50a48a1609e5ebd8e34'
+  file: src/core/RollupCore.sol
+  line: 619
+  has: rollupStore.config.epochProofVerifier = _epochProofVerifier;
+  says: the rollup writes its proof verifier in _initializeStore, which its constructor calls
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
@@ -182,19 +252,19 @@ related: []
 
 ## What happens
 
-This portal escrows users' DAI and pays a withdrawal when a registered enclave key signs it with ECDSA and the rollup's outbox consumes a matching proven message. It holds no DAI and has never taken a deposit. A quantum attacker who derives an enclave key still needs that message or a refund proof.
+This portal escrows users' DAI and pays a withdrawal when a registered enclave key signs it with ECDSA and the rollup's outbox holds a matching proven message. The rollup's proof is a BN254 proof, so a quantum attacker forges both. The portal holds no DAI and has never taken a deposit.
 
 ## Evidence
 
 - [_validateWithdrawalTeeSignature](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#code) recovers the signature with ECDSA and accepts any registered enclave key.
-- [withdraw](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#code) also consumes a proven rollup message, then pays DAI; deposits are users' DAI, and it holds none today.
-- [Ownership](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#readContract) is renounced and the portal has no upgrade, so the check cannot change.
+- [withdraw](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#code) also consumes a message of a proven rollup epoch, then pays DAI; deposits are users' DAI, and it holds none today.
+- [Ownership](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#readContract) is renounced and there is no upgrade; the rollup's [proof verifier](https://etherscan.io/address/0x098f47c00f4df22a8030746eb11378236c24b4bc#code) uses BN254.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw (301) checks a proven checkpoint (321), then _validateWithdrawalTeeSignature recovers the finalization digest with OpenZeppelin ECDSA and requires a stored enclave binding (757), then requires OUTBOX.consume of the L2-to-L1 message for a proven epoch (326) before it pays DAI to the recipient. The refund paths, open once frozen, recover the same way (498, 586) and each also requires a proof verifier to accept (448, 502, 553). So the enclave key is a second factor: forging it alone pays nothing. Two keys are registered; registerTee adds keys for an approved image, and approveTeePcr0 is onlyOwner with ownership renounced. The portal is initialized and not frozen, holds no DAI, and its cached allowance equals the global limit, so it has never taken a deposit. Filed as MEDIUM (step 3: nothing can change the check; the fix is a new portal). The second reader found that nothing can be taken through the enclave check alone, which points to LOW or to no PQ-4 card; see Questions.
+withdraw (301) checks a proven checkpoint (321), then _validateWithdrawalTeeSignature recovers the finalization digest with OpenZeppelin ECDSA and requires a stored enclave binding (757), then requires OUTBOX.consume of the L2-to-L1 message for a proven epoch (326) before it pays DAI to the recipient. The refund paths, open once frozen, recover the same way (498, 586) and each also requires a proof verifier to accept (448, 502, 553). So the enclave key is one of two factors, and the other does not hold against the same attacker: a checkpoint is proven by the rollup's epoch proof (ROLLUP 0x91ff8bbd, getEpochProofVerifier 0x098f47c0), and that verifier embeds the BN254 scalar field modulus, so a quantum computer forges the proof too and the enclave key is then the only check left, as on the confirmed card oxideportal-cb99c58f-tee-nitro-attestation. ROLLUP is an immutable of the portal, and the rollup writes its verifier only at construction (RollupCore.sol 619), so neither check can be replaced here. Two keys are registered; registerTee adds keys for an approved image, and approveTeePcr0 is onlyOwner with ownership renounced. The portal is initialized and not frozen, so the signed path is live; it holds no DAI, and its cached allowance equals the global limit, which every deposit lowers, so it has never taken a deposit. Rated MEDIUM (exposure rubric, step 3): nothing can change either check (ownership renounced, no upgrade), so the fix is a new portal that users move to. Not LOW: that row needs that nothing can be taken through the check, and here the second factor falls to the same attacker.
 
 ### Checks
 
@@ -211,7 +281,4 @@ withdraw (301) checks a proven checkpoint (321), then _validateWithdrawalTeeSign
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: second reader (task #1578): every payout also needs the outbox or a refund proof; text corrected, kept a candidate with the rating question.
-
-### Questions
-
-- Every payout needs the enclave signature and either the rollup outbox consuming a proven message (withdraw) or a refund proof (each refund path), so nothing can be taken through the enclave check alone. Is this LOW (nothing can be taken through the check), or should the PQ-4 entry be removed and the exposure judged on the rollup's own proof and outbox instead?
+- 2026-12-11: third reader (task #1694): the second factor is the rollup's BN254 epoch proof, which the same attacker forges, so the entry stands and MEDIUM is kept; question closed.
