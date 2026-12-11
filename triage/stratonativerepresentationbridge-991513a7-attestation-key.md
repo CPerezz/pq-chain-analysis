@@ -1,7 +1,7 @@
 ---
 id: stratonativerepresentationbridge-991513a7-attestation-key
 format: 2
-title: Representation bridge mints tokens on one attester's ECDSA signature
+title: Representation bridge mints tokens on a Safe's call and an ECDSA attestation
 status: candidate
 severity: MEDIUM
 justification: A forged attester key, with the executor Safe's owner keys, mints unbacked tokens; an upgrade can fix it.
@@ -123,6 +123,40 @@ checks:
   for:
   - evidence-2
   - notes
+- id: attadmin
+  call: '0x991513a7fb8793fc75955821bbef488f0aa0712f'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x4110599d2acaa482abb1463b9950b5376506e9043f0ab8ec962aec422695559f'
+  - '0x95b47c329286128d9ee628770b13dd4d795cbf55'
+  is: true
+  says: Safe 0x95b47c32 holds the attestation admin role, which enables signers
+  for:
+  - notes
+- id: upgrader
+  call: '0x991513a7fb8793fc75955821bbef488f0aa0712f'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x189ab7a9244df0848122154315af71fe140f3db0fe014031783b0946b8c9d2e3'
+  - '0x95b47c329286128d9ee628770b13dd4d795cbf55'
+  is: true
+  says: the same Safe holds the upgrader role
+  for:
+  - evidence-3
+- id: adminsafe
+  call: '0x95b47c329286128d9ee628770b13dd4d795cbf55'
+  fn: getThreshold()(uint256)
+  is: '3'
+  says: Safe 0x95b47c32 needs 3 owner signatures
+  for:
+  - notes
+- id: execsafe
+  call: '0x8c458f866e603335ef179a63a2528f357732f5d5'
+  fn: getThreshold()(uint256)
+  is: '3'
+  says: the executor Safe needs 3 owner signatures
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
@@ -146,7 +180,7 @@ This bridge mints representation tokens of assets on another chain to a recipien
 
 ### Mechanism
 
-Proxy 0x991513a7 runs StratoNativeRepresentationBridge 0x92008b21. mintRepresentationWithAttestation (170-177) is onlyRole(MINT_EXECUTOR_ROLE), held by Safe 0x8c458f86, and when not paused validates the route and deadline, then _verifyAttestationSignatures recovers each signature with ECDSA (260) and needs attestationThreshold (1) enabled signers; it mints the representation token to the recipient (177). The executor Safe's owners are ECDSA keys too, so forging needs both. setAttestationSigner is ATTESTATION_ADMIN_ROLE; _authorizeUpgrade (446) needs UPGRADER_ROLE, held by Safe 0x95b47c32. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+Proxy 0x991513a7 runs StratoNativeRepresentationBridge 0x92008b21. mintRepresentationWithAttestation (170-177) is onlyRole(MINT_EXECUTOR_ROLE), held by Safe 0x8c458f86, and when not paused validates the route and deadline, then _verifyAttestationSignatures recovers each signature with ECDSA (260) and needs attestationThreshold (1) enabled signers; it mints the representation token to the recipient (177). The executor Safe's owners are ECDSA keys too. setAttestationSigner (374-377, no delay) is ATTESTATION_ADMIN_ROLE, held by Safe 0x95b47c32; both Safes need 3 of the same 7 owners, so three forged owner keys can enable a signer of their own and mint without the attester key. setAttestationSigner is ATTESTATION_ADMIN_ROLE; _authorizeUpgrade (446) needs UPGRADER_ROLE, held by Safe 0x95b47c32. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -162,3 +196,9 @@ Proxy 0x991513a7 runs StratoNativeRepresentationBridge 0x92008b21. mintRepresent
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: second reader (task #1578): the same 3-of-7 Safe owners hold the executor and attestation admin roles; title narrowed, kept a candidate with the questions below.
+
+### Questions
+
+- The executor Safe and the attestation admin Safe need 3 of the same 7 owners, and the admin Safe can enable its own attestation signer at once, so three forged Safe owner keys mint without the attester key. Does this fit PQ-5 (a committee: the Safe's owners) better than PQ-4, with the attester key as a second factor only?
+- Is any route active? Minting needs routeActive for the token, and no active mapping was read.
