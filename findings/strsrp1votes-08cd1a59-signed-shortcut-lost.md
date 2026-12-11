@@ -105,7 +105,28 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-08cd1a59, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-75, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Reserve Protocol StRSRP1Votes proxy (verified implementation): delegateBySig recovers the signer
+    with ECDSA only, and delegate() does the same act directly. A holder whose account takes real code loses only
+    signed delegation: PQ-19, INFORMATIONAL (was LOW). Live at the block: only expiry and nonce guard it; main()
+    is set and about 4,317 stRSR are in supply. The old note''s permit claim was wrong: permit asks an owner with
+    code through ERC-1271 first, so it is ruled out. Refuter agreed, no objection; no correction.'
+- who: "reader-75"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig (StRSRVotes.sol:166-183) recovers with ECDSAUpgradeable and calls _delegate(signer); delegate() (162-164) does the same for the caller; no pause guard, proxy initialized: live"
+  claims: "0d194b138a3c94fa6daaa39e6982aab2862f521ea64c4e777134e4f1735333df"
 related: []
 ---
 

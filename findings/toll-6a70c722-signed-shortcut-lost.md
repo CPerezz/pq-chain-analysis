@@ -81,7 +81,28 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-6a70c722, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-75, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: TOLL token (verified): permit recovers the signer with plain ecrecover and requires the owner
+    named in the call, with no ERC-1271 branch; approve grants the same allowance directly. A holder whose account
+    takes real code loses only permit: PQ-19, INFORMATIONAL (was LOW). Live at the block: no flag, pause, window
+    or cap, only the deadline and nonce; supply 970,900,000. The contract has no owner or admin, so the action is
+    addressed to holders. Refuter agreed, no objection; no correction.'
+- who: "reader-75"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires sig.recover (bare ecrecover, Toll.sol:83-86) == owner (:231-232); approve sets the same allowance directly (:149-152); only deadline and nonce guard permit, so it is live"
+  claims: "0a5edfa0482b3ac6e6ee43036aeddeeeacf9d7b647950197d533fb816dd885ae"
 related: []
 ---
 

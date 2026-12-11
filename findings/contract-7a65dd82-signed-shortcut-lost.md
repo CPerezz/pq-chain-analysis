@@ -125,7 +125,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-7a65dd82, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-75, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Upgradeable proxy running an unverified vote-escrow token (implementation 0xe5bd4b88, code at
+    the block matches the explorer copy): delegateBySig recovers the signer, rejects zero, uses the nonce and records
+    the delegation, and delegate() does the same act directly; no ERC-1271 check. A holder whose account takes real
+    code loses only signed delegation: PQ-19, INFORMATIONAL (was LOW). Live at the block: only expiry and nonce
+    guard it. The tool reads an empty name, so the card id is generic; the upgrade role holder is not read. Candidate
+    on bytecode evidence. Refuter agreed, no objection; no correction.'
+- who: "reader-75"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Implementation bytecode has delegateBySig and delegate both reaching _delegate at 0x3931 (signer vs CALLER), no ERC-1271 or paused() selector; proxy slot holds 0xe5bd4b88"
+  claims: "d03d211b5d37e9f1784d46ced7efea13498f78b02db2c6f4a3fd54bf6d28ac73"
 related: []
 ---
 
