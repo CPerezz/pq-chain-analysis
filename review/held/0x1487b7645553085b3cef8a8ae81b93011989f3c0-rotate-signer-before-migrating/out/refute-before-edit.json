@@ -1,0 +1,58 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A betting contract accepts a bet only with an ECDSA signature from one stored signer key; if that key's account takes real code, bets are refused until the owner replaces the key.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless the signer key holder migrates its own account to real code.",
+  "whose_money": "Not established on the card; it holds about $7.",
+  "what_can_the_team_do": "The owner replaces the secret signer with setSecretSigner before that key's account moves to real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "placeBet (0x5e83b463) recovers with the precompile and continues only when the result equals slot 2 (the secret signer); setSecretSigner requires msg.sender == slot 0 (owner) and writes its argument into slot 2. The only other recovery (selector 0x8595f971) only emits an event.", "checks": ["placebet-cmp", "signer-slot", "setter-guard"]},
+  {"part": "what-2", "holds": false, "why": "The mechanism holds, but the card speaks as if bets were being taken. At the block the contract holds 0.00375 ETH while 0.0582 ETH is locked in pending bets and 0.012 ETH in the jackpot; placeBet adds the new win and fee and requires lockedInBets + lockedInJackpot <= balance ('Cannot afford to lose this bet.'). An ordinary bet therefore reverts today: only a bet of about 6.65 ETH or more on a certain outcome (1% house edge) could pass. Nothing called it in 90 days. The contract is dormant until someone funds it (the fallback accepts ETH), and the card does not say so.", "checks": ["locked", "jackpot", "balance", "afford-check", "house-edge", "fallback-payable"]},
+  {"part": "evidence-1", "holds": true, "why": "The compare of the recovered address with slot 2 and the revert string are in placeBet's code.", "checks": ["placebet-cmp", "revert-msg"]},
+  {"part": "evidence-2", "holds": true, "why": "secretSigner 0x3435…ae7d has no code; owner 0x580f…58a1 has no code and nonce 1189; setSecretSigner is owner-only and writes slot 2.", "checks": ["signer-code", "owner-code", "owner-nonce", "setter-guard"]},
+  {"part": "title", "holds": true, "why": "The signer migrating stops new signed bets; the title does not claim bets flow today.", "checks": ["placebet-cmp"]},
+  {"part": "justification", "holds": true, "why": "Owner-only setter exists and the owner key is live.", "checks": ["setter-guard", "owner-nonce"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if the key holder migrates; recovery forwards all gas, so nothing breaks by itself: INFORMATIONAL.", "checks": ["ecrecover-gas"]},
+  {"part": "pattern", "holds": true, "why": "One stored signer key, replaceable by an owner setter: rotate-before-migrating notice.", "checks": ["setter-guard"]},
+  {"part": "action", "holds": true, "why": "setSecretSigner by the live owner replaces the key.", "checks": ["setter-guard", "owner-nonce"]},
+  {"part": "whose", "holds": true, "why": "Left not established; the card states no owner of the funds, which is not wrong. Pending bets locked exceed what it holds.", "checks": ["balance", "locked"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No ERC-1271 selector in the code; recovery result is compared directly with slot 2.", "checks": ["no-1271", "placebet-cmp"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: scan.implementation_of is empty, and the address holds its own initialized state (signer in slot 2, owner in slot 0, locked bets)."},
+  "key-state": {"result": "tried-holds", "note": "Slot 2, which placeBet compares with, holds 0x3435…ae7d, an account without code.", "checks": ["signer-slot", "signer-code"]},
+  "setter": {"result": "tried-holds", "note": "setSecretSigner requires caller == slot 0 and writes slot 2; the owner is a code-less key with nonce 1189.", "checks": ["setter-guard", "owner-code", "owner-nonce"]},
+  "path-closed": {"result": "tried-holds", "note": "Not closed for good: ordinary bets revert today because locked bets exceed the balance, but the fallback accepts ETH, so funding (by the owner or anyone) reopens it. It is dormant, which the card should say (objection on what-2).", "checks": ["fallback-payable", "afford-check", "locked", "balance"]},
+  "direct-path": {"result": "tried-holds", "note": "placeBet is the only function that takes a bet, and it requires the signature; the other recovery only emits an event; settleBet is croupier-only.", "checks": ["placebet-cmp", "croupier-only"]},
+  "rechecked-later": {"result": "tried-holds", "note": "The signature is checked once at placeBet; settlement uses the croupier's reveal and caller check, not the signer's signature.", "checks": ["croupier-only"]},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated signature finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The card's bytecode checks match the 11,208 bytes at this address, which is not a proxy.", "checks": ["code-here", "placebet-cmp"]},
+  "value-whose": {"result": "tried-holds", "note": "Held ETH is 0.003752795 ETH (about $7) at this address alone; whose is left empty, not misstated.", "checks": ["balance"]},
+  "children": {"result": "does-not-apply", "note": "The code makes no CREATE and no delegatecall; its three CALLs are the two recoveries and the payout transfer; the decisive check is in this contract."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; the recovery CALL forwards GAS, no fixed amount.", "checks": ["ecrecover-gas"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The placeBet recovery forwards all remaining gas and compares only with the secret signer, which has no code; nothing fails under the change unless the signer migrates.", "checks": ["ecrecover-gas", "signer-code"]}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-2: the card speaks as if bets were taken; at the block 0.0702 ETH is locked in bets and jackpot against 0.00375 ETH held, so ordinary bets revert 'Cannot afford to lose this bet.' and nothing called it in 90 days; the card should state it is dormant until someone funds it, and that new signed bets then stop if the signer migrates"
+ ],
+ "checks": [
+  {"id": "placebet-cmp", "bytecode": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "has": "6020604051035173ffffffffffffffffffffffffffffffffffffffff16600260009054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff1614151561115a57", "says": "placeBet compares the recovered address with slot 2 and continues only on a match"},
+  {"id": "revert-msg", "bytecode": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "has": "4543445341207369676e6174757265206973206e6f742076616c69642e", "says": "the mismatch reverts with 'ECDSA signature is not valid.'"},
+  {"id": "signer-slot", "storage": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "slot": 2, "is": "0x3435a306f5a2722e823dae47a354f03c78a3ae7d", "says": "slot 2 holds the secret signer"},
+  {"id": "signer-code", "code": "0x3435a306f5a2722e823dae47a354f03c78a3ae7d", "is": "empty", "says": "the secret signer has no code"},
+  {"id": "owner-code", "code": "0x580f8c4cb7ebff3f49a12edb5e70248d5f1258a1", "is": "empty", "says": "the owner has no code"},
+  {"id": "owner-nonce", "nonce": "0x580f8c4cb7ebff3f49a12edb5e70248d5f1258a1", "is": 1189, "says": "the owner key has sent transactions"},
+  {"id": "setter-guard", "bytecode": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "has": "5b6000809054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff163373ffffffffffffffffffffffffffffffffffffffff16141515611f9b57", "says": "setSecretSigner requires the caller to be the owner in slot 0"},
+  {"id": "no-1271", "selector": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "locked", "call": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "fn": "lockedInBets_()(uint256)", "is": "58200000000000000", "says": "0.0582 ETH is locked in pending bets"},
+  {"id": "jackpot", "call": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "fn": "lockedInJackpot_()(uint256)", "is": "12000000000000000", "says": "0.012 ETH is locked in the jackpot"},
+  {"id": "balance", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x1487b7645553085b3cef8a8ae81b93011989f3c0"], "is": "3752795108671385", "says": "the contract holds 0.00375 ETH, less than what is locked"},
+  {"id": "afford-check", "bytecode": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "has": "3073ffffffffffffffffffffffffffffffffffffffff163160055460065401111515156113cb57", "says": "placeBet requires slot 5 (locked bets) plus slot 6 (jackpot) to be at most the balance, else 'Cannot afford to lose this bet.'"},
+  {"id": "house-edge", "bytecode": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "has": "6064600187028115156125a657fe5b049050660110d9316ec000", "says": "the house edge is 1% of the amount, at least 0.0003 ETH"},
+  {"id": "fallback-payable", "bytecode": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "has": "608060405260043610610133", "says": "calls with no selector jump to 0x133, which stops without a value check, so the contract accepts plain ETH"},
+  {"id": "croupier-only", "bytecode": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "has": "4f6e6c7943726f7570696572206d6574686f64732063616c6c6564206279206e", "says": "settlement is restricted to the croupier ('OnlyCroupier methods called by non-croupier.')"},
+  {"id": "ecrecover-gas", "bytecode": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "has": "810390808403906000865af1", "says": "placeBet's recovery CALL forwards all remaining gas"},
+  {"id": "code-here", "code": "0x1487b7645553085b3cef8a8ae81b93011989f3c0", "is": "contract", "bytes": 11208, "says": "the address runs 11,208 bytes of its own code"}
+ ]
+}
