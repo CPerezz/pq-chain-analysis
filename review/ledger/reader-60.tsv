@@ -7990,3 +7990,43 @@ at	key	who	step	outcome	detail
 2026-12-10T19:45:11Z	signed-shortcut-lost|0xd356bc40586c60fba897383834e3b8130cf53fd7	reader-60	requeue		Set aside no more: a card, a triage entry or a list of copies names this address or the code it runs. Back in its lane for a reader.
 2026-12-10T19:45:11Z	signed-shortcut-lost|0xd69dcda0c110031394e3274b1846fdf118d9efcf	reader-60	requeue		Set aside no more: a card, a triage entry or a list of copies names this address or the code it runs. Back in its lane for a reader.
 2026-12-10T19:45:11Z	signed-shortcut-lost|0xf0cb7bafc4dce55dcfd48e942ffa83807a10af7b	reader-60	requeue		Set aside no more: a card, a triage entry or a list of copies names this address or the code it runs. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x0858b72e848ef1d267dd6d3651b841237909ba01	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x253b795e072be30a9a9b86cf5aa490955feb8baf	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x36dc69c8256d11d32fbc9218f332b95c61520f66	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x3ada1fba7c830cd08d6d3a424923bc3cf7e801b6	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x4561de0f8ddcaa461e9c3840b54cbacef49b66e5	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x4b91257f25341df444ed20d62152fa132a2b2ac8	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x507f18b55ed505395bc3d576b37d8beeb0767ebc	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x5588c304191dd4c85d3d45c6134f2df8103c4003	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x5badecede88a86727d8dd4bfdc53cba64418be40	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x7af416840947ebdd9025473fb0a6d9fd8aac2542	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x84f3e348f8bdce65de00b2f1428cadf1743c3ddd	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0x9ae8082dc884be36d2e92976acd348ce647de99a	reader-60	requeue		Set aside no more: a card, a triage entry or a list of copies names this address or the code it runs. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0xab09f8c3007e526a413e4d72dd84840dbf95720b	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0xb5575e0f578c345b448d8166623bfc1083199851	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0xb712c5528697cb0791a48b7612b788b80f0f86b2	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	rotate-signer-before-migrating|0xb7600dfe45c64f31b49df345e0e4cd2a0cfb6d28	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x14c27aa8a63b1bfbaf4c23d1a1511fd5178cb5a3	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x1948842e00cddd78f9bdbf4cce36a258d9eda2ae	reader-60	requeue		Set aside no more: a card, a triage entry or a list of copies names this address or the code it runs. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x433d672de9a3ebb999cd85a26352184da02f508e	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x45bb7114ebc385afc4f04dd0adb2c77cbcb8b3ad	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x4c5dfd2260d1b033494b70b92be417ea60000000	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x4dd79f9224dec2a5b454ea53e6e9536df7897b72	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x524e7d3db4262c5b6b7dc4db7efe4e0c360af369	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x735627c74939046956fea5f9064750ea8f7301a1	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x74f6bbb5c180c735ea196c190043cd30e5c8fa77	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x8b7933181d57f4323d24ab43a402e94abe677606	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x95324ae4b5d91c7444868228e10faa7fa9fbe48a	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x9837e78c080e9fb6110dbd524d545be1362a3d2e	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0x9f12b81cec37bda3d5863376bd0c99da51ffcd8a	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0xa5bcb5a53a8b64aca3800893b178c7f39efec023	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0xa6ebaffbc0bbbecaffab10499400ddde45da1f15	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0xb786e0c49923dc9fb503589eead729bd77d18330	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0xbbf715f0c7ef4a7f27a926f49b2f2c6b51c6ad00	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0xc82158ab3069e1222a5f14318d13642a8361ae4f	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0xd0d571c08445e761fb64ca1eb0be252b8023705c	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0xd183ec9117a8363429b08ae702805538e2918563	reader-60	requeue		Set aside no more: a card, a triage entry or a list of copies names this address or the code it runs. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0xd306999076ffc606d98e2c4daecd117b8a1989fd	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0xd9ffec462793e6627f223671e9c9b217c8103940	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0xe86b6e37500e2374969db0d7c61e9d6a56e02f7e	reader-60	requeue		Set aside no more: its code has verified source now. Back in its lane for a reader.
+2026-12-11T13:32:40Z	signed-shortcut-lost|0xeb9e95835f250040f3fefb3c5a674f9aba8ee6d6	reader-60	requeue		Set aside no more: a card, a triage entry or a list of copies names this address or the code it runs. Back in its lane for a reader.
