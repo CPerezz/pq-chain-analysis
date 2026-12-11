@@ -124,6 +124,21 @@ checks:
   says: the EIP-1967 implementation slot is empty, so the address is not a proxy
   for:
   - evidence-3
+- id: active
+  call: '0x110fd9a44a056cb418d07f7d9957d0303f0020e4'
+  fn: active()(bool)
+  is: true
+  says: the bridge is active, so receiveMessage delivers verified messages
+  for:
+  - notes
+- id: active-gate
+  source: '0x110fd9a44a056cb418d07f7d9957d0303f0020e4'
+  file: contracts/Bridge.sol
+  line: 148
+  has: 'require(active, "Bridge: bridge inactive");'
+  says: message verification runs only while the owner keeps the bridge active
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
@@ -147,7 +162,7 @@ Root Network's bridge delivers a message from the Root chain to an Ethereum cont
 
 ### Mechanism
 
-receiveMessage (Bridge.sol 101-126) checks the fee, calls _verifyMessage (140-189), which requires the supplied validator list to hash to the stored digest of the claimed set and each non-omitted signature to recover to the validator at its index, floor(len x 60 / 100) at least, then calls onMessageReceived on the destination. The validator set changes by a verified message from the pallet (onMessageReceived, 193-204) or by the owner (forceActiveValidatorSet, 244-254), always to ECDSA keys. What a forged message can take depends on the receivers, which were not read.
+receiveMessage (Bridge.sol 101-126) checks the fee, calls _verifyMessage (140-189), which requires the supplied validator list to hash to the stored digest of the claimed set and each non-omitted signature to recover to the validator at its index, floor(len x 60 / 100) at least, then calls onMessageReceived on the destination. The validator set changes by a verified message from the pallet (onMessageReceived, 193-204) or by the owner (forceActiveValidatorSet, 244-254), always to ECDSA keys. Verification requires the owner-set active flag, which is on at the block (setActive, 310-313). What a forged message can take depends on the receivers, which are not yet identified.
 
 ### Checks
 
@@ -159,11 +174,13 @@ receiveMessage (Bridge.sol 101-126) checks the fee, calls _verifyMessage (140-18
 - value at block 26,600,000: 5.99 ETH + 1 priced token = $8,891
 - The ETH held, 5.99 ETH at block 26,438,999, is accumulated message fees, which only the owner withdraws.
 - Severity, impact and action left empty until the receivers are read (Questions).
+- MessageReceived logs (destination indexed), five 1,000-block windows from 26,595,001 to 26,600,000: no events.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1543: active flag read; no MessageReceived in the last 5,000 blocks; left a candidate with a narrower question.
 
 ### Questions
 
-- Which contracts accept messages from this bridge (Root Network's token pegs, for example), and what do they hold at block 26,600,000? That decides the impact and the rating.
+- Which contracts receive this bridge's messages? None did in blocks 26,595,001 to 26,600,000. The next step is MessageReceived logs further back in 1,000-block windows (or the Root side's configured peg addresses, such as erc20Peg.contractAddress), then each receiver's holdings and owner at block 26,600,000. That decides impact and rating.
