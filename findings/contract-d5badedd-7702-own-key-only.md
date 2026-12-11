@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-read every claim from the disassembly and the replayed claim call: signature gate, deadline, recipient choice and wei amount all match; no storage is written."
   claims: "5f81ef220f175a7215e8370a1c454ceff036c4a65d2a2ec4196aca89398e9f8b"
+- who: "skylenet:T-01a26390-71bf-73a2-9854-55b4a0e15c37, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim settles on the node re-read and the runtime: the gate is ecrecover equal to the account itself, no ERC-1271 path, no storage read, and a real claim with a future deadline succeeded."
+  claims: "1824dfdf50a35a3bebcac3f9b9a4742e12eb1814ae30b8ba2fc26d7632df8f30"
 related: []
 ---
 
