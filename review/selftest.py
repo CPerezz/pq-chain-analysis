@@ -221,37 +221,44 @@ def file_keeps_a_card_it_never_filed():
 
 
 def file_keeps_a_card_it_just_wrote():
-    """A covered row whose old card has the name of the card that covers it, filed in the same run by a moved row of the
-    same address, leaves that card in place (#1461: the run wrote ecdsavalidator-d9ab5096-signed-shortcut-lost.md, then
-    the covered row deleted it)."""
+    """A covered row whose old card has the name of the card that covers it, filed by a moved row of the same address,
+    leaves that card in place: filed in the same run (#1461: the run wrote ecdsavalidator-d9ab5096-signed-shortcut-lost.md,
+    then the covered row deleted it), or in an earlier run (#1561: lane reader-37's pool-4cecb7f9 card)."""
     from . import file as Fi
-    reg, who, c = Path(tempfile.mkdtemp(prefix="review-selftest-registry-")), "reader-selftest-file", R.db()
-    (reg / "findings").mkdir()
     card = f"---\nid: {{}}\nstatus: candidate\nblock: 1\ncontract:\n  address: '{ADDRESS}'\n---\n"
-    for fid in ("scratch-moved-from", "scratch-shared"):
-        (reg / "findings" / f"{fid}.md").write_text(card.format(fid))
-    for issue, outcome, old, reason in (("selftest-moved", "moved", "scratch-moved-from", None), ("selftest-covered", "covered", "scratch-shared", "by scratch-shared. scratch")):
-        key = f"{issue}|{ADDRESS}"
-        R.rows()[key] = {"key": key, "src": "finding", "issue": issue, "address": ADDRESS, "old_path": f"findings/{old}.md"}
-        c.execute("INSERT INTO rows (key, src, issue, address, wave, ord, state, who, settled_at, outcome, reason) VALUES (?, 'finding', ?, ?, 1, 0, 'settled', ?, ?, ?, ?)",
-                  (key, issue, ADDRESS, who, issue, outcome, reason))
-        R.log(c, key, who, "settle", outcome)
-        S.out_dir(key).mkdir(parents=True, exist_ok=True)
-        (S.out_dir(key) / "draft.json").write_text("{}")
-        (S.out_dir(key) / "verify.json").write_text('{"model": "scratch"}')
-    stubs = {(Fi, "REGISTRY"): reg, (Fi, "WORK"): R.WORK, (Fi, "ready"): lambda *a: None, (R, "save"): lambda who: "saved",
+    stubs = {(Fi, "REGISTRY"): None, (Fi, "WORK"): R.WORK, (Fi, "ready"): lambda *a: None, (R, "save"): lambda who: "saved",
              (S, "shape"): lambda draft: ([], {}), (S, "render"): lambda *a: ("scratch-shared", card.format("scratch-shared"), {"id": "scratch-shared", "block": 1}),
              (S, "card"): lambda head, text: text, (Fi.verify_card, "stamped"): lambda text, *a: text}
     saved = {k: getattr(*k) for k in stubs}
-    try:
-        for (m, name), v in stubs.items():
-            setattr(m, name, v)
-        run(Fi.main, "--who", who)
-    finally:
-        for (m, name), v in saved.items():
-            setattr(m, name, v)
-    assert (reg / "findings" / "scratch-shared.md").exists(), "the covered row deleted the card the moved row wrote in the same run"
-    assert not (reg / "findings" / "scratch-moved-from.md").exists(), "the moved row's old card stayed"
+    for runs in ("same", "two"):
+        reg, who, c = Path(tempfile.mkdtemp(prefix="review-selftest-registry-")), f"reader-selftest-file-{runs}", R.db()
+        (reg / "findings").mkdir()
+        for fid in ("scratch-moved-from", "scratch-shared"):
+            (reg / "findings" / f"{fid}.md").write_text(card.format(fid))
+
+        def settled(issue, outcome, old, reason):
+            key = f"{issue}-{runs}|{ADDRESS}"
+            R.rows()[key] = {"key": key, "src": "finding", "issue": issue, "address": ADDRESS, "old_path": f"findings/{old}.md"}
+            c.execute("INSERT INTO rows (key, src, issue, address, wave, ord, state, who, settled_at, outcome, reason) VALUES (?, 'finding', ?, ?, 1, 0, 'settled', ?, ?, ?, ?)",
+                      (key, issue, ADDRESS, who, issue, outcome, reason))
+            R.log(c, key, who, "settle", outcome)
+            S.out_dir(key).mkdir(parents=True, exist_ok=True)
+            (S.out_dir(key) / "draft.json").write_text("{}")
+            (S.out_dir(key) / "verify.json").write_text('{"model": "scratch"}')
+        stubs[(Fi, "REGISTRY")] = reg
+        try:
+            for (m, name), v in stubs.items():
+                setattr(m, name, v)
+            settled("selftest-moved", "moved", "scratch-moved-from", None)
+            if runs == "two":  # the moved row is filed first, alone; the covered row is settled and filed in a later run
+                run(Fi.main, "--who", who)
+            settled("selftest-covered", "covered", "scratch-shared", "by scratch-shared. scratch")
+            run(Fi.main, "--who", who)
+        finally:
+            for (m, name), v in saved.items():
+                setattr(m, name, v)
+        assert (reg / "findings" / "scratch-shared.md").exists(), f"{runs} run(s): the covered row deleted the card the moved row filed"
+        assert not (reg / "findings" / "scratch-moved-from.md").exists(), f"{runs} run(s): the moved row's old card stayed"
 
 
 def removal_by_recipe():
