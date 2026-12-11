@@ -65,6 +65,28 @@ checks:
   absent: true
   says: the code has no upgrade selector, so the deployment is not upgradeable
   for: [upgradeable]
+- id: setop-owner
+  call: "0x0b0b77f15370efa3a8138f19fde20067015d8456"
+  fn: setOperator(address)()
+  args: ["0x000000000000000000000000000000000000dEaD"]
+  from: "0x8eacebc4dd5416807f5491bee4354f3e0fdf9ab4"
+  is: []
+  says: the owner can replace the operator
+  for: [notes]
+- id: setop-other
+  call: "0x0b0b77f15370efa3a8138f19fde20067015d8456"
+  fn: setOperator(address)()
+  args: ["0x000000000000000000000000000000000000dEaD"]
+  from: "0x000000000000000000000000000000000000bEEF"
+  reverts_with: "0x118cdaa7000000000000000000000000000000000000000000000000000000000000beef"
+  says: anyone else is refused
+  for: [notes]
+- id: not-paused
+  call: "0x0b0b77f15370efa3a8138f19fde20067015d8456"
+  fn: paused()(bool)
+  is: false
+  says: the vault is not paused at the block
+  for: [notes]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L501
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -102,6 +124,7 @@ The dispatch decodes to an Ownable2Step + Pausable payout vault (the same shape 
 - eth_getCode at block 26,590,000: 6,365 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source
 - limits and spentToday read their defaults; paused() false
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- Only the owner re-keys the operator (setOperator from the owner runs, from anyone else reverts OwnableUnauthorizedAccount), and the vault is not paused. No payout has run, so the consuming entry point is not yet shown by a transaction.
 
 ### History
 
@@ -110,4 +133,5 @@ The dispatch decodes to an Ownable2Step + Pausable payout vault (the same shape 
 
 ### Questions
 
-- Who operates the operator key, and whether payouts ran after the block.
+- Which selector is the payout entry point and that it compares the recovered address with operator(): no payout has run, as the five calls to the vault up to block 26,509,704 carry no selector (plain transfers in).
+- 2026-12-11: read by parithosh:01a257b2-46d3 (task #1614): question narrowed; it stays a candidate.

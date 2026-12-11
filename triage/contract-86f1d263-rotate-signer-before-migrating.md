@@ -129,7 +129,8 @@ LendaryICO (OZ Ownable2Step + Initializable, KycSignatureGate, BasicMetaTransact
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #536, rows 401 to 500).
 - 2026-12-11: re-judged from verified source when Blockscout verified the contract mid-session; the initialize and rotation questions below were answered by the source (task #536).
+- 2026-12-11: second reading from source and bytecode (task #1637).
 
 ### Questions
 
-- Who will initialize the sale and hold the owner and KYC keys, and whether buys ran after the block.
+- Which address in use runs this code (#1565)? This deployment's constructor disables its initializers and its owner and KYC signer are zero, so nothing can open the signed path here.

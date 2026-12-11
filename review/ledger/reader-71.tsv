@@ -254,3 +254,74 @@ at	key	who	step	outcome	detail
 2026-12-11T02:58:47Z	signed-shortcut-lost|0xc7d1bca0fb4bb6112b13ad820a519bead35648d6	reader-71	file	removed	
 2026-12-11T02:58:47Z	signed-shortcut-lost|0xc9e9c85b33e87fde85c44dbf72b4b842a071551d	reader-71	file	re-rated	findings/pendlesyrupsy-c9e9c85b-signed-shortcut-lost.md
 2026-12-11T02:58:47Z	signed-shortcut-lost|0xdd6942bda15c793a61d2c1efea56410881a94583	reader-71	file	re-rated	findings/contract-dd6942bd-signed-shortcut-lost.md
+2026-12-11T03:05:00Z	rotate-signer-before-migrating|0x1397434cd35e8a9c8ac312a61d3a285eb31dea56	reader-71	take		
+2026-12-11T03:05:00Z	rotate-signer-before-migrating|0x17ae35cc70d5632c047bb0db22815ca586cca434	reader-71	take		
+2026-12-11T03:05:00Z	rotate-signer-before-migrating|0x313442ba3a0b12193787bd162f99ed3c415f2886	reader-71	take		
+2026-12-11T03:06:51Z	rotate-signer-before-migrating|0x17ae35cc70d5632c047bb0db22815ca586cca434	a-17ae35cc	author	not-affected	not-affected
+2026-12-11T03:07:09Z	rotate-signer-before-migrating|0x1397434cd35e8a9c8ac312a61d3a285eb31dea56	a-1397434c	author	not-affected	not-affected
+2026-12-11T03:09:14Z	rotate-signer-before-migrating|0x1397434cd35e8a9c8ac312a61d3a285eb31dea56	r-1397434c	refuter	agree	
+2026-12-11T03:10:01Z	rotate-signer-before-migrating|0x4abd6af27422e63a279ac2b7c45a67c753144c10	reader-71	add		The Jira Fusion proxy in use, whose implementation is 0x17ae35cc; its signer and owner are 0xc79b099e…59f3.
+2026-12-11T03:10:29Z	rotate-signer-before-migrating|0x17ae35cc70d5632c047bb0db22815ca586cca434	a-17ae35cc	author	not-affected	not-affected
+2026-12-11T03:10:36Z	rotate-signer-before-migrating|0x313442ba3a0b12193787bd162f99ed3c415f2886	a-313442ba	author	finding	candidate INFORMATIONAL PQ-17 as contract-313442ba-rotate-signer-before-migrating
+2026-12-11T03:12:01Z	rotate-signer-before-migrating|0x1397434cd35e8a9c8ac312a61d3a285eb31dea56	r-1397434c-2	refuter	agree	
+2026-12-11T03:12:10Z	rotate-signer-before-migrating|0x17ae35cc70d5632c047bb0db22815ca586cca434	r-17ae35cc	refuter	agree	
+2026-12-11T03:15:32Z	rotate-signer-before-migrating|0x313442ba3a0b12193787bd162f99ed3c415f2886	r-313442ba	refuter	disagree	facts: the header says the code is verified, but this address has no verified source (dossier facts verified: false); contract.code should be 'bytecode' with the explorer bytecode page; what-1: 'the signed path is open' is unproven; minting also needs each parent name's NameWrapper owner to approve this controller (unread), and no call in 90 days or mint is seen; say the path opens only for parents that approve it and that it looks dormant but restartable
+2026-12-11T03:15:46Z	rotate-signer-before-migrating|0x1397434cd35e8a9c8ac312a61d3a285eb31dea56	reader-71	reader	removed	Intake: its only signed function pay uses OpenZeppelin SignatureChecker (ERC-1271 for a signer with code, ecrecover with all gas otherwise), so EIP-8151 changes no result. Two refuters agreed.
+2026-12-11T03:16:50Z	rotate-signer-before-migrating|0x313442ba3a0b12193787bd162f99ed3c415f2886	reader-71	author	finding	candidate INFORMATIONAL PQ-17 as contract-313442ba-rotate-signer-before-migrating
+2026-12-11T03:17:27Z	rotate-signer-before-migrating|0x393f21c615314a346c383cce4d708a8ee270a312	reader-71	take		
+2026-12-11T03:17:43Z	rotate-signer-before-migrating|0x17ae35cc70d5632c047bb0db22815ca586cca434	r-17ae35cc-2	refuter	agree	
+2026-12-11T03:22:16Z	rotate-signer-before-migrating|0x393f21c615314a346c383cce4d708a8ee270a312	a-393f21c6	author	finding	confirmed INFORMATIONAL PQ-17 as feralfileexhibitionv4-1-393f21c6-rotate-signer-before-migrating
+2026-12-11T03:57:21Z	rotate-signer-before-migrating|0x17ae35cc70d5632c047bb0db22815ca586cca434	reader-71	reader	removed	Never-initialized implementation behind the Jira Fusion transparent proxy; nothing uses it, no upgrade or delegatecall here. The proxy 0x4abd6af2 is added to this review as a row of its own. Two refuters agreed.
+2026-12-11T03:57:29Z	rotate-signer-before-migrating|0x313442ba3a0b12193787bd162f99ed3c415f2886	reader-71	reader	redo	Refuter: the live/dormant claim is unread; each mint needs a parent name's NameWrapper approval. Source is now verified on Sourcify (MintController). A fresh author reads the parent names and approvals at the block.
+2026-12-11T03:59:59Z	rotate-signer-before-migrating|0x393f21c615314a346c383cce4d708a8ee270a312	r-393f21c6	refuter	agree	
+2026-12-11T04:01:10Z	rotate-signer-before-migrating|0x313442ba3a0b12193787bd162f99ed3c415f2886	a-313442ba-2	author	not-affected	not-affected
+2026-12-11T04:01:32Z	rotate-signer-before-migrating|0x393f21c615314a346c383cce4d708a8ee270a312	reader-71	reader	re-rated	Feral File artwork sale: sales need one stored ECDSA key; dormant (never started; its one artwork is held by a collector, and a burn would let the owner mint and sell); the owner can replace the key. PQ-17 INFORMATIONAL. Refuter agreed.
+2026-12-11T04:02:12Z	rotate-signer-before-migrating|0xcf7625a2fb60b0822444e5964b4ce80c148e7fad	reader-71	add		A second MintController (verified, same deployer and code size) deployed at block 22,169,402; 0x313442ba's mint always reverts on a swapped nameWrapper argument, so this copy may be the one in use.
+2026-12-11T04:02:25Z	rotate-signer-before-migrating|0x313442ba3a0b12193787bd162f99ed3c415f2886	a-313442ba-2	author	not-affected	not-affected
+2026-12-11T04:02:36Z	rotate-signer-before-migrating|0xbb03c4c34c6ba4d8b6a5627f0480e5b4a2ef221e	reader-71	take		
+2026-12-11T04:02:36Z	rotate-signer-before-migrating|0xd7ac080800566d42ab9789a99b7ed0dd5ecbe594	reader-71	take		
+2026-12-11T04:04:11Z	rotate-signer-before-migrating|0x313442ba3a0b12193787bd162f99ed3c415f2886	r-313442ba-b	refuter	agree	
+2026-12-11T04:04:14Z	rotate-signer-before-migrating|0xd7ac080800566d42ab9789a99b7ed0dd5ecbe594	a-d7ac0808	author	not-affected	not-affected
+2026-12-11T04:04:53Z	rotate-signer-before-migrating|0xbb03c4c34c6ba4d8b6a5627f0480e5b4a2ef221e	a-bb03c4c3	author	not-affected	not-affected
+2026-12-11T04:05:08Z	rotate-signer-before-migrating|0xfdc4464f69fcfd0fc68f202a81ef4d3aeb398f54	reader-71	add		The UUPS proxy in use (initialized, operator 0xb02ca8f1…b8ef) whose implementation is 0xbb03c4c3; unverified code.
+2026-12-11T04:05:35Z	rotate-signer-before-migrating|0xbb03c4c34c6ba4d8b6a5627f0480e5b4a2ef221e	a-bb03c4c3	author	not-affected	not-affected
+2026-12-11T04:06:48Z	rotate-signer-before-migrating|0xd7ac080800566d42ab9789a99b7ed0dd5ecbe594	r-d7ac0808	refuter	agree	
+2026-12-11T04:07:40Z	rotate-signer-before-migrating|0x313442ba3a0b12193787bd162f99ed3c415f2886	r-313442ba-c	refuter	agree	
+2026-12-11T04:07:53Z	rotate-signer-before-migrating|0x313442ba3a0b12193787bd162f99ed3c415f2886	reader-71	reader	removed	MintController: the signed mint always reverts, because it first calls allFusesBurned on the address in its nameWrapper slot, which has no such function; the slot is set only in the constructor, no upgrade. Closed for good. The copy 0xcf7625a2 is added to this review as a row of its own; 0xcf1ce2d1 is reader-60's row. Two refuters agreed.
+2026-12-11T04:07:54Z	rotate-signer-before-migrating|0xdf284759f3689ee82a42c9565003ed0c44444444	reader-71	take		
+2026-12-11T04:09:24Z	rotate-signer-before-migrating|0xdf284759f3689ee82a42c9565003ed0c44444444	a-df284759	author	not-affected	not-affected
+2026-12-11T04:09:29Z	rotate-signer-before-migrating|0xd7ac080800566d42ab9789a99b7ed0dd5ecbe594	r-d7ac0808-2	refuter	agree	
+2026-12-11T04:09:36Z	rotate-signer-before-migrating|0xbb03c4c34c6ba4d8b6a5627f0480e5b4a2ef221e	r-bb03c4c3	refuter	agree	
+2026-12-11T04:09:49Z	rotate-signer-before-migrating|0xd7ac080800566d42ab9789a99b7ed0dd5ecbe594	reader-71	reader	removed	NFT whose mintlist and VIP mints need the owner's signature, but supply is 7,777 under a fixed limit of 7,778 with no burn; closed for good. Two refuters agreed.
+2026-12-11T04:09:50Z	signed-shortcut-lost|0x0000006238e3c7797ae71827da303560bae1b125	reader-71	take		
+2026-12-11T04:10:59Z	rotate-signer-before-migrating|0xdf284759f3689ee82a42c9565003ed0c44444444	r-df284759	refuter	agree	
+2026-12-11T04:11:27Z	rotate-signer-before-migrating|0xbb03c4c34c6ba4d8b6a5627f0480e5b4a2ef221e	r-bb03c4c3-2	refuter	agree	
+2026-12-11T04:11:56Z	signed-shortcut-lost|0x0000006238e3c7797ae71827da303560bae1b125	a-00000062	author	finding	confirmed INFORMATIONAL PQ-19 as brs-00000062-signed-shortcut-lost
+2026-12-11T04:12:10Z	rotate-signer-before-migrating|0xbb03c4c34c6ba4d8b6a5627f0480e5b4a2ef221e	reader-71	reader	removed	UUPS implementation only: initializers disabled, no operator, setOperator and upgradeToAndCall revert here, holds nothing. The proxy 0xfdc4464f is added to this review as a row of its own. Two refuters agreed.
+2026-12-11T04:12:19Z	rotate-signer-before-migrating|0x0000006238e3c7797ae71827da303560bae1b125	reader-71	add		BRS: mint and burn need a signature from an ATTESTER_ROLE key that the owner Safe grants and revokes; a separate root issue from the holders' permit.
+2026-12-11T04:12:35Z	signed-shortcut-lost|0x2b87a36fa0453f03b8859575327089f2f4d63a00	reader-71	take		
+2026-12-11T04:13:25Z	rotate-signer-before-migrating|0xdf284759f3689ee82a42c9565003ed0c44444444	r-df284759-2	refuter	agree	
+2026-12-11T04:15:14Z	signed-shortcut-lost|0x0000006238e3c7797ae71827da303560bae1b125	r-00000062	refuter	agree	
+2026-12-11T04:15:29Z	rotate-signer-before-migrating|0xdf284759f3689ee82a42c9565003ed0c44444444	reader-71	reader	removed	GenesisNft: mintNft is the only signed path and reverts for every type once nftIdCounter reaches 999, which it has; the counter cannot fall and nothing upgrades. Closed for good. Two refuters agreed.
+2026-12-11T04:15:33Z	signed-shortcut-lost|0x0000006238e3c7797ae71827da303560bae1b125	reader-71	reader	re-rated	BRS stablecoin proxy: permit ECDSA-only and live; approve works; upgradeable by its 3-of-5 owner Safe. PQ-19 INFORMATIONAL. The attester-signed mint and burn is added as its own row. Refuter agreed.
+2026-12-11T04:15:41Z	signed-shortcut-lost|0x2c2347f3cf2275bda88a7a222f08f888e0972f64	reader-71	take		
+2026-12-11T04:15:41Z	signed-shortcut-lost|0x3c24d6923d472a3eaa5bab76237220080759a6bd	reader-71	take		
+2026-12-11T04:18:50Z	signed-shortcut-lost|0x3c24d6923d472a3eaa5bab76237220080759a6bd	a-3c24d692	author	finding	candidate INFORMATIONAL PQ-19 as contract-3c24d692-signed-shortcut-lost
+2026-12-11T04:20:00Z	signed-shortcut-lost|0x2b87a36fa0453f03b8859575327089f2f4d63a00	a-2b87a36f	author	finding	candidate INFORMATIONAL PQ-19 as contract-2b87a36f-signed-shortcut-lost
+2026-12-11T04:20:18Z	signed-shortcut-lost|0x2c2347f3cf2275bda88a7a222f08f888e0972f64	a-2c2347f3	author	finding	confirmed INFORMATIONAL PQ-21 as thusdminter-2c2347f3-entry-by-own-signature-only
+2026-12-11T04:20:59Z	signed-shortcut-lost|0x2c2347f3cf2275bda88a7a222f08f888e0972f64	reader-71	reader	covered	by thusdminter-2c2347f3-entry-by-own-signature-only. No direct call does what the signed mint and redeem orders do, so the issue is entry-by-own-signature-only (PQ-21), already filed as that card. The author's re-read answers its open question: MINTER_ROLE is held by 0x09ec7c2d…53b6 (372 transactions sent), confirmed with hasRole at block 26438999.
+2026-12-11T04:22:31Z	signed-shortcut-lost|0x3c24d6923d472a3eaa5bab76237220080759a6bd	r-3c24d692	refuter	agree	
+2026-12-11T04:22:57Z	signed-shortcut-lost|0x2b87a36fa0453f03b8859575327089f2f4d63a00	r-2b87a36f	refuter	agree	
+2026-12-11T04:23:22Z	signed-shortcut-lost|0x2b87a36fa0453f03b8859575327089f2f4d63a00	reader-71	reader	re-rated	WADZ CLM USDC/WETH vault clone (unverified): share-token permit ECDSA-only and live; approve works; not upgradeable. PQ-19 INFORMATIONAL candidate (whose open). Refuter agreed.
+2026-12-11T04:23:23Z	signed-shortcut-lost|0x3c24d6923d472a3eaa5bab76237220080759a6bd	reader-71	reader	re-rated	WW token (unverified): permit ECDSA-only and live; approve works; owner holds about 98% (whose mixed). PQ-19 INFORMATIONAL candidate. Refuter agreed.
+2026-12-11T04:24:21Z	rotate-signer-before-migrating|0x1397434cd35e8a9c8ac312a61d3a285eb31dea56	reader-71	file	removed	findings/intake-1397434c-rotate-signer-before-migrating.md
+2026-12-11T04:24:21Z	rotate-signer-before-migrating|0x17ae35cc70d5632c047bb0db22815ca586cca434	reader-71	file	removed	findings/jirafusionimplementationv1-17ae35cc-rotate-signer-before-migrating.md
+2026-12-11T04:24:21Z	rotate-signer-before-migrating|0x313442ba3a0b12193787bd162f99ed3c415f2886	reader-71	file	removed	findings/mintcontroller-313442ba-rotate-signer-before-migrating.md
+2026-12-11T04:24:21Z	rotate-signer-before-migrating|0x393f21c615314a346c383cce4d708a8ee270a312	reader-71	file	re-rated	findings/feralfileexhibitionv4-1-393f21c6-rotate-signer-before-migrating.md
+2026-12-11T04:24:21Z	rotate-signer-before-migrating|0xbb03c4c34c6ba4d8b6a5627f0480e5b4a2ef221e	reader-71	file	removed	findings/bb03c4c3-rotate-signer-before-migrating.md
+2026-12-11T04:24:21Z	rotate-signer-before-migrating|0xd7ac080800566d42ab9789a99b7ed0dd5ecbe594	reader-71	file	removed	findings/psychonautapedivision-d7ac0808-rotate-signer-before-migrating.md
+2026-12-11T04:24:21Z	rotate-signer-before-migrating|0xdf284759f3689ee82a42c9565003ed0c44444444	reader-71	file	removed	findings/genesisnft-df284759-rotate-signer-before-migrating.md
+2026-12-11T04:24:21Z	signed-shortcut-lost|0x0000006238e3c7797ae71827da303560bae1b125	reader-71	file	re-rated	findings/brs-00000062-signed-shortcut-lost.md
+2026-12-11T04:24:21Z	signed-shortcut-lost|0x2b87a36fa0453f03b8859575327089f2f4d63a00	reader-71	file	re-rated	findings/contract-2b87a36f-signed-shortcut-lost.md
+2026-12-11T04:24:21Z	signed-shortcut-lost|0x2c2347f3cf2275bda88a7a222f08f888e0972f64	reader-71	file	covered	triage/eip-8151-signed-shortcut-lost.md
+2026-12-11T04:24:21Z	signed-shortcut-lost|0x3c24d6923d472a3eaa5bab76237220080759a6bd	reader-71	file	re-rated	findings/contract-3c24d692-signed-shortcut-lost.md
