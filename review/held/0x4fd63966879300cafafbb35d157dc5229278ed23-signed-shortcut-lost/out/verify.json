@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit requires bare ecrecover == owner with no 1271 branch (ERC20Permit.sol:53-57) and approve does the same act directly (ERC20.sol:135-138); no pause or window guards either, so permit is live",
+ "notes": [
+  "whenNotPaused sits only on pool operations (StablePool.sol, BasePool.sol), consistent with the card.",
+  "Two other addresses run this code and need their own cards."
+ ],
+ "claims": "295a7aed1e94355349b8241e08911097a4da0896d32ad9dc57d8cf8cbd444dc5",
+ "model": "another model, from --prepare",
+ "at": "2026-12-11T06:29:19Z"
+}

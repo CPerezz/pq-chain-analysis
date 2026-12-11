@@ -1,0 +1,56 @@
+[
+ {
+  "id": "permit-ecrecover",
+  "says": "permit recovers the signer with a bare ecrecover",
+  "status": "ok",
+  "found": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20Permit.sol lines 53-53: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "permit-match",
+  "says": "the recovered signer must equal the owner, with no other branch",
+  "status": "ok",
+  "found": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20Permit.sol lines 54-54: _require((signer != address(0)) && (signer == owner), Errors.INVALID_SIGNATURE);"
+ },
+ {
+  "id": "permit-nonce",
+  "says": "a permit is consumed at once: the nonce moves and the allowance is set in the same call",
+  "status": "ok",
+  "found": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20Permit.sol lines 56-57: _nonces[owner] = nonce + 1; _approve(owner, spender, value);"
+ },
+ {
+  "id": "permit-no-modifier",
+  "says": "permit carries no pause or other modifier",
+  "status": "ok",
+  "found": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20Permit.sol lines 44-44: ) public virtual override {"
+ },
+ {
+  "id": "approve-direct",
+  "says": "approve sets the caller's allowance without a signature",
+  "status": "ok",
+  "found": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20.sol lines 135-138: function approve(address spender, uint256 amount) public virtual override returns (bool) { _approve(msg.sender, spender,"
+ },
+ {
+  "id": "vault-allowance",
+  "says": "the Vault always has an unlimited allowance",
+  "status": "ok",
+  "found": "@balancer-labs/v2-pool-utils/contracts/BalancerPoolToken.sol lines 57-59: function allowance(address owner, address spender) public view override returns (uint256) { if (spender == address(getVa"
+ },
+ {
+  "id": "permit-selector",
+  "says": "permit is in the runtime code of this address",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 22,003 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "300 pool tokens circulate outside the Vault at the block",
+  "status": "ok",
+  "found": "300000000000000000000"
+ }
+]

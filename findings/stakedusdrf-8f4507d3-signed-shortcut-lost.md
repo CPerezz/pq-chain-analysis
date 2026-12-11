@@ -60,6 +60,11 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
+- who: "casparschwa:T-01a261f3-1b6f-7282-a4be-f9fc8308d10e"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  pattern: PQ-19
 reviews:
 - who: r-8f4507d3, the row's refuter
   date: 2026-12-11
@@ -106,3 +111,4 @@ The address is an EIP-1967 proxy whose implementation slot names StakedUSDrf (Op
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: second sighting (#1386), filed as the linked-library entry contract-fdaa1124, now removed as a duplicate: at block 26,590,000 the implementation slot names 0xacac54e4, installed at block 26,507,791 (Upgraded log), and its permit reaches the linked library 0xfdaa1124 (TokenAuthorizationLib, verified), whose validatePermit recovers with ECDSA only; approve stays dispatched. The card's facts stay pinned to its own block.

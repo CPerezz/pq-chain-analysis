@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWhitelist recovers with ecrecover and requires owner() (lines 1340-1344); no 1271 selector, cap 2,971 under supply 3,000 with onlyOwner setMaxNfts, owner live EOA"
   claims: "69975438d87d224be86b3c5b1560edba82f617a37d057e9170981f265c68e6be"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: the modifier requires ecrecover == stored owner(), no ERC-1271 branch, and the cap guard (mint reverts 'Exceeds max NFT supply') states the dormant state claimed."
+  claims: "69975438d87d224be86b3c5b1560edba82f617a37d057e9170981f265c68e6be"
 related: []
 ---
 

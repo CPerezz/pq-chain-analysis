@@ -1,0 +1,26 @@
+[
+ {
+  "id": "recover",
+  "says": "the signature is recovered with plain ecrecover, with no ERC-1271 branch",
+  "status": "ok",
+  "found": "Toll.sol lines 86-86: return ecrecover(digest, v, r, s);"
+ },
+ {
+  "id": "match",
+  "says": "permit requires the recovered address to equal the owner named in the call, then sets that owner's allowance",
+  "status": "ok",
+  "found": "Toll.sol lines 231-236: address signer = sig.recover(digest, v, r, s); if (signer == address(0) || signer != owner) revert signature(); unchecke"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's allowance by a direct call, without a signature",
+  "status": "ok",
+  "found": "Toll.sol lines 149-152: function approve(address spender, uint256 value) public virtual override returns (bool) { _approve(_sender(), spender, v"
+ },
+ {
+  "id": "supply",
+  "says": "the token has 970,900,000 TOLL issued, held by its holders",
+  "status": "ok",
+  "found": "970900000000000000000000000"
+ }
+]

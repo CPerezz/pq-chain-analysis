@@ -232,8 +232,8 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
             in_t = parse(ins).components if ins != "()" else []  # eth_abi refuses an empty tuple
             data = nf.sel(name + ins) + encode([t.to_type_str() for t in in_t], [to_py(t, v) for t, v in zip(in_t, c.get("args") or [])]).hex()
         tx = {"to": target, "data": "0x" + data, **({"from": hexaddr(c["from"])} if c.get("from") else {})}
-        try:
-            raw = bytes.fromhex(nf.rpc("eth_call", [tx, at])[2:])
+        try:  # `override`: eth_call's third parameter, so the call runs against replaced code or storage (a hypothetical)
+            raw = bytes.fromhex(nf.rpc("eth_call", [tx, at] + ([c["override"]] if c.get("override") else []))[2:])
         except RuntimeError as e:
             msg = str(e)
             if c.get("reverts_with") is not None:  # the reason as text, or the revert data as hex (a prefix of it)
@@ -508,8 +508,10 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
 
 
 def verify_file(path: Path, ctx: dict) -> list[tuple[str, str, str]]:
-    head, body = build.split(path, build.Problems())
-    if head is None or head.get("format") != 2:
+    head, body = build.split(path, p := build.Problems())
+    if head is None:
+        return [("format", FAIL, p[0].split(": ", 1)[1] if p else "no YAML header")]
+    if head.get("format") != 2:
         return [("format", FAIL, "not a format 2 finding")]
     if not isinstance(head.get("block"), int) or not isinstance((head.get("contract") or {}).get("address"), str):
         return [("header", FAIL, "needs block and contract.address")]
@@ -586,6 +588,23 @@ def selftest() -> int:
             got = run_check({"id": "x", "bytecode": tok, **more, "says": "the code has no ERC-1271 selector", "for": ["what"]}, 1, {})[0]
             if got != want:
                 wrong.append(f"bytecode check {more}: {got}, expected {want}")
+        # a call check's `override` reaches the node as eth_call's third parameter, and without one the call has two (#1730)
+        seen: list = []
+
+        def rpc_seen(method, params):
+            seen.append((method, params))
+            return word(2)
+        nf.rpc = rpc_seen
+        stub = {"0x" + "55" * 20: {"code": "0x6000"}}
+        for more, n in (({"override": stub}, 3), ({}, 2)):
+            seen.clear()
+            got = run_check({"id": "x", "call": vault, "fn": "rate()(uint256)", "is": 2, "says": "the rate", "for": ["what"], **more}, 1, {})[0]
+            if got != OK or [m for m, _ in seen] != ["eth_call"] or len(seen[0][1]) != n or (n == 3 and seen[0][1][2] != stub):
+                wrong.append(f"call check {more}: {got}, request {seen}, expected {n} parameters ending in the override")
+        got = run_check({"id": "x", "call": vault, "fn": "rate()(uint256)", "is": 2, "says": "the rate", "for": ["what"],
+                         "override": {"0x" + "55" * 20: {"code": "6000"}}}, 1, {})[0]
+        if got != FAIL:  # malformed (the code is not 0x hex): fails before any request
+            wrong.append(f"a malformed override: {got}, expected {FAIL}")
     finally:
         nf.rpc = old
     wrong += selftest_sources()

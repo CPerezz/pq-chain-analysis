@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "delegateBySig recovers the signer with ECDSA only",
+  "status": "ok",
+  "found": "contracts/p1/StRSRVotes.sol lines 175-175: address signer = ECDSAUpgradeable.recover("
+ },
+ {
+  "id": "applies",
+  "says": "the recovered address is the delegator whose votes move, checked only against its own delegation nonce",
+  "status": "ok",
+  "found": "contracts/p1/StRSRVotes.sol lines 181-182: require(nonce == _useDelegationNonce(signer), \"invalid nonce\"); _delegate(signer, delegatee);"
+ },
+ {
+  "id": "direct",
+  "says": "delegate() performs the same delegation for the caller without a signature",
+  "status": "ok",
+  "found": "contracts/p1/StRSRVotes.sol lines 162-164: function delegate(address delegatee) public { _delegate(_msgSender(), delegatee); }"
+ },
+ {
+  "id": "no-guard",
+  "says": "delegateBySig carries no pause or freeze modifier",
+  "status": "ok",
+  "found": "contracts/p1/StRSRVotes.sol lines 166-173: function delegateBySig( address delegatee, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s ) public {"
+ },
+ {
+  "id": "stake",
+  "says": "stakes are the stakers' own RSR, credited to the caller",
+  "status": "ok",
+  "found": "contracts/p1/StRSR.sol lines 233-237: address caller = _msgSender(); mintStakes(caller, rsrAmount); // == Interactions == IERC20Upgradeable(address(rsr)).safe"
+ },
+ {
+  "id": "in-use",
+  "says": "the proxy has stakers at the block",
+  "status": "ok",
+  "found": "4316960700811459753168"
+ },
+ {
+  "id": "init",
+  "says": "the proxy is initialized and registered with its Main",
+  "status": "ok",
+  "found": "0x0c909cbeefd2eea9c78584b76de6800c426f795d"
+ }
+]

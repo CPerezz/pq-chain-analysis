@@ -149,6 +149,13 @@ checks:
   is: 0
   says: the channels' DINE token has no supply at the block
   for: [what]
+- id: ep-deposit
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  fn: balanceOf(address)(uint256)
+  args: ["0xdcd16569778b47f7a2b84b9c72262911bfe87478"]
+  is: 0
+  says: the paymaster has no deposit at EntryPoint v0.7, so it can sponsor nothing at the block
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0"
   date: 2026-12-10
@@ -184,12 +191,14 @@ The proxy 0xdcd16569 delegatecalls 0xc5971c52 (EIP-1967 slot). The permit helper
 - Header facts at block 26,590,000; row 413 of the post-snapshot proxy rows (#524), family 0x60d7cbec.
 - The finder's claim that a forged permit approves the paymaster for a holder's tokens is withdrawn: the code has no transferFrom, approve or permit selector and makes no state-changing call.
 - Upgrade path: announce from the key returns the announcement id, any other caller gets NotKey().
+- The paymaster's EntryPoint v0.7 deposit is 0 at the block, so whatever the permit check gates, nothing can be sponsored now; the money at stake would be the operator's deposit.
 
 ### Questions
 
-What the permit check gates: whether it runs inside validatePaymasterUserOp, so that a forged permit makes the paymaster pay an operation's gas from its EntryPoint deposit (the operator's money, which would also bring PQ-23 into view), or only a view. This decides whose money is at stake and the rating.
+Whether the permit check runs inside validatePaymasterUserOp (0x52b7512c): on a fork at the block, validation refuses paymasterAndData shorter than 56 bytes and then calls EntryPoint, and the ecrecover site was not reached with the inputs tried. If it runs there, a forged permit spends only the operator's EntryPoint deposit, which is 0 at the block.
 
 ### History
 
 - 2026-12-10: judged from the runtime bytecode at block 26,590,000 (task #561).
 - 2026-12-11: checked by parithosh:01a257b2-5531 (task #1527): the token-approval claim withdrawn (no transfer or approve path), mechanism's proxy corrected, upgrade authority and dormant state added; whose and impact left open.
+- 2026-12-11: traced by parithosh:01a257b2-46d3 (task #1728): question narrowed; it stays a candidate.

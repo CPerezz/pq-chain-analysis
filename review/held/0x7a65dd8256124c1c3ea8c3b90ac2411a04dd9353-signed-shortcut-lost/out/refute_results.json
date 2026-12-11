@@ -1,0 +1,80 @@
+[
+ {
+  "id": "c-impl",
+  "says": "the proxy runs implementation 0xe5bd4b88",
+  "status": "ok",
+  "found": "0x000000000000000000000000e5bd4b8802ce25c696537c5af7b92d150dbf4a91"
+ },
+ {
+  "id": "c-name",
+  "says": "the proxy is initialised as Vote-escrowed UB",
+  "status": "ok",
+  "found": "Vote-escrowed UB"
+ },
+ {
+  "id": "c-sel-dbs",
+  "says": "delegateBySig is in the implementation",
+  "status": "ok",
+  "found": "0xc3cda520 present"
+ },
+ {
+  "id": "c-sel-delegate",
+  "says": "delegate is in the implementation",
+  "status": "ok",
+  "found": "0x5c19a95c present"
+ },
+ {
+  "id": "c-uups",
+  "says": "the implementation is UUPS-upgradeable",
+  "status": "ok",
+  "found": "0x4f1ef286 present"
+ },
+ {
+  "id": "c-expiry",
+  "says": "delegateBySig reverts when block.timestamp is past expiry (its only flag-like guard)",
+  "status": "ok",
+  "found": "present in 19,616 bytes"
+ },
+ {
+  "id": "c-no-pause",
+  "says": "no pause flag",
+  "status": "ok",
+  "found": "0x5c975abb absent"
+ },
+ {
+  "id": "c-recover-zero",
+  "says": "ecrecover at address 1 with all gas, and a zero result is treated as an invalid signature",
+  "status": "ok",
+  "found": "present in 19,616 bytes"
+ },
+ {
+  "id": "c-sig-path",
+  "says": "delegateBySig jumps to _delegate at 0x3931 with the recovered signer",
+  "status": "ok",
+  "found": "present in 19,616 bytes"
+ },
+ {
+  "id": "c-direct",
+  "says": "delegate(address) calls _delegate at 0x3931 with the caller",
+  "status": "ok",
+  "found": "present in 19,616 bytes"
+ },
+ {
+  "id": "c-no-1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "c-no-1271-legacy",
+  "says": "no legacy ERC-1271 call",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "c-eth",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

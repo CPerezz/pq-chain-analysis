@@ -245,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint requires check()==validator (NowPass.sol:2244, 2267) with ecrecover treated as zero on a code account; setValidator onlyOwner, owner live; dormant: paused, supply 2,750 of 2,751, burn frees room"
   claims: "24fa5fd84dd721a7ee6763603a92d05550d96481501e0cc55e578c24f0a2e7b9"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok: presaleMint requires the voucher's recovery to equal the stored validator, a real 2023 voucher still recovers to it, and paused with supply at cap states the dormant sale."
+  claims: "24fa5fd84dd721a7ee6763603a92d05550d96481501e0cc55e578c24f0a2e7b9"
 related: []
 ---
 

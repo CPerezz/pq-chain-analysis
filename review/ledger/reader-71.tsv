@@ -390,3 +390,80 @@ at	key	who	step	outcome	detail
 2026-12-11T05:15:09Z	signed-shortcut-lost|0xcafe5de18756817d98f4603f6828397406d4cafe	reader-71	file	re-rated	findings/witneterc20-cafe5de1-signed-shortcut-lost.md
 2026-12-11T05:15:09Z	signed-shortcut-lost|0xde3599a2ec440b296373a983c85c365da55d9dfa	reader-71	file	removed	
 2026-12-11T05:15:09Z	signed-shortcut-lost|0xe5701ffae4cf2c8bab19ad2a09d03b8d0cffe790	reader-71	file	re-rated	findings/contract-e5701ffa-signed-shortcut-lost.md
+2026-12-11T05:29:26Z	rotate-signer-before-migrating|0x00000089e8825c9a59b4503398faacf2e9a9cdb0	reader-71	take		
+2026-12-11T05:29:26Z	rotate-signer-before-migrating|0x1e1b4e127a510cafa6d0eaec024a4319a5e18821	reader-71	take		
+2026-12-11T05:29:26Z	rotate-signer-before-migrating|0x4302b24ea1010b4cb4f1f056341334ccd2efd3c1	reader-71	take		
+2026-12-11T05:32:49Z	rotate-signer-before-migrating|0x4302b24ea1010b4cb4f1f056341334ccd2efd3c1	a-4302b24e	author	finding	confirmed INFORMATIONAL PQ-17 as generativeavatars-4302b24e-rotate-signer-before-migrating
+2026-12-11T05:32:50Z	rotate-signer-before-migrating|0x1e1b4e127a510cafa6d0eaec024a4319a5e18821	a-1e1b4e12	author	finding	confirmed INFORMATIONAL PQ-17 as cybergorillas-1e1b4e12-rotate-signer-before-migrating
+2026-12-11T05:33:22Z	rotate-signer-before-migrating|0x00000089e8825c9a59b4503398faacf2e9a9cdb0	a-00000089	author	finding	confirmed INFORMATIONAL PQ-17 as inventoryupgradeablev2-00000089-rotate-signer-before-migrating
+2026-12-11T05:34:05Z	signed-shortcut-lost|0x1e1b4e127a510cafa6d0eaec024a4319a5e18821	reader-71	add		CyberGorillas: ERC721 permit and permitAll take the holder's ECDSA signature; a separate root issue from the presale signer.
+2026-12-11T05:35:52Z	rotate-signer-before-migrating|0x4302b24ea1010b4cb4f1f056341334ccd2efd3c1	r-4302b24e	refuter	disagree	what-3: opening the public sale does not make passes verify, and after a handover the passes already signed by the old key still fail; say: passes signed by the owner key fail; the owner can hand ownership to a new key, which must sign fresh passes, or sell through the public sale instead.
+2026-12-11T05:36:02Z	rotate-signer-before-migrating|0x1e1b4e127a510cafa6d0eaec024a4319a5e18821	r-1e1b4e12	refuter	agree	
+2026-12-11T05:36:11Z	rotate-signer-before-migrating|0x00000089e8825c9a59b4503398faacf2e9a9cdb0	r-00000089	refuter	agree	
+2026-12-11T05:36:39Z	rotate-signer-before-migrating|0x4302b24ea1010b4cb4f1f056341334ccd2efd3c1	reader-71	author	finding	confirmed INFORMATIONAL PQ-17 as generativeavatars-4302b24e-rotate-signer-before-migrating
+2026-12-11T05:37:02Z	rotate-signer-before-migrating|0x00000089e8825c9a59b4503398faacf2e9a9cdb0	reader-71	reader	re-rated	InventoryUpgradeableV2 proxy: redemptions need one authorizer's ECDSA signature; live; the 3-of-4 admin Safe can grant the role or upgrade. PQ-17 INFORMATIONAL. Refuter agreed.
+2026-12-11T05:37:03Z	rotate-signer-before-migrating|0x1e1b4e127a510cafa6d0eaec024a4319a5e18821	reader-71	reader	re-rated	CyberGorillas: presale needs the stored passwordSigner; dormant (public sale on, next id taken), the owner can reopen and replace the signer. PQ-17 INFORMATIONAL. Holders' permit added as its own row. Refuter agreed.
+2026-12-11T05:37:04Z	rotate-signer-before-migrating|0x4302b24ea1010b4cb4f1f056341334ccd2efd3c1	reader-71	reader	re-rated	GenerativeAvatars: passes must be signed by the owner key; dormant (whitelist off). Refuter objected to what-3; rewritten: old passes fail, a new owner key signs fresh ones, or the public sale. PQ-17 INFORMATIONAL.
+2026-12-11T05:37:17Z	rotate-signer-before-migrating|0x44aadf7d16c96e34d2ba0b4d15eebd4792107bda	reader-71	take		
+2026-12-11T05:37:17Z	rotate-signer-before-migrating|0x974ad1d02bbb05d809f137e644c86a1dd7e28afc	reader-71	take		
+2026-12-11T05:37:17Z	rotate-signer-before-migrating|0xd396e2018b67446b134c30a89166487a8b2abd2e	reader-71	take		
+2026-12-11T05:39:14Z	rotate-signer-before-migrating|0xd396e2018b67446b134c30a89166487a8b2abd2e	a-d396e201	author	not-affected	not-affected
+2026-12-11T05:39:19Z	rotate-signer-before-migrating|0x974ad1d02bbb05d809f137e644c86a1dd7e28afc	a-974ad1d0	author	not-affected	not-affected
+2026-12-11T05:39:35Z	rotate-signer-before-migrating|0x44aadf7d16c96e34d2ba0b4d15eebd4792107bda	a-44aadf7d	author	not-affected	not-affected
+2026-12-11T05:40:09Z	rotate-signer-before-migrating|0xfe114ba8b9ce48bc2ba58c1def2b65d4a176513c	reader-71	add		The PhalaClaimer proxy in use (signer 0xcf8d922e…2f6e, owner 0x42b9…55BE), whose implementation is 0x44aadf7d.
+2026-12-11T05:41:14Z	rotate-signer-before-migrating|0x974ad1d02bbb05d809f137e644c86a1dd7e28afc	r-974ad1d0	refuter	agree	
+2026-12-11T05:41:19Z	rotate-signer-before-migrating|0xd396e2018b67446b134c30a89166487a8b2abd2e	r-d396e201	refuter	agree	
+2026-12-11T05:41:48Z	rotate-signer-before-migrating|0x44aadf7d16c96e34d2ba0b4d15eebd4792107bda	a-44aadf7d	author	not-affected	not-affected
+2026-12-11T05:42:35Z	rotate-signer-before-migrating|0x974ad1d02bbb05d809f137e644c86a1dd7e28afc	r-974ad1d0-2	refuter	agree	
+2026-12-11T05:42:53Z	rotate-signer-before-migrating|0xd396e2018b67446b134c30a89166487a8b2abd2e	r-d396e201-2	refuter	agree	
+2026-12-11T05:43:03Z	rotate-signer-before-migrating|0x974ad1d02bbb05d809f137e644c86a1dd7e28afc	reader-71	reader	removed	BFParty: whitelistMint is closed for good; totalSupply 4,444 equals the constant MAX_SUPPLY, no burn, not a proxy. Two refuters agreed.
+2026-12-11T05:44:25Z	rotate-signer-before-migrating|0x44aadf7d16c96e34d2ba0b4d15eebd4792107bda	r-44aadf7d	refuter	agree	
+2026-12-11T05:44:39Z	rotate-signer-before-migrating|0xd396e2018b67446b134c30a89166487a8b2abd2e	reader-71	reader	removed	QuartanPrimesNFT: both sale ranges sold out, the mint indices only move forward, no proxy; the signed mint is closed for good. Two refuters agreed.
+2026-12-11T05:44:40Z	signed-shortcut-lost|0x00613f7e762124711c7647f9eab5c8a88632ee47	reader-71	take		
+2026-12-11T05:44:40Z	signed-shortcut-lost|0x506a7cbb75884c25a07bf46ec7853d499716c748	reader-71	take		
+2026-12-11T05:46:27Z	rotate-signer-before-migrating|0x44aadf7d16c96e34d2ba0b4d15eebd4792107bda	r-44aadf7d-2	refuter	agree	
+2026-12-11T05:46:48Z	signed-shortcut-lost|0x00613f7e762124711c7647f9eab5c8a88632ee47	a-00613f7e	author	not-affected	not-affected
+2026-12-11T05:46:56Z	signed-shortcut-lost|0x506a7cbb75884c25a07bf46ec7853d499716c748	a-506a7cbb	author	finding	confirmed INFORMATIONAL PQ-19 as nulinktoken-506a7cbb-signed-shortcut-lost
+2026-12-11T05:47:09Z	rotate-signer-before-migrating|0x44aadf7d16c96e34d2ba0b4d15eebd4792107bda	reader-71	reader	removed	Uninitialized PhalaClaimer UUPS implementation: holds nothing, upgradeToAndCall is onlyProxy, initializing it only makes an empty instance. The proxy 0xfe114ba8 is added to this review as a row of its own. Two refuters agreed.
+2026-12-11T05:47:27Z	signed-shortcut-lost|0x0204cd037b2ec03605cfdfe482d8e257c765fa1b	reader-71	add		The governor proxy in use (142 proposals) whose implementation is 0x00613f7e; its castVoteBySig is the signed path.
+2026-12-11T05:47:33Z	signed-shortcut-lost|0x00613f7e762124711c7647f9eab5c8a88632ee47	a-00613f7e	author	not-affected	not-affected
+2026-12-11T05:48:21Z	signed-shortcut-lost|0x506a7cbb75884c25a07bf46ec7853d499716c748	r-506a7cbb	refuter	agree	
+2026-12-11T05:48:45Z	signed-shortcut-lost|0x506a7cbb75884c25a07bf46ec7853d499716c748	reader-71	reader	re-rated	NuLinkToken: delegateBySig uses plain ecrecover and is live; direct delegate works; the owner holds the whole supply. PQ-19 INFORMATIONAL. Refuter agreed.
+2026-12-11T05:49:35Z	signed-shortcut-lost|0x00613f7e762124711c7647f9eab5c8a88632ee47	r-00613f7e	refuter	agree	
+2026-12-11T05:49:49Z	signed-shortcut-lost|0x553afe6468949e0685959022217336717df5fbe8	reader-71	take		
+2026-12-11T05:49:49Z	signed-shortcut-lost|0xf430a8cd9bdebbaad5fd9e5eeae60b70605137bc	reader-71	take		
+2026-12-11T05:51:10Z	signed-shortcut-lost|0x00613f7e762124711c7647f9eab5c8a88632ee47	r-00613f7e-2	refuter	agree	
+2026-12-11T05:51:59Z	signed-shortcut-lost|0x553afe6468949e0685959022217336717df5fbe8	a-553afe64	author	finding	confirmed INFORMATIONAL PQ-19 as palette-553afe64-signed-shortcut-lost
+2026-12-11T05:52:14Z	signed-shortcut-lost|0xf430a8cd9bdebbaad5fd9e5eeae60b70605137bc	a-f430a8cd	author	not-affected	not-affected
+2026-12-11T05:52:41Z	signed-shortcut-lost|0x00613f7e762124711c7647f9eab5c8a88632ee47	reader-71	reader	removed	Governor implementation never set up on its own: zero admin, timelock and token, no proposals, nobody can become admin; castVoteBySig cannot count a vote here. The proxy 0x0204cd03 is added to this review as a row of its own. Two refuters agreed.
+2026-12-11T05:53:36Z	signed-shortcut-lost|0x553afe6468949e0685959022217336717df5fbe8	r-553afe64	refuter	agree	
+2026-12-11T05:53:42Z	signed-shortcut-lost|0xf430a8cd9bdebbaad5fd9e5eeae60b70605137bc	r-f430a8cd	refuter	agree	
+2026-12-11T05:54:03Z	signed-shortcut-lost|0x553afe6468949e0685959022217336717df5fbe8	reader-71	reader	re-rated	Palette: permit ecrecover-only and live; approve works; holders own the tokens. PQ-19 INFORMATIONAL. Refuter agreed.
+2026-12-11T05:55:00Z	signed-shortcut-lost|0xf430a8cd9bdebbaad5fd9e5eeae60b70605137bc	r-f430a8cd-2	refuter	agree	
+2026-12-11T05:55:13Z	signed-shortcut-lost|0xf430a8cd9bdebbaad5fd9e5eeae60b70605137bc	reader-71	reader	removed	FYDAI2203 (Yield fyToken): supply 0 and every mint path works only before its fixed March-2022 maturity, not upgradeable, so permit has nothing to approve; only a 32-bit time wrap in 2106 could reopen minting. Two refuters agreed.
+2026-12-11T05:55:21Z	entry-by-own-signature-only|0xb5896b4673a8755642094aabdc6d07de4e15a187	reader-71	take		
+2026-12-11T05:55:21Z	entry-by-own-signature-only|0xda8e170898b27fb32473a03c9d88c8b3433a6251	reader-71	take		
+2026-12-11T05:55:21Z	rotate-signer-before-migrating|0x0804c76639a56c10bdaf79c328cf139005352b6e	reader-71	take		
+2026-12-11T05:57:56Z	entry-by-own-signature-only|0xda8e170898b27fb32473a03c9d88c8b3433a6251	a-da8e1708	author	finding	confirmed INFORMATIONAL PQ-19 as blobsfactory-da8e1708-signed-shortcut-lost
+2026-12-11T05:58:29Z	entry-by-own-signature-only|0xb5896b4673a8755642094aabdc6d07de4e15a187	a-b5896b46	author	finding	confirmed INFORMATIONAL PQ-21 as depositwallet-b5896b46-entry-by-own-signature-only
+2026-12-11T05:59:46Z	rotate-signer-before-migrating|0x0804c76639a56c10bdaf79c328cf139005352b6e	a-0804c766	author	finding	confirmed INFORMATIONAL PQ-17 as contract-0804c766-rotate-signer-before-migrating
+2026-12-11T06:02:19Z	entry-by-own-signature-only|0xda8e170898b27fb32473a03c9d88c8b3433a6251	r-da8e1708	refuter	agree	
+2026-12-11T06:03:06Z	entry-by-own-signature-only|0xb5896b4673a8755642094aabdc6d07de4e15a187	r-b5896b46	refuter	disagree	action: signing first is not enough; the handover must be completed on chain (completeOwnershipHandover submitted) before the new owner moves its account to real code, since the recovery runs at submission; justification: 'moves to real code before signing' should read 'before the handover is completed'
+2026-12-11T06:03:07Z	rotate-signer-before-migrating|0x0804c76639a56c10bdaf79c328cf139005352b6e	r-0804c766	refuter	agree	
+2026-12-11T06:03:25Z	entry-by-own-signature-only|0xb5896b4673a8755642094aabdc6d07de4e15a187	reader-71	author	finding	confirmed INFORMATIONAL PQ-21 as depositwallet-b5896b46-entry-by-own-signature-only
+2026-12-11T06:03:48Z	entry-by-own-signature-only|0xb5896b4673a8755642094aabdc6d07de4e15a187	reader-71	reader	re-rated	Polymarket DepositWallet: a handover completes only with the new owner's ECDSA signature; dormant. Refuter objected to the action's timing; fixed: the handover must complete on chain before the new owner migrates. PQ-21 INFORMATIONAL.
+2026-12-11T06:03:49Z	entry-by-own-signature-only|0xda8e170898b27fb32473a03c9d88c8b3433a6251	reader-71	reader	moved	BlobsFactory: barWithSig is ECDSA-only and live, but barSelf does the same by direct call, so signed-shortcut-lost PQ-19 INFORMATIONAL. Refuter agreed.
+2026-12-11T06:03:50Z	rotate-signer-before-migrating|0x0804c76639a56c10bdaf79c328cf139005352b6e	reader-71	reader	re-rated	Unverified ERC-4337 paymaster: sponsors only operations its stored ECDSA signer approves; live; the owner can replace the signer. PQ-17 INFORMATIONAL. Refuter agreed.
+2026-12-11T06:04:38Z	entry-by-own-signature-only|0xb5896b4673a8755642094aabdc6d07de4e15a187	reader-71	file	re-rated	findings/depositwallet-b5896b46-entry-by-own-signature-only.md
+2026-12-11T06:04:38Z	entry-by-own-signature-only|0xda8e170898b27fb32473a03c9d88c8b3433a6251	reader-71	file	moved	findings/blobsfactory-da8e1708-signed-shortcut-lost.md
+2026-12-11T06:04:38Z	rotate-signer-before-migrating|0x00000089e8825c9a59b4503398faacf2e9a9cdb0	reader-71	file	re-rated	findings/inventoryupgradeablev2-00000089-rotate-signer-before-migrating.md
+2026-12-11T06:04:38Z	rotate-signer-before-migrating|0x0804c76639a56c10bdaf79c328cf139005352b6e	reader-71	file	re-rated	findings/contract-0804c766-rotate-signer-before-migrating.md
+2026-12-11T06:04:38Z	rotate-signer-before-migrating|0x1e1b4e127a510cafa6d0eaec024a4319a5e18821	reader-71	file	re-rated	findings/cybergorillas-1e1b4e12-rotate-signer-before-migrating.md
+2026-12-11T06:04:38Z	rotate-signer-before-migrating|0x4302b24ea1010b4cb4f1f056341334ccd2efd3c1	reader-71	file	re-rated	findings/generativeavatars-4302b24e-rotate-signer-before-migrating.md
+2026-12-11T06:04:38Z	rotate-signer-before-migrating|0x44aadf7d16c96e34d2ba0b4d15eebd4792107bda	reader-71	file	removed	findings/phalaclaimer-44aadf7d-rotate-signer-before-migrating.md
+2026-12-11T06:04:38Z	rotate-signer-before-migrating|0x974ad1d02bbb05d809f137e644c86a1dd7e28afc	reader-71	file	removed	findings/bfparty-974ad1d0-rotate-signer-before-migrating.md
+2026-12-11T06:04:38Z	rotate-signer-before-migrating|0xd396e2018b67446b134c30a89166487a8b2abd2e	reader-71	file	removed	findings/quartanprimesnft-d396e201-rotate-signer-before-migrating.md
+2026-12-11T06:04:38Z	signed-shortcut-lost|0x00613f7e762124711c7647f9eab5c8a88632ee47	reader-71	file	removed	findings/instagovernorbravodelegate-00613f7e-signed-shortcut-lost.md
+2026-12-11T06:04:38Z	signed-shortcut-lost|0x506a7cbb75884c25a07bf46ec7853d499716c748	reader-71	file	re-rated	findings/nulinktoken-506a7cbb-signed-shortcut-lost.md
+2026-12-11T06:04:38Z	signed-shortcut-lost|0x553afe6468949e0685959022217336717df5fbe8	reader-71	file	re-rated	findings/palette-553afe64-signed-shortcut-lost.md
+2026-12-11T06:04:38Z	signed-shortcut-lost|0xf430a8cd9bdebbaad5fd9e5eeae60b70605137bc	reader-71	file	removed	findings/fytoken-f430a8cd-signed-shortcut-lost.md
