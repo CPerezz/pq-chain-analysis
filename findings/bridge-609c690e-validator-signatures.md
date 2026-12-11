@@ -2,7 +2,7 @@
 id: bridge-609c690e-validator-signatures
 format: 2
 title: Stopped Allbridge Core bridge pays out on two forgeable validator signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged ECDSA keys would release pool funds; one owner key can point the bridge at a new messenger.
 category: quantum-exposure
@@ -58,7 +58,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Messenger.receiveMessage requires ecrecover of the primary and a listed secondary validator (Messenger.sol 106-107); Bridge pays only on a received message (Bridge.sol 143); swaps stopped, pools empty, one EOA owner can set the messenger"
+  claims: "88168c691764147e7006a8adee79102a8f4becc861edd9bfa9be583842545423"
 related: []
 ---
 
@@ -94,3 +100,4 @@ receiveTokens (Bridge.sol 124-158) is open to anyone while canSwap is 1. It hash
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judgment written for issue #1435; proposed MEDIUM.
+- 2026-12-10: confirmed for #1502 (parithosh:01a257ba-645f); swaps stopped and pools empty read again at the block; MEDIUM kept.
