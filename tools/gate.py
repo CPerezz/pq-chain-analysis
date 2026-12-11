@@ -184,12 +184,32 @@ def level(text: str) -> str:
     return str(split(text)[0].get("status") or "")
 
 
-def first_author(repo: str, path: str) -> str:
-    """The login whose pull request first put PATH on main; "" when that cannot be told."""
-    shas = gh("api", "-X", "GET", f"repos/{repo}/commits", "-f", "sha=main", "-f", f"path={path}", "-f", "per_page=100", "--paginate",
-              "--jq", ".[].sha").split()
-    pulls = json.loads(gh("api", f"repos/{repo}/commits/{shas[-1]}/pulls")) if shas else []
-    return pulls[0]["user"]["login"] if pulls else ""
+def first_author(repo: str, path: str, ref: str = "HEAD", root: Path = ROOT, pr_author=None) -> str:
+    """The login whose pull request first put on main (REF) a triage entry or card for the contract and issue of PATH
+    (a file on REF): the oldest merge on main's first-parent line that added `triage/` or `findings/*-<first 8 hex of
+    the address>-<issue>.md` for that address, whatever renames and rewrites came since; "" when that cannot be told.
+    Not GitHub's commits of PATH and their pull requests: GitHub links no pull request to the commit that filed the
+    three Fluid vault entries of #1511, so the rule read their confirmers' moves as own discoveries (#1724).
+    PR_AUTHOR: a pull request's number -> its author's login (default: GitHub's)."""
+    run = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True, errors="replace").stdout
+    who = pr_author or (lambda n: json.loads(gh("api", f"repos/{repo}/pulls/{n}"))["user"]["login"])
+    addr, stem = address(run("show", f"{ref}:{path}")), Path(path).stem
+    at = stem.find(f"-{addr[2:10]}-") if re.fullmatch(r"0x[0-9a-f]{40}", addr) else -1
+    if at < 0:
+        return ""
+    name = f"*-{addr[2:10]}-{stem[at + 10:]}.md"
+    log = run("log", "--first-parent", "--diff-merges=first-parent", "--diff-filter=A", "--format=%x00%H %s", "--name-only", ref,
+              "--", f"triage/{name}", f"findings/{name}")
+    for entry in reversed(log.split("\x00")[1:]):  # oldest first
+        head, *added = [x for x in entry.splitlines() if x]
+        sha, subject = head.split(" ", 1)
+        if not any(address(run("show", f"{sha}:{p}")) == addr for p in added):
+            continue  # another contract whose address starts the same
+        if m := re.match(r"Merge pull request #(\d+) from ", subject):
+            return who(int(m.group(1)))
+        pulls = json.loads(gh("api", f"repos/{repo}/commits/{sha}/pulls"))  # an owner's commit straight on main
+        return pulls[0]["user"]["login"] if pulls else ""
+    return ""
 
 
 def queue(ref: str = "HEAD") -> set[str]:
@@ -231,8 +251,8 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
     changes; OLD: path -> text on main, for every card and triage entry it removes, renames or changes; ROWS: the
     addresses of the study's queue on main (queue()); HELD: the lanes whose task the author holds (lanes_held(); None:
     not asked, and the lane rule is not applied); COUNT: how many files GitHub says the pull request changes; FINDER:
-    a path on main -> the login whose pull request first put it there (first_author; None: the discovery rule is not
-    applied)."""
+    a path on main -> the login whose pull request first filed its contract and issue there (first_author; None: the
+    discovery rule is not applied)."""
     why = []
     if draft:
         why.append("it is a draft")
@@ -652,7 +672,7 @@ def local(login: str | None, ref: str | None) -> int:
     try:
         login = login or gh("api", "user", "--jq", ".login").strip()
         repo = re.search(r"github\.com[:/](.+?)(?:\.git)?$", git("remote", "get-url", ref.split("/")[0]).strip()).group(1)
-        held, finder = lanes_held(repo, login), lambda p: first_author(repo, p)
+        held, finder = lanes_held(repo, login), lambda p: first_author(repo, p, ref)
     except (OSError, subprocess.CalledProcessError, GhError, AttributeError):
         skipped.append("whether you hold the lane whose files you change, and who filed the discoveries you confirm (needs `gh`, logged in)"
                        + ("" if login else "; whether you are listed (--as LOGIN)"))
@@ -755,6 +775,47 @@ def selftest() -> int:
         why = blockers("someone", False, set(), files, new, old, ok, {row}, set(), finder=lambda p: finder)
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
             wrong.append(f"{name}: {why}")
+    # who filed a discovery, from main's history (first_author), as for fluidvaultt1-e6214008 (#1724): skylenet filed it
+    # (#1511), CPerezz's correction renamed and rewrote it so that git sees a new file (#1646), then moved it (#1651)
+    d = Path(tempfile.mkdtemp(prefix="pq-gate-finder-"))
+    try:
+        def g(*a):
+            return subprocess.run(["git", "-C", str(d), *a], check=True, capture_output=True, text=True).stdout
+        def pull(n: int, login: str, writes: dict[str, str | None]) -> None:
+            g("switch", "-q", "-c", f"pr{n}", "main")
+            for p, t in writes.items():
+                (d / p).parent.mkdir(parents=True, exist_ok=True)
+                (d / p).write_text(t) if t is not None else (d / p).unlink()
+            g("add", "-A")
+            g("commit", "-q", "-m", f"pull request {n}")
+            g("switch", "-q", "main")
+            g("merge", "-q", "--no-ff", f"pr{n}", "-m", f"Merge pull request #{n} from {login}/work-{n}")
+        g("init", "-q", "-b", "main")
+        g("config", "user.email", "a@example.com")
+        g("config", "user.name", "a")
+        g("commit", "-q", "--allow-empty", "-m", "base")
+        x = "fluidvaultt1-11111111-oracle-committee-price"
+        stub = found.split("\n---\n", 1)[0] + "\n---\n" + "".join(f"the finder's line {i}\n" for i in range(300))
+        pull(1511, "skylenet", {"triage/fluidvault-11111111-oracle-committee-price.md": stub})
+        pull(1646, "ethereum", {"triage/fluidvault-11111111-oracle-committee-price.md": None, f"triage/{x}.md": found})
+        y = "fluidvaultt1-22222222-oracle-committee-price"
+        pull(1700, "ethereum", {f"triage/{y}.md": found.replace("0x" + "1" * 40, "0x" + "2" * 40)})
+        if "R" in g("diff", "--name-status", "-M", "pr1511", "pr1646"):
+            wrong.append("selftest is out of date: the correction must be too big for git to see a rename")
+        authors = {1511: "skylenet", 1646: "CPerezz", 1700: "CPerezz"}
+        for name, who, path, expect in [
+            ("someone else confirms a discovery whose entry they rewrote", "CPerezz", x, None),
+            ("its finder confirms a discovery that someone else rewrote", "skylenet", x, "someone other than"),
+            ("its finder confirms a discovery nobody else touched", "CPerezz", y, "someone other than"),
+        ]:
+            confirmed = alone.replace("0x" + "1" * 40, "0x" + ("1" if path == x else "2") * 40)
+            why = blockers(who, False, set(), [f("renamed", f"findings/{path}.md", f"triage/{path}.md")], {f"findings/{path}.md": confirmed},
+                           {f"triage/{path}.md": g("show", f"main:triage/{path}.md")}, {who.lower()}, {row}, set(),
+                           finder=lambda p: first_author("o/r", p, "main", d, authors.get))
+            if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
+                wrong.append(f"{name}: {why}")
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
     # team names: a card or triage entry that sets or changes `contract.project` carries a check of the name
     def teamed(text: str, name: str, check: str = "") -> str:
         out = text.replace("\n  project:\n", f"\n  project: {name}\n", 1).replace("\nchecks:\n", "\nchecks:\n" + check, 1)
