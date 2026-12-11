@@ -1,0 +1,286 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "LandToken holders whose accounts take real code lose signed vote delegation",
+ "justification": {
+  "text": "A holder loses only the signed way to delegate, and only by moving to real code; the direct call still works.",
+  "checks": [
+   "bysig-recover",
+   "bysig-delegates",
+   "delegate-direct"
+  ]
+ },
+ "whose": {
+  "value": "users",
+  "checks": [
+   "supply",
+   "holds-none",
+   "owner-holds-none",
+   "eth"
+  ]
+ },
+ "action": {
+  "text": "Tell holders to delegate before moving their account to real code, or to call delegate directly afterwards.",
+  "checks": [
+   "bysig-empty",
+   "delegate-direct"
+  ]
+ },
+ "what": [
+  {
+   "text": "The land token is a 4,444-piece NFT collection held by third parties, one vote per token.",
+   "checks": [
+    "supply",
+    "holds-none",
+    "owner-holds-none",
+    "units",
+    "claim"
+   ]
+  },
+  {
+   "text": "A holder delegates votes by ECDSA signature or by a direct delegate call.",
+   "checks": [
+    "bysig-fn",
+    "bysig-recover",
+    "bysig-delegates",
+    "bysig-live",
+    "delegate-fn",
+    "delegate-direct",
+    "delegate-live"
+   ]
+  },
+  {
+   "text": "Under EIP-8151 a holder whose account takes real code loses the signature; an EIP-7702 delegation still works, as does a direct call.",
+   "checks": [
+    "bysig-empty",
+    "ecdsa-empty",
+    "no-1271",
+    "no-1271-legacy",
+    "delegate-direct"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[delegateBySig](https://etherscan.io/address/0xd396ca541f501f5d303166c509e2045848df356b#code) recovers the signer with ECDSA and delegates that signer's votes; the code never asks the signer's account.",
+   "checks": [
+    "bysig-recover",
+    "bysig-delegates",
+    "no-1271",
+    "no-1271-legacy"
+   ]
+  },
+  {
+   "text": "[delegate](https://etherscan.io/address/0xd396ca541f501f5d303166c509e2045848df356b#code) delegates the caller's own votes with no signature.",
+   "checks": [
+    "delegate-direct",
+    "delegate-fn",
+    "delegate-live"
+   ]
+  },
+  {
+   "text": "The [Wilder Land: The Island](https://etherscan.io/address/0xd396ca541f501f5d303166c509e2045848df356b#readContract) collection has 4,444 voting units, minted against Merkle proofs; neither the contract nor its owner holds one.",
+   "checks": [
+    "token-name",
+    "supply",
+    "claim",
+    "units",
+    "holds-none",
+    "owner-holds-none"
+   ]
+  }
+ ],
+ "mechanism": "Votes.delegateBySig (lines 128-145) hashes a Delegation(delegatee, nonce, expiry) typed message, recovers the signer with ECDSA.recover (line 137), checks the nonce and delegates the recovered signer's voting units (line 144). ECDSA.recover turns the precompile's empty answer into address(0) (ECDSA.sol lines 139-142) and reverts (lines 23-33), so a signer whose account has real code is refused. Votes.delegate (lines 120-123) sets the same delegation for msg.sender with no signature, and a call of it at the block succeeds. ERC721Votes._getVotingUnits (lines 40-42) returns balanceOf, so each token is one voting unit; LandToken.claim (lines 92-102) mints a token against a Merkle proof. No ERC-1271 function exists in the source or in the runtime code.",
+ "ruled_out": [
+  "an ERC-1271 or code-test path for a holder with real code: neither isValidSignature selector is in the runtime code, and delegateBySig has no such branch (Votes.sol lines 128-145).",
+  "another signed function: the only ECDSA recovery in the source is Votes.delegateBySig; claim and issue check Merkle proofs, and the token has no permit.",
+  "a stored or fixed key: the recovered address is compared with nothing, it becomes the delegating account itself (Votes.sol line 144).",
+  "an unused address: the collection has 4,444 voting units at the block, and 256 calls reached it in the 90 days before.",
+  "a failure with nobody migrating: no fixed gas amount is given to the recovery (Votes.sol line 137 calls ECDSA.recover directly), and the study's record has no replay of this family that fails under the change.",
+  "the four other addresses that run this code: the header facts, the supply and the balances are this address's own; each copy is its own row."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "token-name",
+   "call": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "fn": "name()(string)",
+   "is": "Wilder Land: The Island",
+   "says": "the token's own name is Wilder Land: The Island"
+  },
+  {
+   "id": "claim",
+   "source": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "file": "contracts/land/LandToken.sol",
+   "lines": [
+    92,
+    102
+   ],
+   "has": "MerkleProof.verify(proof, root, leaf)",
+   "says": "the public claim mints a token to the recipient named in a Merkle proof"
+  },
+  {
+   "id": "units",
+   "source": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "file": "@openzeppelin/contracts/token/ERC721/extensions/ERC721Votes.sol",
+   "lines": [
+    40,
+    42
+   ],
+   "has": "return balanceOf(account);",
+   "says": "an account's voting units are its token balance: one token, one vote"
+  },
+  {
+   "id": "supply",
+   "call": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "fn": "getPastTotalSupply(uint256)(uint256)",
+   "args": [
+    26438998
+   ],
+   "is": 4444,
+   "says": "4,444 voting units, one per token, were in circulation at the block"
+  },
+  {
+   "id": "holds-none",
+   "call": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xd396ca541f501f5d303166c509e2045848df356b"
+   ],
+   "is": 0,
+   "says": "the contract holds none of its own tokens"
+  },
+  {
+   "id": "owner-holds-none",
+   "call": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x1a1d3644fc9906b1ee3d35842789a83d33e99943"
+   ],
+   "is": 0,
+   "says": "the owner holds none of the tokens"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xd396ca541f501f5d303166c509e2045848df356b"
+   ],
+   "is": 0,
+   "says": "the contract holds no ETH"
+  },
+  {
+   "id": "bysig-fn",
+   "selector": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "fn": "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the runtime code has delegateBySig"
+  },
+  {
+   "id": "bysig-recover",
+   "source": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "file": "@openzeppelin/contracts/governance/utils/Votes.sol",
+   "line": 137,
+   "has": "address signer = ECDSA.recover(",
+   "says": "delegateBySig recovers the signer from the ECDSA signature"
+  },
+  {
+   "id": "bysig-delegates",
+   "source": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "file": "@openzeppelin/contracts/governance/utils/Votes.sol",
+   "line": 144,
+   "has": "_delegate(signer, delegatee);",
+   "says": "the recovered signer's own votes are delegated"
+  },
+  {
+   "id": "bysig-live",
+   "call": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "fn": "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)()",
+   "args": [
+    "0x000000000000000000000000000000000000dEaD",
+    0,
+    2000000000,
+    27,
+    "0xcac5f8db7b8cd9123f0f33d6f0f2d4ad71e77d3b3c4208527f54effc4d72767e",
+    "0x420e1516720c14437be35fa7b5f572f4932162ee551a78f08fe335e6cbfe7ff9"
+   ],
+   "from": "0x63a840F4bbeCeE0bCE03aBC98c3F3278A0469bB4",
+   "reverts": false,
+   "says": "a valid signature from a key with no code is accepted at the block",
+   "is": []
+  },
+  {
+   "id": "bysig-empty",
+   "call": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "fn": "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)()",
+   "args": [
+    "0x000000000000000000000000000000000000dEaD",
+    0,
+    2000000000,
+    27,
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "0x0000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "reverts_with": "ECDSA: invalid signature",
+   "says": "an empty recovery is refused: the call reverts with ECDSA: invalid signature"
+  },
+  {
+   "id": "ecdsa-empty",
+   "source": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [
+    139,
+    142
+   ],
+   "has": "if (signer == address(0)) {",
+   "says": "an empty answer from the precompile is treated as an invalid signature"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the code has no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the code has no legacy isValidSignature selector"
+  },
+  {
+   "id": "delegate-fn",
+   "selector": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "fn": "delegate(address)",
+   "says": "the runtime code has a direct delegate"
+  },
+  {
+   "id": "delegate-direct",
+   "source": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "file": "@openzeppelin/contracts/governance/utils/Votes.sol",
+   "lines": [
+    120,
+    122
+   ],
+   "has": "address account = _msgSender();",
+   "says": "delegate delegates the caller's own votes with no signature"
+  },
+  {
+   "id": "delegate-live",
+   "call": "0xd396ca541f501f5d303166c509e2045848df356b",
+   "fn": "delegate(address)()",
+   "args": [
+    "0x000000000000000000000000000000000000dEaD"
+   ],
+   "from": "0x63a840F4bbeCeE0bCE03aBC98c3F3278A0469bB4",
+   "reverts": false,
+   "says": "a direct delegate call from an account succeeds at the block",
+   "is": []
+  }
+ ]
+}

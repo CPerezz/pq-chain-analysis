@@ -1,0 +1,110 @@
+[
+ {
+  "id": "token-name",
+  "says": "the token's own name is Wilder Land: The Island",
+  "status": "ok",
+  "found": "Wilder Land: The Island"
+ },
+ {
+  "id": "claim",
+  "says": "the public claim mints a token to the recipient named in a Merkle proof",
+  "status": "ok",
+  "found": "contracts/land/LandToken.sol lines 92-102: function claim(bytes32[] memory proof, address recipient, uint256 tokenId) public override { bytes32 leaf = keccak256(by"
+ },
+ {
+  "id": "units",
+  "says": "an account's voting units are its token balance: one token, one vote",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/token/ERC721/extensions/ERC721Votes.sol lines 40-42: function _getVotingUnits(address account) internal view virtual override returns (uint256) { return balanceOf(account); "
+ },
+ {
+  "id": "supply",
+  "says": "4,444 voting units, one per token, were in circulation at the block",
+  "status": "ok",
+  "found": "4444"
+ },
+ {
+  "id": "holds-none",
+  "says": "the contract holds none of its own tokens",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner-holds-none",
+  "says": "the owner holds none of the tokens",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bysig-fn",
+  "says": "the runtime code has delegateBySig",
+  "status": "ok",
+  "found": "0xc3cda520 present"
+ },
+ {
+  "id": "bysig-recover",
+  "says": "delegateBySig recovers the signer from the ECDSA signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/governance/utils/Votes.sol lines 137-137: address signer = ECDSA.recover("
+ },
+ {
+  "id": "bysig-delegates",
+  "says": "the recovered signer's own votes are delegated",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/governance/utils/Votes.sol lines 144-144: _delegate(signer, delegatee);"
+ },
+ {
+  "id": "bysig-live",
+  "says": "a valid signature from a key with no code is accepted at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "bysig-empty",
+  "says": "an empty recovery is refused: the call reverts with ECDSA: invalid signature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: ECDSA: invalid signature', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+ },
+ {
+  "id": "ecdsa-empty",
+  "says": "an empty answer from the precompile is treated as an invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 139-142: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 18,392 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code has no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 18,392 bytes"
+ },
+ {
+  "id": "delegate-fn",
+  "says": "the runtime code has a direct delegate",
+  "status": "ok",
+  "found": "0x5c19a95c present"
+ },
+ {
+  "id": "delegate-direct",
+  "says": "delegate delegates the caller's own votes with no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/governance/utils/Votes.sol lines 120-122: function delegate(address delegatee) public virtual override { address account = _msgSender(); _delegate(account, delega"
+ },
+ {
+  "id": "delegate-live",
+  "says": "a direct delegate call from an account succeeds at the block",
+  "status": "ok",
+  "found": ""
+ }
+]
