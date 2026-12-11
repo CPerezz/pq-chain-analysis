@@ -228,7 +228,36 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-42f1654b, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: evidence-3 (and the relay-works check''s says): the signer 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+    holds 23 bytes of code, an EIP-7702 delegation (0xef01008a67b5020ee254ef48e3b6a04927f39baf7e408a), at block
+    26,438,999, so ''an account without code'' is false; the card should say ''an account whose only code is an
+    EIP-7702 delegation'', which is what the relay check actually shows. (the card was edited after this answer)'
+- who: reader-62, the reader who settled the row (also its author)
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: ChubbiFren, verified, 16,597 bytes, not a proxy, holds nothing. Its OpenSea-style relay executeMetaTransaction
+    recovers the signer with ECDSA (no ERC-1271 selector in the code) and ContextMixin reads the appended user only
+    when msg.sender is the contract, otherwise the caller; that _msgSender feeds approve and transferFrom, so a
+    holder whose account takes real code loses the gasless relayed transfer and approve while the direct call still
+    works. PQ-19, INFORMATIONAL, liveness: a way of signing is lost, no right. The relay is live: all 8,888 of 8,888
+    tokens are minted, the contract is not paused, and a signed setApprovalForAll goes through both relayed and
+    directly at the block. claim() and bid() read msg.sender directly and the auction and claiming are closed at
+    the block, so only transfers and approvals were ever relayed. Correction after the refuter: evidence-3 said
+    the test signer has no code; 0xf39Fd6e5… holds 23 bytes, an EIP-7702 delegation (0xef01008a67…), so the bullet
+    and the relay-works check now say the account''s only code is a delegation, which EIP-8151 still recovers.'
+- who: "reader-62"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMetaTransaction requires the ECDSA signer to be the named user (no ERC-1271), ContextMixin gives the caller for direct calls, and a relayed and a direct approval both succeed at the block; the EIP-7702 delegation wording is now right."
+  claims: "b4921b3f1231e0fcb749ad2ff139bfca50ef7da3f0800f4b2ca96f47e925f51b"
 related: []
 ---
 
