@@ -1,0 +1,60 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The XEBB Token accepts permit and delegateBySig only as ECDSA signatures; a holder whose account gets real code can no longer use them.",
+  "how_bad": "A migration notice (INFORMATIONAL): nothing is locked, approve and delegate by direct call still work.",
+  "whose_money": "The holders' own tokens; the token address itself holds $0.",
+  "what_can_the_team_do": "Tell holders to use direct approve and delegate after migrating; the owner can upgrade the code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "name() is XEBB Token; permit and delegateBySig accept a fresh ECDSA key's signature at the block; approve and delegate by direct call succeed", "checks": ["r-name", "r-permit-ok", "r-dbs-ok", "r-approve", "r-delegate"]},
+  {"part": "what-2", "holds": true, "why": "permit is accepted today (live) and reverts ERC2612InvalidSigner when the recovered address is not the owner; the implementation has no ERC-1271 selector, so an account with real code (ecrecover returns nothing) has no other way; a 7702 delegation still recovers by the study's rule", "checks": ["r-permit-ok", "r-permit-bad", "r-no-1271"]},
+  {"part": "what-3", "holds": true, "why": "EIP-1967 implementation slot points at 0x1069be32; upgradeToAndCall by the owner succeeds, by anyone else reverts OwnableUnauthorizedAccount; the owner is a live EOA with an EIP-7702 delegation (nonce 454), so it can still act", "checks": ["r-impl-slot", "r-upgrade-owner", "r-upgrade-other", "r-owner", "r-owner-code", "r-owner-live"]},
+  {"part": "evidence-1", "holds": true, "why": "ecrecover precompile called (PUSH1 1 GAS STATICCALL), owner-mismatch reverts, no isValidSignature selector", "checks": ["r-ecrecover", "r-permit-bad", "r-no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "approve and delegate eth_calls from a keyless holder succeed", "checks": ["r-approve", "r-delegate"]},
+  {"part": "evidence-3", "holds": true, "why": "the upgrade gate lives in the UUPS implementation but is reached through the proxy address; owner accepted, other refused", "checks": ["r-upgrade-owner", "r-upgrade-other"]},
+  {"part": "title", "holds": true, "why": "permit and delegateBySig are the only signed paths found (no executeMetaTransaction or transferWithAuthorization selector); both are lost to code accounts", "checks": ["r-no-1271", "r-no-meta"]},
+  {"part": "justification", "holds": true, "why": "only the signed approval and delegation stop; direct calls still work", "checks": ["r-permit-bad", "r-approve", "r-delegate"]},
+  {"part": "severity", "holds": true, "why": "breaks only if a holder moves its account to code; nothing locked; ecrecover is called with all remaining gas so no fixed-gas break: INFORMATIONAL", "checks": ["r-ecrecover"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19: recovered address must equal named user (permit) beside direct approve/delegate for the same act", "checks": ["r-permit-bad", "r-approve"]},
+  {"part": "action", "holds": true, "why": "direct approve and delegate work for any holder without a signature", "checks": ["r-approve", "r-delegate"]},
+  {"part": "whose", "holds": true, "why": "left empty; the address holds $0 at the block, so nothing whose it is to state; acceptable for a candidate", "checks": ["r-self-balance"]},
+  {"part": "facts", "holds": true, "why": "verified proxy source names ERC1967Proxy", "checks": ["r-proxy-name"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the implementation; permit reverts on signer mismatch", "checks": ["r-no-1271", "r-permit-bad"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the card is about the proxy, which is initialized (name XEBB Token, supply 1e26), not the implementation"},
+  "key-state": {"result": "tried-holds", "note": "the card speaks of any holder's key, checked with a fresh key; the owner who can upgrade is a live EOA with a 7702 delegation, not real code", "checks": ["r-permit-ok", "r-owner-code", "r-owner-live"]},
+  "setter": {"result": "tried-holds", "note": "upgradeToAndCall from the owner succeeds", "checks": ["r-upgrade-owner", "r-upgrade-other"]},
+  "path-closed": {"result": "tried-holds", "note": "permit and delegateBySig both accept signatures at the block", "checks": ["r-permit-ok", "r-dbs-ok"]},
+  "direct-path": {"result": "tried-holds", "note": "approve and delegate succeed by direct call", "checks": ["r-approve", "r-delegate"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a permit or delegation signature is consumed when submitted; nobody holds one checked later against the signer"},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "all calls run through the proxy whose EIP-1967 slot points at the implementation the card links", "checks": ["r-impl-slot"]},
+  "value-whose": {"result": "tried-holds", "note": "the address holds no ETH and none of its own token; $0 is this address only", "checks": ["r-self-balance", "r-eth"]},
+  "children": {"result": "tried-holds", "note": "signature checks are in this implementation itself (ecrecover precompile call present)", "checks": ["r-ecrecover"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the ecrecover call forwards all remaining gas (GAS before STATICCALL), so the higher price is no fixed-budget failure; an EOA signer keeps working", "checks": ["r-ecrecover", "r-permit-ok"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r-name", "call": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "fn": "name()(string)", "is": "XEBB Token", "says": "the token is named XEBB Token"},
+  {"id": "r-permit-ok", "call": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "data": "0xd505accf0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000000f4865700000000000000000000000000000000000000000000000000000000000000001c6a27817a32a4005e557f82ccd3be56dbb363b8de8da1879c523c150c9584e1ce2c78830cd5e738056b46ae9ed0903f0a80029cead8a4d6f3427293d93e81fdaa", "is": "0x", "says": "an ECDSA permit is accepted at the block"},
+  {"id": "r-permit-bad", "call": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "data": "0xd505accf000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000000f4865700000000000000000000000000000000000000000000000000000000000000001c6a27817a32a4005e557f82ccd3be56dbb363b8de8da1879c523c150c9584e1ce2c78830cd5e738056b46ae9ed0903f0a80029cead8a4d6f3427293d93e81fdaa", "reverts_with": "0x4b800e46", "says": "the recovered signer must equal the owner"},
+  {"id": "r-dbs-ok", "call": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "data": "0xc3cda520000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f4865700000000000000000000000000000000000000000000000000000000000000001b476b899081ed057a6c2729ffd1e9d3094c94764ec3b5c0edf4db9a0f6347a1371bdb8fd3959db974a785f50c3c5d4f1d7560f8c44b507798591048405e8ddc6a", "is": "0x", "says": "delegateBySig accepts an ECDSA signature at the block"},
+  {"id": "r-ecrecover", "bytecode": "0x1069be3274e334b7b2a51dc8f50452c56f98f58f", "has": "60015afa", "says": "the implementation calls precompile 1 with all remaining gas"},
+  {"id": "r-no-1271", "selector": "0x1069be3274e334b7b2a51dc8f50452c56f98f58f", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 call"},
+  {"id": "r-no-meta", "selector": "0x1069be3274e334b7b2a51dc8f50452c56f98f58f", "fn": "executeMetaTransaction(address,bytes,bytes32,bytes32,uint8)", "absent": true, "says": "no meta-transaction path"},
+  {"id": "r-approve", "call": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "fn": "approve(address,uint256)(bool)", "args": ["0x000000000000000000000000000000000000beef", 1000], "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf", "is": true, "says": "direct approve works"},
+  {"id": "r-delegate", "call": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "fn": "delegate(address)()", "args": ["0x000000000000000000000000000000000000beef"], "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf", "is": [], "says": "direct delegate works"},
+  {"id": "r-impl-slot", "storage": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000001069be3274e334b7b2a51dc8f50452c56f98f58f", "says": "the proxy runs 0x1069be32"},
+  {"id": "r-owner", "call": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "fn": "owner()(address)", "is": "0x40e8a78ed179be1b2302c5437f19f9d9be258223", "says": "the owner"},
+  {"id": "r-owner-code", "code": "0x40e8a78ed179be1b2302c5437f19f9d9be258223", "is": "delegation", "says": "the owner is an EOA with an EIP-7702 delegation, not real code"},
+  {"id": "r-owner-live", "nonce": "0x40e8a78ed179be1b2302c5437f19f9d9be258223", "min": 454, "says": "the owner has sent 454 transactions"},
+  {"id": "r-upgrade-owner", "call": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "fn": "upgradeToAndCall(address,bytes)()", "args": ["0x1069be3274e334b7b2a51dc8f50452c56f98f58f", "0x"], "from": "0x40e8a78ed179be1b2302c5437f19f9d9be258223", "is": [], "says": "the owner can upgrade"},
+  {"id": "r-upgrade-other", "call": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "fn": "upgradeToAndCall(address,bytes)()", "args": ["0x1069be3274e334b7b2a51dc8f50452c56f98f58f", "0x"], "from": "0x000000000000000000000000000000000000beef", "reverts_with": "0x118cdaa7", "says": "others cannot upgrade"},
+  {"id": "r-self-balance", "call": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "fn": "balanceOf(address)(uint256)", "args": ["0xe97b7783fa1e8b860a267af4885f9b689502232f"], "is": 0, "says": "the token holds none of itself"},
+  {"id": "r-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xe97b7783fa1e8b860a267af4885f9b689502232f"], "is": 0, "says": "the address holds no ETH"},
+  {"id": "r-proxy-name", "source": "0xe97b7783fa1e8b860a267af4885f9b689502232f", "file": "ERC1967Proxy.sol", "line": 15, "has": "contract ERC1967Proxy is Proxy {", "says": "verified proxy name"}
+ ]
+}
