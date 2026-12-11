@@ -103,30 +103,6 @@ checks:
   says: a real fill sent straight to this executor succeeded
   for:
   - evidence-2
-- id: replay-8151
-  replay: '0xa5858a3a2fdb40c52c1a23ed8fc7dc8eb38de88bda06400d30e4ed150ba654bc'
-  run: eip8151
-  ok: true
-  says: the fill succeeds under the change as sent
-  for:
-  - evidence-2
-  - justification
-- id: replay-code
-  replay: '0xa5858a3a2fdb40c52c1a23ed8fc7dc8eb38de88bda06400d30e4ed150ba654bc'
-  run: eip8151_signer_code
-  ok: false
-  says: the fill reverts under the change when the signer has real code
-  for:
-  - evidence-2
-  - justification
-  - what
-- id: replay-deleg
-  replay: '0xa5858a3a2fdb40c52c1a23ed8fc7dc8eb38de88bda06400d30e4ed150ba654bc'
-  run: eip8151_signer_delegated
-  ok: true
-  says: the fill still succeeds when the signer holds an EIP-7702 delegation
-  for:
-  - what
 - id: owner
   call: '0x55166003fabbe07a97e66743e696f5e6cb9a300b'
   fn: owner()(address)
@@ -146,7 +122,28 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-55166003, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-73, the reader who settled the row (also its author)
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Kept as a PQ-21 INFORMATIONAL notice: the executor fills an Aave swap only on the order user''s own
+    ECDSA signature (plain ecrecover, no ERC-1271), with no proxy and no upgrade function. Correction by the reader
+    after the pre-filing check: the replay checks cited runs that the published replay record lacks, so I dropped
+    them; the second Evidence bullet now cites only the real fill, and the EIP-8151 effect rests on the source checks.
+    The refuter had agreed on every part.'
+- who: "reader-73"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _checkSigner (src/CollateralSwapExecutorV5.sol:243-249) requires ecrecover == intent.user on execute and executeBatch, no ERC-1271; cited fill succeeded; signer holds ~91.7 aWETH"
+  claims: "9137f52a10d77dcfae7126377e7f2292dd4e25146bf47a5ed3fa1b5234c7c2d7"
 related: []
 ---
 
@@ -157,7 +154,7 @@ This executor swaps a user's Aave collateral between WETH and USDC, pulling the 
 ## Evidence
 
 - [_checkSigner](https://etherscan.io/address/0x55166003fabbe07a97e66743e696f5e6cb9a300b#code) recovers the order signature with ecrecover and reverts unless it equals the order's user.
-- [A real fill](https://etherscan.io/tx/0xa5858a3a2fdb40c52c1a23ed8fc7dc8eb38de88bda06400d30e4ed150ba654bc) succeeds under the change as sent and reverts when the signing user's account has real code.
+- [A real fill](https://etherscan.io/tx/0xa5858a3a2fdb40c52c1a23ed8fc7dc8eb38de88bda06400d30e4ed150ba654bc) sent straight to this executor succeeded on the order's user's own ECDSA signature.
 
 ## Reviewer notes
 
@@ -170,7 +167,7 @@ execute (lines 287-294) and executeBatch (lines 300-309) are callable by the ope
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a direct path for the same act: execute and executeBatch both require the user's signature even when the owner calls (lines 287-309); invalidateUnorderedNonces only cancels.
 - Ruled out: an ERC-1271 path: _checkSigner (lines 243-249) has none.
-- Ruled out: a break with nobody migrating: the replay under the change alone succeeds; the recovery forwards all gas (no fixed gas amount in the source).
+- Ruled out: a break with nobody migrating: the recovery forwards all gas (no fixed gas amount in the source).
 - Ruled out: funds locked by this contract: it holds nothing (value 0) and pulls aTokens only on an allowance the user can revoke directly.
 - Ruled out: signer already with code: the signer seen has no code at the block (nonce 286).
 
