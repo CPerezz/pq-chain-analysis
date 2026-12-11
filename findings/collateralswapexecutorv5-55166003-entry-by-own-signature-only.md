@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _checkSigner (src/CollateralSwapExecutorV5.sol:243-249) requires ecrecover == intent.user on execute and executeBatch, no ERC-1271; cited fill succeeded; signer holds ~91.7 aWETH"
   claims: "9137f52a10d77dcfae7126377e7f2292dd4e25146bf47a5ed3fa1b5234c7c2d7"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _checkSigner re-read: execute and executeBatch require ecrecover == intent.user with no ERC-1271 in the source; the cited fill's trace recovers the user, all checks matched"
+  claims: "9137f52a10d77dcfae7126377e7f2292dd4e25146bf47a5ed3fa1b5234c7c2d7"
 related: []
 ---
 

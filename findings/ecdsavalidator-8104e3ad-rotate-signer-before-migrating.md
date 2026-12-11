@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp and isValidSignatureWithSender accept only ECDSA.recover == stored owner (ECDSAValidator.sol:56-84); owner's direct execute reverts on the node; onUninstall/onInstall rotate"
   claims: "0ecd82b71916bf6238ec79b0cb46c55806ce1bf3b0e1a3bc2d5196621b53cda2"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover-op and recover-sig re-read at the block: both functions accept only ECDSA.recover == the stored owner, and the live-Kernel checks (root, owner, direct reverts) all matched"
+  claims: "0ecd82b71916bf6238ec79b0cb46c55806ce1bf3b0e1a3bc2d5196621b53cda2"
 related: []
 ---
 
