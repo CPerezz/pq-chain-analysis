@@ -2,7 +2,7 @@
 id: foreignbridgebtnt-d106d27f-authority-key
 format: 2
 title: ForeignBridgeBTNT would release BTNT on one authority key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: No authority is set today, but the owner can add only ECDSA authorities, so a safe release path needs a new bridge.
 category: quantum-exposure
@@ -196,7 +196,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2637f-c709-71e5-91c0-11c8f64aabde, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: promiseUnlocking is onlyAuthority, recovers an authority with ecrecover and pays BTNT (lines 37-44); the authority list reads empty, so the path is dormant; only the owner's drain pays elsewhere"
+  claims: "2510f13c1588e796440a4b4017df548523c47d9e9ceaf1e9a395fd7bc9a82534"
 related: []
 ---
 
