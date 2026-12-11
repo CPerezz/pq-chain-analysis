@@ -2,7 +2,7 @@
 id: bridge-8677edaa-signer-key
 format: 2
 title: Bridge releases deposits on its single stored signer's ECDSA proof
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the signer key releases the held deposits or mints; the fix is an upgrade by the owner.
 category: quantum-exposure
@@ -135,7 +135,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifyProof requires both proofs to recover to the one stored signer; transferAndExecute pays or mints; not paused; proxy owner can upgrade"
+  claims: "25a8a0b4d736feb998b46d1e7ba344b1e08b7c2d713e38be946667fd74a37da5"
 related: []
 ---
 

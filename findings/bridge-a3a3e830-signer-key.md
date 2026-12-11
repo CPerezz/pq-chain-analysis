@@ -2,7 +2,7 @@
 id: bridge-a3a3e830-signer-key
 format: 2
 title: wLBC bridge mints on its signer key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the signer key mints unbacked wLBC, claims on the custodian's LBC; the fix is a new deployment.
 category: quantum-exposure
@@ -74,6 +74,7 @@ checks:
   is: '0xa3a3e8304c88b017153ba5dfccdaccb7116a185f'
   says: the token's minter is this bridge at the block
   for:
+  - evidence-3
   - what
   - notes
 - id: tx
@@ -90,6 +91,7 @@ checks:
   has: token.burn(msg.sender, amount);
   says: unwrapping burns the holder's wLBC for a native LBC payout off chain
   for:
+  - evidence-2
   - whose
   - what
 - id: set-signer
@@ -101,12 +103,34 @@ checks:
   for:
   - justification
   - notes
+- id: no-proxy
+  storage: '0xa3a3e8304c88b017153ba5dfccdaccb7116a185f'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for:
+  - justification
+  - action
+- id: no-upgrade
+  selector: '0xa3a3e8304c88b017153ba5dfccdaccb7116a185f'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - justification
+  - action
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: wrap requires the voucher to recover to the stored signer, marks the LBC txid and mints wLBC; the token's minter is this bridge; no proxy or upgrade"
+  claims: "3cc96ec7a9b04300c2a6190b84d61410c9c5075d8808efea00d875a431729219"
 related: []
 ---
 
@@ -141,3 +165,4 @@ wrap (contracts/Bridge.sol 97-114) is open to any caller: it refuses a used lbcT
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1638 against verified source; backed immutability with checks and tied the evidence and action to their checks.

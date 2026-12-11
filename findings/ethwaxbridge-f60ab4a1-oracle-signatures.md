@@ -2,7 +2,7 @@
 id: ethwaxbridge-f60ab4a1-oracle-signatures
 format: 2
 title: ETHWAX bridge releases RFOX on three oracles' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged oracle keys drain the 3,539,272 RFOX held; the fix is three oracles signing it to a new bridge.
 category: quantum-exposure
@@ -108,12 +108,34 @@ checks:
   for:
   - whose
   - notes
+- id: no-proxy
+  storage: '0xf60ab4a139fca6bb30b20c5ac5bbbff64bf1b080'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for:
+  - justification
+  - action
+- id: no-upgrade
+  selector: '0xf60ab4a139fca6bb30b20c5ac5bbbff64bf1b080'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - justification
+  - action
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim counts stored oracles once each per id until threshold three, then releases RFOX to the signed recipient; no proxy or upgrade"
+  claims: "27c74cabe846597897239f3ae7ee1278b654c12f3b189fe302cb02b20153b73a"
 related: []
 ---
 
@@ -148,3 +170,4 @@ bridge (ETHWAXBRIDGE.sol 120-131) pulls the depositor's RFOX in (273) and adds i
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1638 against verified source; backed immutability with checks and tied the evidence and action to their checks.
