@@ -467,3 +467,73 @@ at	key	who	step	outcome	detail
 2026-12-11T06:04:38Z	signed-shortcut-lost|0x506a7cbb75884c25a07bf46ec7853d499716c748	reader-71	file	re-rated	findings/nulinktoken-506a7cbb-signed-shortcut-lost.md
 2026-12-11T06:04:38Z	signed-shortcut-lost|0x553afe6468949e0685959022217336717df5fbe8	reader-71	file	re-rated	findings/palette-553afe64-signed-shortcut-lost.md
 2026-12-11T06:04:38Z	signed-shortcut-lost|0xf430a8cd9bdebbaad5fd9e5eeae60b70605137bc	reader-71	file	removed	findings/fytoken-f430a8cd-signed-shortcut-lost.md
+2026-12-11T06:10:29Z	rotate-signer-before-migrating|0x2ebfa98cd02434c1c306d87f2dba32028a023e06	reader-71	take		
+2026-12-11T06:10:29Z	rotate-signer-before-migrating|0x45d7fb5666e9b761d3fd18a4ca1877f03661bddf	reader-71	take		
+2026-12-11T06:10:29Z	rotate-signer-before-migrating|0x63d316836e9fe1049f6ac47bbe3c952bd58819c8	reader-71	take		
+2026-12-11T06:13:00Z	rotate-signer-before-migrating|0x63d316836e9fe1049f6ac47bbe3c952bd58819c8	a-63d31683	author	not-affected	not-affected
+2026-12-11T06:13:13Z	rotate-signer-before-migrating|0x45d7fb5666e9b761d3fd18a4ca1877f03661bddf	a-45d7fb56	author	finding	candidate INFORMATIONAL PQ-17 as genoregistry-45d7fb56-rotate-signer-before-migrating
+2026-12-11T06:15:48Z	rotate-signer-before-migrating|0x2ebfa98cd02434c1c306d87f2dba32028a023e06	a-2ebfa98c	author	finding	candidate INFORMATIONAL PQ-17 as contract-2ebfa98c-rotate-signer-before-migrating
+2026-12-11T06:20:44Z	rotate-signer-before-migrating|0x2ebfa98cd02434c1c306d87f2dba32028a023e06	r-2ebfa98c	refuter	disagree	what-1: the contract does not pay out its own ETH or tokens; it forwards the caller's own ETH (msg.value) or tokens (transferFrom from the caller) to a recipient with a fee to the owner Safe, and the authorizer's signature, bound to the caller, gates that; say 'forwards a caller's ETH or token payment to a recipient only with a signature of its stored payment authorizer, a plain account'.
+2026-12-11T06:21:44Z	rotate-signer-before-migrating|0x45d7fb5666e9b761d3fd18a4ca1877f03661bddf	r-45d7fb56	refuter	disagree	what-2: 'the path is live' is not backed: no hook or other caller of isBuyAuthorized is known and no permit was ever seen used; the card should say site GENO is active with a signer set and that whether any pool consults it is not established (a question, keeping the card a candidate).; what-1: the registry only answers a view query; it 'approves buys' only through a hook that is not identified, so the sentence should name the check, not an approval in use.
+2026-12-11T06:22:10Z	rotate-signer-before-migrating|0xdf48fad6bef4e94aabc2d479c17b4788f5cf10d4	reader-71	add		The RSTLSS PPM transparent proxy in use (owner 0x029d54F2…9511, one admin), whose implementation is 0x63d31683; unverified.
+2026-12-11T06:22:33Z	rotate-signer-before-migrating|0x45d7fb5666e9b761d3fd18a4ca1877f03661bddf	reader-71	reader	redo	Refuter: 'live' and 'approves buys' are not backed: isBuyAuthorized is a view and no caller was found. XATU shows nine contracts deployed at blocks 26155063-26155073 whose code embeds this registry's address: 0xfb908810, 0x62abcd41, 0x2b853f36, 0x7e1c7d35, 0x70704416, 0x5c5dae89, 0xd4d2f058, 0xdbf63d9c, 0x4918c076. Read whether one is a hook that calls isBuyAuthorized for a live pool.
+2026-12-11T06:22:52Z	rotate-signer-before-migrating|0x2ebfa98cd02434c1c306d87f2dba32028a023e06	reader-71	author	finding	candidate INFORMATIONAL PQ-17 as contract-2ebfa98c-rotate-signer-before-migrating
+2026-12-11T06:23:19Z	rotate-signer-before-migrating|0x2ebfa98cd02434c1c306d87f2dba32028a023e06	reader-71	reader	re-rated	Unverified payment forwarder: payouts need the stored authorizer's ECDSA signature; paused (dormant); the 2-of-3 owner Safe can unpause or replace the key. Refuter objected to what-1; fixed: it forwards the caller's own payment, it holds nothing. PQ-17 INFORMATIONAL candidate.
+2026-12-11T06:23:21Z	rotate-signer-before-migrating|0x63d316836e9fe1049f6ac47bbe3c952bd58819c8	a-63d31683	author	not-affected	not-affected
+2026-12-11T06:29:38Z	rotate-signer-before-migrating|0x45d7fb5666e9b761d3fd18a4ca1877f03661bddf	a-45d7fb56-2	author	finding	confirmed INFORMATIONAL PQ-17 as genoregistry-45d7fb56-rotate-signer-before-migrating
+2026-12-11T06:31:44Z	rotate-signer-before-migrating|0x63d316836e9fe1049f6ac47bbe3c952bd58819c8	r-63d31683	refuter	agree	
+2026-12-11T06:32:52Z	rotate-signer-before-migrating|0x45d7fb5666e9b761d3fd18a4ca1877f03661bddf	r-45d7fb56-b	refuter	agree	
+2026-12-11T06:33:19Z	rotate-signer-before-migrating|0x45d7fb5666e9b761d3fd18a4ca1877f03661bddf	reader-71	reader	re-rated	GenoRegistry: the Geno v4 hook checks the stored site signer before buys on pools that name a site; none of its 11 pools does (dormant); anyone can launch one; the owner can setSite. PQ-17 INFORMATIONAL. Redo after the first refuter; second refuter agreed.
+2026-12-11T06:35:10Z	rotate-signer-before-migrating|0x63d316836e9fe1049f6ac47bbe3c952bd58819c8	r-63d31683-2	refuter	agree	
+2026-12-11T06:35:29Z	rotate-signer-before-migrating|0x63d316836e9fe1049f6ac47bbe3c952bd58819c8	reader-71	reader	removed	Unverified implementation behind the RSTLSS PPM transparent proxy, never set up on its own (owner zero, no admin, holds nothing); initializing it only makes the caller's own empty instance. The proxy 0xdf48fad6 is added to this review as a row of its own. Two refuters agreed.
+2026-12-11T06:35:31Z	rotate-signer-before-migrating|0xabd387e20ab59fe2f966c2a01019510da40cb9ea	reader-71	take		
+2026-12-11T06:35:31Z	rotate-signer-before-migrating|0xb5896b4673a8755642094aabdc6d07de4e15a187	reader-71	take		
+2026-12-11T06:35:31Z	rotate-signer-before-migrating|0xd1c1ab59cb16984184388d5411d6644c07a0b575	reader-71	take		
+2026-12-11T06:37:43Z	rotate-signer-before-migrating|0xd1c1ab59cb16984184388d5411d6644c07a0b575	a-d1c1ab59	author	not-affected	not-affected
+2026-12-11T06:38:32Z	rotate-signer-before-migrating|0xabd387e20ab59fe2f966c2a01019510da40cb9ea	a-abd387e2	author	finding	confirmed INFORMATIONAL PQ-17 as molly-abd387e2-rotate-signer-before-migrating
+2026-12-11T06:39:01Z	rotate-signer-before-migrating|0xb5896b4673a8755642094aabdc6d07de4e15a187	a-b5896b46-r	author	finding	confirmed INFORMATIONAL PQ-17 as depositwallet-b5896b46-rotate-signer-before-migrating
+2026-12-11T06:40:34Z	rotate-signer-before-migrating|0xd1c1ab59cb16984184388d5411d6644c07a0b575	r-d1c1ab59	refuter	agree	
+2026-12-11T06:41:05Z	rotate-signer-before-migrating|0xabd387e20ab59fe2f966c2a01019510da40cb9ea	r-abd387e2	refuter	agree	
+2026-12-11T06:41:58Z	rotate-signer-before-migrating|0xb5896b4673a8755642094aabdc6d07de4e15a187	r-b5896b46-r	refuter	agree	
+2026-12-11T06:42:28Z	rotate-signer-before-migrating|0xabd387e20ab59fe2f966c2a01019510da40cb9ea	reader-71	reader	re-rated	Molly: presale needs a stored ECDSA key the owner can replace; dormant (public phase, presale cap used), the owner can reopen. PQ-17 INFORMATIONAL. Refuter agreed.
+2026-12-11T06:42:29Z	rotate-signer-before-migrating|0xb5896b4673a8755642094aabdc6d07de4e15a187	reader-71	reader	re-rated	Polymarket DepositWallet: every batch is checked by plain ECDSA against the owner; live; an owner with real code keeps direct pause and token withdrawal (liveness). PQ-17 INFORMATIONAL. Refuter agreed. The sibling card depositwallet-e4aec02d overstates the lock.
+2026-12-11T06:43:24Z	rotate-signer-before-migrating|0xd1c1ab59cb16984184388d5411d6644c07a0b575	r-d1c1ab59-2	refuter	agree	
+2026-12-11T06:43:37Z	rotate-signer-before-migrating|0xd1c1ab59cb16984184388d5411d6644c07a0b575	reader-71	reader	removed	Unordinals: mintWhitelist is off and the contract paused, and the owner renounced at block 26,397,978; only the owner can change either, so the signed path is closed for good. Two refuters agreed.
+2026-12-11T06:43:38Z	signed-shortcut-lost|0x39ee5cecdf6f151359da1ac9fa4a32d4c765951e	reader-71	take		
+2026-12-11T06:43:38Z	signed-shortcut-lost|0x47fd36fc66e796eb69fcfea77f1b92ca2883ca10	reader-71	take		
+2026-12-11T06:43:38Z	signed-shortcut-lost|0x8077b6f34e9193d5bbb0ef06a73119060534d130	reader-71	take		
+2026-12-11T06:46:06Z	signed-shortcut-lost|0x8077b6f34e9193d5bbb0ef06a73119060534d130	a-8077b6f3	author	finding	confirmed INFORMATIONAL PQ-19 as pendlemorpho4626assetsy-8077b6f3-signed-shortcut-lost
+2026-12-11T06:47:35Z	signed-shortcut-lost|0x47fd36fc66e796eb69fcfea77f1b92ca2883ca10	a-47fd36fc	author	finding	candidate INFORMATIONAL PQ-19 as contract-47fd36fc-signed-shortcut-lost
+2026-12-11T06:48:13Z	signed-shortcut-lost|0x39ee5cecdf6f151359da1ac9fa4a32d4c765951e	a-39ee5cec	author	finding	candidate INFORMATIONAL PQ-19 as contract-39ee5cec-signed-shortcut-lost
+2026-12-11T06:50:00Z	signed-shortcut-lost|0x8077b6f34e9193d5bbb0ef06a73119060534d130	r-8077b6f3	refuter	agree	
+2026-12-11T06:50:07Z	signed-shortcut-lost|0x47fd36fc66e796eb69fcfea77f1b92ca2883ca10	r-47fd36fc	refuter	agree	
+2026-12-11T06:51:41Z	signed-shortcut-lost|0x39ee5cecdf6f151359da1ac9fa4a32d4c765951e	r-39ee5cec	refuter	disagree	whose/value: the 'launch depositor' is the deployer EOA 0x03d0, whose 1 PMF is gone (balance 0); all 1001 shares belong to one EOA 0x6beff0, so 'users' is unbacked and should be empty or backed by a check on that holder.; what-2: speak of the actual sole holder 0x6beff0 (nonce 0, never signed), not the deployer's launch deposit, which holds nothing.
+2026-12-11T06:52:08Z	signed-shortcut-lost|0x39ee5cecdf6f151359da1ac9fa4a32d4c765951e	reader-71	author	finding	candidate INFORMATIONAL PQ-19 as contract-39ee5cec-signed-shortcut-lost
+2026-12-11T06:52:38Z	signed-shortcut-lost|0x39ee5cecdf6f151359da1ac9fa4a32d4c765951e	reader-71	reader	re-rated	vlPMF vote-lock vault (unverified): permit and delegateBySig ECDSA-only and live; direct calls work. Refuter objected on whose and what-2; fixed: the sole holder is 0x6beff0ca (never signed), whose is left open as a question. PQ-19 INFORMATIONAL candidate.
+2026-12-11T06:52:39Z	signed-shortcut-lost|0x47fd36fc66e796eb69fcfea77f1b92ca2883ca10	reader-71	reader	re-rated	FENIX360 proxy (unverified implementation): permit ECDSA-only and live; approve works; the owner can upgrade. PQ-19 INFORMATIONAL candidate. Refuter agreed.
+2026-12-11T06:52:40Z	signed-shortcut-lost|0x8077b6f34e9193d5bbb0ef06a73119060534d130	reader-71	reader	re-rated	Pendle SY-csUSDL: permit ECDSA-only and live; approve works; holders' money. PQ-19 INFORMATIONAL. Refuter agreed.
+2026-12-11T06:52:50Z	sender-gas-limits|0x81964aca18bc56a4494a9203fb8eed9fa44d9330	reader-71	take		
+2026-12-11T06:52:50Z	signed-shortcut-lost|0xdfd366d941a51e1f53fbddb19fb4ee3af17ff991	reader-71	take		
+2026-12-11T06:52:50Z	signer-upgrade-only|0x294bfd6ae3ba6332d0d7740d00329d6504cc1163	reader-71	take		
+2026-12-11T06:55:56Z	sender-gas-limits|0x81964aca18bc56a4494a9203fb8eed9fa44d9330	a-81964aca	author	finding	candidate LOW PQ-18 as mintlayerbridgev2-81964aca-sender-gas-limits
+2026-12-11T06:57:16Z	signed-shortcut-lost|0xdfd366d941a51e1f53fbddb19fb4ee3af17ff991	a-dfd366d9	author	finding	candidate INFORMATIONAL PQ-19 as supertoken-dfd366d9-signed-shortcut-lost
+2026-12-11T06:58:48Z	signer-upgrade-only|0x294bfd6ae3ba6332d0d7740d00329d6504cc1163	a-294bfd6a	author	not-affected	not-affected
+2026-12-11T07:00:31Z	signed-shortcut-lost|0xdfd366d941a51e1f53fbddb19fb4ee3af17ff991	r-dfd366d9	refuter	agree	
+2026-12-11T07:01:00Z	sender-gas-limits|0x81964aca18bc56a4494a9203fb8eed9fa44d9330	r-81964aca	refuter	agree	
+2026-12-11T07:03:28Z	signer-upgrade-only|0x294bfd6ae3ba6332d0d7740d00329d6504cc1163	r-294bfd6a	refuter	agree	
+2026-12-11T07:04:05Z	signed-shortcut-lost|0xdfd366d941a51e1f53fbddb19fb4ee3af17ff991	reader-71	reader	re-rated	bLBTC (SuperToken): permit ECDSA-only and live; approve works; holders unknown (whose open). PQ-19 INFORMATIONAL candidate. Refuter agreed.
+2026-12-11T07:04:06Z	sender-gas-limits|0x81964aca18bc56a4494a9203fb8eed9fa44d9330	reader-71	reader	re-rated	MintlayerBridgeV2: two real withdrawals (spare 5,107 and 4,980 gas) fail under EIP-8151's 6,200 extra for two recoveries; recovery passes all gas, so PQ-18 LOW candidate (no more-gas replay). Refuter agreed.
+2026-12-11T07:08:04Z	signer-upgrade-only|0x294bfd6ae3ba6332d0d7740d00329d6504cc1163	r-294bfd6a-2	refuter	agree	
+2026-12-11T07:08:22Z	signer-upgrade-only|0x294bfd6ae3ba6332d0d7740d00329d6504cc1163	reader-71	reader	removed	PQ-13: the vault's own check (no library; unverified implementation 0x338852f5, read from bytecode): a 65-byte signature goes to ecrecover; any other is (address, bytes) and the signer's ERC-1271 gets the full inner signature, and the owner contract authorises signers by address only. A signer that takes real code keeps signing. Two refuters agreed.
+2026-12-11T07:09:18Z	rotate-signer-before-migrating|0x2ebfa98cd02434c1c306d87f2dba32028a023e06	reader-71	file	re-rated	findings/contract-2ebfa98c-rotate-signer-before-migrating.md
+2026-12-11T07:09:18Z	rotate-signer-before-migrating|0x45d7fb5666e9b761d3fd18a4ca1877f03661bddf	reader-71	file	re-rated	findings/genoregistry-45d7fb56-rotate-signer-before-migrating.md
+2026-12-11T07:09:18Z	rotate-signer-before-migrating|0x63d316836e9fe1049f6ac47bbe3c952bd58819c8	reader-71	file	removed	findings/63d31683-rotate-signer-before-migrating.md
+2026-12-11T07:09:18Z	rotate-signer-before-migrating|0xabd387e20ab59fe2f966c2a01019510da40cb9ea	reader-71	file	re-rated	findings/molly-abd387e2-rotate-signer-before-migrating.md
+2026-12-11T07:09:18Z	rotate-signer-before-migrating|0xb5896b4673a8755642094aabdc6d07de4e15a187	reader-71	file	re-rated	findings/depositwallet-b5896b46-rotate-signer-before-migrating.md
+2026-12-11T07:09:18Z	rotate-signer-before-migrating|0xd1c1ab59cb16984184388d5411d6644c07a0b575	reader-71	file	removed	findings/unordinals-d1c1ab59-rotate-signer-before-migrating.md
+2026-12-11T07:09:18Z	sender-gas-limits|0x81964aca18bc56a4494a9203fb8eed9fa44d9330	reader-71	file	re-rated	findings/mintlayerbridgev2-81964aca-sender-gas-limits.md
+2026-12-11T07:09:18Z	signed-shortcut-lost|0x39ee5cecdf6f151359da1ac9fa4a32d4c765951e	reader-71	file	re-rated	findings/contract-39ee5cec-signed-shortcut-lost.md
+2026-12-11T07:09:18Z	signed-shortcut-lost|0x47fd36fc66e796eb69fcfea77f1b92ca2883ca10	reader-71	file	re-rated	findings/contract-47fd36fc-signed-shortcut-lost.md
+2026-12-11T07:09:18Z	signed-shortcut-lost|0x8077b6f34e9193d5bbb0ef06a73119060534d130	reader-71	file	re-rated	findings/pendlemorpho4626assetsy-8077b6f3-signed-shortcut-lost.md
+2026-12-11T07:09:18Z	signed-shortcut-lost|0xdfd366d941a51e1f53fbddb19fb4ee3af17ff991	reader-71	file	re-rated	findings/supertoken-dfd366d9-signed-shortcut-lost.md
+2026-12-11T07:09:18Z	signer-upgrade-only|0x294bfd6ae3ba6332d0d7740d00329d6504cc1163	reader-71	file	removed	triage/eip-8151-signer-upgrade-only.md
