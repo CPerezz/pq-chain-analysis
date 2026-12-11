@@ -190,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: the account's ERC-1271 check accepts only the key of its own 7702 authorization, the owner slot is unset, and the account can set an owner before taking real code."
   claims: "1ec571b7e7de5226a500a7ad68839fc2dcffe648020fcc88caa6c9254553ae9f"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the account is a 7702 delegation whose ERC-1271 check accepts only its own key, the owner slot is unset, and transferOwnership answers the account itself."
+  claims: "1ec571b7e7de5226a500a7ad68839fc2dcffe648020fcc88caa6c9254553ae9f"
 related: []
 ---
 

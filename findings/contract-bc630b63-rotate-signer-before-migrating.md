@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the runtime's one ecrecover builds the EIP-712 digest and requires voucherSigners[version][recovered] (signerset, version), pays on the claim, and the owner-only setter can replace a signer; the set holds 0xd76a2dca, an account with no code."
   claims: "de68834dc282741fcfdfd9168f44ffc6f5503bc16c0d7a7e435e04138381a8dc"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: the runtime recovers the voucher signature with the ecrecover precompile and requires the recovered address to sit in the owner's versioned signer set (a claim outside the set reverts InvalidVoucherSignature), the owner is a live codeless EOA whose add-signer call succeeds while others' revert with NotOwner, the contract is paused as the card states, and no ERC-1271 selector is in the 4,254 bytes."
+  claims: "de68834dc282741fcfdfd9168f44ffc6f5503bc16c0d7a7e435e04138381a8dc"
 related: []
 ---
 

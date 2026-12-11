@@ -1,0 +1,219 @@
+{
+  "verdict": "finding",
+  "pattern": "PQ-19",
+  "issue": "signed-shortcut-lost",
+  "severity": "INFORMATIONAL",
+  "impact": "liveness",
+  "evidence_level": "source",
+  "title": "Ondo KYC signed approvals are dormant and stop for signers with real code",
+  "justification": {
+    "text": "Nothing breaks unless a role holder moves to real code, and it can still add users by a direct call.",
+    "checks": [
+      "recover",
+      "direct"
+    ]
+  },
+  "whose": null,
+  "action": {
+    "text": "If the Safe grants a group role to an ECDSA key, rotate it or use addKYCAddresses before that key's account takes real code.",
+    "checks": [
+      "direct",
+      "grant",
+      "admin0",
+      "safethreshold"
+    ]
+  },
+  "what": [
+    {
+      "text": "Ondo's KYC registry adds a user to a group on an ECDSA signature from that group's role holder, or by the holder's direct call.",
+      "checks": [
+        "recover",
+        "role",
+        "direct"
+      ]
+    },
+    {
+      "text": "Every group read is gated by the admin role, held only by a Safe, so no key signs today; a key granted later loses only the signed path on real code.",
+      "checks": [
+        "role",
+        "admin0",
+        "admincount",
+        "safecode",
+        "recover",
+        "no1271",
+        "no1271oz"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "text": "[addKYCAddressViaSignature](https://etherscan.io/address/0x71923a93a1f4837e931d888c90a10de4e3678336#code) recovers the signer with ECDSA and requires the group's role.",
+      "checks": [
+        "recover",
+        "role"
+      ]
+    },
+    {
+      "text": "[addKYCAddresses](https://etherscan.io/address/0x71923a93a1f4837e931d888c90a10de4e3678336#code) lets a holder of the same role add users directly, with no signature.",
+      "checks": [
+        "direct"
+      ]
+    },
+    {
+      "text": "Groups 0 and 1 are gated by the [admin role](https://etherscan.io/address/0x71923a93a1f4837e931d888c90a10de4e3678336#readContract), held only by a Safe multisig contract.",
+      "checks": [
+        "g0",
+        "g1",
+        "admin0",
+        "admincount",
+        "safecode"
+      ]
+    }
+  ],
+  "facts": {
+    "project": {
+      "value": "ondo-finance",
+      "checks": [
+        "team"
+      ]
+    }
+  },
+  "mechanism": "addKYCAddressViaSignature (KYCRegistry.sol lines 79-112) hashes an EIP-712 KYCApproval, recovers the signer with ECDSA.recover (line 100) and calls _checkRole(kycGroupRoles[group], signer) (line 101), then sets kycState. There is no ERC-1271 branch. addKYCAddresses (lines 158-167) sets the same state for msg.sender holding kycGroupRoles[group], so a role holder with real code still acts directly. assignRoletoKYCGroup (REGISTRY_ADMIN) sets the role of a group; grantRole/revokeRole need the role's admin, DEFAULT_ADMIN_ROLE (getRoleAdmin reads 0x00). At the block DEFAULT_ADMIN_ROLE and REGISTRY_ADMIN each have one member, the Safe 0x7eba8a9c... (Safe 1.2.0 proxy). kycGroupRoles for groups 0-20 and 100 read 0x00, the admin role, whose only member is a contract that cannot produce an ECDSA signature.",
+  "ruled_out": [
+    "an ERC-1271 path: neither 1626ba7e nor the shifted 0b135d3f is in the runtime code.",
+    "PQ-17 (the row's old root issue): the same act stays open by a direct call from the role holder (addKYCAddresses), so the signed path is a shortcut.",
+    "a proxy or upgrade: the tool reads no proxy slots and no DELEGATECALL; nothing to replace.",
+    "a closed path: the admin Safe can assign a role to a group and grant it to an ECDSA key, so the signed path can be (re)opened.",
+    "a break with nobody migrating: ECDSA.recover forwards all gas; no fixed gas amount."
+  ],
+  "questions": [
+    "Groups other than 0-20, 50, 100 and 1000 were not read (a mapping cannot be listed and the node limits logs to 2,000 blocks): whether any of them is gated by a role an ECDSA key holds is not established."
+  ],
+  "checks": [
+    {
+      "id": "recover",
+      "source": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "file": "contracts/kyc/KYCRegistry.sol",
+      "line": 100,
+      "has": "address signer = ECDSA.recover(expectedMessage, v, r, s);",
+      "says": "the signed path recovers the signer with ECDSA"
+    },
+    {
+      "id": "role",
+      "source": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "file": "contracts/kyc/KYCRegistry.sol",
+      "line": 101,
+      "has": "_checkRole(kycGroupRoles[kycRequirementGroup], signer);",
+      "says": "the recovered signer must hold the group's role"
+    },
+    {
+      "id": "direct",
+      "source": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "file": "contracts/kyc/KYCRegistry.sol",
+      "lines": [
+        158,
+        165
+      ],
+      "has": "external onlyRole(kycGroupRoles[kycRequirementGroup])",
+      "says": "a holder of the group's role adds users by a direct call"
+    },
+    {
+      "id": "grant",
+      "source": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "file": "contracts/external/openzeppelin/contracts/access/AccessControl.sol",
+      "lines": [
+        150,
+        154
+      ],
+      "has": "onlyRole(getRoleAdmin(role))",
+      "says": "the role's admin grants a role to a new key"
+    },
+    {
+      "id": "g0",
+      "call": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "fn": "kycGroupRoles(uint256)(bytes32)",
+      "args": [
+        "0"
+      ],
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "group 0 is gated by the admin role"
+    },
+    {
+      "id": "g1",
+      "call": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "fn": "kycGroupRoles(uint256)(bytes32)",
+      "args": [
+        "1"
+      ],
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "group 1 is gated by the admin role"
+    },
+    {
+      "id": "admincount",
+      "call": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "fn": "getRoleMemberCount(bytes32)(uint256)",
+      "args": [
+        "0x0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "is": 1,
+      "says": "the admin role has one member"
+    },
+    {
+      "id": "admin0",
+      "call": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "fn": "getRoleMember(bytes32,uint256)(address)",
+      "args": [
+        "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "0"
+      ],
+      "is": "0x7EBa8a9cAcb4bFbf7e1258b402A8e7aA004ED9FD",
+      "says": "the admin role's member is the Safe 0x7eba8a9c"
+    },
+    {
+      "id": "safecode",
+      "code": "0x7eba8a9cacb4bfbf7e1258b402a8e7aa004ed9fd",
+      "is": "contract",
+      "says": "the admin is a contract (a Safe proxy)"
+    },
+    {
+      "id": "no1271",
+      "bytecode": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "has": "1626ba7e",
+      "absent": true,
+      "says": "no ERC-1271 selector in the code"
+    },
+    {
+      "id": "no1271oz",
+      "bytecode": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "has": "0b135d3f",
+      "absent": true,
+      "says": "no shifted ERC-1271 selector in the code"
+    },
+    {
+      "id": "team",
+      "source": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "file": "contracts/kyc/KYCRegistry.sol",
+      "line": 26,
+      "has": "@author Ondo Finance",
+      "says": "the verified source names Ondo Finance as its author"
+    },
+    {
+      "id": "regadmin",
+      "call": "0x71923a93a1f4837e931d888c90a10de4e3678336",
+      "fn": "getRoleMember(bytes32,uint256)(address)",
+      "args": [
+        "0xbece676c514da111c8b3698f9a0424811c5c874fd0667943c7e3c04054274a3e",
+        "0"
+      ],
+      "is": "0x7EBa8a9cAcb4bFbf7e1258b402A8e7aA004ED9FD",
+      "says": "REGISTRY_ADMIN is held by the Safe"
+    },
+    {
+      "id": "safethreshold",
+      "call": "0x7eba8a9cacb4bfbf7e1258b402a8e7aa004ed9fd",
+      "fn": "getThreshold()(uint256)",
+      "is": 3,
+      "says": "the Safe is live with threshold 3"
+    }
+  ]
+}

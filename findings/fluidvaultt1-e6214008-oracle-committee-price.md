@@ -281,6 +281,27 @@ checks:
   is: "0x00000af52aeb490054604e20d5fc1faf7580000000000037e99c20c35ab1480f"
   says: "this vault's user borrow word has bit 255 clear and its borrow limits set: the Liquidity layer has not paused its borrowing"
   for: [notes]
+- id: held-susdai
+  call: "0x0b2b2b2076d95dda7817e785989fe353fe955ef9"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe6214008ab48e27c7289c7a8a9844ca49314d05c"]
+  is: 0
+  says: "The vault holds 0 sUSDai at the block"
+  for: [notes]
+- id: held-gho
+  call: "0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe6214008ab48e27c7289c7a8a9844ca49314d05c"]
+  is: 0
+  says: "The vault holds 0 GHO at the block"
+  for: [notes]
+- id: exit-liq-withdraw
+  source: "0xe6214008ab48e27c7289c7a8a9844ca49314d05c"
+  file: "contracts/protocols/vault/vaultT1/coreModule/main.sol"
+  line: 1216
+  has: "LIQUIDITY.operate(SUPPLY_TOKEN, -int(actualColAmt_), 0, to_, address(0), new bytes(0));"
+  says: "the core module pays collateral out only through the Liquidity layer"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
@@ -293,6 +314,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: liquidate reads the capped Chainlink rate (main.sol 637, 654); falls pass uncapped with the col flag off (fluidCappedRate 600-602); OCR ecrecover f+1; no team auth; borrow word live"
   claims: "9b5885b1bce7b6a1406479256733b62768b8f0bcec95e21d3d18ee27cc411830"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Liquidate rate reads capped Chainlink hop (main.sol:637,654); cap limits rises only (configData flags false, line 600-602), ECDSA OCR aggregator (line 677); path live, no team switch."
+  claims: "892c26d9b864762a85c4024163404f7db6466fc4baf685f1c1f2b52af2d72467"
 related: []
 ---
 
@@ -314,13 +341,11 @@ The vault's operate path reads the oracle stored in vaultVariables2 (main.sol li
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 10 GHO there against a borrow limit of about 8,236,622 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
+- Value basis held: at block 26,600,000 the vault holds 0 ETH, 0 sUSDai and 0 GHO (other tokens not read). Deposits and loans sit in the Liquidity layer 0x52aa8994; the core module moves tokens only through LIQUIDITY.operate (lines 554, 558, 1216) and ETH refunds (534, 1197); the admin module was not read. The vault owed about 10 GHO there against a limit of about 8,236,622 (user borrow slot, not a check). A forged price releases up to that limit.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
 - Path live: the vault's user borrow word at the Liquidity layer has the pause bit clear and its borrow limits set (check ub-word).
 - Bounded upwards only: a forged high answer moves the operate rate by at most 40% a year for the time since the last update (configData), so a borrower takes little GHO. A forged low answer passes uncapped: avoidForcedLiquidationsCol is off and maxDownFromMaxReachedPercentCol is 100%. Guardians or governance can set that down cap (line 372); it bounds the trust in the report, not removes it.
-- eth_getCode at block 26,600,000: 23,761 bytes
-- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 
 
 ### History

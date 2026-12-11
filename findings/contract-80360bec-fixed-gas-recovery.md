@@ -2,7 +2,7 @@
 id: contract-80360bec-fixed-gas-recovery
 format: 2
 title: Wallet gives signature recovery a fixed 3,072 gas; transfers fail at EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas and the code has no upgrade path, so no fix comes without a
   new wallet.
@@ -148,6 +148,32 @@ checks:
   says: key 0x3876295c has no code
   for:
   - notes
+- id: no-owner
+  selector: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  fn: owner()
+  absent: true
+  says: the code has no owner() function
+  for:
+  - action
+  - justification
+- id: no-pause
+  selector: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  fn: pause()
+  absent: true
+  says: the code has no pause function
+  for:
+  - action
+  - justification
+- id: tel
+  call: '0x467bccd9d29f223bce8043b84e8c8b282827790f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  is: '287222286'
+  says: the wallet holds 2,872,222.86 TEL (2 decimals)
+  for:
+  - what
+  - evidence-2
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -162,31 +188,44 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: STATICCALL(0x0c00, 0x01) then INVALID at 0xc5-0xcf on both payout paths, no upgrade path; keys 0x329f73ce/0x3876295c stored as 3, replay counters in slot 0 far from max: live"
   claims: "29e98f17d8d747db216cff6440fa527a3af8cbfec76b76548ba758ac916f5ad9"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; both payout paths recover two stored keys with no code, the fallback accepts ETH, and no owner, pause or upgrade exists."
+  claims: "31ac472781e0391d823726470725162ec57509fdb4acd69dd9f8998159a97dcc"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; both payout paths recover two stored keys with no code, the wallet holds 2,872,222.86 TEL and no owner, pause or upgrade exists."
+  claims: "07ea71784dd63dee69e85ac2c3e848d4776a0b6481b87352999732951698cc2f"
 related: []
 ---
 
 ## What happens
 
-This wallet pays out only when two stored keys sign, and gives the recovery precompile a fixed 3,072 gas per signature; two keys are set and nothing pauses it. Under EIP-8151 a recovery costs at least 3,200 gas, so every transfer fails; it holds no ETH now, but anything sent later stays locked.
+This wallet pays out only when two stored keys sign, and gives the recovery precompile a fixed 3,072 gas per signature; two keys are set and nothing pauses it. Under EIP-8151 a recovery costs at least 3,200 gas, so every transfer fails; it holds 2,872,222 TEL and no ETH, and nothing can leave.
 
 ## Evidence
 
 - [Bytecode](https://etherscan.io/address/0x80360bec257b311f143a27e064c7fc6bd0404cd4#code): the precompile call has gas 0x0c00 (3,072), and a failed call hits an invalid opcode.
+- The wallet holds 2,872,222.86 [TEL](https://etherscan.io/token/0x467bccd9d29f223bce8043b84e8c8b282827790f?a=0x80360bec257b311f143a27e064c7fc6bd0404cd4), a token without a price in the registry's list, and no ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Runtime of 1,041 bytes, unverified, the same code hash as the filed copy 0xfd1e02b4. The subroutine at 0xa2 writes (hash, v+27, r, s) to memory and runs STATICCALL(gas 0x0c00, 0x01), then ISZERO ISZERO JUMPI, else INVALID: a failed precompile call reverts the whole transaction. 0x9d55b53f (send ETH with data) and 0xf063042d (send tokens) both recover two signatures: the first recovered address must have a non-zero value at the storage slot equal to the address, the second must hold 3. Then a replay counter in slot 0 (wallet id in the top bits, ten 18-bit counters) must grow and the signed expiry must not have passed; both come from the signed message. The ETH payout CALL and the token transfer CALL forward all gas. The key-changing functions 0x7065cb48, 0x173825d9 and 0x7fb372b0 require msg.sender to be the wallet itself, so they run only through the same signed path. 0x2f54bf6e and 0xc19d93fb are views; any other call, including a plain ETH transfer, hits STOP and succeeds, so the wallet still accepts ETH. No DELEGATECALL, SELFDESTRUCT or proxy slot appears, so the 3,072 gas cannot change. Under EIP-8151 a recovery costs 3,200 (warm) or 6,100 (cold) gas, above 3,072, for every signer, so every payout and every key change reverts and nothing leaves. The digest is keccak256(0x19 0x00, the wallet address as a word, the first 100 calldata bytes, the call data).
+Runtime of 1,041 bytes, unverified, the same code hash as the filed copy 0xfd1e02b4. The subroutine at 0xa2 writes (hash, v+27, r, s) to memory and runs STATICCALL(gas 0x0c00, 0x01), then ISZERO ISZERO JUMPI, else INVALID: a failed precompile call reverts the whole transaction. 0x9d55b53f (send ETH with data) and 0xf063042d (send tokens) both recover two signatures: the first recovered address must have a non-zero value at the storage slot equal to the address, the second must hold 3. Then a replay counter in slot 0 must grow and the signed expiry must not have passed; both come from the signed message. The ETH payout CALL and the token transfer CALL forward all gas. The key-changing functions 0x7065cb48, 0x173825d9 and 0x7fb372b0 require msg.sender to be the wallet itself, so they run only through the same signed path. The last two functions are views; any other call, including a plain ETH transfer, hits STOP and succeeds. No DELEGATECALL, SELFDESTRUCT or proxy slot appears, so the 3,072 gas cannot change. Under EIP-8151 a recovery costs 3,200 (warm) or 6,100 (cold) gas, above 3,072, for every signer, so every payout and every key change reverts and nothing leaves.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
-- Ruled out: an update path: the dispatcher lists seven functions and stops otherwise, key changes need the wallet itself as caller, the EIP-1967 slot is empty and the disassembly has no DELEGATECALL or SELFDESTRUCT.
+- Ruled out: an update path: the dispatcher lists seven functions and stops otherwise (no owner, pause or upgrade entry point), key changes need the wallet itself as caller, the EIP-1967 slot is empty and the disassembly has no DELEGATECALL or SELFDESTRUCT.
 - Ruled out: another exit for funds: both payout functions go through the two recoveries; no owner-only or unsigned withdrawal exists.
 - Ruled out: a 2,300-gas exit: the ETH payout CALL forwards all gas.
-- Ruled out: the earlier board figure of $4,208: at block 26,438,999 the wallet holds 0 ETH and a zero balance of every priced token in the registry's token list.
-- Ruled out: other copies: 17,653 addresses run this code; this card covers this address only.
+- Ruled out: the board's earlier $4,208: the wallet holds 2,872,222.86 TEL, unpriced, and 0 ETH, so its value reads $0.
+- Ruled out: other copies: this card covers this address only.
 - Ruled out: a migration notice: the failure needs nobody to migrate, since the fixed gas is below the new price for every signer. A copy's transfer (0x790e85fa…) fails under EIP-8151 in the study's replay record, but the dossier lists no replay for this row, so the card does not cite it.
 - Ruled out: a closed or dormant signed path: the last signed call (block 22,544,793) recovers 0x329f73ce and 0x3876295c, both stored with value 3 and without code at the block, so either can sign first and the second check needs value 3; the path has no pause, flag or window, only a replay counter and an expiry the signers set, so it is live.
 
@@ -194,3 +233,5 @@ Runtime of 1,041 bytes, unverified, the same code hash as the filed copy 0xfd1e0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: confirmed by a reader of another model family (DeepSeek); the fixed gas and the absent update path hold.
+- 2026-12-11: corrected after lane reader-66's finding (#1764): it holds 2,872,222.86 TEL, not nothing; the balance check was added. The rating stands.

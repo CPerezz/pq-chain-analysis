@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the manager recovers each signature with ecrecover and requires it to match the two-key hash the wallet stores (lines 349-355), with an opt-in ERC-1271 branch; a real transaction through the manager fails with real code at the signing key and succeeds with a 7702 delegation."
   claims: "6838c3295636457832e249130ebe1976257d2f1886d66cf35c49828d4900923e"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: signatures recover with ecrecover and must equal one of the two keys whose hash the wallet stores, the SmartWallet mode asks the key's own account through ERC-1271, the wallet 0x5ff4\u2026 stores this manager's privilege, executes only its call to set a new hash and refuses others, and a real both-signed call moved the wallet's tokens."
+  claims: "6838c3295636457832e249130ebe1976257d2f1886d66cf35c49828d4900923e"
 related: []
 ---
 

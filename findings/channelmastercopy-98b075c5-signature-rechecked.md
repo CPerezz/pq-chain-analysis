@@ -2,7 +2,7 @@
 id: channelmastercopy-98b075c5-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -410,6 +410,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need ECDSA.recover of both stored participants (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); exit needs a defund; no dispute stored, 12,099 USDT held"
   claims: "86a0fdc69d37335c2a166715e780c5c7ae2b363c58d04daeb34b3e168f9cb15f"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel both check the stored participants' ECDSA signatures; nothing exitable, no dispute stored, 12,099 USDT held at the block; the 45-byte clone cannot be upgraded"
+  claims: "281c6d966eb34364f510e5dd4ad9da1f6447583ac9bcfde4a3303fbc3f2581f6"
 related: []
 ---
 
@@ -439,11 +445,8 @@ The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. 
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (gas-all); no replay is listed for this code.
 - Ruled out: whose money: getTotalDepositsAlice(USDT) is 0 and getTotalDepositsBob(USDT) is 32,059 USDT, but the split is set by the latest state signed off chain; whose is left empty. alice is the same account as the filed card's channel (nonce 6,244 at blocks 16,000,000 and 26,438,999); bob's account has never sent a transaction.
 
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).

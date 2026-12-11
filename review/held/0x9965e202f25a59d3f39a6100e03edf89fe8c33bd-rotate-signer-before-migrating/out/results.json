@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "mint accepts only a signature that recovers to the stored signer",
+  "status": "ok",
+  "found": "MetaMaskSBT.sol lines 86-86: if (ECDSA.recover(digest, signature) != verificationSigner) revert InvalidSignature();"
+ },
+ {
+  "id": "rotate",
+  "says": "the owner can replace the signer key",
+  "status": "ok",
+  "found": "MetaMaskSBT.sol lines 99-101: function setVerificationSigner(address newSigner) external onlyOwner { if (newSigner == address(0)) revert ZeroAddress()"
+ },
+ {
+  "id": "backend",
+  "says": "the signer is the team's backend signing key",
+  "status": "ok",
+  "found": "MetaMaskSBT.sol lines 23-23: /// the configured `verificationSigner` (the backend's signing key)."
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer at the block",
+  "status": "ok",
+  "found": "0x44d1cca704b92b695768510d12f54bb407961299"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0xa13f7b45d505a541d72e9a82da304b84c119d5fb"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner is a live account that has sent transactions",
+  "status": "ok",
+  "found": "324"
+ },
+ {
+  "id": "open",
+  "says": "minting is open at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "price",
+  "says": "minting is free at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 call in the code",
+  "status": "ok",
+  "found": "absent in 8,124 bytes"
+ },
+ {
+  "id": "no1271oz",
+  "says": "no shifted ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 8,124 bytes"
+ }
+]

@@ -262,6 +262,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode: whitelistMint recovers via ECDSA.tryRecover (STATICCALL 0x01 with GAS) and requires the result to equal slot 18's key, setSigner owner-only (owner live, nonce 529); paused now, unpausable, 8,882 left"
   claims: "90777655b5cd324c85b9d5c46c2af793417e7b06cf7b1a6337c265d70ea26567"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok: whitelistMint requires the recovery to equal slot 18, the 2021 signature passes from its sender and fails from another, and the owner-set pause flag states the dormant path."
+  claims: "90777655b5cd324c85b9d5c46c2af793417e7b06cf7b1a6337c265d70ea26567"
 related: []
 ---
 

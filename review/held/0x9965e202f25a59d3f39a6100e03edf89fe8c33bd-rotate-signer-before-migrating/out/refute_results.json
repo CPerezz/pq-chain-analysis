@@ -1,0 +1,110 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "mint accepts only a signature recovering to the stored signer",
+  "status": "ok",
+  "found": "MetaMaskSBT.sol lines 86-86: if (ECDSA.recover(digest, signature) != verificationSigner) revert InvalidSignature();"
+ },
+ {
+  "id": "one-per-wallet",
+  "says": "one mint per wallet",
+  "status": "ok",
+  "found": "MetaMaskSBT.sol lines 81-81: if (hasMinted[msg.sender]) revert AlreadyMinted();"
+ },
+ {
+  "id": "mint-only",
+  "says": "the only mint call, inside the signed mint",
+  "status": "ok",
+  "found": "MetaMaskSBT.sol lines 90-90: _mint(msg.sender, tokenId);"
+ },
+ {
+  "id": "name",
+  "says": "the token's name",
+  "status": "ok",
+  "found": "MetaMaskSBT.sol lines 54-54: ERC721(\"MetaMask SBT\", \"MMSBT\")"
+ },
+ {
+  "id": "oz-zero-reverts",
+  "says": "a zero recovery is an error, which recover turns into a revert",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 149-149: if (signer == address(0)) {"
+ },
+ {
+  "id": "oz-plain-ecrecover",
+  "says": "plain ecrecover, no fixed gas",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 148-148: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "rotate",
+  "says": "the owner can replace the signer",
+  "status": "ok",
+  "found": "MetaMaskSBT.sol lines 99-101: function setVerificationSigner(address newSigner) external onlyOwner { if (newSigner == address(0)) revert ZeroAddress()"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer",
+  "status": "ok",
+  "found": "0x44d1cca704b92b695768510d12f54bb407961299"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0xa13f7b45d505a541d72e9a82da304b84c119d5fb"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is an EOA",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "324"
+ },
+ {
+  "id": "open",
+  "says": "minting is open",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "price",
+  "says": "minting is free",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "supply",
+  "says": "one token has been minted at this address",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 8,124 bytes"
+ },
+ {
+  "id": "no1271oz",
+  "says": "no shifted ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 8,124 bytes"
+ }
+]

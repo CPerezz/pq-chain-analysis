@@ -315,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: WLMint and publicSaleMint compare ECDSA recoveries with two constructor-only keys (Pumples.sol 2395-2416, 2431-2452); no setter, proxy or 1271; both mints open at 5,360 of 10,000"
   claims: "ea0ff165fa69e00fb427f458d68ccdf6f8223ffc067efa592ee5cc5d10455694"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: both mints require the recovery to equal a constructor-set signer, both signer accounts hold no code, and the sale is live (step 1, supply 5,360 of 10,000)."
+  claims: "ea0ff165fa69e00fb427f458d68ccdf6f8223ffc067efa592ee5cc5d10455694"
 related: []
 ---
 

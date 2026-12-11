@@ -2,7 +2,7 @@
 id: contract-6be2850c-fixed-gas-recovery
 format: 2
 title: Wallet's fixed 3,072-gas signature check locks its TEL under EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas and no upgrade path exists, so its TEL cannot leave after EIP-8151.
 category: breaks-at-activation
@@ -159,6 +159,30 @@ checks:
   for:
   - evidence-2
   - what
+- id: no-owner
+  selector: '0x6be2850cca23d584c2fb3597d170ccda74b1b5de'
+  fn: owner()
+  absent: true
+  says: the code has no owner() function
+  for:
+  - action
+  - justification
+- id: no-upgrade
+  selector: '0x6be2850cca23d584c2fb3597d170ccda74b1b5de'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - action
+  - justification
+- id: no-pause
+  selector: '0x6be2850cca23d584c2fb3597d170ccda74b1b5de'
+  fn: pause()
+  absent: true
+  says: the code has no pause function
+  for:
+  - action
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -173,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Runtime at the block has STATICCALL(0x0c00, 0x01)->INVALID on both value paths (0x9d55b53f, 0xf063042d); keys set, no proxy; path stated live; copy replay fails with +300k gas"
   claims: "340d1165a9c751d173a6eb68f9086b822268e0aab2015c26889b2c83f5f76574"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The 1,041-byte runtime gives the precompile STATICCALL gas 0x0c00 and reverts on failure; both payout paths recover twice, the stored keys have no code, and no owner, pause or upgrade exists."
+  claims: "5f10b3790b0987f66106c87509128530bb63ca20dc8f236dc94bfbcdd91859a4"
 related: []
 ---
 
@@ -195,17 +225,14 @@ Runtime of 1,041 bytes, unverified, the same as the parent card's wallet. The su
 
 - Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
 - Ruled out: another exit for the tokens: the dispatcher lists seven functions; the two that move value both recover through the 3,072-gas call, the three key-changing ones need the wallet itself as caller, and the last two are views.
-- Ruled out: an update path: the address runs its own 1,041 bytes, the EIP-1967 implementation slot is empty, and the runtime has no DELEGATECALL or SELFDESTRUCT opcode.
+- Ruled out: an update path: the address runs its own 1,041 bytes, the EIP-1967 implementation slot is empty, the dispatcher lists seven functions and stops otherwise (no owner, pause or upgrade entry point), and the runtime has no DELEGATECALL or SELFDESTRUCT opcode.
 - Ruled out: a closed or dormant path: both keys are set at the block and are accounts without code; the counter word in slot 0 is far from full. The last signed call on record here is a token transfer at block 11,662,300 (tx 0xc9b1b9f7…9154, succeeded), recovering exactly these two keys.
 - Ruled out: a migration notice: the failure needs nobody to migrate; the copy's replay fails under EIP-8151 with no signer code and also with 300,000 more gas, so the sender's gas limit is not the cause.
 - Ruled out: the earlier board figure of $27,094: the wallet holds 0 ETH and no priced token at the block; its value is 18,494,188 TEL, a token without an on-chain price feed in the registry's list, so the card states no dollar amount.
 - Ruled out: other copies: 17,653 addresses run this code; this card covers this address only.
 
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.

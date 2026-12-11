@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0x5aca reverts 0xbe8d80f6 unless the recovered signer is nonzero and equals slot 3 (attestor); owner-only propose plus applyConfig after 86,400 s rewrites slot 3; not paused, recent create succeeded"
   claims: "b14d9c05e272f01f6c6e3701b4fed8b110dd4f728a6232abe63a77110a5d9f3e"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode patterns, calls and a recent successful trade settle it: attestations recover the stored attestor, replacement runs through a one-day owner timelock, and the path is open."
+  claims: "b14d9c05e272f01f6c6e3701b4fed8b110dd4f728a6232abe63a77110a5d9f3e"
 related: []
 ---
 

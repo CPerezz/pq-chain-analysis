@@ -184,6 +184,17 @@ checks:
   is: 0
   says: and so is its insurance total
   for: [notes]
+- id: held-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  is: 0
+  says: The pool holds 0 USDC at the block
+  for:
+  - what
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -201,7 +212,7 @@ related: []
 
 ## What happens
 
-This USDC pool pays a claim out of its own balance once two ECDSA signatures match keys a separate rotating-key contract holds; a second signed call sets an account's fee. Forged keys would drive both. The pool is empty at this block.
+This USDC pool pays a claim out of its own balance once two ECDSA signatures match keys a separate rotating-key contract holds; a second signed call sets an account's fee. Forged keys would drive both. It holds no USDC at this block; other tokens and any other way out were not read.
 
 ## Evidence
 
@@ -217,7 +228,8 @@ Main 0x2f0f844c delegatecalls a hardcoded immutable module 0xb4ea1188. Payout 0x
 
 ### Checks
 
-- not a proxy (a DELEGATECALL or upgrade selector is present); EIP-1967/1822/beacon/ZeppelinOS slots empty; not an EIP-1167 clone; upgradeable left empty; value at the block $0; no isValidSignature selector in the recovering module, literal or built by a shift.
+- exits: no verified source; admin withdrawals not read.
+- not a proxy (a DELEGATECALL or upgrade selector is present);  proxy slots empty; not a clone; value at the block $0; no isValidSignature selector in the recovering module, literal or built by a shift.
 - slot 0x29 at 0x4e0d-0x4e3c: keccak(key . 0x29) is read, then set to 1 if clear — a used-digest set, not a role grant.
 
 ### History
