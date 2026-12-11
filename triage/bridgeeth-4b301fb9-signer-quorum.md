@@ -138,12 +138,26 @@ checks:
   for:
   - what
   - evidence-2
+- id: totallocked
+  call: '0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8'
+  fn: totalLocked()(uint256)
+  is: 0
+  says: no deposits are outstanding at the block
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26350-4ead-768b-b064-36c83e0a898a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source and node agree: unlock needs five stored-signer ecrecover signatures, the bridge is paused and holds nothing, the code is immutable, so the fix is a new deployment."
+  claims: "b4408fb078c51deac790102ef2b706bf5a77b8834a84b8cd34b93ec86175e8ce"
 related: []
 ---
 
