@@ -91,6 +91,20 @@ checks:
   says: a transaction that XATU's traces show calling this contract succeeded at block 20,586,965
   for:
   - notes
+- id: proxy-admin-owner
+  call: '0x7808a8c116aa1a3c18291159018c708dee1c56fa'
+  fn: owner()(address)
+  is: '0x0e4b4517fa32f682bc1e7e76b9f49cf32fe54264'
+  says: the proxy admin's owner, who can upgrade the implementation and with it the signature check
+  for:
+  - notes
+  - action
+- id: admin-owner-key
+  code: '0x0e4b4517fa32f682bc1e7e76b9f49cf32fe54264'
+  is: empty
+  says: the proxy admin's owner is a plain key at the block
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-11
@@ -117,6 +131,7 @@ verifyRequest (src/BrevisEigen.sol line 37) checks the aggregate signature with 
 
 ### Checks
 
+- Upgrade path: the proxy admin 0x7808a8c1 is owned by 0x0e4b4517, a plain key, at the block.
 - Path state: Idle: the latest use XATU's traces show is at block 20,586,965; no pause flag was read.
 - Owner: an account 0x0e4b4517; the implementation sits behind a proxy whose admin (header) can upgrade it.
 - What reads these records on Ethereum was not traced; the rating rests on this contract alone.
@@ -129,8 +144,9 @@ verifyRequest (src/BrevisEigen.sol line 37) checks the aggregate signature with 
 
 ### Questions
 
-- Does any contract on Ethereum act on these records (pay, release, finalize), which would raise the rating?
+- Which contract on Ethereum, if any, calls this manager's mustVerified? Brevis's main request contract 0x63a825ad reads the other manager (brevisEigen() is 0x0328635b), not this one. With no reader it is LOW; with one, MEDIUM like 0x0328635b.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: second reading on #1639: stays a candidate: same code as 0x0328635b, but the reader that makes it matter is not this address; proxy admin owner read.

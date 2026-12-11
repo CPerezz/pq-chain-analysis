@@ -99,6 +99,21 @@ checks:
   says: a transaction that XATU's traces show calling this contract succeeded at block 19,881,369
   for:
   - notes
+- id: proxy-admin-owner
+  call: '0xba9ac2c9d1fc2ba22f3709ec073757777447bb5b'
+  fn: owner()(address)
+  is: '0x4e9bb2be300005a6dfd80645afa6be58c4f0a41b'
+  says: the proxy admin's owner, who can upgrade the implementation and with it the signature check
+  for:
+  - notes
+  - action
+- id: admin-owner-safe
+  call: '0x4e9bb2be300005a6dfd80645afa6be58c4f0a41b'
+  fn: getThreshold()(uint256)
+  is: '2'
+  says: the proxy admin's owner is a Safe that needs 2 owner approvals
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-11
@@ -125,9 +140,10 @@ confirmAlert (src/core/MachServiceManager.sol line 267) checks the aggregate sig
 
 ### Checks
 
+- Upgrade path: the proxy admin 0xba9ac2c9 is owned by 0x4e9bb2be, a 2-owner-approval Safe, at the block.
 - Path state: Live but idle: not paused, and the latest use XATU's traces show is at block 19,881,369.
 - Owner: a Safe 0x4e9bb2be; the implementation sits behind a proxy whose admin (header) can upgrade it.
-- What reads these records on Ethereum was not traced; the rating rests on this contract alone.
+- Ruled out: a payout or release in this contract. The signed function only stores a hash and emits an event; a contract elsewhere that acts on these records would get its own card.
 - eth_getCode at block 26,590,000: 2,151 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0x44fab641a5d5fdb61198251da8098520998326f0
 - EIP-1967 admin slot at block 26,590,000: 0xba9ac2c9d1fc2ba22f3709ec073757777447bb5b
@@ -135,10 +151,7 @@ confirmAlert (src/core/MachServiceManager.sol line 267) checks the aggregate sig
 - Sourcify/Blockscout for 0x44fab641a5d5fdb61198251da8098520998326f0: verified, name MachServiceManager
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 
-### Questions
-
-- Does any contract on Ethereum act on these records (pay, release, finalize), which would raise the rating?
-
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: second reading on #1639: confirmed LOW; the proxy admin's owner read, and nothing in the contract acts on the record.

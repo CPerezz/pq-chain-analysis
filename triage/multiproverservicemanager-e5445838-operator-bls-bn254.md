@@ -3,8 +3,8 @@ id: multiproverservicemanager-e5445838-operator-bls-bn254
 format: 2
 title: "MultiProver service manager trusts BN254 operator signatures quantum can forge"
 status: candidate
-severity: MEDIUM
-justification: "Forged operator keys confirm any state header; a proxy upgrade can replace the check."
+severity: LOW
+justification: "Forged operator keys change only this contract's records; a proxy upgrade can replace the check."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -98,6 +98,20 @@ checks:
   says: a transaction that XATU's traces show calling this contract succeeded at block 20,898,924
   for:
   - notes
+- id: proxy-admin-owner
+  call: '0x67c929b7e86b3210517a45c3767e2828037de968'
+  fn: owner()(address)
+  is: '0x0f5661b579fd19c9bd14940555fed67aff3fce41'
+  says: the proxy admin's owner, who can upgrade the implementation and with it the signature check
+  for:
+  - notes
+  - action
+- id: admin-owner-key
+  code: '0x0f5661b579fd19c9bd14940555fed67aff3fce41'
+  is: empty
+  says: the proxy admin's owner is a plain key at the block
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-11
@@ -124,9 +138,10 @@ confirmState (MultiProverServiceManager.sol line 4765) checks the aggregate sign
 
 ### Checks
 
+- Upgrade path: the proxy admin 0x67c929b7 is owned by 0x0f5661b5, a plain key, at the block.
 - Path state: Live but idle: not paused, and the latest use XATU's traces show is at block 20,898,924.
 - Owner: an account 0x0f5661b5; the implementation sits behind a proxy whose admin (header) can upgrade it.
-- What reads these records on Ethereum was not traced; the rating rests on this contract alone.
+- Ruled out: a payout or release in this contract. The signed function only stores a hash and emits an event; a contract elsewhere that acts on these records would get its own card.
 - eth_getCode at block 26,590,000: 2,223 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0x79eadb4503c1c21bfd01eb9ac42b9566786c1cb0
 - EIP-1967 admin slot at block 26,590,000: 0x67c929b7e86b3210517a45c3767e2828037de968
@@ -134,10 +149,7 @@ confirmState (MultiProverServiceManager.sol line 4765) checks the aggregate sign
 - Sourcify/Blockscout for 0x79eadb4503c1c21bfd01eb9ac42b9566786c1cb0: verified, name MultiProverServiceManager
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 
-### Questions
-
-- Does any contract on Ethereum act on these records (pay, release, finalize), which would raise the rating?
-
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: second reading on #1639: confirmed; re-rated MEDIUM to LOW (step 1: a forged quorum only adds a state record here, nothing pays or releases on it); proxy admin owner read.
