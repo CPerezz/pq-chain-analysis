@@ -222,7 +222,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-d396ca54, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-63, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: PQ-19, INFORMATIONAL: the Wilder Land NFT lets a holder delegate votes by ECDSA signature (Votes.delegateBySig
+    128-145, recovery at 137) or by a direct delegate call (120-123), and neither ERC-1271 selector is in the 18,392-byte
+    code, so a holder whose account takes real code loses only the signed way. The collection is in use: 4,444 voting
+    units minted against Merkle proofs, neither the contract nor the owner holds one, and a direct delegate call
+    succeeds at the block. The refuter agreed with no objection and re-ran the signed path (a valid signature from
+    a code-less key is accepted at the block) and the direct call.'
+- who: "reader-63"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers the signer with ECDSA and delegates its votes (Votes.sol 128-145) while delegate sets the same delegation for the caller directly, with no ERC-1271 path."
+  claims: "50d7f0cc4528386d5f266a8681d5685c12605d817191ac942fa980ce5fbf48fe"
 related: []
 ---
 
