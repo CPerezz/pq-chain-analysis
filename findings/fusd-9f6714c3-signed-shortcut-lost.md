@@ -111,6 +111,13 @@ checks:
   says: the implementation behind this proxy is the contract FUSD
   for:
   - name
+- id: paused
+  call: '0x9f6714c302ffe3c3bafaf2ccb44201ff64f6371c'
+  fn: paused()(bool)
+  is: false
+  says: the token is not paused at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -122,22 +129,21 @@ reviews:
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection (the card was edited after this answer)
+  note: agree, no objection
 - who: reader-79, the reader who settled the row (also its author)
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: FUSD token proxy (implementation 0xee4b7344, verified): permit recovers the holder with ECDSA
-    only (no ERC-1271 anywhere in the source), direct approve stays open: PQ-19 INFORMATIONAL, was LOW. Reopened
-    after the gate read a contract name the card lacked: the name FUSD is now a fact backed by a source check. Refuter
-    agreed on the first form, a reviewer accepted both.'
+  note: 're-rated: re-rated from LOW to INFORMATIONAL (PQ-19): permit recovers the holder with ECDSA only, no ERC-1271
+    in the source, direct approve stays open; corrected after a reviewer rejected a not-paused claim with no check
+    (paused() check added).'
 - who: "reader-79"
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit (contracts/fusd/FUSD.sol:414-425) recovers with ECDSA.recover only, no ERC-1271 path; approve stays direct; name check (FUSD.sol:22 'contract FUSD is IFUSD') and all checks pass."
-  claims: "fa8ada7894b921a3cb4c854df0cc73cd79e2415de3e475c1607dfe200ef0d5d5"
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA.recover and reverts unless signer==owner (FUSD.sol:425-428), no 1271 path; direct approve(msg.sender) at :211 stays open; not paused, supply nonzero."
+  claims: "71ac7ed4b0030a0a380d19029f329b5de06e74cd05daf5be14b27726549f760d"
 related: []
 ---
 
@@ -154,7 +160,7 @@ The FUSD token lets a holder approve a spender with an ECDSA-signed permit or wi
 
 ### Mechanism
 
-The token (a proxy at this address, EIP-1967 slot read) runs unverified code at 0xee4b...2147. Its permit selector 0xd505accf is dispatched to a body that increments the owner's nonce, hashes an EIP-712 digest, recovers with OpenZeppelin-style tryRecover (a staticcall to address 1 forwarding all gas, preceded by the s-upper-bound check) and reverts with the 0x0c4e3198 error when the recovered address differs from the owner. No isValidSignature selector (0x1626ba7e or 0x20c13b0b) is in the code, so an owner with code is never asked. Judged from the disassembly of the bytecode, not from source. Under EIP-8151 the recovery returns no address for an account with real code, so permit reverts for it; a delegated account still recovers. approve (0x095ea7b3) sets the caller's own allowance without a signature.
+The token (a proxy at this address, EIP-1967 slot read) runs the code at 0xee4b...2147. Its permit selector 0xd505accf is dispatched to a body that increments the owner's nonce, hashes an EIP-712 digest, recovers with OpenZeppelin-style tryRecover (a staticcall to address 1 forwarding all gas, preceded by the s-upper-bound check) and reverts with the 0x0c4e3198 error when the recovered address differs from the owner. No isValidSignature selector (0x1626ba7e or 0x20c13b0b) is in the code, so an owner with code is never asked. Judged from the bytecode checks of this card. Under EIP-8151 the recovery returns no address for an account with real code, so permit reverts for it; a delegated account still recovers. approve (0x095ea7b3) sets the caller's own allowance without a signature.
 
 ### Checks
 

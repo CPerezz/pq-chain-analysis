@@ -605,3 +605,46 @@ at	key	who	step	outcome	detail
 2026-12-11T10:08:14Z	rotate-signer-before-migrating|0x3e8306883c82f05eb451e8bd701649fecc8e65ae	reader-79	file	re-rated	findings/bridgeback-3e830688-rotate-signer-before-migrating.md
 2026-12-11T10:08:14Z	rotate-signer-before-migrating|0x42e228f69b155ac6a3ff20742e3c24ef38460617	reader-79	file	re-rated	findings/riceday-42e228f6-rotate-signer-before-migrating.md
 2026-12-11T10:08:14Z	signed-shortcut-lost|0xbbc93a41f78a11d0779171f270fc86ee8efb3765	reader-79	file	removed	findings/oddies-bbc93a41-signed-shortcut-lost.md
+2026-12-11T10:40:40Z	sender-gas-limits|0xafefda56905f8b3a119fbd8f2239442a5ed86c59	reader-79	take		
+2026-12-11T10:40:40Z	signed-shortcut-lost|0x2d4fb58d600916ef11ccdbbb667d801a788fb983	reader-79	take		
+2026-12-11T10:40:40Z	signed-shortcut-lost|0x38de42f4ba8a35056b33a746a6b45be9b1c3b9d2	reader-79	take		
+2026-12-11T10:40:40Z	signed-shortcut-lost|0x40a8a7be3c11c752196e4397da45f361e7c01043	reader-79	take		
+2026-12-11T10:40:40Z	signed-shortcut-lost|0xbf39fc2f3b4563229e050db15e6aec18609119c7	reader-79	take		
+2026-12-11T10:40:40Z	signed-shortcut-lost|0xdb13997f4d83ef343845d0baeb27d1173df8c224	reader-79	take		
+2026-12-11T10:44:40Z	sender-gas-limits|0xafefda56905f8b3a119fbd8f2239442a5ed86c59	a-afefda56	author	question	question
+2026-12-11T10:44:53Z	signed-shortcut-lost|0x40a8a7be3c11c752196e4397da45f361e7c01043	a-40a8a7be	author	finding	confirmed INFORMATIONAL PQ-19 as wrappedpcetoken-40a8a7be-signed-shortcut-lost
+2026-12-11T10:45:07Z	signed-shortcut-lost|0xdb13997f4d83ef343845d0baeb27d1173df8c224	a-db13997f	author	finding	confirmed INFORMATIONAL PQ-19 as buckv2-db13997f-signed-shortcut-lost
+2026-12-11T10:45:08Z	signed-shortcut-lost|0x2d4fb58d600916ef11ccdbbb667d801a788fb983	a-2d4fb58d	author	finding	confirmed INFORMATIONAL PQ-19 as pylondelegator-2d4fb58d-signed-shortcut-lost
+2026-12-11T10:45:13Z	signed-shortcut-lost|0xbf39fc2f3b4563229e050db15e6aec18609119c7	a-bf39fc2f	author	finding	candidate INFORMATIONAL PQ-19 as contract-bf39fc2f-signed-shortcut-lost
+2026-12-11T10:45:19Z	signed-shortcut-lost|0x38de42f4ba8a35056b33a746a6b45be9b1c3b9d2	a-38de42f4	author	finding	confirmed INFORMATIONAL PQ-19 as snote-38de42f4-signed-shortcut-lost
+2026-12-11T10:46:44Z	signed-shortcut-lost|0x2d4fb58d600916ef11ccdbbb667d801a788fb983	r-2d4fb58d	refuter	agree	
+2026-12-11T10:46:54Z	sender-gas-limits|0xafefda56905f8b3a119fbd8f2239442a5ed86c59	r-afefda56	refuter	agree	
+2026-12-11T10:46:56Z	signed-shortcut-lost|0x9f6714c302ffe3c3bafaf2ccb44201ff64f6371c	r-9f6714c3	refuter	agree	
+2026-12-11T10:46:56Z	signed-shortcut-lost|0xdb13997f4d83ef343845d0baeb27d1173df8c224	r-db13997f	refuter	agree	
+2026-12-11T10:46:57Z	signed-shortcut-lost|0x38de42f4ba8a35056b33a746a6b45be9b1c3b9d2	r-38de42f4	refuter	agree	
+2026-12-11T10:47:01Z	signed-shortcut-lost|0x38de42f4ba8a35056b33a746a6b45be9b1c3b9d2	r-38de42f4	refuter	agree	
+2026-12-11T10:47:02Z	signed-shortcut-lost|0x40a8a7be3c11c752196e4397da45f361e7c01043	r-40a8a7be	refuter	agree	
+2026-12-11T10:47:04Z	signed-shortcut-lost|0xdb13997f4d83ef343845d0baeb27d1173df8c224	r-db13997f	refuter	agree	
+2026-12-11T10:47:13Z	signed-shortcut-lost|0xbf39fc2f3b4563229e050db15e6aec18609119c7	r-bf39fc2f	refuter	agree	
+2026-12-11T10:47:24Z	signed-shortcut-lost|0xbf39fc2f3b4563229e050db15e6aec18609119c7	r-bf39fc2f	refuter	agree	
+2026-12-11T10:52:18Z	signed-shortcut-lost|0x9f6714c302ffe3c3bafaf2ccb44201ff64f6371c	reader-79	reopen		reviewer rejected the notes: 'not paused' had no check and the notes called verified code unverified; added a paused() check and fixed the wording; deleted findings/fusd-9f6714c3-signed-shortcut-lost.md
+2026-12-11T10:52:27Z	signed-shortcut-lost|0xbf39fc2f3b4563229e050db15e6aec18609119c7	reader-79	author	finding	candidate INFORMATIONAL PQ-19 as contract-bf39fc2f-signed-shortcut-lost
+2026-12-11T10:52:28Z	signed-shortcut-lost|0x40a8a7be3c11c752196e4397da45f361e7c01043	reader-79	author	finding	confirmed INFORMATIONAL PQ-19 as wrappedpcetoken-40a8a7be-signed-shortcut-lost
+2026-12-11T10:52:37Z	signed-shortcut-lost|0x9f6714c302ffe3c3bafaf2ccb44201ff64f6371c	reader-79	author	finding	candidate INFORMATIONAL PQ-19 as fusd-9f6714c3-signed-shortcut-lost
+2026-12-11T10:53:52Z	signed-shortcut-lost|0x9f6714c302ffe3c3bafaf2ccb44201ff64f6371c	r-9f6714c3	refuter	agree	
+2026-12-11T10:54:03Z	signed-shortcut-lost|0xbf39fc2f3b4563229e050db15e6aec18609119c7	r-bf39fc2f	refuter	agree	
+2026-12-11T10:54:10Z	signed-shortcut-lost|0xbf39fc2f3b4563229e050db15e6aec18609119c7	r-bf39fc2f	refuter	agree	
+2026-12-11T10:54:13Z	signed-shortcut-lost|0x40a8a7be3c11c752196e4397da45f361e7c01043	r-40a8a7be	refuter	agree	
+2026-12-11T10:55:18Z	signed-shortcut-lost|0x38de42f4ba8a35056b33a746a6b45be9b1c3b9d2	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): permit and delegateBySig recover the signer with ECDSA only, no ERC-1271 branch; approve and delegate stay direct calls.
+2026-12-11T10:55:19Z	signed-shortcut-lost|0xdb13997f4d83ef343845d0baeb27d1173df8c224	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): permit recovers the signer with ECDSA only, no ERC-1271 branch; approve stays a direct call.
+2026-12-11T10:55:21Z	signed-shortcut-lost|0x40a8a7be3c11c752196e4397da45f361e7c01043	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): permit and delegateBySig recover the signer with ECDSA only, no ERC-1271 branch; approve and delegate stay direct calls; the bare implementation was already removed with this proxy as the address that runs its code.
+2026-12-11T10:55:22Z	signed-shortcut-lost|0x2d4fb58d600916ef11ccdbbb667d801a788fb983	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): delegateBySig recovers the signer with ecrecover in the implementation, no ERC-1271 branch; a direct delegate call stays open.
+2026-12-11T10:55:23Z	signed-shortcut-lost|0xbf39fc2f3b4563229e050db15e6aec18609119c7	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): unverified code: permit recovers with the ecrecover precompile and no ERC-1271 selector is in the bytecode; stays a candidate at bytecode level.
+2026-12-11T10:55:24Z	sender-gas-limits|0xafefda56905f8b3a119fbd8f2239442a5ed86c59	reader-79	reader	question	no replay or use data in the dossier, so the claim cannot be re-run; needs the failing transaction's hash and a replay of today, eip8151 and eip8151_more_gas showing the failing step is this contract's own signature check
+2026-12-11T10:55:24Z	signed-shortcut-lost|0x9f6714c302ffe3c3bafaf2ccb44201ff64f6371c	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): permit recovers the holder with ECDSA only, no ERC-1271 in the source, direct approve stays open; corrected after a reviewer rejected a not-paused claim with no check (paused() check added).
+2026-12-11T10:55:40Z	signed-shortcut-lost|0x2d4fb58d600916ef11ccdbbb667d801a788fb983	reader-79	file	re-rated	findings/pylondelegator-2d4fb58d-signed-shortcut-lost.md
+2026-12-11T10:55:40Z	signed-shortcut-lost|0x38de42f4ba8a35056b33a746a6b45be9b1c3b9d2	reader-79	file	re-rated	findings/snote-38de42f4-signed-shortcut-lost.md
+2026-12-11T10:55:40Z	signed-shortcut-lost|0x40a8a7be3c11c752196e4397da45f361e7c01043	reader-79	file	re-rated	findings/wrappedpcetoken-40a8a7be-signed-shortcut-lost.md
+2026-12-11T10:55:40Z	signed-shortcut-lost|0x9f6714c302ffe3c3bafaf2ccb44201ff64f6371c	reader-79	file	re-rated	findings/fusd-9f6714c3-signed-shortcut-lost.md
+2026-12-11T10:55:40Z	signed-shortcut-lost|0xbf39fc2f3b4563229e050db15e6aec18609119c7	reader-79	file	re-rated	findings/contract-bf39fc2f-signed-shortcut-lost.md
+2026-12-11T10:55:40Z	signed-shortcut-lost|0xdb13997f4d83ef343845d0baeb27d1173df8c224	reader-79	file	re-rated	findings/buckv2-db13997f-signed-shortcut-lost.md
