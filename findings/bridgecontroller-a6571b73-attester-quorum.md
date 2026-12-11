@@ -2,7 +2,7 @@
 id: bridgecontroller-a6571b73-attester-quorum
 format: 2
 title: Wrapped Pearl bridge mints on its two relayers' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging both relayer keys mints unbacked Wrapped Pearl within daily limits; the fix is an upgrade through a timelock.
 category: quantum-exposure
@@ -164,7 +164,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifyAttesterQuorum recovers sorted distinct relayer ECDSA signatures up to threshold two; executeMint mints within daily limits; timelock admin can upgrade"
+  claims: "6ba0262c91e8c909dd1c730a597d85e755269027de82138ac42f4f6288ecf6fd"
 related: []
 ---
 

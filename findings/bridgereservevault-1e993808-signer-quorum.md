@@ -2,7 +2,7 @@
 id: bridgereservevault-1e993808-signer-quorum
 format: 2
 title: Reserve vault pays vouchers on two stored signers' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged signer keys pay the pool out to any address; immutable, so the fix is a new vault users move to.
 category: quantum-exposure
@@ -57,6 +57,7 @@ checks:
   is: true
   says: The pause flag is on at the block
   for:
+  - action
   - what
   - notes
 - id: no-locked-native
@@ -95,6 +96,7 @@ checks:
   has: function lockNative(address to) external payable notPaused nonReentrant returns (uint256 n) {
   says: lockNative has no owner gate; once unpaused, any caller can refill lockedOf[NATIVE]
   for:
+  - evidence-3
   - what
   - whose
 - id: owner
@@ -147,12 +149,34 @@ checks:
   says: no release cap window is set, so no cap bounds a voucher
   for:
   - notes
+- id: no-proxy
+  storage: '0x1e993808a6c21647b477bf58f3569a6acd3b084e'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the vault is not a proxy
+  for:
+  - justification
+  - action
+- id: no-upgrade
+  selector: '0x1e993808a6c21647b477bf58f3569a6acd3b084e'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - justification
+  - action
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifyThreshold needs two ordered stored signers via ecrecover; release pays from the pool; paused now, owner can unpause; no proxy slot or upgrade function"
+  claims: "0be5fbfd0b6e1f5e22176c4327470976bc1b17edbae786a9c1b128b26210bb73"
 related: []
 ---
 
@@ -188,3 +212,4 @@ release (BridgeVault.sol 166-195) is open to any caller and pays the voucher's t
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1576 against verified source; backed immutability with checks and tied the lock and action to theirs.

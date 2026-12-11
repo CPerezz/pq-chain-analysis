@@ -2,7 +2,7 @@
 id: bridgeupgradeable-a7e2ce55-relayer-signatures
 format: 2
 title: Bridge executes releases on two of four relayers' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging two relayer keys releases or mints the handlers' tokens; the fix is an upgrade by the proxy admin.
 category: quantum-exposure
@@ -114,7 +114,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: voteProposals recovers ECDSA, each signer must hold the relayer role and vote once, two of four; executes on the handler; proxy admin can upgrade"
+  claims: "b7d4d1da8b806f18a493f1731d9bd1a9e74b0b7dd8f6884b922fbeeae47886a4"
 related: []
 ---
 

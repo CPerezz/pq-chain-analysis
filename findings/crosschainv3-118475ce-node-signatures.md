@@ -2,7 +2,7 @@
 id: crosschainv3-118475ce-node-signatures
 format: 2
 title: CrosschainV3 pays withdrawals on three of five nodes' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging three node keys pays withdrawals; the fix is an upgrade by the proxy admin.
 category: quantum-exposure
@@ -109,7 +109,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: transferToken needs more than half of 5 unique node ecrecover signatures and is open to anyone; pays luca or agt; proxy admin can upgrade"
+  claims: "ac61933f4e67237858fcfb0d16274cee4583dacc3d09bf861a7253b25eaea407"
 related: []
 ---
 

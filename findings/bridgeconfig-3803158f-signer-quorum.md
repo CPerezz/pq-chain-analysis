@@ -2,7 +2,7 @@
 id: bridgeconfig-3803158f-signer-quorum
 format: 2
 title: MgoBridge's config approves token claims on two of three ECDSA signers
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging two signer keys approves claims that MgoBridge pays out; the fix is an upgrade by the owner Safe.
 category: quantum-exposure
@@ -126,12 +126,36 @@ checks:
   - evidence-3
   - justification
   - action
+- id: signer-count
+  storage: '0x3803158fcb1022e2623d6627fd0423c6a79f6be1'
+  slot: '0xca'
+  is: 3
+  says: the private signer set holds three addresses (its length is at slot 202, per the verified storage layout)
+  for:
+  - what
+  - evidence-1
+- id: no-pause
+  source: '0x16634660dc9301c9bd1f09069e58e5ce9beae499'
+  file: MgoBridge.sol
+  lines:
+  - 1889
+  - 1893
+  has: 'require(bridgeConfig != address(0), "no config");'
+  says: claimToken has no pause or caller check; it needs only a config, then its validation
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateMessage needs two distinct of the three stored signers (set length at slot 0xca); MgoBridge claimToken pays with no other guard; owner Safe can upgrade"
+  claims: "f4f4415e288b008e35c80297bba7fc2d68935148dd96834919b22565303c2623"
 related: []
 ---
 
@@ -166,3 +190,4 @@ validateMessage (BridgeConfig.sol 1692-1722) needs at least three stored signers
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1576 against verified source; read the signer set's size from storage and confirmed claimToken has no other guard.
