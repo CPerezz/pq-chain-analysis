@@ -2,7 +2,7 @@
 id: contract-726b6c15-fixed-gas-recovery
 format: 2
 title: Wallet gives signature recovery a fixed 3,072 gas; it cannot act after EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas; no upgrade path exists, so no fix comes without a new wallet.
 category: breaks-at-activation
@@ -156,6 +156,30 @@ checks:
   for:
   - evidence-3
   - what
+- id: no-owner
+  selector: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  fn: owner()
+  absent: true
+  says: the code has no owner() function
+  for:
+  - action
+  - justification
+- id: no-upgrade
+  selector: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - action
+  - justification
+- id: no-pause
+  selector: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  fn: pause()
+  absent: true
+  says: the code has no pause function
+  for:
+  - action
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -170,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: STATICCALL to 0x01 with gas 0x0c00 then INVALID is in the bytecode, keys k1/k2 set at 3 with no code (path live), and the copy's transfer replays ok today, false under eip8151"
   claims: "17fee46717c594a347b2024294347c8152b0f3f3f7480b7e524c92bd6655a7f5"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; the last signed call's signatures recover two stored level-3 keys with no code, and no owner, pause or upgrade exists."
+  claims: "39f06085a083e3325e578ba42ab8d0d765a353ba0b48673cbc231b4964ebfbfb"
 related: []
 ---
 
@@ -192,17 +222,14 @@ Runtime 1,041 bytes, unverified, same code hash as the filed card's wallet. The 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
-- Ruled out: an update path: the dispatcher lists seven functions, key changes need the wallet itself as caller, and the runtime has no DELEGATECALL or SELFDESTRUCT.
+- Ruled out: an update path: the dispatcher lists seven functions and stops otherwise (no owner, pause or upgrade entry point), key changes need the wallet itself as caller, and the runtime has no DELEGATECALL or SELFDESTRUCT.
 - Ruled out: a migration notice: the failure needs nobody to migrate; a copy's real transfer fails under EIP-8151 with no signer code.
 - Ruled out: an exit without the signed path: every function that moves value goes through the two recoveries; the three key holders are accounts without code at the block.
 - Ruled out: other copies: 17,653 addresses run this code; this card covers this address alone (no ETH at the block, last call at block 21,337,279, none in the 90 days to the block).
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-- The board listed $1,996 for this address on 2026-11-20; at the block it holds no ETH and no priced token, and which asset, if any, that figure counted is not established.
+- Value: the wallet holds 0 ETH and no priced token at the block, so the card states $0; nothing read here backs the board's earlier $1,996 figure.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
