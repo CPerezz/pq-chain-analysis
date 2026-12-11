@@ -2,7 +2,7 @@
 id: contract-a70b9080-signed-order-entry
 format: 2
 title: This CoW vault's signed orders stop if its fixed owner key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner key takes real code; it is fixed in the clone, and the vault cannot pre-sign orders.
 category: migration-notice

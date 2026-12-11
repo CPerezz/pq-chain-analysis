@@ -2,7 +2,7 @@
 id: contract-0ed81c2c-signed-shortcut-lost
 format: 2
 title: This bridge router's relayed fills stop if its stored signer key takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the stored signer key takes real code; the owner can set another signer first.
 category: migration-notice

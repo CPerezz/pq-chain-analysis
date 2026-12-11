@@ -2,7 +2,7 @@
 id: contract-faf57a0b-rotate-signer-before-migrating
 format: 2
 title: This ACL module's signed approvals stop for a signer key that takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a stored signer key takes real code; the owner can replace the set with setSigners first.
 category: migration-notice

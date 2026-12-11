@@ -2,7 +2,7 @@
 id: contract-20de5c0c-signed-order-entry
 format: 2
 title: Floor traders lose signed orders if their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a trader's account takes real code; the direct floor order still places the same order.
 category: migration-notice
