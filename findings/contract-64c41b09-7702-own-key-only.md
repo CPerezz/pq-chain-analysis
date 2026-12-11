@@ -2,7 +2,7 @@
 id: contract-64c41b09-7702-own-key-only
 format: 2
 title: 'Account''s own-key signatures stop if it takes this unverified logic as real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.'
 category: migration-notice
@@ -97,7 +97,13 @@ sources:
     date: 2026-12-10
     by: ai-assisted
     verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Disassembly confirms the single 0xb41f55f5 entry with a personal-sign digest, masked recover equal to ADDRESS (NotAuthorized), self-call bypass, and no SLOAD or SSTORE; the replayed tx ran it as stated."
+  claims: "1d78da0e37e57348e395543cc0639a10c2c7dc5b127957c6bf02bf9c743a040b"
 related: []
 ---
 
@@ -115,7 +121,7 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA delegating to unverified 0x108fc03d. Its only function, 0xb41f55f5, takes a signed request with a 65-byte signature; the replayed call's ecrecover returned 0x64c41b09 (the account) and the request executed. No ERC-1271 selector, no stored signer and no fixed caller were found. Under EIP-8151 a delegation keeps recovering; as real code ecrecover returns nothing for it, and EIP-3607 stops it sending.
+The address is an EOA delegating to unverified 0x108fc03d. Its only entry, 0xb41f55f5, takes a request and a 65-byte signature over a personal-sign digest that binds a constant typehash; the masked recover must equal ADDRESS (revert NotAuthorized) — the replayed call's ecrecover returned 0x64c41b09, the account, and the request executed — unless the caller is the account itself, which skips the check. It then runs the request's calls (targets from the request) and sweeps native ETH (revert NativeSweepFailed). The code keeps no storage at all, so the request carries no replay guard and the same request can be resubmitted. No ERC-1271 selector, no stored signer and no fixed caller were found; unknown selectors do nothing. Under EIP-8151 a delegation keeps recovering; as real code ecrecover returns nothing for it, and EIP-3607 stops it sending.
 
 ### Checks
 
@@ -124,8 +130,11 @@ The address is an EOA delegating to unverified 0x108fc03d. Its only function, 0x
 - value at block 26,590,000: 0 ETH + 0 priced tokens = $0
 - Accounts delegated to this code at block 26,590,000: 1 (XATU code diffs from block 26,438,999, each account's latest delegation)
 - Replayed 0x23ccacad7ded726677097ceadde584251af4a4b665f2997aec0ebeb0702aff00 with cast run -t --quick: its ecrecover returned 0x64c41b097989fab34ddb240cc86005d482e50043, then the call executed
+- Disassembled the delegate's runtime at block 26,590,000: the dispatcher has one selector, 0xb41f55f5 (any other call does nothing); it hashes the request into a personal-sign digest, recovers with ecrecover, masks the result and requires it to equal ADDRESS (revert NotAuthorized), unless CALLER is the account itself; then it runs the request's calls (targets from the request) and sweeps native ETH (revert NativeSweepFailed). There is no SLOAD or SSTORE anywhere
+- State of the signed path at block 26,590,000: live. The replayed transaction ran it; its only guard is the own-key signature (or a self-call), and the code keeps no storage, so no flag, cap or setter can close or reopen the path and the same request can be resubmitted
 - Ruled out: an ERC-1271 function (selector absent) and a stored signer in the delegate's dispatch
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): disassembled the runtime (one selector, 0xb41f55f5; personal-sign digest; masked recover must equal ADDRESS else NotAuthorized; self-call bypass; no SLOAD or SSTORE; targets from the request), replay already on the card.

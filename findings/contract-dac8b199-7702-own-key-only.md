@@ -2,7 +2,7 @@
 id: contract-dac8b199-7702-own-key-only
 format: 2
 title: 'Account''s own-key signatures stop if it takes this unverified logic as real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.'
 category: migration-notice
@@ -97,7 +97,13 @@ sources:
     date: 2026-12-10
     by: ai-assisted
     verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Disassembly confirms the signed order: the recover helper's masked result is compared only to ADDRESS, the nonce slot is written, and the dispatch is hooks, getters and two unknown views (the ERC-1155 hook wording corrected to ERC-777); the replayed tx ran the path."
+  claims: "beaa165cece670f3e54179a2918c188d56ae3253b4684c5fde781759b72f18a4"
 related: []
 ---
 
@@ -107,7 +113,7 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ## Evidence
 
-- A relayer's [call](https://etherscan.io/tx/0x48784a0624b630093d0750a0602562ca9a76454ea375eee0b4a863d4f756d6f3) of the signed path succeeded; its ecrecover returned the account itself.
+- A relayer's [call](https://etherscan.io/tx/0x48784a0624b630093d0750a0602562ca9a76454ea375eee0b4a863d4f756d6f3) of the signed path succeeded; its 0xaea6ced2 requires ecrecover to return the address the code runs at.
 - The [delegate](https://etherscan.io/address/0xba823e2a017e3eb7cd18042c737784a0bf767b16#code) is unverified bytecode with no ERC-1271 function.
 - The [account](https://etherscan.io/address/0xdac8b199084afae98e975f405ca501b3e201a5a0) delegates to this code, has nonce 6 and holds no ETH.
 
@@ -115,7 +121,7 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA delegating to unverified 0xba823e2a. 0xaea6ced2 takes an order with a 65-byte signature; the replayed call's ecrecover returned 0xdac8b199 (the account) and the order then executed. 0x0023de29 is an ERC-1155-like hook and the remaining entries are getters. No ERC-1271 selector, no stored signer and no fixed caller were found. Under EIP-8151 a delegation keeps recovering; as real code ecrecover returns nothing for it, and EIP-3607 stops it sending.
+The address is an EOA delegating to unverified 0xba823e2a. 0xaea6ced2 takes an order with a 65-byte signature; the masked recover must equal the account (the replayed call's ecrecover returned 0xdac8b199 and the order then executed) and the nonce (slot 0) is written. 0x0023de29 is the ERC-777 tokensReceived hook, one of five token receive hooks in the dispatch (with onTransferReceived, onERC721Received, onERC1155Received and onERC1155BatchReceived); the remaining entries are getters (supportsInterface, recipient, the nonce) and two calldata-checking views whose 4-byte names are unknown. No ERC-1271 selector and no fixed caller were found; the only signature comparison is against the account itself. Under EIP-8151 a delegation keeps recovering; as real code ecrecover returns nothing for it, and EIP-3607 stops it sending.
 
 ### Checks
 
@@ -124,8 +130,11 @@ The address is an EOA delegating to unverified 0xba823e2a. 0xaea6ced2 takes an o
 - value at block 26,590,000: 0 ETH + 0 priced tokens = $0
 - Accounts delegated to this code at block 26,590,000: 3 (XATU code diffs from block 26,438,999, each account's latest delegation)
 - Replayed 0x48784a0624b630093d0750a0602562ca9a76454ea375eee0b4a863d4f756d6f3 with cast run -t --quick: its ecrecover returned 0xdac8b199084afae98e975f405ca501b3e201a5a0, then the call executed
-- Ruled out: an ERC-1271 function (selector absent) and a stored signer in the delegate's dispatch
+- Disassembled the delegate's runtime at block 26,590,000: the dispatch is 0xaea6ced2 (signed order), five token receive hooks (0x0023de29 tokensReceived, 0x88a7ca5c onTransferReceived, 0xf23a6e61, 0xbc197c81, 0x150b7a02), supportsInterface, recipient(), the 0xaffed0e0 nonce getter and two unknown-4byte views; the recover helper masks its result and compares it only to ADDRESS, then the order path writes the nonce slot (0) and runs the order; the runtime's four SSTOREs all target the nonce slot
+- State of the signed path at block 26,590,000: live. The replayed transaction ran it; its only guard is the own-key signature, the nonce write does not block new orders, and nothing in the code can close the path (no flag or setter beside the nonce-slot writes)
+- Ruled out: an ERC-1271 function (selector absent) and a stored signer beside the own-key check (the recover result is compared only to ADDRESS)
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): disassembled the runtime (the recover helper compares only to ADDRESS; the order path writes the nonce slot and runs the order; the dispatch carries five token receive hooks — 0x0023de29 is the ERC-777 one, not ERC-1155 — plus getters and two unknown-4byte views), replay already on the card.

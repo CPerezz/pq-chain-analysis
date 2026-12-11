@@ -2,7 +2,7 @@
 id: contract-6acd42b2-7702-own-key-only
 format: 2
 title: 'Sponsored account''s own-key batches stop if it takes this logic as real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.'
 category: migration-notice
@@ -121,7 +121,13 @@ sources:
     date: 2026-12-10
     by: ai-assisted
     verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Disassembly matches the card: the 0x16ef31a5 sponsor check, digest bound to the slot-0 nonce, masked recover compared to ADDRESS (revert Invalid signature), nonce spent as the only SSTORE; the revert-string checks re-ran as stated."
+  claims: "64e30bfd563af8a8cadb5d746f40413c98390e461e30d5d2bfa03c3add4aac79"
 related: []
 ---
 
@@ -139,7 +145,7 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA delegating to unverified 0x1169635f. 0x6171d1c9 takes a batch and a 65-byte signature; the caller must be the fixed sponsor 0x16ef31a5 (else Invalid sponsor) and the signature must recover to the account (the replayed call's ecrecover returned 0x6acd42b2). 0x3f707e6b runs a batch only when the caller is the account (else Invalid authority). 0x1d073a7a returns the sponsor and 0xaffed0e0 the nonce. No ERC-1271 selector exists. Under EIP-8151 a delegation keeps recovering; as real code ecrecover returns nothing for it, and EIP-3607 stops it sending.
+The address is an EOA delegating to unverified 0x1169635f. 0x6171d1c9 takes a batch and a 65-byte signature; the caller must be the fixed sponsor 0x16ef31a5 (else Invalid sponsor), the digest binds the batch and the nonce read from storage, and the signature must recover to the account (else Invalid signature; the replayed call's ecrecover returned 0x6acd42b2). It then spends the nonce and runs the batch. 0x3f707e6b runs a batch only when the caller is the account (else Invalid authority). 0x1d073a7a returns the sponsor and 0xaffed0e0 the nonce. The nonce (slot 0) is the code's only storage write. No ERC-1271 selector exists. Under EIP-8151 a delegation keeps recovering; as real code ecrecover returns nothing for it, and EIP-3607 stops it sending.
 
 ### Checks
 
@@ -148,8 +154,11 @@ The address is an EOA delegating to unverified 0x1169635f. 0x6171d1c9 takes a ba
 - value at block 26,590,000: 0 ETH + 0 priced tokens = $0
 - Accounts delegated to this code at block 26,590,000: 1 (XATU code diffs from block 26,438,999, each account's latest delegation)
 - Replayed 0x8468290a95888fbbb52705f4c535359da34c455ac934ffb1734507533d0459bc with cast run -t --quick: its ecrecover returned 0x6acd42b2d356826a4a564f106b0acba1e7cfc194, then the call executed
+- Disassembled the delegate's runtime at block 26,590,000: 0x6171d1c9 requires CALLER to be the 0x16ef31a5 constant (revert Invalid sponsor), hashes the batch with the nonce from slot 0, recovers with ecrecover and masks the result, requires it to equal ADDRESS (revert Invalid signature), then increments the nonce and runs the batch; 0x3f707e6b's only guard is CALLER == ADDRESS (revert Invalid authority); 0x1d073a7a returns the 0x16ef31a5 constant and 0xaffed0e0 returns slot 0. The nonce increment is the only SSTORE
+- State of the signed path at block 26,590,000: live. The replayed transaction ran it; its guards (the fixed sponsor caller, the own-key signature and the nonce, spent after use) block replay but not new signatures, and nothing in the code can close or reopen them (no flag, cap or other setter)
 - Ruled out: an ERC-1271 function (selector absent) and a stored signer; the fixed sponsor can only submit a batch the account itself signed
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): disassembled the runtime (0x6171d1c9 checks the 0x16ef31a5 sponsor, binds the digest to the batch and the slot-0 nonce, requires the masked recover to equal ADDRESS, spends the nonce; 0x3f707e6b CALLER == ADDRESS; the nonce is the only SSTORE).

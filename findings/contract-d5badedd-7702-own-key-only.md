@@ -2,7 +2,7 @@
 id: contract-d5badedd-7702-own-key-only
 format: 2
 title: 'Account''s own-key claims stop if it takes this unverified logic as real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.'
 category: migration-notice
@@ -53,7 +53,7 @@ checks:
   fn: 'getEthBalance(address)(uint256)'
   args: ['0xd5badedd2566b7fd6b05cb560b6d792e00c51fd9']
   is: '6388380077143747'
-  says: 'the account holds 0.0064 ETH'
+  says: 'the account holds 6388380077143747 wei of ETH'
   for:
   - evidence-3
 - id: 'signed'
@@ -97,7 +97,13 @@ sources:
     date: 2026-12-10
     by: ai-assisted
     verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read every claim from the disassembly and the replayed claim call: signature gate, deadline, recipient choice and wei amount all match; no storage is written."
+  claims: "5f81ef220f175a7215e8370a1c454ceff036c4a65d2a2ec4196aca89398e9f8b"
 related: []
 ---
 
@@ -109,23 +115,25 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 - The [call](https://etherscan.io/tx/0xeaa1935e406ea22810bfdf9b511155f49b6f6be9593464a3b104e26f84752f28) of the claim path paid its recipient; its ecrecover returned the account itself.
 - The [delegate](https://etherscan.io/address/0xb86f1388634dd973710ea213079864fb8f7fe67d#code) is unverified bytecode with no ERC-1271 function and no stored signer.
-- The [account](https://etherscan.io/address/0xd5badedd2566b7fd6b05cb560b6d792e00c51fd9) delegates to this code, has nonce 55 and holds 0.0064 ETH.
+- The [account](https://etherscan.io/address/0xd5badedd2566b7fd6b05cb560b6d792e00c51fd9) delegates to this code, has nonce 55 and holds 6388380077143747 wei of ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EOA delegating to unverified 0xb86f1388. Its only function, 0x40d553fa, takes a recipient, two id and amount arrays, a deadline and a 65-byte signature over an EIP-712 digest bound to the account; the replayed call's ecrecover returned 0xd5badedd (the account), then the code paid the recipient and moved the listed tokens. No ERC-1271 selector and no stored signer exist. Under EIP-8151 a delegation keeps recovering; as real code ecrecover returns nothing for it, and EIP-3607 stops it sending.
+The address is an EOA delegating to unverified 0xb86f1388. Its only function, 0x40d553fa, takes a recipient, two id and amount arrays, a deadline and a 65-byte signature over an EIP-712 digest bound to the account; the replayed call's ecrecover returned 0xd5badedd (the account), then the code paid the recipient and moved the listed tokens. The digest is 0x1901, an EIP-712 domain separator (the 0x8b73c3c6 domain type hash, chain id, and the account's address) over a struct hash; the v byte must be 27 or 28, the deadline must not have passed, and the recovered signer must equal the account's own address or the call reverts BadSignature. It keeps no state: no storage slot is written, so the same signature can be replayed while the deadline stands. No ERC-1271 selector and no stored signer exist. Under EIP-8151 a delegation keeps recovering; as real code ecrecover returns nothing for it, and EIP-3607 stops it sending.
 
 ### Checks
 
 - eth_getCode at block 26,590,000: 23 bytes (an EIP-7702 delegation to 0xb86f1388634dd973710ea213079864fb8f7fe67d)
 - Sourcify/Blockscout for the account and the delegate: not verified
-- value at block 26,590,000: 0.0064 ETH + 0 priced tokens = $40
+- value at block 26,590,000: 6388380077143747 wei of ETH + 0 priced tokens = $40
 - Accounts delegated to this code at block 26,590,000: 1 (XATU code diffs from block 26,438,999, each account's latest delegation)
 - Replayed 0xeaa1935e406ea22810bfdf9b511155f49b6f6be9593464a3b104e26f84752f28 with cast run -t --quick: its ecrecover returned 0xd5badedd2566b7fd6b05cb560b6d792e00c51fd9, then the call executed
+- Disassembled the delegate's runtime at block 26,590,000: the code builds an EIP-712 digest (0x1901, domain separator over the account's address and chain id) and recovers the signer, which must equal the account's own address or it reverts BadSignature; the v byte must be 27 or 28; the transfers pay the caller-chosen recipient; no SSTORE exists in the code
 - Ruled out: an ERC-1271 function (selector absent) and a stored signer in the delegate's dispatch
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): re-read every claim at block 26,590,000 from the delegate's disassembly and the replayed claim call; the signature gate, deadline and recipient checks hold as claimed.
