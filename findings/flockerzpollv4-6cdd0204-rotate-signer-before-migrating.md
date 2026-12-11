@@ -16,7 +16,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xb32f3ccc93f9f1e7af6c68c1a53ad8c7bf67969a#code
   proxy_of: '0xb32f3ccc93f9f1e7af6c68c1a53ad8c7bf67969a'
-  copies: 1
+  copies: 2
+  family: caa66f09ce07af8b805984050de98d4d
   upgradeable: 'yes'
   admin: '0x622e1cf74274dd151bd71e1ff80ef35357f7e6c6'
 value:
@@ -198,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: poll calls need SIGNER_ROLE ECDSA signature; admin grants/revokes; state stated: not paused, role granted at deploy (logs)"
   claims: "2d801f98e44be7b2bb973c50edbd88def46b754acd352206e60dc5bdd72f6b70"
+- who: "skylenet:T-01a265ec-def8-7538-8429-73d9581909d5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: renewal for family and two copies: all claims re-run ok at the block; the study's runner table lists two proxies on the code, this one and 0xfce386ff"
+  claims: "945e2a26dba668674a491682d27bd9741db833ff12776f93b79af006ec4af171"
 related: []
 ---
 
@@ -229,3 +236,4 @@ The proxy runs FlockerzPollV4. initiatePoll, publishPolls, endPoll and refundPol
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: states its family and two copies: 0xfce386ff7552f5aa1752a49449ad4532f2c39fcf runs the same code on another implementation, 0x8c1384ee (its EIP-1967 slot at block 26,438,999); its copy card is filed from this one (task #1894).
