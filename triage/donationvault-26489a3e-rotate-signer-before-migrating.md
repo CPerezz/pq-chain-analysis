@@ -79,6 +79,13 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: no-direct-bind
+  source: "0x26489a3e789670045d9cdf397b38d3b9f29fddf7"
+  file: src/DonationVault.sol
+  line: 264
+  has: function cancelBinding(bytes32 key) external onlyOwner
+  says: the owner can only cancel a binding; no function binds a wallet without the signature
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -90,9 +97,7 @@ related: []
 
 ## What happens
 
-This vault holds streaming donations until the channel owner redeems. The platform binds each channel's payout wallet
-with a signature from its stored signer. If the signer's account takes real code, EIP-8151 stops the recovery and no
-new wallet can be bound until the owner sets another signer.
+This vault holds donations until each channel's owner redeems them. The platform binds each channel's payout wallet with a signature from its stored signer, a plain key. If that key's account takes real code, no wallet can be bound until the owner sets another signer; held donations are untouched.
 
 ## Evidence
 
@@ -105,12 +110,7 @@ new wallet can be bound until the owner sets another signer.
 
 ### Mechanism
 
-`bindWallet` hashes the binding with EIP712("Dacity Donations", "1"), recovers it with `ECDSA.tryRecover` and requires
-`recovered == signer` (stored, set from the constructor's `signer_`). A binding waits `BINDING_DELAY` (24 hours, fixed)
-and a signer rotation voids every binding that is not due yet (epoch check). `setSigner` is `onlyOwner` and refuses
-zero, the owner and the pending owner. The signer signs only bindings: donations and redemptions never check one, so a
-migrated signer stops new bindings and touches no held funds. Under EIP-8151 an account with real code is not
-recovered; an EIP-7702 delegation still recovers.
+`bindWallet` (lines 226-233) hashes the binding with EIP-712, recovers it with `ECDSA.tryRecover` and requires the stored `signer`. A binding waits 24 hours, and a signer rotation voids bindings not yet due. `setSigner` (line 398) is owner-only and refuses the owner as signer. The owner can only cancel bindings (line 264), and no other function binds a wallet, so there is no direct twin. Donations and `redeem` (line 323) check no signature.
 
 ### Checks
 
@@ -128,3 +128,4 @@ recovered; an EIP-7702 delegation still recovers.
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from verified source (task #536, rows 401 to 500).
+- 2026-12-11: second reading from source and bytecode (task #1637).

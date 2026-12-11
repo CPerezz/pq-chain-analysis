@@ -98,7 +98,7 @@ The dispatch table decodes to `pay(bytes32,bytes32)`, `approveWithdrawal(bytes32
 `markDelivered(bytes32,bytes32)`, `collectFees(bytes32,address,uint256)`, `refunds(bytes32)`, `feeOn(uint256)`,
 `USDC()`, `setPaused(bool)`, `feeRecipient()`, `proposeRoleChange(uint8,address)`, `acceptRoleChange(uint8,uint256)`,
 `cancelRoleChange(uint8,uint256)` and `paused()`, plus ten selectors no signature database names. `setPaused` requires
-the caller to equal the address in slot 1 (`admin()`). The signed flow (selector 0x0f42e6ed) hashes the personal-sign
+the caller to equal the address in slot 1 (`admin()`). The signed flow (reverting 0xf42e6ed0 on a mismatch) hashes the personal-sign
 prefix over a 32-byte digest, recovers with ecrecover and requires the masked result to equal a masked expected value.
 Role changes go through a propose/accept delay. Under EIP-8151 a migrated signing key stops recovering.
 
@@ -117,9 +117,8 @@ Role changes go through a propose/accept delay. Under EIP-8151 a migrated signin
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #536, rows 401 to 500).
+- 2026-12-11: second reading from source and bytecode (task #1637).
 
 ### Questions
 
-- Where does the expected value in the signature comparison come from (a stored signer, a per-order value, or the
-  caller)? The bytecode was not resolved that far.
-- What do the signed function 0x0f42e6ed and the other ten unnamed selectors move? The code is unverified.
+- The recover routine (pc 0x30c9-0x3103) compares the recovered address with a value its caller passes in and reverts 0xf42e6ed0 otherwise: which caller supplies it (a stored signer, a per-order value or the caller), and what that function moves? The code is unverified.

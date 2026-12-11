@@ -56,6 +56,7 @@ checks:
   fn: paused()(bool)
   is: false
   says: the escrow is not paused, so the signed path is open
+  for: [what, notes]
   for: [what]
 - id: rotate
   source: "0xd67fc2e33d73838a381b0c7fd16fe60189564d74"
@@ -69,7 +70,7 @@ checks:
   file: src/SwapEscrow.sol
   lines: [107, 117]
   has: "function refund(bytes32 orderId) external nonReentrant"
-  says: an opened order refunds to its user without any signature, once refundAt passes
+  says: the owner, or a refunder once refundAt passes, refunds an opened order without any signature
   for: [what, notes]
 - id: upgradeable
   source: "0xd67fc2e33d73838a381b0c7fd16fe60189564d74"
@@ -97,9 +98,7 @@ related: []
 
 ## What happens
 
-This escrow holds deposits for swap orders. Opening an order needs a quote signature from the stored `quoteSigner`.
-If that signer's account takes real code, EIP-8151 stops the recovery and no new order opens until the owner sets
-another signer; opened orders still settle and refund.
+This escrow holds deposits for swap orders. Opening an order needs a quote signature from the stored `quoteSigner`, a plain key. If that key's account takes real code, no new order opens until the owner sets another signer; opened orders still settle and refund.
 
 ## Evidence
 
@@ -112,13 +111,7 @@ another signer; opened orders still settle and refund.
 
 ### Mechanism
 
-`open` and `openFor` (the latter only for the `swapper`) hash the deposit under EIP-712 and recover the quote
-signature with `ECDSA.tryRecoverCalldata`; the recovered address must equal the stored `quoteSigner`. Guards on the
-path: not paused (false at the block), the order's `openDeadline` not passed, the asset listed, the amount between
-`minAmount` and uint128. Once open, an order pays out through `settle` (only `oracle`) or `refund` (the owner, or an
-enabled refunder after `refundAt`) — neither checks a signature, so a migrated quote signer stops new orders and
-touches no held deposit. Under EIP-8151 an account with real code is not recovered; an EIP-7702 delegation still
-recovers.
+`open` and `openFor` (only the `swapper`) hash the deposit under EIP-712 and recover the quote with `ECDSA.tryRecoverCalldata`; the result must equal `quoteSigner` (lines 220-231). Guards: not paused (false at the block), the order's open deadline, a listed asset and the amount bounds. `setQuoteSigner` (line 138) is owner-only. Neither the quote signer nor the owner can open an order for a user without a quote, so there is no direct twin. Opened orders pay out through `settle` (oracle) or `refund` (owner, or a refunder after `refundAt`), neither of which checks a signature.
 
 ### Checks
 
@@ -136,3 +129,4 @@ recovers.
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from verified source (task #536, rows 401 to 500).
+- 2026-12-11: second reading from source and bytecode (task #1637).

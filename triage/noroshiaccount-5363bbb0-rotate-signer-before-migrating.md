@@ -4,9 +4,9 @@ format: 2
 title: NoroshiAccount's signatures stop if its NFT holder moves to code
 status: candidate
 severity: INFORMATIONAL
-justification: The account trusts the bound NFT's holder as its signer; a migrated holder's key stops recovering until the NFT moves.
+justification: The holder's ECDSA signatures stop counting for an account with code, but the holder still acts through execute.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study:
 as_of: 2026-12-09
 block: 26590000
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Move the bound NFT to a signer that keeps a plain key before migrating that signer's account to code.
+action: Act through execute, or keep the holder's key a plain key while the account must sign for others.
 evidence_level: source
 checks:
 - id: recover
@@ -86,9 +86,7 @@ related: []
 
 ## What happens
 
-This token-bound account answers ERC-1271 checks with the bound NFT holder's ECDSA key, and lets that holder act
-directly. If the holder's account takes real code, the recovery fails and the account stops answering until the NFT
-moves; the holder's own calls through `execute` keep working.
+This token-bound account answers ERC-1271 with its NFT holder's ECDSA key, falling back to ERC-1271 on the holder, and lets the holder act directly through execute. No NFT is bound at the block; anyone can bind the one it derives from. A holder with real code loses the signatures, not the account.
 
 ## Evidence
 
@@ -100,14 +98,7 @@ moves; the holder's own calls through `execute` keep working.
 
 ### Mechanism
 
-`owner()` is `ownerOf(tokenId)` on the bound collection (a live read on the home chain, the stored `sessionOwner`
-away from it). `isValidSignature` verifies the holder's 65-byte signature with `ecrecover == signer` and falls back to
-ERC-1271 on the holder's account when it has code; under EIP-8151 a migrated holder's key stops recovering, and the
-fallback answers only if the holder's new code implements this account's `signable()` domain. `bind` is public: anyone
-can bind the NFT this address derives from (keyless `derive()` recovers the account address from (chain, collection,
-tokenId, scheme, counter)), which opens the signed path with the NFT's holder as the signer. The holder commands the
-account through `execute` with no signature, so a migration locks nothing. The same address is also a
-`7702-own-key-only` row of this file (file line 39, another task's scope).
+`owner()` (lines 137-144) is `ownerOf(tokenId)` on the bound collection. `isValidSignature` calls `_signedBy` (lines 170-186): ECDSA first for a 65-byte signature, then ERC-1271 on the holder only if the holder has code. Under EIP-8151 a holder with real code is not recovered, so the answer depends on its new code. `execute` (line 336) runs any call for the holder with no signature, the direct twin of what the account signs for (approve beside a permit). `bind` (line 114) is public and opens the path for the NFT this address derives from.
 
 ### Checks
 
@@ -123,3 +114,4 @@ account through `execute` with no signature, so a migration locks nothing. The s
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from verified source (task #536, rows 401 to 500).
+- 2026-12-11: second reading from source and bytecode (task #1637).

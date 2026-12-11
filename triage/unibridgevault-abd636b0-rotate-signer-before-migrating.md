@@ -1,12 +1,12 @@
 ---
 id: unibridgevault-abd636b0-rotate-signer-before-migrating
 format: 2
-title: UniBridgeVault payouts stop if its approver's account moves to code
+title: UniBridgeVault's signed payouts stop if its approver takes code
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless the approver's account takes real code, and the same key can set a new approver first.
+justification: The approver's key also owns the vault and pays users directly with withdrawFor, so a migration locks nothing.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study:
 as_of: 2026-12-09
 block: 26590000
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
-action: Set a new approver with setApprover before replacing the approver account's delegation with real code.
+impact: liveness
+action: Rotate the approver before its account takes code, or pay withdrawals with withdrawFor.
 evidence_level: source
 checks:
 - id: recover
@@ -55,13 +55,14 @@ checks:
   call: "0xabd636b03fc1f8e14f44366886512a34d81d94b8"
   fn: owner()(address)
   is: "0x9af0232d757ee335a692a5348a9570582bd14426"
-  says: the approver is also the owner, so both the signed path and the rotation die with one migration
-  for: [notes]
+  says: the approver is also the owner, so the key that signs payouts can also pay directly
+  for: [what, justification, notes]
 - id: live
   call: "0xabd636b03fc1f8e14f44366886512a34d81d94b8"
   fn: paused()(bool)
   is: false
   says: the vault is not paused, so the signed path is open
+  for: [what, notes]
   for: [what]
 - id: rotate
   source: "0xabd636b03fc1f8e14f44366886512a34d81d94b8"
@@ -78,6 +79,13 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: direct-pay
+  source: "0xabd636b03fc1f8e14f44366886512a34d81d94b8"
+  file: project/contracts/Unibridgevault.sol
+  lines: [129, 131]
+  has: function withdrawFor(address token, address user, uint256 amount) external onlyOwner nonReentrant
+  says: the owner pays a listed token to a user by a direct call, the same payout a signed withdrawal makes
+  for: [what, evidence-2, justification, action]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -89,27 +97,18 @@ related: []
 
 ## What happens
 
-This custodial bridge vault pays out deposits against a signature from its stored `approver`. If the approver's
-account takes real code, the recovery fails and payouts stop; the approver is also the owner, so the rotation path
-dies with it unless a new approver is set first.
+This custodial bridge vault pays deposits out against a signature from its stored approver. The approver is also the owner, which can pay users directly with withdrawFor. If that account takes real code, signed payouts stop, but the owner's direct payouts and rotation keep working.
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0xabd636b03fc1f8e14f44366886512a34d81d94b8#code) recovers each
-  withdrawal with ECDSA and requires the stored `approver`.
-- `approver()` and `owner()` are the same account at the block, an EIP-7702 delegation today; [`setApprover`](link) ([the account](https://etherscan.io/address/0xabd636b03fc1f8e14f44366886512a34d81d94b8))
-  is `onlyOwner`.
+- The [verified source](https://etherscan.io/address/0xabd636b03fc1f8e14f44366886512a34d81d94b8#code) recovers each withdrawal with ECDSA and requires the stored `approver`.
+- `approver()` and `owner()` are the same account at the block, whose owner-only [`withdrawFor`](https://etherscan.io/address/0xabd636b03fc1f8e14f44366886512a34d81d94b8#code) pays a user directly.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Users deposit by plain ERC-20 transfer; a relayer signs EIP-712 withdrawals and anyone submits them. `withdraw`
-gates on `whenNotPaused` (false at the block), the token listed, the deadline, the amount range and the unused `ref`,
-then requires `ECDSA.recover(digest, signature) == approver`. The owner (the same key) can pay without a signature
-only through `withdrawFor` and `recoverToken`, so if the key migrates unprepared, held deposits cannot leave through
-any path: the approver that must sign is gone and the owner that could pay or rotate is gone with it. Under EIP-8151
-the account's EIP-7702 delegation still recovers today; replacing the delegation with real code is what breaks both.
+`withdraw` (lines 81-108) requires not paused, a listed token, the deadline, the amount range and an unused `ref`, then `ECDSA.recover(digest, signature) == approver`, and transfers to the recipient. `withdrawFor` (lines 129-141, onlyOwner) transfers a listed token to a user directly, and `setApprover` (line 162) re-keys. At the block the approver and the owner are one EIP-7702-delegated account, so the key that signs payouts can make the same payout by a direct call; an owner with real code still calls. The signed path is the relayed shortcut a migrated approver loses.
 
 ### Checks
 
@@ -127,3 +126,4 @@ the account's EIP-7702 delegation still recovers today; replacing the delegation
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from verified source (task #536, rows 401 to 500).
+- 2026-12-11: second reading from source and bytecode (task #1637).
