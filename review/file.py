@@ -275,9 +275,12 @@ def main():
     filing = {f[0] for f in filed}
 
     def anothers(path: str, key: str) -> bool:
-        """PATH is a card this run writes, or one another row filed in an earlier run (#1561): never deleted as this row's."""
+        """PATH is a card this run writes, one another row filed in an earlier run (#1561), or the card this covered row is
+        covered by, filed by no row at all (#1570): never deleted as this row's."""
+        by = f"by {Path(path).stem}. "
         return path in gone or bool(c.execute("SELECT 1 FROM ledger WHERE step = 'file' AND detail = ? AND key != ? AND outcome IN "
-                                              "('kept', 're-rated', 'moved', 'trusted')", (path, key)).fetchone())
+                                              "('kept', 're-rated', 'moved', 'trusted')", (path, key)).fetchone()) or bool(
+            c.execute("SELECT 1 FROM rows WHERE key = ? AND outcome = 'covered' AND substr(reason, 1, ?) = ?", (key, len(by), by)).fetchone())
     for key, outcome, target, text, head, r in filed:
         old = r.get("old_path")
         what = f"wrote findings/{target.name}" if target else outcome

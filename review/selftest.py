@@ -231,10 +231,11 @@ def file_keeps_a_card_it_just_wrote():
              (S, "shape"): lambda draft: ([], {}), (S, "render"): lambda *a: ("scratch-shared", card.format("scratch-shared"), {"id": "scratch-shared", "block": 1}),
              (S, "card"): lambda head, text: text, (Fi.verify_card, "stamped"): lambda text, *a: text}
     saved = {k: getattr(*k) for k in stubs}
-    for runs in ("same", "two"):
+    for runs in ("same", "two", "alone"):  # alone: no row filed the covering card (#1570)
         reg, who, c = Path(tempfile.mkdtemp(prefix="review-selftest-registry-")), f"reader-selftest-file-{runs}", R.db()
         (reg / "findings").mkdir()
-        for fid in ("scratch-moved-from", "scratch-shared"):
+        shared = "scratch-covering" if runs == "alone" else "scratch-shared"  # its own name: no earlier run's ledger line covers it
+        for fid in ("scratch-moved-from", shared):
             (reg / "findings" / f"{fid}.md").write_text(card.format(fid))
 
         def settled(issue, outcome, old, reason):
@@ -250,16 +251,18 @@ def file_keeps_a_card_it_just_wrote():
         try:
             for (m, name), v in stubs.items():
                 setattr(m, name, v)
-            settled("selftest-moved", "moved", "scratch-moved-from", None)
+            if runs != "alone":
+                settled("selftest-moved", "moved", "scratch-moved-from", None)
             if runs == "two":  # the moved row is filed first, alone; the covered row is settled and filed in a later run
                 run(Fi.main, "--who", who)
-            settled("selftest-covered", "covered", "scratch-shared", "by scratch-shared. scratch")
+            settled("selftest-covered", "covered", shared, f"by {shared}. scratch")
             run(Fi.main, "--who", who)
         finally:
             for (m, name), v in saved.items():
                 setattr(m, name, v)
-        assert (reg / "findings" / "scratch-shared.md").exists(), f"{runs} run(s): the covered row deleted the card the moved row filed"
-        assert not (reg / "findings" / "scratch-moved-from.md").exists(), f"{runs} run(s): the moved row's old card stayed"
+        assert (reg / "findings" / f"{shared}.md").exists(), f"{runs}: the covered row deleted the card that covers it"
+        if runs != "alone":
+            assert not (reg / "findings" / "scratch-moved-from.md").exists(), f"{runs} run(s): the moved row's old card stayed"
 
 
 def removal_by_recipe():
