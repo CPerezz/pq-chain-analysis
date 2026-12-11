@@ -2,7 +2,7 @@
 id: channelmastercopy-42567846-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -628,6 +628,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw 92-99, CMCAdjudicator 351-358); node: 5,684.10 DAI and 41.375 MANA held, no dispute, both keys codeless"
   claims: "3bda139c7a2216bcfab279c8daef288d7c977ba39caf86a051d01f8144c63191"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures, no dispute is open, and 5,684.10 DAI plus 41.375 MANA read at 18 decimals."
+  claims: "67f3c2b45db364187a8d342eadd893a4240adac558f34faa77e022f1401d2359"
 related: []
 ---
 
@@ -658,13 +664,9 @@ The address is a 45-byte clone that delegates to the mastercopy 0xd105…0476. a
 - Ruled out: value: 5,684.10 DAI, 41.375 MANA (unpriced here), and no ETH, USDC, USDT or WETH at the block.
 - Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
-### Questions
-
-- A reader of another model family checks it again: rule #1764's checks came after #1797 and #1846 confirmed it.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM); the 41.375 MANA added to the named holdings.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; it also holds 41.375 MANA, now named; candidate until another family checks it again.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; it also holds 41.375 MANA, now named; confirmed again by another family (DeepSeek).

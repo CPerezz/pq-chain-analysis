@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs ok; ECDSA-only meta-transaction relay beside direct calls, a PQ-19 INFORMATIONAL notice"
   claims: "8331a7ac5d888838acc4517f1b83a6f8f3893e366723fd4f8451a7a57a2ad10d"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: the relay verifies by ecrecover only and every relayed act is also open to a direct call; the contract holds no ETH"
+  claims: "8331a7ac5d888838acc4517f1b83a6f8f3893e366723fd4f8451a7a57a2ad10d"
 related: []
 ---
 

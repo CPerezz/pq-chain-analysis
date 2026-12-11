@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs ok at the block; the card's signer, setter and pattern match the source and state; INFORMATIONAL migration notice"
   claims: "e9bf0ede5f72417a103451975c39c1342e041e453c6d3246bb6e617117244052"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: delegateBySig recovers ECDSA only while delegate acts for the caller; the proxy holds 82,754,191.37 I.R.I.S (18 decimals) staked by users"
+  claims: "e9bf0ede5f72417a103451975c39c1342e041e453c6d3246bb6e617117244052"
 related: []
 ---
 

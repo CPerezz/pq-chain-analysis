@@ -295,6 +295,18 @@ checks:
   says: the channel records that withdrawal (4,670.036772 USDC, nonce 4) as executed
   for:
   - evidence-2
+- id: withdraw-executes
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCWithdraw.sol
+  lines:
+  - 63
+  - 78
+  has: isExecuted[wdHash] = true;
+  says: withdraw marks the withdrawal executed in the same call that pays it, so an unexecuted one leaves no record
+  for:
+  - evidence-2
+  - notes
+  - what
 - id: usdc
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
@@ -410,24 +422,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both exits need both participants' ECDSA signatures; nothing newer than the 2021 nonce-4 withdrawal is recorded and a withdrawal executes in the call that presents it, so only the holder's own act is lost"
   claims: "7c1c4633b4a85d85b3c03d2e94dd8753064b4db81c35f1e44ef4cf41b194488f"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; no state was ever stored, the one payout executed, and no unexecuted withdrawal another party acted on is recorded."
+  claims: "e92be5ed85cecd15b2dbc89099e3934507230cede6760cd975cee2cdf5fb5b93"
 related: []
 ---
 
 ## What happens
 
-This channel holds 4,700.74 USDC and pays out only on both participants' ECDSA signatures. Its last recorded co-signed act is a 2021 withdrawal and nothing newer is on record. Each must co-sign a withdrawal before migrating; a participant that migrates first can no longer sign.
+This channel holds 4,700.74 USDC and pays out only on both participants' ECDSA signatures. No co-signed state is stored and no unexecuted withdrawal is on record, so a migration costs each holder only its own future co-signing. Both must withdraw first.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) needs both participants' signatures, recovered with ECDSA; an account with real code is never asked itself.
-- The [last withdrawal](https://etherscan.io/tx/0xef9e47627d2a31663ffa32117e5c55ba662dd77a02055257d37984286edd3c27) carries both signatures; they recover to the two participants, accounts without code, and no state or withdrawal newer than it is recorded.
+- The [last withdrawal](https://etherscan.io/tx/0xef9e47627d2a31663ffa32117e5c55ba662dd77a02055257d37984286edd3c27) carries both signatures; they recover to the two participants, accounts without code, and it is the only payout the channel ever made.
 - The [channel](https://etherscan.io/address/0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22) holds 4,700.74 USDC; no dispute is open and nothing is registered for exit.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot 2) are set once in setup (CMCCore 44-52). withdraw (CMCWithdraw 52-83) and disputeChannel (CMCAdjudicator 85-122) each require checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts on a zero recovery. exit pays only amounts registered by defundChannel/defundTransfer, which need a state stored by disputeChannel and its defund phase. At the block: dispute slots 3-8 zero (never written; nothing deletes them), nothing exitable, 4,700.747797 USDC and 0 ETH held. alice deposited 9,370.784469 USDC; 4,670.036772 USDC left by the withdrawal with nonce 4 in block 12,144,662, recorded as executed, whose signatures recover to alice and bob. Neither has code; alice sent 187 transactions, bob none. Under EIP-8151 a participant whose account has real code recovers to nothing, so it can no longer co-sign a fresh state or withdrawal; nothing newer than that withdrawal is on chain, and a withdrawal is executed in the call that presents it, so no signature another party can still present is voided, and both must sign afresh to move the USDC.
+A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot 2) are set once in setup (CMCCore 44-52). withdraw (CMCWithdraw 52-83) and disputeChannel (CMCAdjudicator 85-122) each require checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts on a zero recovery. exit pays only amounts registered by defundChannel/defundTransfer, which need a state stored by disputeChannel and its defund phase. At the block: dispute slots 3-8 zero (nothing deletes them), nothing exitable, 4,700.747797 USDC and 0 ETH held. alice deposited 9,370.784469 USDC; 4,670.036772 USDC left by the 2021 withdrawal, recorded as executed, whose signatures recover to alice and bob. Neither has code; alice sent 187 transactions, bob none. Under EIP-8151 a participant whose account has real code recovers to nothing, so it can no longer co-sign a fresh state or withdrawal. Nothing co-signed is on record: no dispute was ever opened, so no state is stored, and the one payout, the 2021 withdrawal, executed in the call that presented it. No signature another party acted on is recorded, so a migration takes only the holders' own future co-signing, and both must sign afresh.
 
 ### Checks
 
@@ -435,14 +453,15 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - Ruled out: ERC-1271 or another path for a signer with code: checkSignature (LibChannelCrypto 13-19) only compares the recovered address.
 - Ruled out: an exit without both signatures: nothing exitable, no dispute stored, no owner, admin or rescue function.
 - Ruled out: the signer taking it back alone: a dispute needs a state both signed and can be answered by a newer one; no timeout lets one party leave alone.
-- Ruled out: an unused implementation: this clone is set up and has paid out 4,670.036772 USDC; the mastercopy refuses direct calls.
+- Ruled out: an unused implementation: this clone is set up and has paid out USDC; the mastercopy refuses direct calls.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is listed.
 - Ruled out: whose money: alice deposited all but 0.0001 USDC, but the split is set by the latest state both signed off chain; left empty.
-- Ruled out: a newer co-signed state or an unexecuted withdrawal: the last co-signed act recorded is the 2021 withdrawal, a withdrawal is executed in the call that presents it, and nothing newer is on chain.
+- Ruled out: a co-signed state or an unexecuted withdrawal another party acted on: no dispute was ever opened, and the only payout is the 2021 withdrawal, recorded as executed; a withdrawal executes in the call that presents it, so an unexecuted one leaves no record.
 - Ruled out: other copies: 1,647 addresses run this code; none was read here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing on chain records a state or withdrawal newer than the 2021 one, so no signature another party can still present is voided and only the holder's own act is lost. Confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing on chain records a state or withdrawal newer than the 2021 one, so only the holder's own act is lost. Confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-11: objection settled: the rating rests on what is on record, not on excluding a state held off chain. The rating stands.

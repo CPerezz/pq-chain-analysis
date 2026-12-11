@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs ok at the block; the card's signer, setter and pattern match the source and state; INFORMATIONAL migration notice"
   claims: "380f8e29b3ae26a42df9ae629f546fd86b1265eba4c8d4269942ac39587f9042"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: permit recovers the holder's ECDSA only (all remaining gas) beside a direct approve; no ERC-1271 selector in either bytecode encoding"
+  claims: "380f8e29b3ae26a42df9ae629f546fd86b1265eba4c8d4269942ac39587f9042"
 related: []
 ---
 

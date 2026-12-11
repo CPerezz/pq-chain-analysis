@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs ok; ECDSA-only permit beside direct approve, a PQ-19 INFORMATIONAL notice from bytecode"
   claims: "a9256a7b4528fe892241bf191805fea94abe26127ee9596cae62a808ad34ab7c"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: the state-override call shows permit never asks a holder's code; approve works directly; the owner's 899,999,999.99 of 1e9 tokens backs whose mixed"
+  claims: "a9256a7b4528fe892241bf191805fea94abe26127ee9596cae62a808ad34ab7c"
 related: []
 ---
 
