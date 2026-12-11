@@ -38,6 +38,29 @@ checks:
   has: "60015afa"
   says: the code staticcalls the ecrecover precompile (PUSH1 0x01, GAS, STATICCALL)
   for: [what, evidence-1]
+- id: badsig
+  bytecode: "0x9630a066a605b20fd5b0e95f09b88310cc033994"
+  has: "635cd5d23360e01b"
+  says: the code reverts BadSignature() on a failed recovery
+  for: [what, evidence-1, justification]
+- id: owner
+  call: "0x888fa9ea1368466254cc10b4b2bd91785dcf4ca6"
+  fn: owner()(address)
+  is: "0xd46239da5d7839a309bc05bea1d17df80ed3958a"
+  says: the module's owner, who can re-key the stored signer state by a call
+  for: [what, evidence-2]
+- id: paused
+  call: "0x888fa9ea1368466254cc10b4b2bd91785dcf4ca6"
+  fn: paused()(bool)
+  is: false
+  says: the pause flag is clear at the block, so no read guard holds the claims path back
+  for: [what, evidence-2]
+- id: cutoff
+  call: "0x888fa9ea1368466254cc10b4b2bd91785dcf4ca6"
+  fn: BETTING_CUTOFF()(uint256)
+  is: 1800
+  says: the betting cutoff reads 1800 at the block, a window setting beside the claims path
+  for: [what]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
@@ -54,19 +77,22 @@ This UUPS betting-pool module settles options and pays claims with a paused stat
 
 ## Evidence
 
-- The [bytecode](https://etherscan.io/address/0x9630a066a605b20fd5b0e95f09b88310cc033994#code) carries the ecrecover precompile call.
+- The [implementation bytecode](https://etherscan.io/address/0x9630a066a605b20fd5b0e95f09b88310cc033994#code) staticcalls the ecrecover precompile and reverts BadSignature() on a failed recovery.
+- The [proxy](https://etherscan.io/address/0x888fa9ea1368466254cc10b4b2bd91785dcf4ca6#code) reads owner 0xD46239DA…, paused false and BETTING_CUTOFF 1800 at the block.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A standalone unverified module (no proxy). Its ABI resolves BETTING_CUTOFF, PROFIT_FEE_BPS, balances, an owner and a UUPS slot; the code carries the ecrecover precompile call. What the signatures authorise was not resolved.
+A UUPS proxy whose implementation 0x9630a066a605b20fd5b0e95f09b88310cc033994 resolves BETTING_CUTOFF, PROFIT_FEE_BPS, balances, an owner and a UUPS slot. The settle and claim entries recover with the ecrecover precompile and revert BadSignature() on a failed recovery; the recovered address is compared with stored signer state, and the compare after recovery in the claim entry is the narrowed open question. Path state at the block: live as far as its read guards go — paused() reads false and BETTING_CUTOFF reads 1800 as a window setting, with no guard read at the block holding the claims path back.
 
 ### Checks
 
 - Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
-- Questions: the compare target of the recovery, and the guard on the entry that reaches it.
+- State read at the block through the proxy: owner() reads the address above, paused() reads false, and BETTING_CUTOFF() reads 1800.
+- Bytecode: the ecrecover staticcall and the BadSignature() revert in the implementation.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: read the owner, pause flag, cutoff and the recovery reverts at the block; the compare after recovery in the claim entry is the narrowed read. parithosh:01a25b36-9d47 (Zhipu (GLM)).
