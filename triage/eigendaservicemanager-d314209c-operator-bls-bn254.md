@@ -92,6 +92,28 @@ checks:
   says: 'paused() reads 0: the signed path is not paused'
   for:
   - notes
+- id: proxy-admin-owner
+  call: '0x21c86acc996489513f9cba81fdea22f6c283d19b'
+  fn: owner()(address)
+  is: '0x002721b4790d97dc140a049936aa710152ba92d5'
+  says: the proxy admin's owner, who can upgrade the implementation and with it the signature check
+  for:
+  - notes
+  - action
+- id: admin-owner-safe
+  call: '0x002721b4790d97dc140a049936aa710152ba92d5'
+  fn: getThreshold()(uint256)
+  is: '2'
+  says: the proxy admin's owner is a Safe that needs 2 owner approvals
+  for:
+  - notes
+- id: batch-id
+  call: '0xd314209ce0ae9adfd7643bb9d8becd62290d826a'
+  data: '0x4972134a'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: batchId() reads 0, so this manager has never confirmed a batch
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-11
@@ -103,7 +125,7 @@ related: []
 
 ## What happens
 
-This EigenDA service manager records a data-availability batch as signed by its operators after checking their aggregate BLS signature on BN254 with a pairing. Operator BLS public keys are on chain, so a quantum attacker derives the secret keys and certifies data that rollups read as stored.
+This EigenDA service manager records a data-availability batch as signed by its operators after checking their aggregate BLS signature on BN254. Operator BLS public keys are on chain, so a quantum attacker could certify data no operator stored. It has never confirmed a batch.
 
 ## Evidence
 
@@ -118,9 +140,10 @@ confirmBatch (src/core/EigenDAServiceManager.sol line 84) checks the aggregate s
 
 ### Checks
 
+- Upgrade path: the proxy admin 0x21c86acc is owned by 0x002721b4, a 2-owner-approval Safe, at the block.
 - Path state: Not paused, so open to its confirmer; its last use was not read.
 - Owner: a Safe 0x002721b4; the implementation sits behind a proxy whose admin (header) can upgrade it.
-- What reads these records on Ethereum was not traced; the rating rests on this contract alone.
+- What reads this manager's batches on Ethereum is the open question below.
 - eth_getCode at block 26,590,000: 2,151 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0x736de9fa48733f0bd07ac82e8be8ad7504250042
 - EIP-1967 admin slot at block 26,590,000: 0x21c86acc996489513f9cba81fdea22f6c283d19b
@@ -130,8 +153,9 @@ confirmBatch (src/core/EigenDAServiceManager.sol line 84) checks the aggregate s
 
 ### Questions
 
-- Does any contract on Ethereum act on these records (pay, release, finalize), which would raise the rating?
+- batchId() is 0: this manager, deployed at block 22,740,046, has never confirmed a batch. Does any EigenDA certificate verifier or rollup on Ethereum read its batchIdToBatchMetadataHash? The main EigenDA manager 0x870679e1 has its own card (MEDIUM). With a reader this stays MEDIUM; with none and no batches, LOW.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: second reading on #1639: stays a candidate: batchId() is 0 (no batch ever confirmed) and no reader is established; proxy admin owner (a 2-owner-approval Safe) read.
