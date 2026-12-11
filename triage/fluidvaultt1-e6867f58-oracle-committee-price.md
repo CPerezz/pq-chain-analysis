@@ -185,7 +185,7 @@ checks:
   line: 677
   has: "address signerAddress = ecrecover(h, uint8(rawVs[i])+27, rs[i], ss[i]);"
   says: "each node signature on a report is checked with ECDSA recovery"
-  for: [what, evidence-2]
+  for: [what, evidence-2, evidence-3]
 - id: feed2-desc
   call: "0x8fffffd4afb6115b954bd326cbe7b4ba576818f6"
   fn: "description()(string)"
@@ -204,7 +204,7 @@ checks:
   line: 677
   has: "address signerAddress = ecrecover(h, uint8(rawVs[i])+27, rs[i], ss[i]);"
   says: "each node signature on a report is checked with ECDSA recovery"
-  for: [what, evidence-2]
+  for: [what, evidence-2, evidence-3]
 - id: feed3-desc
   call: "0x986b5e1e1755e3c2440e960477f25201b0a8bbd4"
   fn: "description()(string)"
@@ -223,7 +223,7 @@ checks:
   line: 677
   has: "address signerAddress = ecrecover(h, uint8(rawVs[i])+27, rs[i], ss[i]);"
   says: "each node signature on a report is checked with ECDSA recovery"
-  for: [what, evidence-2]
+  for: [what, evidence-2, evidence-3]
 - id: hop-2f95
   source: "0x2f95631d59f564d5e2dd0c028d4daf3b876d84fd"
   file: "contracts/oracle/contractRates/wsteth/main.sol"
@@ -238,6 +238,65 @@ checks:
   has: "contract SUSDSContractRate is FluidContractRate {"
   says: "the hop contract is sUSDS's share price"
   for: [what, notes]
+- id: fx-owner
+  call: "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
+  fn: "owner()(address)"
+  is: "0xb031913cb7ad81b8a4ba412b471c2da69bea410b"
+  says: "the vault factory's owner is the VaultFactoryOwner wrapper 0xb031913c"
+  for: [notes]
+- id: fx-gov-auth
+  source: "0xb031913cb7ad81b8a4ba412b471c2da69bea410b"
+  file: "ownerWrapper.sol"
+  line: 137
+  has: "function setGlobalAuth(address globalAuth_, bool allowed_) external onlyGovernance {"
+  says: "the wrapper grants factory auths only for governance"
+  for: [notes, justification]
+- id: fx-gov-spell
+  source: "0xb031913cb7ad81b8a4ba412b471c2da69bea410b"
+  file: "ownerWrapper.sol"
+  line: 152
+  has: "function spell(address target_, bytes memory data_) external onlyGovernance returns (bytes memory) {"
+  says: "and runs arbitrary calls only for governance"
+  for: [notes]
+- id: fx-team-global
+  call: "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
+  fn: "isGlobalAuth(address)(bool)"
+  args: ["0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e"]
+  is: false
+  says: "Fluid's team multisig 0x4f6f977a holds no global auth"
+  for: [notes, justification]
+- id: fx-team-vault
+  call: "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
+  fn: "isVaultAuth(address,address)(bool)"
+  args: ["0xe6867f586ca5f630093247b910e448a92f3d0f67", "0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e"]
+  is: false
+  says: "nor an auth on this vault"
+  for: [notes, justification]
+- id: fx-fee-auth
+  selector: "0xef363ba369bd2140c5371c973da9542c08ba9f9f"
+  fn: "updateOracle(address)"
+  absent: true
+  says: "the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch"
+  for: [notes]
+- id: ub-slot
+  call: "0xe6867f586ca5f630093247b910e448a92f3d0f67"
+  data: "0xb7791bf2"
+  is: "0x00000000000000000000000052aa899454998be5b000ad077a46bbe360f4e497000000000000000000000000324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d0000000000000000000000005ddf07980add152d518ae463269e1a97e93ee1a9000000000000000000000000bd6c8ee7cb9a13333e043c4d5fcf3ac125f7f8900000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca0000000000000000000000000a3931d71877c0e7a3148cb7eb4463524fec27fbd000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000055c24eaceff5753c99066a839532d708a8661af7a9b01d44d0cd915c53969eb72528e5024de98b800deddc6c8fed08100372277551494fb432a9670410e41744d6961e3a92b6947760684aad56c4d1761d18701a7d9fa74703bb64c67f6544565c55b604794be42b7a4c83cee6a7c88ce8f6b063cca9371865beb302b8405441cf"
+  says: "the vault's constants name its user borrow slot at the Liquidity layer, 0x55b60479…"
+  for: [notes]
+- id: ub-paused-bit
+  source: "0xe6867f586ca5f630093247b910e448a92f3d0f67"
+  file: "contracts/libraries/liquiditySlotsLink.sol"
+  line: 86
+  has: "uint256 internal constant BITS_USER_BORROW_IS_PAUSED = 255;"
+  says: "bit 255 of a user borrow word is the Liquidity layer's pause flag"
+  for: [notes]
+- id: ub-word
+  storage: "0x52aa899454998be5b000ad077a46bbe360f4e497"
+  slot: "0x55b604794be42b7a4c83cee6a7c88ce8f6b063cca9371865beb302b8405441cf"
+  is: "0x80000050000a00ffffff0004d48e9616000000000000280046dc17bcf01cd401"
+  says: "this vault's user borrow word has bit 255 set: the Liquidity layer has paused its borrowing"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
@@ -261,23 +320,23 @@ Fluid's wstETH / sUSDS vault lends sUSDS against wstETH at its oracle's price. T
 
 ### Mechanism
 
-The vault's operate path reads the oracle stored in vaultVariables2 (main.sol line 422), refuses a position above the collateral factor at that rate (line 455) and pays the borrow from the Liquidity layer (line 558). The FluidGenericUniV3CheckedOracle 0x01419414076daac2546f28a20040cc3432d08210 combines wstETH's rate (0x2f95631d59f564d5e2dd0c028d4daf3b876d84fd), a Chainlink hop on STETH / ETH, a UniV3Checked hop, a Chainlink hop on USDC / USD and sUSDS's share price (0x23f966de6c008601972a8057b5767f70e91cf66f) (genericOracleBase line 162); each Chainlink answer is read with latestRoundData and no bound or age check (chainlinkSourceReader line 8). The UniV3Checked hop takes the Uniswap rate checked against the USDC / ETH Chainlink proxy (uniV3CheckCLRSOracle lines 188 and 207: Chainlink wins above a 3% gap). The feeds are STETH / ETH 0x86392dc19c0b719886221c78ab11eb8cf5c52812 (aggregator 0xc9c8efa84eab332d1950e5ba0a913b090775825c), USDC / USD 0x8fffffd4afb6115b954bd326cbe7b4ba576818f6 (aggregator 0x54bcc589d9743e521c64233706fc8cb36d275b07), USDC / ETH 0x986b5e1e1755e3c2440e960477f25201b0a8bbd4 (aggregator 0x26ae9b951f84e6c28f58a92133c30e312d42e0fe); each aggregator needs exactly f + 1 signatures (line 665), recovered with ecrecover (line 677). A forged report sets that rate: a borrower can take more sUSDS than the collateral is worth, and an answer the other way lets liquidations take healthy positions.
+The vault's operate path reads the oracle stored in vaultVariables2 (main.sol line 422), refuses a position above the collateral factor at that rate (line 455) and pays the borrow from the Liquidity layer (line 558). The FluidGenericUniV3CheckedOracle 0x01419414 combines wstETH's rate (0x2f95631d), a Chainlink hop on STETH / ETH, a UniV3Checked hop, a Chainlink hop on USDC / USD and sUSDS's share price (0x23f966de) (genericOracleBase line 162); each Chainlink answer is read with latestRoundData and no bound or age check (chainlinkSourceReader line 8). The UniV3Checked hop takes the Uniswap rate checked against the USDC / ETH Chainlink proxy (uniV3CheckCLRSOracle lines 188 and 207: Chainlink wins above a 3% gap). The feeds are STETH / ETH 0x86392dc1 (aggregator 0xc9c8efa8), USDC / USD 0x8fffffd4 (aggregator 0x54bcc589), USDC / ETH 0x986b5e1e (aggregator 0x26ae9b95); each aggregator needs exactly f + 1 signatures (line 665), recovered with ecrecover (line 677). A forged report sets that rate: a borrower can take more sUSDS than the collateral is worth, and an answer the other way lets liquidations take healthy positions.
 
 ### Checks
 
 - Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 0 sUSDS there against a borrow limit of about 0 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
+- No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
+- Path state: the Liquidity layer has paused this vault's borrowing (bit 255 of its user borrow word, check ub-word); the state of the oracle-read paths is open (Questions).
 - Bounded: nothing else checks the price; the vault's collateral factor is applied to the forged rate itself.
-- eth_getCode at block 26,600,000: 23,761 bytes
-- not a proxy: the EIP-1967 implementation slot is empty; the admin module it delegates to is fixed in its code (check admin-fixed), so upgradeable is config-only
-- Sourcify/Blockscout for 0xe6867f586ca5f630093247b910e448a92f3d0f67: verified, name FluidVaultT1
-- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+
 
 ### Questions
 
-- Does a Fluid team multisig hold a global or vault auth on the factory? Only the timelock was read; a multisig auth would make the fix one known operator's setting (LOW).
+- The Liquidity layer has paused this vault's borrowing. Which paths that read the oracle still move value while it is paused (a collateral withdrawal against existing debt, a liquidation), and which function and role can unpause it?
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-11: checked by casparschwa (Claude): the open question answered as in #1458 (no team multisig holds an auth that can switch the oracle), MEDIUM kept; the path's state is narrowed to a question.
