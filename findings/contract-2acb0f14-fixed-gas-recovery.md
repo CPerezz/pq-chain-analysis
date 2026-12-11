@@ -2,7 +2,7 @@
 id: contract-2acb0f14-fixed-gas-recovery
 format: 2
 title: Wallet's fixed 3,072-gas signature check locks its TEL under EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas and the wallet has no upgrade path, so only a new wallet fixes
   it.
@@ -163,6 +163,30 @@ checks:
   for:
   - evidence-2
   - what
+- id: no-owner
+  selector: '0x2acb0f14a36013ef381e3ba921c297fbc01d96a8'
+  fn: owner()
+  absent: true
+  says: the code has no owner() function
+  for:
+  - action
+  - justification
+- id: no-upgrade
+  selector: '0x2acb0f14a36013ef381e3ba921c297fbc01d96a8'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - action
+  - justification
+- id: no-pause
+  selector: '0x2acb0f14a36013ef381e3ba921c297fbc01d96a8'
+  fn: pause()
+  absent: true
+  says: the code has no pause function
+  for:
+  - action
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -177,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed 3,072-gas STATICCALL to 0x01 then INVALID (0xc5-0xcf) on both signed paths; keys at level 3, no update path, copy's replay fails under EIP-8151; path live (nonce slot 0 far from cap)"
   claims: "b637b0bd7d7ca3120c27e8a98415d4f34a701fc022d92c36ee5031d839bae9a9"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; both value paths recover two stored keys with no code, and no owner, pause or upgrade exists."
+  claims: "8d9e024855c88246bf7b5613893fd7c951b95093ef371f6b8aa8144b8d417e5e"
 related: []
 ---
 
@@ -199,18 +229,15 @@ Runtime of 1,041 bytes, unverified, the same code as the filed card's wallet. Th
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
-- Ruled out: an update path: the dispatcher lists seven functions, key changes need the wallet itself as caller, and the code is not a proxy (1,041 bytes of its own).
+- Ruled out: an update path: the dispatcher lists seven functions and stops otherwise (no owner, pause or upgrade entry point), key changes need the wallet itself as caller, and the code is not a proxy (1,041 bytes of its own).
 - Ruled out: a direct path: no function moves ETH or tokens without the two recoveries; the fallback stops.
 - Ruled out: a migration notice: the failure needs nobody to migrate; the copy's replay fails under EIP-8151 with no signer code.
 - Ruled out: a closed path: two keys of level 3 are stored and have no code, and the nonce and expiry are chosen by the signers.
 - Ruled out: ETH held: the wallet holds 0 ETH at the block; what is locked is its tokens.
 - Ruled out: other copies: 17,653 addresses run this code; this card covers this address only.
 
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.

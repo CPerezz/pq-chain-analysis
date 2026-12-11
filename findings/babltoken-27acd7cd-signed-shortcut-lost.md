@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers the delegator with bare ecrecover (VoteToken.sol:125-135) and delegate (VoteToken.sol:93-95) does the same act directly; no pause or window guards _delegate"
   claims: "526edbfe1e15ad66ddfd600ecb0b5c48c162e7961beb6a7ed9bfc91060f4205e"
+- who: "skylenet:T-01a263f0-012f-7646-b6a4-3f878c728e2b, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers the delegator with bare ecrecover (VoteToken.sol:127), delegate does the same act directly (:93), and 1e24 raw at 18 decimals is the stated 1,000,000 BABL"
+  claims: "526edbfe1e15ad66ddfd600ecb0b5c48c162e7961beb6a7ed9bfc91060f4205e"
 related: []
 ---
 

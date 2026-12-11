@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: updatePriceWithFeedId recovers each package with ecrecover given GAS (no fixed amount), 3 of 5 stored signers; the real tx 0xf5f7b461 used 91,266 of 92,211 and fails in the dossier's eip8151 run only"
   claims: "8649a477ddcebdc349d5b81759265ea0a3e173a67b89c3105eeb3935fc03347b"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok: the real update had 945 gas of headroom, three recoveries cost up to 3,100 more each when cold, and the code passes GAS to the recovery, so the sender's limit is what fails."
+  claims: "8649a477ddcebdc349d5b81759265ea0a3e173a67b89c3105eeb3935fc03347b"
 related: []
 ---
 

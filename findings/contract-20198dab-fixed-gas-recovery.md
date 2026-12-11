@@ -2,7 +2,7 @@
 id: contract-20198dab-fixed-gas-recovery
 format: 2
 title: Wallet gives recovery a fixed 3,072 gas; its TEL is stuck after EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas and the wallet has no upgrade path, so every signed call fails.
 category: breaks-at-activation
@@ -180,6 +180,30 @@ checks:
   for:
   - evidence-2
   - what
+- id: no-owner
+  selector: '0x20198dab3fda24b6a5aff6ed560ecc49168f186e'
+  fn: owner()
+  absent: true
+  says: the code has no owner() function
+  for:
+  - action
+  - justification
+- id: no-upgrade
+  selector: '0x20198dab3fda24b6a5aff6ed560ecc49168f186e'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - action
+  - justification
+- id: no-pause
+  selector: '0x20198dab3fda24b6a5aff6ed560ecc49168f186e'
+  fn: pause()
+  absent: true
+  says: the code has no pause function
+  for:
+  - action
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -194,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode has STATICCALL(0x0c00, 0x01) then INVALID on failure, below the 3,200 EIP-8151 cost; no proxy slot, self-only key changes; keys and TEL balance read at block; path stated live."
   claims: "f8df5d2e93a45eb9792d7122297529e2b921c9c53191753fa87928af6dd6dbe4"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; both value paths recover two stored keys with no code, and no owner, pause or upgrade exists."
+  claims: "cf707008de490548719cc9fb7a43b1f4305cbddb0eb289a1596814b9b0454550"
 related: []
 ---
 
@@ -216,17 +246,14 @@ Runtime of 1,041 bytes, unverified, no proxy slot and no DELEGATECALL. The subro
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
-- Ruled out: an update path: the dispatcher lists seven functions, key changes need the wallet itself as caller, the EIP-1967 slot is empty and the runtime has no DELEGATECALL.
+- Ruled out: an update path: the dispatcher lists seven functions and stops otherwise (no owner, pause or upgrade entry point), key changes need the wallet itself as caller, the EIP-1967 slot is empty and the runtime has no DELEGATECALL.
 - Ruled out: another exit: the fallback stops, and both value-moving functions go through the same 3,072-gas recovery; the wallet holds no ETH.
 - Ruled out: a migration notice: the failure needs nobody to migrate; the copy's replay fails under EIP-8151 alone.
 - Ruled out: value: the wallet also shows 1,226,359 on the old TEL contract 0x85e07636 and one spam airdrop voucher; TEL is not a priced token, so the held value in dollars is 0 and the board's earlier figure was this unpriced TEL.
 - Ruled out: other copies: 17,653 addresses run this code; this card covers this address only.
 
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.

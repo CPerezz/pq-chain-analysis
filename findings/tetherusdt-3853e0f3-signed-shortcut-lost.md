@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that re-ran ok at the block. The identity correction holds: name-fn reads 'Tether USDt' and symbol-fn 'USDT' from the affected token, tether-name reads 'Tether USD' and tether-symbol 'USDT' from Tether's own token, so 'imitation, Tether's symbol with the name one letter off' is exactly what the chain says. The mechanism claims are backed: permit-own succeeds from a codeless signer, permit-foreign reverts with ERC2612InvalidSigner naming the recovered address, no ERC-1271 selector in 8,148 bytes, and the recovery call site uses the ecrecover precompile with all remaining gas (recover-bytes, gas-bytes), so a holder whose account takes real code loses permit while approve keeps working (approve-own). The card conveys the path state from guards read at the block: the signed way works today and dies only for accounts that take code, which is the migration-notice condition. The header name 'TetherUSDt' is the identifier form of the check-backed on-chain name."
   claims: "3e1df3f9263eaf5a9da411390ff3fac31b323df0506124f812186b70bf17e896"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the simulated permit succeeds for the holder's own key and reverts naming the recovered address for another (permit-own, permit-foreign), the direct approve succeeds, neither ERC-1271 selector appears in any form, and the name and symbol facts distinguish this imitation from Tether's own token read at the block."
+  claims: "3e1df3f9263eaf5a9da411390ff3fac31b323df0506124f812186b70bf17e896"
 related: []
 ---
 
