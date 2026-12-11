@@ -2,9 +2,9 @@
 id: fluidvaultt4-e6c11881-oracle-committee-price
 format: 2
 title: "Fluid's cbBTC / USDT vault lends on reports a quantum computer could forge"
-status: candidate
-severity: MEDIUM
-justification: "A forged BTC / USD report moves the price (down 90%, up 100% in a stubbed run); a governance vote can switch the oracle."
+status: confirmed
+severity: LOW
+justification: "A forged BTC / USD report moves the price (down 90%, up 100% stubbed); the pool's admin has paused the vault."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Switch the vault's oracle to one that no ECDSA-signed report can override, through a governance vote."
+action: "Before unpausing, switch the vault's oracle to one that no ECDSA-signed report can override, through a governance vote."
 evidence_level: source
 checks:
 - id: vault-oracle-derive
@@ -104,7 +104,7 @@ checks:
   line: 677
   has: "address signerAddress = ecrecover(h, uint8(rawVs[i])+27, rs[i], ss[i]);"
   says: "each node signature on a report is checked with ECDSA recovery"
-  for: [what, evidence-2]
+  for: [what, evidence-2, evidence-3]
 - id: agg1-count
   source: "0x4a3411ac2948b33c69666b35cc6d055b27ea84f1"
   file: "src/OCR2Aggregator.sol"
@@ -130,7 +130,7 @@ checks:
   line: 677
   has: "address signerAddress = ecrecover(h, uint8(rawVs[i])+27, rs[i], ss[i]);"
   says: "each node signature on a report is checked with ECDSA recovery"
-  for: [what, evidence-2]
+  for: [what, evidence-2, evidence-3]
 - id: agg2-count
   source: "0x9c41663bb8d6800c8050e2fbf98e86ad01c973e3"
   file: "src/OCR2Aggregator.sol"
@@ -227,6 +227,116 @@ checks:
   is: false
   says: "nor an auth on this vault"
   for: [notes]
+- id: operate-open
+  source: "0xe6c11881fa562e1553ac3877d3a2306e84c237ef"
+  file: "contracts/protocols/vault/vaultT4/coreModule/main.sol"
+  lines: [117, 129]
+  has: "external"
+  says: "operate is an external entry with no auth gate: any user can move the vault's position"
+  for: [notes]
+- id: t4-liquidity-skip
+  source: "0xa87c5bc0c948389148867bdf089792eb31e6f8c4"
+  file: "contracts/protocols/vault/vaultTypesCommon/coreModule/mainOperate.sol"
+  lines: [512, 534]
+  has: "VAULT_T4_SMART_COL_SMART_DEBT_TYPE"
+  says: "a T4 operate skips the Liquidity layer's deposit and payback calls; its positions live in its DEX pool"
+  for: [notes]
+- id: pool-perfect-calls
+  source: "0xa87c5bc0c948389148867bdf089792eb31e6f8c4"
+  file: "contracts/protocols/vault/vaultT4/coreModule/mainOperate.sol"
+  lines: [93, 190]
+  has: "depositPerfect"
+  says: "the T4 operate path moves positions through the pool's perfect functions"
+  for: [notes]
+- id: pool-word-schema
+  source: "0xd0810e5cf08dcde266ecebef40cad806c7768d72"
+  file: "contracts/protocols/dex/poolT1/common/variables.sol"
+  lines: [49, 57]
+  has: "is user allowed to supply? 0 = not allowed, 1 = allowed"
+  says: "the pool's per-user word: an allowed flag at bit 0, a last process at 129-161, and bits 218-255 empty: no pause flag"
+  for: [notes]
+- id: pool-word-reads
+  source: "0xa87c5bc0c948389148867bdf089792eb31e6f8c4"
+  file: "contracts/protocols/vault/vaultTypesCommon/coreModule/mainOperate.sol"
+  line: 471
+  has: "SUPPLY.readFromStorage(USER_SUPPLY_SLOT)"
+  says: "on a withdrawal the path reads the vault's pool word for the withdrawal limit"
+  for: [notes]
+- id: pool-pause-swap
+  source: "0xd0810e5cf08dcde266ecebef40cad806c7768d72"
+  file: "contracts/protocols/dex/poolT1/coreModule/core/main.sol"
+  line: 57
+  has: "DexT1__SwapAndArbitragePaused"
+  says: "the pool's dex-level pause reverts swaps and arbitrage only"
+  for: [notes]
+- id: pool-supply-word
+  storage: "0xd0810e5cf08dcde266ecebef40cad806c7768d72"
+  slot: "0x340002154be4a6a31000a403ef6300d115671760c70e69baa7494e70bacee1f3"
+  is: "0x00000000000a00ffffff0004d1eba246000000000000000127c1cd59faa3d61c"
+  says: "the vault's pool supply word at the block: allowed flag 0, the pool's supply gate shut"
+  for: [notes]
+- id: pool-borrow-word
+  storage: "0xd0810e5cf08dcde266ecebef40cad806c7768d72"
+  slot: "0xd79f09b4bb1422f94868e09ab0cfdf97adeef50b818547c142d32e62d8b58f8c"
+  is: "0x00000050000a00ffffff0004d1eba07f3d80000000000037806e51d02824c018"
+  says: "the vault's pool borrow word at the block: allowed flag 0, the pool's borrow gate shut"
+  for: [notes]
+- id: pool-pause-word
+  storage: "0xd0810e5cf08dcde266ecebef40cad806c7768d72"
+  slot: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x80fa3e88459540c097d64000000000000000007e903e8fa0c3500c35000007d3"
+  says: "the pool's dexVariables2 word at the block: the swap pause, bit 255, is set (swaps and arbitrage only)"
+  for: [notes]
+- id: op-recent
+  logs: "0xe6c11881fa562e1553ac3877d3a2306e84c237ef"
+  topic: "0xfef64760e30a41b9d5ba7dd65ff7236a61d89ed8b44c67a29e84db1a67513a1c"
+  from: 23616920
+  to: 23616920
+  min: 1
+  says: "the vault's last LogOperate: block 23,616,920, 2,383,080 blocks before the card's block"
+  for: [notes]
+- id: pool-gate-supply
+  source: "0x4a7cbfc1a8d877b2af24d5f5d85e4b14ff333870"
+  file: "contracts/protocols/dex/poolT1/coreModule/core/perfectOperationsAndSwapOut.sol"
+  lines: [417, 496]
+  has: "DexT1__UserSupplyInNotOn"
+  says: "the pool reverts a paused user's depositPerfect and withdrawPerfect"
+  for: [notes]
+- id: pool-gate-borrow
+  source: "0x4a7cbfc1a8d877b2af24d5f5d85e4b14ff333870"
+  file: "contracts/protocols/dex/poolT1/coreModule/core/perfectOperationsAndSwapOut.sol"
+  lines: [581, 663]
+  has: "DexT1__UserDebtInNotOn"
+  says: "the pool reverts a paused user's borrowPerfect and paybackPerfect"
+  for: [notes]
+- id: fallback-auth
+  source: "0xd0810e5cf08dcde266ecebef40cad806c7768d72"
+  file: "contracts/protocols/dex/poolT1/coreModule/core/main.sol"
+  lines: [780, 781]
+  has: "DEX_FACTORY.isGlobalAuth(msg.sender)"
+  says: "the pool's fallback, which routes pauseUser and unpauseUser, accepts only a DEX factory global or per-dex auth"
+  for: [notes]
+- id: pause-events
+  logs: "0xd0810e5cf08dcde266ecebef40cad806c7768d72"
+  topic: "0xe785e6d4f9f1321c6c8d597385ff4ebcff4a597d59ac3911b5052fbf805eb6c9"
+  from: 23640860
+  to: 23640860
+  has: "000000000000000000000000e6c11881fa562e1553ac3877d3a2306e84c237ef00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  says: "the pool's admin paused the vault's supply and borrow in one transaction at block 23,640,860"
+  for: [what, notes]
+- id: pause-tx
+  tx: "0x23968e927ed69cbba832616d9f2c8155c594565142212a950dde913abac4bfaa"
+  ok: true
+  says: "the pause transaction"
+  for: [notes]
+- id: dex-factory-auth
+  call: "0x91716c4eda1fb55e84bf8b4c7085f84285c19085"
+  fn: "isGlobalAuth(address)(bool)"
+  args: ["0x2386dc45added673317ef068992f19421b481f4c"]
+  is: true
+  says: "Fluid's governance timelock is a global auth of the DEX factory, so it can unpause the vault"
+  for: [notes]
+
 sources:
 - who: "skylenet:T-01a26241-0c96-7246-b52e-e3d612eddbb8"
   date: 2026-12-11
@@ -238,7 +348,7 @@ related: []
 
 ## What happens
 
-Fluid's cbBTC / USDT vault lends a debt position against a cbBTC / USDT collateral position at its oracle's price. The oracle converts the pool's reserves with Chainlink's BTC / USD and USDT / USD reports, signed by node keys with ECDSA. Stubbed, its rate fell up to 90% and rose up to 100%.
+Fluid's cbBTC / USDT vault lends a debt position against a cbBTC / USDT collateral position at its oracle's price. Prices come from Chainlink's BTC / USD and USDT / USD reports, signed by node keys with ECDSA. The pool's admin has paused the vault; unpausing restores the exposure.
 
 ## Evidence
 
@@ -250,20 +360,17 @@ Fluid's cbBTC / USDT vault lends a debt position against a cbBTC / USDT collater
 
 ### Mechanism
 
-The vault is a FluidVaultT4: its collateral and debt are both positions in the cbBTC / USDT DEX pool (0xd0810e5cf08dcde266ecebef40cad806c7768d72). The oracle is not stored: vaultVariables2 bits 92-121 hold a 30-bit nonce (readFromStorage(1)), and the operate implementation 0xa87c5bc0c948389148867bdf089792eb31e6f8c4 computes the oracle with AddressCalcs.addressCalc(DEPLOYER_CONTRACT, nonce) at mainOperate.sol line 400. The deployer is FluidContractFactory 0x4ec7b668baf70d4a4b0fc7941a7708a07b6d45be; nonce 111 gives 0x612d2e3198a5ce0c25094ddba59c95b770d5da86, whose infoName is CBBTC/USDT dbtSh. per 1 colSh. The collateral-factor check is line 434; the borrow is paid out of the debt pool at vaultT4/mainOperate.sol line 59. The oracle is DexSmartT4CLOracle: its conversion price is _getChainlinkExchangeRate() (conversionPriceCL.sol line 33) over BTC / USD 0xf4030086522a5beea4988f8ca5b36dbc97bee88c (aggregator 0x4a3411ac), USDT / USD 0x3e7d1eab13ad0104d2750b8863b489d65364e32d (aggregator 0x9c41663b), each read with latestRoundData and no bound of its own (chainlinkOracleImpl.sol line 150). Each aggregator needs f + 1 signatures (OCR2Aggregator.sol line 665), recovered with ecrecover (line 677). The admin module 0x644e0b92ef00847184acb0679d2f116d1fa66659 can set another nonce through updateOracle (adminModule line 162), reached only through the factory's global auth, the InstaTimelock 0x2386dc45added673317ef068992f19421b481f4c (isGlobalAuth true).
+The vault is a FluidVaultT4: its collateral and debt are both positions in the cbBTC / USDT DEX pool (0xd0810e5c…). The oracle is not stored: vaultVariables2 bits 92-121 hold a 30-bit nonce , and the operate implementation 0xa87c5bc0… computes the oracle with AddressCalcs.addressCalc(DEPLOYER_CONTRACT, nonce) at mainOperate.sol line 400. The deployer is FluidContractFactory 0x4ec7b668…; nonce 111 gives 0x612d2e31…, whose infoName is CBBTC/USDT dbtSh. per 1 colSh. The collateral-factor check is line 434; the borrow is paid out of the debt pool at vaultT4/mainOperate.sol line 59. The oracle is DexSmartT4CLOracle: its conversion price is _getChainlinkExchangeRate() over BTC / USD 0xf4030086…, USDT / USD 0x3e7d1eab…, each read with latestRoundData and no bound of its own (chainlinkOracleImpl.sol line 150). Each aggregator needs f + 1 signatures (OCR2Aggregator.sol line 665), recovered with ecrecover (line 677). The admin module can set another nonce through updateOracle (adminModule line 162), reached only through the factory's global auth, the InstaTimelock (isGlobalAuth true).
 
-Stubbed run: each stubbed rate check calls getExchangeRateOperate at the block with the BTC / USD proxy's code replaced (state override) by a stub returning the real round with the answer times a factor (0x60a0600c60003960a06000f3, then five words). The USDT / USD feed stays real. The rate does not cancel and is not monotone: up to +100%, down to -90%.
+Stubbed run: each stubbed check replaces the feed proxy's code (state override) with a stub answering the real round times a factor. The USDT / USD feed stays real. The rate does not cancel and is not monotone: up to +100%, down to -90%. The operate path is paused: the pool's admin paused the vault's supply and borrow (LogPauseUser at 23,640,860); the last operate predates it, and unpausing needs a DEX-factory global or per-dex auth, which the InstaTimelock holds.
 
 ### Checks
 
+- The path is paused: both pool words carry allowed flag 0; one known operator (a DEX-factory auth) holds it shut. Rated LOW by step 3 (#1838: a setting).
 - The oracle address is derived from the deployer and the nonce; its infoName names this vault's pair. No check binds the vault to it directly.
 - The vault holds $0 at block 26,600,000; deposits sit in the DEX and the Liquidity layer, so the exposure is what it has lent out.
-- Rated MEDIUM: the fix is a governance vote (updateOracle, factory global auth). The team multisig 0x4f6f977a holds no global auth and no auth on this vault.
+- The oracle's fix is a governance vote (updateOracle, factory global auth). The team multisig 0x4f6f977a holds no global auth and no auth on this vault.
 - Not a proxy: fixed operate and admin implementations; config-only rests on the updateOracle and factory-auth checks.
-
-### Questions
-
-- Is the path live? Read the vault's operate path and the Liquidity layer's pause and limits for it.
 
 ### History
 
@@ -272,3 +379,4 @@ Stubbed run: each stubbed rate check calls getExchangeRateOperate at the block w
 - 2026-12-11: checked by casparschwa (Claude): kept a candidate; whether a forged price moves the rate is narrowed to a question.
 - 2026-12-11: #1669: forged-price rates read (casparschwa, Claude).
 - 2026-12-11: #1730: stubbed rates re-run with `override`; team auth read (CPerezz, Claude).
+- 2026-12-11: checked by parithosh:01a25fd0-9680 (Zhipu GLM): the path is paused by the pool's admin; re-rated MEDIUM to LOW by step 3 (#1838: one known operator's setting); confirmed.
