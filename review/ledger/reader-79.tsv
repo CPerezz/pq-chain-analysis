@@ -164,3 +164,35 @@ at	key	who	step	outcome	detail
 2026-12-11T09:02:16Z	signed-shortcut-lost|0x9f6714c302ffe3c3bafaf2ccb44201ff64f6371c	reader-79	file	re-rated	findings/contract-9f6714c3-signed-shortcut-lost.md
 2026-12-11T09:02:16Z	signed-shortcut-lost|0xa26b9621fb842d7e19c1c46db79706b85f174807	reader-79	file	re-rated	findings/contract-a26b9621-signed-shortcut-lost.md
 2026-12-11T09:02:25Z	rotate-signer-before-migrating|0x52c23493d1bef71860b415d811c7be5d4b752913	r-52c23493	refuter	agree	
+2026-12-11T09:02:34Z	signed-shortcut-lost|0xb5d1208a331bb35bc36eea0b237e5d730b150bfc	r-b5d1208a	refuter	agree	minor: dossier row said 16 txs in 90d while card says 0; the dossier use read says 0 calls, could not check further
+2026-12-11T09:02:37Z	rotate-signer-before-migrating|0x208a40d3d8e4d438d95e0647a2e4e0d78e6525b5	a-208a40d3	author	finding	confirmed INFORMATIONAL PQ-17 as aokigtanthem-208a40d3-rotate-signer-before-migrating
+2026-12-11T09:02:40Z	rotate-signer-before-migrating|0x07b7cdd77e18ac2b0f0a0b529f2ea86200c9ebda	a-07b7cdd7	author	finding	confirmed INFORMATIONAL PQ-17 as nft-07b7cdd7-rotate-signer-before-migrating
+2026-12-11T09:02:41Z	rotate-signer-before-migrating|0x117ada1c1be49c2c2a9eed49e28496f415630648	a-117ada1c	author	not-affected	not-affected
+2026-12-11T09:02:41Z	signed-shortcut-lost|0xe80201a8e706a7ac353124c004960201c8b99f4b	r-e80201a8	refuter	agree	
+2026-12-11T09:02:43Z	rotate-signer-before-migrating|0x09f795cd8d4074e00c7b75b75cc33ca5d53f79c4	a-09f795cd	author	finding	confirmed INFORMATIONAL PQ-17 as hzntoken-09f795cd-fixed-signer
+2026-12-11T09:02:45Z	7702-own-key-only|0x7f95eb3dc49f05de972486f9d2a0840a0dc1ee7b	r-7f95eb3d	refuter	agree	
+2026-12-11T09:02:47Z	sender-gas-limits|0x9e5c10bc7c9d0005bf956adf93b92c5b1305b021	r-9e5c10bc	refuter	disagree	proxies: 0xafefda56... uses this code with its own state and has no row/card/triage, so the claim that it is its own row is false; the proxy needs a row before this removal is accepted
+2026-12-11T09:02:48Z	sender-gas-limits|0xa40829b32748b8d6013e7a1a57e5e0d390407acd	r-a40829b3	refuter	agree	
+2026-12-11T09:02:51Z	rotate-signer-before-migrating|0x567fafaa1dc3c6f6447e0d898ec25a404aa08b3e	a-567fafaa	author	not-affected	not-affected
+2026-12-11T09:02:52Z	rotate-signer-before-migrating|0x22a6e2ae2dd12af7cc19333e70c4ba86675160bd	a-22a6e2ae	author	finding	confirmed INFORMATIONAL PQ-19 as whitelistentergate-22a6e2ae-signed-shortcut-lost
+2026-12-11T09:02:53Z	sender-gas-limits|0xa40829b32748b8d6013e7a1a57e5e0d390407acd	r-a40829b3	refuter	agree	
+2026-12-11T09:02:54Z	rotate-signer-before-migrating|0x417d2c89153e11792dff00ea64d676079632678e	a-417d2c89	author	finding	confirmed INFORMATIONAL PQ-17 as nftsareforgirls-417d2c89-rotate-signer-before-migrating
+2026-12-11T09:02:54Z	signed-shortcut-lost|0xfc540e754f76bda4f62dbf2cfc0575927de9eed7	r-fc540e75	refuter	agree	
+2026-12-11T09:02:55Z	signed-shortcut-lost|0xe3d64d28cb22b988a46565e77485a1fbbc66de94	r-e3d64d28	refuter	agree	
+2026-12-11T09:03:00Z	rotate-signer-before-migrating|0x13925909b15ac8e4b2768b5180cc766826556869	a-13925909	author	finding	confirmed INFORMATIONAL PQ-19 as jberc20-13925909-signed-shortcut-lost
+2026-12-11T09:03:10Z	signed-shortcut-lost|0xfc540e754f76bda4f62dbf2cfc0575927de9eed7	r-fc540e75	refuter	agree	
+2026-12-11T09:04:36Z	rotate-signer-before-migrating|0x3e5e2da10e364b926d4ac6d03c4ef0c16e1e99da	a-3e5e2da1	author	finding	candidate INFORMATIONAL PQ-17 as contract-3e5e2da1-rotate-signer-before-migrating
+2026-12-11T09:04:54Z	rotate-signer-before-migrating|0x62c0c8af3f8fb504c38cacc184b634cc27c00001	a-62c0c8af	author	finding	candidate INFORMATIONAL PQ-17 as contract-62c0c8af-rotate-signer-before-migrating
+2026-12-11T09:06:24Z	rotate-signer-before-migrating|0x117ada1c1be49c2c2a9eed49e28496f415630648	r-117ada1c	refuter	agree	
+2026-12-11T09:06:31Z	rotate-signer-before-migrating|0x52c23493d1bef71860b415d811c7be5d4b752913	r-52c23493-2	refuter	agree	
+2026-12-11T09:06:32Z	rotate-signer-before-migrating|0x567fafaa1dc3c6f6447e0d898ec25a404aa08b3e	r-567fafaa	refuter	agree	
+2026-12-11T09:06:36Z	rotate-signer-before-migrating|0x22a6e2ae2dd12af7cc19333e70c4ba86675160bd	r-22a6e2ae	refuter	agree	
+2026-12-11T09:06:38Z	rotate-signer-before-migrating|0x208a40d3d8e4d438d95e0647a2e4e0d78e6525b5	r-208a40d3	refuter	agree	
+2026-12-11T09:06:41Z	rotate-signer-before-migrating|0x22a6e2ae2dd12af7cc19333e70c4ba86675160bd	r-22a6e2ae	refuter	agree	
+2026-12-11T09:06:42Z	rotate-signer-before-migrating|0x07b7cdd77e18ac2b0f0a0b529f2ea86200c9ebda	r-07b7cdd7	refuter	agree	
+2026-12-11T09:06:43Z	rotate-signer-before-migrating|0x09f795cd8d4074e00c7b75b75cc33ca5d53f79c4	r-09f795cd	refuter	disagree	what-1: teamMint is onlyOwner with no signature; say 'public mints' need the signature
+2026-12-11T09:06:46Z	rotate-signer-before-migrating|0x13925909b15ac8e4b2768b5180cc766826556869	r-13925909	refuter	disagree	action: empty; a notice should tell a holder to use direct approve/delegate (or sign nothing pending) before moving to code
+2026-12-11T09:06:47Z	rotate-signer-before-migrating|0x07b7cdd77e18ac2b0f0a0b529f2ea86200c9ebda	r-07b7cdd7	refuter	agree	
+2026-12-11T09:06:48Z	rotate-signer-before-migrating|0x417d2c89153e11792dff00ea64d676079632678e	r-417d2c89	refuter	agree	
+2026-12-11T09:07:12Z	rotate-signer-before-migrating|0x62c0c8af3f8fb504c38cacc184b634cc27c00001	r-62c0c8af	refuter	agree	
+2026-12-11T09:07:16Z	signed-shortcut-lost|0x9f6714c302ffe3c3bafaf2ccb44201ff64f6371c	reader-79	reopen		The gate reads the contract name (fusd, the implementation's) where the card has none; adding it to the draft as a fact backed by a source check.; deleted findings/contract-9f6714c3-signed-shortcut-lost.md
