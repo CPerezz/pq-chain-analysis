@@ -146,7 +146,28 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-34f08f2a, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-73, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: ViaEarlyUser mints an NFT only on a permit its one stored signer key signs with ECDSA (no ERC-1271
+    path, zero recovery rejected); the live owner can replace that key with setSigner. PQ-17, INFORMATIONAL: the
+    signer must be rotated before its account takes real code. Minting is dormant since 2022 (lastTokenId unchanged)
+    but not closed, as the card says. No project: the source names no team. Kept as the author wrote it; the refuter
+    agreed on every part.'
+- who: "reader-73"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint requires ECDSA.recover == signer or oldSigner (ViaEarlyUser.sol:1571-1573); owner-only setSigner (1532-1534) replaces it; owner live (nonce 155)"
+  claims: "151a6fad490cd15cf9956ab3c11535c2381c8e96da51a4e4411bbd622cdfd376"
 related: []
 ---
 

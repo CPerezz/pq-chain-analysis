@@ -110,7 +110,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-5773303a, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-73, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: testclaim is EIP-7702 rescue logic: its relay sweeps a delegated account''s tokens on that account''s
+    own EIP-712 signature, and its isValidSignature accepts only signatures that recover to the account itself.
+    PQ-20, INFORMATIONAL: nothing breaks under EIP-8151 unless an account runs this logic as real code (the relay
+    requires an exact EIP-7702 delegation first). Kept as the author wrote it; the refuter agreed on every part,
+    and I read the sheet''s checks. The address''s entry-by-own-signature-only row does not fit this code (nothing
+    registers or admits an account) and is covered by this card.'
+- who: "reader-73"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature accepts only ecrecover == address(this) (src/testclaim.sol:302); relay requires a 7702 delegation (lines 771-776); rescue tx succeeded"
+  claims: "a3fc3ecce8d09b7a0f5ccad248b5fe6285374c2f72ef1a6c9d9bb01de03b6bd2"
 related: []
 ---
 

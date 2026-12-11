@@ -146,38 +146,34 @@ checks:
   says: a real order fill sent to this executor succeeded
   for:
   - evidence-2
-- id: replay-8151
-  replay: '0x5e9f81ff5554c971a77b62bea8468c60820a7835f06c70956d98dfd987511ec9'
-  run: eip8151
-  ok: true
-  says: the fill still succeeds under EIP-8151 with nobody migrating
-  for:
-  - evidence-2
-  - justification
-- id: replay-delegated
-  replay: '0x5e9f81ff5554c971a77b62bea8468c60820a7835f06c70956d98dfd987511ec9'
-  run: eip8151_signer_delegated
-  ok: true
-  says: the fill succeeds with an EIP-7702 delegation at the signer
-  for:
-  - evidence-2
-  - what
-- id: replay-code
-  replay: '0x5e9f81ff5554c971a77b62bea8468c60820a7835f06c70956d98dfd987511ec9'
-  run: eip8151_signer_code
-  ok: false
-  says: the fill reverts with real code at the signer
-  for:
-  - evidence-2
-  - justification
-  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-5f4811e1, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-73, the reader who settled the row (also its author)
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Kept as a PQ-21 INFORMATIONAL notice: the executor fills an Aave swap only on the order user''s own
+    ECDSA signature (plain ecrecover, no ERC-1271), with no proxy and no upgrade function. Correction by the reader
+    after the pre-filing check: the replay checks cited runs that the published replay record lacks, so I dropped
+    them; the second Evidence bullet now cites only the real fill, and the EIP-8151 effect rests on the source checks.
+    The refuter had agreed on every part.'
+- who: "reader-73"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _checkSigner (src/DebtSwapExecutorV6.sol:255-261) requires ecrecover == intent.user, used by execute and executeBatch; no ERC-1271; cited fill succeeded; operator and signer are EOAs at the block"
+  claims: "f230e43627b71a8f02ab56a8299ba67bd635e472a9bfcf5d5f4a1ae107ad452b"
 related: []
 ---
 
@@ -188,21 +184,21 @@ This executor swaps a user's Aave debt between WETH and USDC when the operator r
 ## Evidence
 
 - [_checkSigner](https://etherscan.io/address/0x5f4811e122b4adbe2dc6f324e903483f813f4088#code) requires the ECDSA-recovered address to equal the order's user, with no ERC-1271 path.
-- [A real fill](https://etherscan.io/tx/0x5e9f81ff5554c971a77b62bea8468c60820a7835f06c70956d98dfd987511ec9) succeeds under the change and with a delegation at the signer, and reverts with real code there.
+- [A real fill](https://etherscan.io/tx/0x5e9f81ff5554c971a77b62bea8468c60820a7835f06c70956d98dfd987511ec9) sent straight to this executor succeeded on the order's user's own ECDSA signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-execute (lines 300-307) and executeBatch (313-322) are onlyOperator (176-177: the operator or the owner). Both hash the signed SwapIntent (EIP-712) and call _checkSigner (255-261), which runs ecrecover and reverts BadIntentSig unless the result is non-zero and equals intent.user. _fire then flash-borrows from Balancer, repays the user's old Aave debt (434-437), borrows the new debt onto the user through the user's standing credit delegation (405) and swaps on Uniswap. Neither the owner nor the operator can fill an order without the user's signature, and there is no ERC-1271 branch. At the block the owner 0x25d9...321d is an account without code and is the only signer recovered in the dossier's window; it holds a WETH credit delegation to this executor and WETH debt on Aave. The operator 0x3c27...e225 is an account without code (nonce 84) and sent the replayed fill. The contract has no upgrade function and no EIP-1967 implementation; it holds no ETH, WETH or USDC.
+execute (lines 300-307) and executeBatch (313-322) are onlyOperator (176-177: the operator or the owner). Both hash the signed SwapIntent (EIP-712) and call _checkSigner (255-261), which runs ecrecover and reverts BadIntentSig unless the result is non-zero and equals intent.user. _fire then flash-borrows from Balancer, repays the user's old Aave debt (434-437), borrows the new debt onto the user through the user's standing credit delegation (405) and swaps on Uniswap. Neither the owner nor the operator can fill an order without the user's signature, and there is no ERC-1271 branch. At the block the owner 0x25d9...321d is an account without code and is the only signer recovered in the dossier's window; it holds a WETH credit delegation to this executor and WETH debt on Aave. The operator 0x3c27...e225 is an account without code (nonce 84) and sent the cited fill. The contract has no upgrade function and no EIP-1967 implementation; it holds no ETH, WETH or USDC.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a direct path: execute and executeBatch are the only paths to _fire, and both check the user's signature even when the owner calls (lines 300-322).
 - Ruled out: an ERC-1271 or code-size branch for a user with code: _checkSigner has none (lines 255-261).
-- Ruled out: a gas or activation break: ecrecover is a Solidity call that forwards all gas, and the replayed fill succeeds under EIP-8151 with nobody migrating.
-- Ruled out: a bundled signature elsewhere in the replayed transaction: it is a direct call from the operator account to execute on this address, with one intent of user 0x25d9...321d.
+- Ruled out: a gas or activation break: ecrecover is a Solidity call that forwards all gas.
+- Ruled out: a bundled signature elsewhere in the cited fill: it is a direct call from the operator account to execute on this address, with one intent of user 0x25d9...321d.
 - Ruled out: a closed path: the operator is an account without code and the owner can set another operator (setOperator, lines 278-281); the dossier shows 36 calls in the 90 days to the block.
 
 ### History
