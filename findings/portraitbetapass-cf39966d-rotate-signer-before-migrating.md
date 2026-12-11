@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: safeMint requires recover()==owner() (PortraitBetaPass.sol:1426) via bare ecrecover (1463), no ERC-1271; transferOwnership rotates; paused() false and no cap or window: live"
   claims: "24d37ec2140d064bd78296eb5ceb13cba3840df7e2630eb0d586f24df0232f17"
+- who: "skylenet:T-01a263f0-012f-7646-b6a4-3f878c728e2b, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: safeMint requires recover() == owner() through bare ecrecover (PortraitBetaPass.sol:1426,1463) with no ERC-1271; paused() is false with no cap or window: live, as stated"
+  claims: "24d37ec2140d064bd78296eb5ceb13cba3840df7e2630eb0d586f24df0232f17"
 related: []
 ---
 

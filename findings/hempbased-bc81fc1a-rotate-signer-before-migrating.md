@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signerIsValid requires ECDSA recover == SIGNER (Hempbased.sol:230-237), setSigner is onlyOwner (:94-96); whitelistBatchTime 1676826000 read at block, start-only guard, so the path is live"
   claims: "64b1c3b463e8de691d1f52e5df1d97bbcd209bc3c6db5559aa5c3bb3ae10c38b"
+- who: "skylenet:T-01a263f0-012f-7646-b6a4-3f878c728e2b, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signerIsValid requires recover == SIGNER (Hempbased.sol:237) with no ERC-1271 path, setSigner is onlyOwner, and the mint started 19 Feb 2023 with no end: live, as stated"
+  claims: "64b1c3b463e8de691d1f52e5df1d97bbcd209bc3c6db5559aa5c3bb3ae10c38b"
 related: []
 ---
 

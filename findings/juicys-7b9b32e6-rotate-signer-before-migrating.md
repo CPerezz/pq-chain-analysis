@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both mints compare ECDSA.recover with mintConfig.approvalSigner (MintRound.sol:96,103); config read at block shows rounds closed, signer zero, supply 3,999; owner EOA can reopen: dormant, as stated"
   claims: "f178c786916f722dddfe58b8f003e40b06ad5e3d63831fa6986afb49839c1cb9"
+- who: "skylenet:T-01a263f0-012f-7646-b6a4-3f878c728e2b, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both mints compare ECDSA.recover with mintConfig.approvalSigner (MintRound.sol:96,103) and the config read at the block shows both rounds closed with no signer: dormant, as stated"
+  claims: "f178c786916f722dddfe58b8f003e40b06ad5e3d63831fa6986afb49839c1cb9"
 related: []
 ---
 
