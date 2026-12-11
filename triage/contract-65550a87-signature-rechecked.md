@@ -201,10 +201,11 @@ The proxy 0x65550a87 delegatecalls 0x2d5b1737 (EIP-1967 slot); only its admin 0x
 
 ### Questions
 
-What the pay book does with the reported key (it asks 0x65d74f0c about the signer and an id first, then calls a further contract): a penalty on the producer's stake or only a record. This decides whose money is at stake and whether LOW holds.
+Narrowed by parithosh:01a257b2-5f1e: the pay book 0xbf330faa is an EIP-1967 proxy to unverified code 0xf3b85740 (24,529 bytes, 18 CALL instructions) and holds 0.005 ETH at block 26,590,000; its storage and calls still have to be read. What the pay book does with the reported key (it asks 0x65d74f0c about the signer and an id first, then calls a further contract): a penalty on the producer's stake or only a record. This decides whose money is at stake and whether LOW holds.
 
 Whether this contract has judged any report yet is not established.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000; judged from the runtime bytecode (task #561, row 469).
+- 2026-12-11: reviewed by parithosh:01a257b2-5f1e: stays a candidate; the pay-book question narrowed to its implementation 0xf3b85740.
