@@ -60,13 +60,19 @@ This UUPS token module gates override flow-limit changes behind an EIP-712 autho
 
 ### Mechanism
 
-A standalone unverified module (no proxy). Its ABI resolves OVERRIDE_TYPEHASH, OVERRIDE_DOMAIN_SEPARATOR, isOverrideNonceUsed, getOverrideFlowLimit, an owner with a pending owner and a UUPS slot; the code carries the ecrecover precompile call. The recovered address is compared with stored authorisation state.
+The implementation 0x8182469b's safeTransferFromWithOverride recovers an override signature (OpenZeppelin tryRecover, ecrecover at pc 0x2208) and requires the signer to be the token's issuerAdmin() or complianceAdmin(), or to pass a flag in a two-key mapping this module stores (read at pc 0xc04); otherwise InvalidOverrideSigner. The module serves any token passed in the call.
 
 ### Checks
 
 - Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
-- Questions: the compare target of the recovery, and the guard on the entry that reaches it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: read the override typehash, the isOverrideSigner check and the expiry window at the block; the compare target is the stored per-collection override signer. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
+- 2026-12-11: rebased on #1563's reading; this reading keeps the issuer, compliance and two-key flag reading; isOverrideSigner is the lead for the open question.
+
+### Questions
+
+- What are the two keys of the flag read at pc 0xc04 (token and signer?), and which entry sets it, under what guard? The issuer and compliance admins are each token's own keys, replaceable by that token's admin.

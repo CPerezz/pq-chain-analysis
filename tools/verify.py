@@ -37,6 +37,7 @@ import argparse
 import json
 import re
 import sys
+import time
 import urllib.request
 from fractions import Fraction
 from pathlib import Path
@@ -118,26 +119,65 @@ def split_fn(fn: str) -> tuple[str, str, str | None]:
     return fn[:i].strip(), fn[i:j + 1], fn[j + 1:].strip() or None
 
 
+SOURCE_PAUSES = (5, 15)  # seconds before the second and third try of a source fetch that failed
+_SOURCES: dict[str, dict[str, str]] = {}  # address -> its source, as fetched once in this run
+
+
+class SourceOutage(RuntimeError):
+    """Neither Sourcify nor Blockscout gave an answer: a check that needs the source could not run (the gate tries it
+    again), as a `ref` check whose site is down."""
+
+
 def sources_of(address: str, cache: Path | None) -> dict[str, str]:
-    """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified."""
+    """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified: Sourcify
+    has no match (404) and Blockscout says so (a body without `is_verified`, or 404). Any other answer (a rate limit, 5xx, a
+    network error, an empty body) is not an answer: tried again, then SourceOutage. Fetched once per address and run."""
     if not re.fullmatch(r"0x[0-9a-fA-F]{40}", str(address)):  # it becomes a file name and part of a URL
         return {}
+    key = address.lower()
+    if key in _SOURCES:
+        return _SOURCES[key]
     hit = cache / f"{address}.json" if cache else None
     if hit and hit.exists():
         return json.loads(hit.read_text())
-    out = {}
-    status, body = nf.http_get(f"https://sourcify.dev/server/v2/contract/1/{address}?fields=sources")
-    if status == 200 and body and body.get("sources"):
-        out = {k: v.get("content", "") for k, v in body["sources"].items()}
+    why = ""
+    for pause in (0, *SOURCE_PAUSES):
+        time.sleep(pause)
+        out, why = fetch_sources(address)
+        if out is not None:
+            break
     else:
-        status, body = nf.http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
-        if status == 200 and body and body.get("is_verified"):
-            out = {body.get("file_path") or f"{body.get('name') or 'contract'}.sol": body.get("source_code") or ""}
-            out.update({s["file_path"]: s["source_code"] for s in body.get("additional_sources") or []})
+        raise SourceOutage(f"no answer from Sourcify or Blockscout after {1 + len(SOURCE_PAUSES)} tries: {why}")
+    _SOURCES[key] = out
     if hit and out:
         hit.parent.mkdir(parents=True, exist_ok=True)
         hit.write_text(json.dumps(out))
     return out
+
+
+def fetch_sources(address: str) -> tuple[dict[str, str] | None, str]:
+    """(source files, "") from one try at both sites; ({}, "") when both say it is not verified; (None, why) when
+    either gave no answer and neither gave the source."""
+    failed = []
+    try:
+        status, body = nf.http_get(f"https://sourcify.dev/server/v2/contract/1/{address}?fields=sources")
+        if status == 200 and body and body.get("sources"):
+            return {k: v.get("content", "") for k, v in body["sources"].items()}, ""
+        if status != 404:
+            failed.append(f"Sourcify HTTP {status}" + (", no sources" if status == 200 else ""))
+    except Exception as e:  # noqa: BLE001 - a network error: the site gave no answer
+        failed.append(f"Sourcify {type(e).__name__}: {str(e)[:60]}")
+    try:
+        status, body = nf.http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
+        if status == 200 and body and body.get("is_verified") and body.get("source_code"):
+            out = {body.get("file_path") or f"{body.get('name') or 'contract'}.sol": body["source_code"]}
+            out.update({s["file_path"]: s["source_code"] for s in body.get("additional_sources") or []})
+            return out, ""
+        if not (status == 404 or (status == 200 and body and not body.get("is_verified"))):  # it omits is_verified
+            failed.append(f"Blockscout HTTP {status}" + (", no source" if status == 200 else ""))
+    except Exception as e:  # noqa: BLE001
+        failed.append(f"Blockscout {type(e).__name__}: {str(e)[:60]}")
+    return (None, "; ".join(failed)) if failed else ({}, "")
 
 
 def tx_outcome(tx: dict, receipt: dict, c: dict) -> tuple[str, str]:
@@ -537,8 +577,55 @@ def selftest() -> int:
                 wrong.append(f"{says!r} / {what!r}: {got}, expected {want}")
     finally:
         nf.rpc = old
+    wrong += selftest_sources()
     print("\n".join(wrong) if wrong else "verify selftest passed")
     return 1 if wrong else 0
+
+
+def selftest_sources() -> list[str]:
+    """Source checks with Sourcify and Blockscout stubbed: a site that fails once and then answers passes the check, a
+    site that keeps failing is a check that could not run, a contract both sites say is not verified fails, and one
+    run asks for an address's source once."""
+    import tempfile
+    flaky, down, plain = "0x" + "a1" * 20, "0x" + "a2" * 20, "0x" + "a3" * 20
+    asked: list[str] = []
+
+    def http_get(url):
+        asked.append(url)
+        if flaky in url:  # the lead's flake: a rate limit on the first try, the source on the next
+            if "sourcify" in url and sum(flaky in u and "sourcify" in u for u in asked) == 1:
+                return 429, None
+            return (200, {"sources": {"src/W.sol": {"content": "a\nrequire(ok);\nb"}}}) if "sourcify" in url else (503, None)
+        if down in url:  # both sites down
+            return (502, None) if "sourcify" in url else (503, None)
+        return (404, None) if "sourcify" in url else (200, {"creation_status": "success", "deployed_bytecode": "0x00"})
+
+    def rows(address: str, n: int = 1) -> list[tuple[str, str]]:
+        checks = "".join(f"- id: s{i}\n  source: \"{address}\"\n  file: W.sol\n  line: 2\n  has: require(ok);\n  says: x\n"
+                         for i in range(n))
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "card.md"
+            f.write_text(f"---\nformat: 2\nblock: 1\ncontract:\n  address: \"{address}\"\nchecks:\n{checks}---\n\n## What happens\n\nx\n")
+            return [(s, why) for _, s, why in verify_file(f, {"no_node": True})]
+
+    old, old_sleep = nf.http_get, time.sleep
+    nf.http_get, time.sleep = http_get, lambda _: None
+    wrong = []
+    try:
+        got = rows(flaky, 3)
+        if [s for s, _ in got] != [OK, OK, OK]:
+            wrong.append(f"selftest: a source fetch that fails once and then answers: {got}, expected three ok")
+        if sum("sourcify" in u for u in asked) != 2:
+            wrong.append(f"selftest: three checks of one address in one run asked Sourcify {sum('sourcify' in u for u in asked)} times, expected 2 (a failure, then the answer)")
+        got = rows(down)
+        if len(got) != 1 or got[0][0] != FAIL or not got[0][1].startswith("could not run"):
+            wrong.append(f"selftest: a source fetch that keeps failing: {got}, expected one FAIL that could not run")
+        got = rows(plain)
+        if got != [(FAIL, "no verified source on Sourcify or Blockscout")]:
+            wrong.append(f"selftest: a contract that is not verified: {got}, expected FAIL, no verified source")
+    finally:
+        nf.http_get, time.sleep = old, old_sleep
+    return wrong
 
 
 def main() -> int:

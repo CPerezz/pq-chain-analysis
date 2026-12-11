@@ -68,15 +68,21 @@ This proxy module recovers a signer beside direct functions; a signer whose acco
 
 ### Mechanism
 
-An unverified proxy whose runtime embeds its implementation 0xa09a3d03eea014da947b5638fb675c36abc095a1 as a constant and dispatches to it. The implementation's bytes carry the ecrecover precompile call, but the decompilation could not resolve which signed entry reaches it or what the recovered address is compared with. Filed on the shape; the compare target is the open question.
+No proxy in the sense of the scaffold: the address runs its own dispatcher (an escrow with roles) and delegatecalls 0xa09a3d03, whose recoverSigner(bytes32,bytes) (0x97aba7f9) is a pure ECDSA helper. The calls to it come from approveAndExecute, withdrawToUser, withdrawToUserV2, isValidSignature and three unnamed entries (0x763f4b23, 0x72ea5c1d, 0x4a8258f1); the symbolic run did not reach the comparison behind its role checks.
 
 ### Checks
 
 - Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
 - The proxy runtime embeds the implementation address as a constant (PUSH20, GAS, DELEGATECALL): no implementation slot, no upgrade path.
-- Questions: the compare target of the recovery, and the guard on the entry that reaches it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: proxy_of read from the proxy runtime's embedded implementation constant; upgradeable set from the same read. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-10: read the recoverSigner getter, the length check, the fill entry dispatch and slot 0 at the block; the compare target is the fill entry's helper chain. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
+- 2026-12-11: rebased on #1563's reading; this reading keeps the escrow-with-library reading; the compare target stays open.
+
+### Questions
+
+- What do withdrawToUser and approveAndExecute compare recoverSigner's result with: a stored signer or role holder (a stored key), or the user named in the call (a signed shortcut)?

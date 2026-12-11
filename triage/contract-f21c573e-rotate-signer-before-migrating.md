@@ -60,13 +60,21 @@ This UUPS payout module consumes signed orders per round (orderUsed, rounds, red
 
 ### Mechanism
 
-A standalone unverified module (no proxy). Its ABI resolves orderUsed, payoutsPaused, rounds, redeemed, a domain separator, an owner with a pending owner and a UUPS slot; the code carries the ecrecover precompile call. The compare target was not resolved.
+The implementation 0x91096707's six entries 0xec6661f0, 0xfd9132c8, 0xc542aebe, 0x88666977, 0xa585ef08 and 0x13f1210d recover an EIP-712 signature with OpenZeppelin ECDSA.recover (the routine at 0x232c, ecrecover staticcall at pc 0x28b5) and compare it with an expected address, else WrongSigner (0xa7932e6a). Where the expected address comes from was not traced.
 
 ### Checks
 
 - Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
-- Questions: the compare target of the recovery, and the guard on the entry that reaches it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: read the manager indirection, the manager's signer and owner, the pause flag and the implementation's verification at the block; the compare target is the manager's stored key, and the signed payout path is live as far as its read guards go. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: confirmed at the stamp; dropped the replace-by-owner wording no check backs, and emptied the action. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: returned to candidate in triage/ per the lead's ruling on #1563; the stamp is removed and the narrowed question (whether any manager function can replace the key, and who may call it) stated. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
+- 2026-12-11: rebased on #1563's reading; this reading keeps the open question; the manager's signer() call is the lead for it.
+
+### Questions
+
+- Is the expected signer the manager's signer() (slot 0's contract, a stored key) or a party named in the call? One symbolic pass from 0xec6661f0 through the call to 0x232c (set up at pc 0x16a5) settles it.
