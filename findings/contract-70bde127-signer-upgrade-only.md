@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that re-ran ok at the block. The mechanism holds: the proxy stores a two-of-two signer list (signers-length, signer-0, signer-1, threshold), the upgrade functions accept only a self-call (self-call, upgrade-guarded), neither code holds an ERC-1271 entry point (no-1271-proxy, no-1271-impl), the implementation's code contains neither the signer-storage constant nor the proxy-slot constant (impl-no-signers, impl-no-1967), and the recorded execution replay reverts 'Invalid nonce' (exec-replay) while the counter reads 20 before, 21 at, and 24 at the pinned block (counter-before, counter-at-exec, counter-now), so each execution is bound to a moved counter. The dead nonce-slot question is answered by nonce-slot-dead. Both stored signers are codeless today (signer0-keyless, signer1-keyless, key-code-0, key-code-1) and their owner entries are set (owner0-set, owner1-set), so the signed path is open at the block. The signed path's state is conveyed through its guards: signers are keyless, executions succeed, and the signer set can change only through the wallet's own signed execution of an upgrade on itself - the migration-notice condition (step 6) is stated through these guards at the block."
   claims: "3fa3c92ba87772483d8a278390a6fb473cf58a3a92f78a80a83a5a1da141353e"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signer list and threshold read two codeless keys at the wallet, the upgrade path refuses every outside call (self-call, upgrade-guarded), the implementation holds neither the signer constants nor the proxy slot, neither code has an ERC-1271 selector in any form, and the 24 executions and moved counter re-read at the block."
+  claims: "3fa3c92ba87772483d8a278390a6fb473cf58a3a92f78a80a83a5a1da141353e"
 related: []
 ---
 

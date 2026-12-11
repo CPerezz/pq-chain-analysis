@@ -246,6 +246,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that re-ran ok at the block, most against verified source: line 223 recovers each signature with ecrecover, lines 234-237 require every recovered address to be a stored owner with no repeats, line 218 requires at least the stored required count, and lines 134-144 show the constructor as the only write to the owner list, map and required count, so the keys cannot be replaced and the not-a-proxy header fact stands. On chain: three owners, all codeless at the block (two never sent a transaction, presumed live), required = 2, the spend counter reads 8 with a real 2022 two-signature spend tx to this address, and the pool holds 8.82 LINK and 10.42 USDT that only spend/spendERC20 can move. Both ERC-1271 selectors are absent, so a coded owner's signature recovering the zero address simply stops counting; with two keys migrated the two-of-three quorum can never be met and the tokens lock with no update path - but nothing breaks by itself, which is exactly the INFORMATIONAL migration-notice condition, and the card says what to do first (move the tokens out while the keys still sign). The path state is stated through these guards: the signed path is open at the block. project fintoch carries its own source check (line 31)."
   claims: "ab2e9692f49b83f0e700db05f9672db1bd62d5f126594beb02f8c193b3107232"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validSignature recovers each signature with the precompile and requires distinct stored owners (ecrecover, distinct, required-guard), the constructor is the only writer of the owner set and there is no proxy, both ERC-1271 selectors are absent in any form, and the balances, spend nonce and owner codeless accounts re-read at the block."
+  claims: "ab2e9692f49b83f0e700db05f9672db1bd62d5f126594beb02f8c193b3107232"
 related: []
 ---
 

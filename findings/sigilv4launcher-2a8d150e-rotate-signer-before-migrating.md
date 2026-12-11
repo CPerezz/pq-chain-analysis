@@ -317,6 +317,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that re-ran ok at the block, on verified source. The mechanism holds: claimCreatorFeesTo recovers with the ecrecover built-in (no fixed-gas assembly) and requires the coin's stored attestor (recover, builtin), the signed route runs only for coins launched with an X handle (xguard) while the direct claim reverts for them (direct), and a launch records the moment's rune registrar as the attestor (attestor, att0-att3 confirm all four coins store it). The rotation path is open: setRuneRegistrar is owner-only (rotate), the owner is codeless and live with 27 transactions (owner, owncode, ownnonce), and the launcher is not upgradeable, so a launched coin keeps its attestor. The migration-notice condition (step 6) is stated through these guards: the attestor key is codeless and live today (regcode, regnonce 9), no coin uses the X route yet (coin0-coin3, empty handles), no ERC-1271 path exists (no1271, no1271b), and nothing breaks until the attestor's account takes real code - a delegation still recovers."
   claims: "109e81c4784e6398a9c619313c9af947e97433783fd7bc69f8bc4f3fb1088acf"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimCreatorFeesTo recovers with the ECDSA library against the coin's stored attestor (recover, xguard), launched coins keep that attestor while only setRuneRegistrar affects later ones, both ERC-1271 selectors are absent, and the owner, registrar and accrued balances were re-read live at the block."
+  claims: "109e81c4784e6398a9c619313c9af947e97433783fd7bc69f8bc4f3fb1088acf"
 related: []
 ---
 
