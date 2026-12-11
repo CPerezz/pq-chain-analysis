@@ -28,6 +28,14 @@ impact: liveness
 action: Tell account owners to set a new owner key with transferOwnership before their own account takes real code.
 evidence_level: source
 checks:
+- id: name
+  source: '0x0000b1c0790e5a28293276c320d2b95d651dbad6'
+  file: contracts/validators/stx-validator/K1MeeValidator.sol
+  line: 44
+  has: contract K1MeeValidator is IValidator, IStatelessValidator, ERC7739Validator {
+  says: the verified source names the contract at this address K1MeeValidator
+  for:
+  - name
 - id: recover
   source: '0x0000b1c0790e5a28293276c320d2b95d651dbad6'
   file: contracts/lib/util/EcdsaHelperLib.sol
@@ -150,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recovered address compared with getOwner (falls back to the account); transferOwnership by the account; two live 7702 accounts use it"
   claims: "8883da8f626ab499c6fbbd0e6944957e0f69393057cdf9970bda75812acb24b0"
+- who: "parithosh:01a257b2-5f1e, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recovered address compared with getOwner (falls back to the account); transferOwnership by the account; live 7702 accounts use it; name backed by K1MeeValidator.sol line 44"
+  claims: "bea93024b2412440aa22172c56c071d1a36fe0dba30fc4b6e4fc62ab26b58e22"
 related: []
 ---
 

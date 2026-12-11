@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit (RubiToken.sol:128) and delegateBySig (:271) accept only ecrecover of the holder; no ERC-1271 or pause guard in source, direct approve/delegate remain, as PQ-19 describes."
   claims: "5c9d0f9ca0295239d49d8d5b34865cc207d5f93b7c15825073ac07b251cf4121"
+- who: "skylenet:T-01a264c0-4d6e-76d1-84f9-c207fa419123, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires owner==ecrecover (RubiToken.sol:128), delegateBySig recovers (271); direct approve and delegate exist; supply 10B at 18 decimals"
+  claims: "5c9d0f9ca0295239d49d8d5b34865cc207d5f93b7c15825073ac07b251cf4121"
 related: []
 ---
 

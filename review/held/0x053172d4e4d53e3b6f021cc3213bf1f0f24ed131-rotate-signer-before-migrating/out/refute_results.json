@@ -1,0 +1,104 @@
+[
+ {
+  "id": "recover-line",
+  "says": "the mint reverts unless the signature recovers to signatureVerifier",
+  "status": "ok",
+  "found": "contracts/TheTwoBoys.sol lines 102-102: if(messageHash.recover(_signature) != signatureVerifier) revert UnrecognizeableHash();"
+ },
+ {
+  "id": "mint-line",
+  "says": "freeMint goes through the signed check",
+  "status": "ok",
+  "found": "contracts/TheTwoBoys.sol lines 84-107: function freeMint(bytes memory _signature, uint256 _nonce, bool _toStake) external callerIsUser validatePublicSaleActive"
+ },
+ {
+  "id": "setter-line",
+  "says": "the owner replaces the key",
+  "status": "ok",
+  "found": "contracts/TheTwoBoys.sol lines 206-211: function setSignatureVerifier(address _signatureVerifier) external onlyOwner { signatureVerifier = _signatureVerifier; }"
+ },
+ {
+  "id": "reopen-line",
+  "says": "the owner reopens the sale",
+  "status": "ok",
+  "found": "contracts/TheTwoBoys.sol lines 214-216: function setSaleActive() external onlyOwner { saleState = MintType.PUBLIC_MINT; }"
+ },
+ {
+  "id": "zero-signer-reverts",
+  "says": "a zero ecrecover result is an error, which recover turns into a revert",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 152-154: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "verifier-zero",
+  "says": "no key is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "sale-off",
+  "says": "the sale is inactive",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner-now",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x35f9158c7fce393f7ff100a03b0cdaaa79fc456b"
+ },
+ {
+  "id": "owner-no-code",
+  "says": "the owner is an EOA",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner has sent 1,295 transactions",
+  "status": "ok",
+  "found": "1295"
+ },
+ {
+  "id": "supply-one",
+  "says": "one token minted here: the address was initialized and used, far below the cap",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "onlyproxy",
+  "says": "this address is UUPS implementation code",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: Function must be called through delegatecall', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "uups-uuid",
+  "says": "the address answers as a UUPS implementation",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ },
+ {
+  "id": "slot-empty",
+  "says": "the address is not a proxy; its own code runs",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-oz",
+  "says": "no shifted ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 13,022 bytes"
+ }
+]

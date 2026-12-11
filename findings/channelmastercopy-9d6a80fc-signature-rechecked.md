@@ -2,7 +2,7 @@
 id: channelmastercopy-9d6a80fc-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -502,6 +502,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (CMCWithdraw:52-99) and disputeChannel (CMCAdjudicator:85-118,351-358) need both ECDSA-recovered signers; exit pays only exitable amounts, 0 here; no dispute open"
   claims: "b592adb47acecd140ffe7d03d0ad0fc55f8e7bb2e259679bd0eea3c7f693e0e9"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both exits need the two stored participants' ECDSA signatures; no dispute stored, 1,992.156 USDT held at the block; fixed clone, no owner, sweep or unsigned withdraw"
+  claims: "aa0b357ea6e1d2e941305d08e24f579ff428d90d5b632943dafbe5a83288dcce"
 related: []
 ---
 
@@ -533,11 +539,8 @@ The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105b6b4…
 - Ruled out: other copies: 1,646 other clones have their own state, none read here; the filed card on 0x617a…8775 shares this alice.
 - Ruled out: an unsigned way out or unseen asset: balanceOf checks cover every token it received (any other non-zero ones are unsolicited airdrops); the mastercopy has no owner or sweep selector.
 
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).

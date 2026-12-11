@@ -197,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature: owner ECDSA or ERC-1271; execute direct from owner; Alchemy v1.0.2 ref and EntryPoint tx checks pass"
   claims: "fa9e1027f45ee2f0c1b8b412870e1b6e408366491a15bd7a6186ab4772df9aad"
+- who: "skylenet:T-01a2645f-2eb8-7158-bd60-437e93290338, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateSignature tries ECDSA then ERC-1271 with the full signature (324-327); an owner with code lacking ERC-1271 loses user ops, execute stays direct (343)"
+  claims: "fa9e1027f45ee2f0c1b8b412870e1b6e408366491a15bd7a6186ab4772df9aad"
 related: []
 ---
 

@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executed permit: holder passes, other key reverts ERC2612InvalidSigner; one ecrecover, no ERC-1271 selector; checks pass"
   claims: "fc482e8917e5e83ddd112e490fbf8ce45eecfb7ae901bfe49f56bc3c9a78c30a"
+- who: "skylenet:T-01a2645f-2eb8-7158-bd60-437e93290338, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit/delegateBySig probes pass and a wrong signer reverts ERC2612InvalidSigner; neither 1626ba7e nor 0b135d3f in code; supply 1e9 at 18 dp; owner zero"
+  claims: "fc482e8917e5e83ddd112e490fbf8ce45eecfb7ae901bfe49f56bc3c9a78c30a"
 related: []
 ---
 

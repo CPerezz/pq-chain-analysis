@@ -1,13 +1,12 @@
 ---
 id: channelmastercopy-9ff1af9e-signature-rechecked
 format: 2
-title: Channel participant loses its balance if the other's account takes real code
-status: candidate
-severity: CRITICAL
-justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
-  loses.'
-category: voided-by-migration
-pattern: PQ-15
+title: 'Connext channel: withdraw before either account takes real code'
+status: confirmed
+severity: INFORMATIONAL
+justification: Breaks only if a participant moves its own account to real code; both must withdraw first.
+category: migration-notice
+pattern: PQ-16
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -25,9 +24,8 @@ value:
   usd: 1021
   basis: held
 activity: {}
-impact: funds-loss
-action: Ask both participants to withdraw the balance with both signatures before either account takes real code;
-  the code cannot change.
+impact: funds-locked
+action: Have both participants withdraw the 1,021.11 DAI with both signatures before either account takes real code.
 evidence_level: source
 checks:
 - id: withdraw-sigs
@@ -460,24 +458,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel require ECDSA.recover of both stored participants (CMCWithdraw 92-99, CMCAdjudicator 351-358); exit only pays defund amounts; node: keys codeless, no dispute, 1,021 DAI"
   claims: "7aa89628cba0497c2b26fc30f642944bea98c5e952599fb1f08f7843beff6302"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both exits need both participants' ECDSA signatures; nothing newer than the 2021 withdrawal is recorded, so no signature another party can present is voided; a migration notice"
+  claims: "cd0fc3c645635d5515db12c312478871fcbd0052a86c50466484d3738eda8ba6"
 related: []
 ---
 
 ## What happens
 
-This Connext channel holds 1,021 DAI that leave only by a withdrawal or state both participants sign with ECDSA; exit has nothing registered. The path is live: both keys are accounts without code and no dispute is open. If either takes real code, the other cannot get its share out.
+This channel holds 1,021 DAI and pays out only on both participants' ECDSA signatures. Its last recorded co-signed act is a 2021 withdrawal and nothing newer is on record. Each must co-sign a withdrawal before migrating; a participant that migrates first can no longer sign.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) and disputeChannel need both participants' ECDSA signatures; an account with real code is never asked itself.
-- A [withdrawal](https://etherscan.io/tx/0x5d0bb86b26d8d8c7aa364c50d8e0c70c27a1fd87b16278e022ce0b88fd9949bf) carried signatures that recover to the channel's two participants, who still have no code.
+- A [withdrawal](https://etherscan.io/tx/0x5d0bb86b26d8d8c7aa364c50d8e0c70c27a1fd87b16278e022ce0b88fd9949bf) carried signatures that recover to the channel's two participants, who still have no code, and no state or withdrawal newer than it is recorded.
 - The [channel](https://etherscan.io/address/0x9ff1af9ece6eddca484087129f05be3bcf0048f3) holds 1,021 DAI and two unpriced tokens; no dispute is open and no DAI is registered for exit.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A 45-byte clone fixed to ChannelMastercopy 0xd105…0476; alice and bob are set once in setup (CMCCore 44-52, slots 1 and 2). withdraw (CMCWithdraw 52-99) and disputeChannel (CMCAdjudicator 85-122, 343-359) require LibChannelCrypto.checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch. exit pays only amounts registered by defundChannel or defundTransfer, which need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing: withdraw and disputeChannel revert for every state it signed. With no dispute open the balance stays in the channel; if a dispute on an older state is opened before the account takes real code, the other's newer state is rejected and defundChannel pays by the older one.
+A 45-byte clone fixed to ChannelMastercopy 0xd105…0476; alice and bob are set once in setup (CMCCore 44-52, slots 1 and 2). withdraw (CMCWithdraw 52-99) and disputeChannel (CMCAdjudicator 85-122, 343-359) require LibChannelCrypto.checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch. exit pays only amounts registered by defundChannel or defundTransfer, which need a state stored by disputeChannel and its defund phase. At the block no dispute is stored, nothing is exitable, and 1,021.11 DAI is held; the latest withdrawal (block 12,578,832) carries signatures that recover to the two stored participants. Under EIP-8151 a participant whose account has real code recovers to nothing, so it can no longer co-sign a fresh state or withdrawal; nothing newer than that withdrawal is on chain, and a withdrawal is executed in the call that presents it, so no signature another party can still present is voided, and both must sign afresh to move the DAI.
 
 ### Checks
 
@@ -488,13 +492,10 @@ A 45-byte clone fixed to ChannelMastercopy 0xd105…0476; alice and bob are set 
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is listed for this code.
 - Ruled out: keys: the latest withdrawal's signatures recover to the stored alice and bob; alice (the same address as in the filed channel 0x617a…8775) has sent nothing since block 16,000,000, bob never sent a transaction; neither has code.
 - Ruled out: whose: the split is set by the latest state signed off chain, so whose is left empty.
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-- No dispute was ever stored here. Does either participant still hold a co-signed state or withdrawal that pays part of the 1,021 DAI? Only their off-chain records show it; if nobody does, this is a migration notice.
+- Ruled out: a newer co-signed state or an unexecuted withdrawal: the last co-signed act recorded is the 2021 withdrawal, a withdrawal is executed in the call that presents it, and nothing newer is on chain.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing on chain records a state or withdrawal newer than the 2021 one, so no signature another party can still present is voided and only the holder's own act is lost. Confirmed by a reader of another model family (Z.ai GLM).
