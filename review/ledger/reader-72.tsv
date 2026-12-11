@@ -751,3 +751,8 @@ at	key	who	step	outcome	detail
 2026-12-11T04:59:33Z	rotate-signer-before-migrating|0x4568febce6bc02ab8f88610fbd81d6ec5373cccf	r-4568febc-2	refuter	agree	
 2026-12-11T04:59:54Z	rotate-signer-before-migrating|0x4568febce6bc02ab8f88610fbd81d6ec5373cccf	reader-72	reader	removed	Bare implementation (initializer locked, registry and ETH zero): not affected; the live proxy 0xac1a522d… (named by the study's copies data and its EIP-1967 slot at the block) is added as a row. The first refuter, on the question draft, said it should be not-affected; the second refuter agrees with the not-affected draft. Other proxies of this code are not searched here.
 2026-12-11T04:59:55Z	rotate-signer-before-migrating|0x4568febce6bc02ab8f88610fbd81d6ec5373cccf	reader-72	file	removed	findings/defiinsurance-4568febc-rotate-signer-before-migrating.md
+2026-12-11T05:24:21Z	rotate-signer-before-migrating|0xac1a522d0fdc1c39d455d1688ad54615de5b48b9	reader-72	take		
+2026-12-11T05:26:03Z	rotate-signer-before-migrating|0xac1a522d0fdc1c39d455d1688ad54615de5b48b9	a-ac1a522d	author	finding	candidate INFORMATIONAL PQ-17 as defiinsurance-ac1a522d-rotate-signer-before-migrating
+2026-12-11T05:27:31Z	rotate-signer-before-migrating|0xac1a522d0fdc1c39d455d1688ad54615de5b48b9	r-ac1a522d	refuter	agree	
+2026-12-11T05:28:36Z	rotate-signer-before-migrating|0xac1a522d0fdc1c39d455d1688ad54615de5b48b9	reader-72	reader	re-rated	Refuter agreed; the live proxy of the removed bare implementation 0x4568febc, named by the study's copies data.
+2026-12-11T05:28:37Z	rotate-signer-before-migrating|0xac1a522d0fdc1c39d455d1688ad54615de5b48b9	reader-72	file	re-rated	findings/defiinsurance-ac1a522d-rotate-signer-before-migrating.md
