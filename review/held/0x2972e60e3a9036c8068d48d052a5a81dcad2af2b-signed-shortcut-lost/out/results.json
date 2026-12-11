@@ -1,0 +1,224 @@
+[
+ {
+  "id": "code",
+  "says": "16,193 bytes of code at the address",
+  "status": "ok",
+  "found": "contract, 16,193 bytes"
+ },
+ {
+  "id": "name-src",
+  "says": "the verified source names the contract StaticATokenLM",
+  "status": "ok",
+  "found": "contracts/vaults/atoken_wrapper/StaticATokenLM.sol lines 34-34: contract StaticATokenLM is ERC20, IStaticATokenLM, IERC4626 {"
+ },
+ {
+  "id": "asset",
+  "says": "it wraps WETH",
+  "status": "ok",
+  "found": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+ },
+ {
+  "id": "atoken",
+  "says": "the aToken it wraps",
+  "status": "ok",
+  "found": "0xab035f35f3e9891f5756f54bc26dd4a51cd02989"
+ },
+ {
+  "id": "atoken-name",
+  "says": "the aToken it wraps is the dLEND WETH aToken",
+  "status": "ok",
+  "found": "dLEND Wrapped Ether"
+ },
+ {
+  "id": "atoken-underlying",
+  "says": "that aToken is backed by WETH",
+  "status": "ok",
+  "found": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+ },
+ {
+  "id": "supply",
+  "says": "no wrapper tokens are outstanding",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "assets",
+  "says": "the wrapper holds no aTokens",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "max-deposit",
+  "says": "the deposit path is open: the wrapper still accepts WETH",
+  "status": "ok",
+  "found": "872733739832346562"
+ },
+ {
+  "id": "permit-sel",
+  "says": "permit is in the dispatcher",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "md-sel",
+  "says": "metaDeposit is in the dispatcher",
+  "status": "ok",
+  "found": "0xea9be77c present"
+ },
+ {
+  "id": "mw-sel",
+  "says": "metaWithdraw is in the dispatcher",
+  "status": "ok",
+  "found": "0x60266557 present"
+ },
+ {
+  "id": "approve-sel",
+  "says": "approve is in the dispatcher",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "deposit-sel",
+  "says": "deposit is in the dispatcher",
+  "status": "ok",
+  "found": "0x6e553f65 present"
+ },
+ {
+  "id": "withdraw-sel",
+  "says": "withdraw is in the dispatcher",
+  "status": "ok",
+  "found": "0xb460af94 present"
+ },
+ {
+  "id": "redeem-sel",
+  "says": "redeem is in the dispatcher",
+  "status": "ok",
+  "found": "0xba087652 present"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit recovers the signer with the ECDSA library",
+  "status": "ok",
+  "found": "contracts/vaults/atoken_wrapper/ERC20.sol lines 113-113: address signer = ECDSA.recover("
+ },
+ {
+  "id": "permit-src",
+  "says": "permit requires the recovered signer to be the owner",
+  "status": "ok",
+  "found": "contracts/vaults/atoken_wrapper/ERC20.sol lines 126-126: require(signer == owner, \"INVALID_SIGNER\");"
+ },
+ {
+  "id": "md-src",
+  "says": "metaDeposit requires the recovered address to be the depositor",
+  "status": "ok",
+  "found": "contracts/vaults/atoken_wrapper/StaticATokenLM.sol lines 117-117: require(depositor == ECDSA.recover(digest, sigParams.v, sigParams.r, sigParams.s), StaticATokenErrors.INVALID_SIGNATURE)"
+ },
+ {
+  "id": "mw-src",
+  "says": "metaWithdraw requires the recovered address to be the owner",
+  "status": "ok",
+  "found": "contracts/vaults/atoken_wrapper/StaticATokenLM.sol lines 162-162: require(owner == ECDSA.recover(digest, sigParams.v, sigParams.r, sigParams.s), StaticATokenErrors.INVALID_SIGNATURE);"
+ },
+ {
+  "id": "zero-src",
+  "says": "the library calls ecrecover and treats an empty answer as an invalid signature",
+  "status": "ok",
+  "found": "contracts/vaults/atoken_wrapper/ECDSA.sol lines 137-139: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "permit-ok",
+  "says": "a permit signed by the holder is accepted at the block",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "permit-bad",
+  "says": "the same signature naming another owner reverts INVALID_SIGNER",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000e49)"
+ },
+ {
+  "id": "mw-ok",
+  "says": "the owner's own signature passes the check and fails later on the zero amount",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: 8', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000)"
+ },
+ {
+  "id": "mw-bad",
+  "says": "another account named as owner reverts INVALID_SIGNATURE (3)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000133)"
+ },
+ {
+  "id": "md-ok",
+  "says": "the depositor's own signature passes the check and fails later on the zero amount",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: 8', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000)"
+ },
+ {
+  "id": "md-bad",
+  "says": "another account named as depositor reverts INVALID_SIGNATURE (3)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: 3', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000)"
+ },
+ {
+  "id": "approve-ok",
+  "says": "a plain approve call from any account returns true, with no signature",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 entry point",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the legacy ERC-1271 entry point is absent too",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the secp256k1 half-order constant of the ECDSA library",
+  "status": "ok",
+  "found": "present in 16,193 bytes"
+ },
+ {
+  "id": "ecdsa-err",
+  "says": "the ECDSAInvalidSignature error of that library",
+  "status": "ok",
+  "found": "present in 16,193 bytes"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "creation",
+  "says": "created by dTRINITY's StaticATokenFactory",
+  "status": "ok",
+  "found": "block 23,987,039, to 0xcb8f92b9e8b368bfe690a5c6f39a0d6920e1d877, succeeded"
+ },
+ {
+  "id": "team-src",
+  "says": "a source file of this compilation names the dTRINITY protocol",
+  "status": "ok",
+  "found": "contracts/dlend/core/interfaces/IPool.sol lines 15-15: * dTRINITY Protocol: https://github.com/dtrinity *"
+ },
+ {
+  "id": "team",
+  "says": "the team's own repository holds this wrapper's source",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "factory-ref",
+  "says": "the team's deployment names the factory that created it",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

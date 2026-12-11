@@ -1,0 +1,699 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The wrapper's permit, metaDeposit and metaWithdraw check an ECDSA signature against the holder's own address; under EIP-8151 a holder whose account takes real code can no longer use them, while direct approve, deposit, withdraw and redeem stay open.",
+  "how_bad": "INFORMATIONAL, a migration notice: nothing is locked and no wrapper tokens exist at the block, so a holder loses only the signed shortcut.",
+  "whose_money": "Nothing: the card says the address holds $0 and no wrapper tokens are outstanding, with 0 transactions in 90 days.",
+  "what_can_the_team_do": "Warn holders that the signed paths stop once their account takes real code, and that the direct approve, deposit and withdraw still work."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "asset() is WETH and aToken() is 0xab03..., whose name is dLEND Wrapped Ether and whose underlying is WETH; the running code has permit, metaDeposit and metaWithdraw beside approve, deposit, withdraw and redeem, and the source's withdraw/redeem/deposit/approve all work on the caller's own account with no signature.",
+   "checks": [
+    "asset",
+    "atoken",
+    "permit-sel",
+    "md-sel",
+    "mw-sel",
+    "approve-sel",
+    "deposit-sel",
+    "withdraw-sel",
+    "redeem-sel",
+    "withdraw-src",
+    "redeem-src",
+    "deposit-src",
+    "approve-src"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "permit, metaDeposit and metaWithdraw recover with the ECDSA library and compare the recovered address with the owner or depositor named in the call (ERC20.sol 126, StaticATokenLM.sol 117 and 162); my own key's signature passes each check and naming another account reverts INVALID_SIGNER or INVALID_SIGNATURE; the direct approve and deposit work and no ERC-1271 entry point exists.",
+   "checks": [
+    "permit-src",
+    "md-src",
+    "mw-src",
+    "zero-src",
+    "permit-ok",
+    "permit-bad",
+    "md-ok",
+    "md-bad",
+    "mw-ok",
+    "mw-bad",
+    "no-1271",
+    "no-1271-legacy",
+    "approve-ok",
+    "deposit-direct"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "totalSupply() and totalAssets() are both 0 at the block, so no wrapper token exists and the wrapper holds no aTokens.",
+   "checks": [
+    "supply-0",
+    "assets-0"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "All seven functions are in the running code, and the source shows the direct ones acting on the caller's own account.",
+   "checks": [
+    "permit-sel",
+    "md-sel",
+    "mw-sel",
+    "approve-sel",
+    "deposit-sel",
+    "withdraw-sel",
+    "redeem-sel"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "A permit signed by the named owner returns success at the block and the same signature naming another owner reverts INVALID_SIGNER.",
+   "checks": [
+    "permit-ok",
+    "permit-bad",
+    "permit-src"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "totalSupply() and totalAssets() are 0 at the block.",
+   "checks": [
+    "supply-0",
+    "assets-0"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "The title names permit and the relayed deposit (metaDeposit), says real code rather than code, and names the holder; it leaves metaWithdraw out, which the What happens sentence states, so it is incomplete but not false.",
+   "checks": [
+    "permit-sel",
+    "md-sel"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "A holder with real code loses permit, metaDeposit and metaWithdraw while approve, deposit, withdraw and redeem stay open, which is the migration-notice case of the severity table.",
+   "checks": [
+    "permit-src",
+    "md-src",
+    "mw-src",
+    "approve-ok",
+    "deposit-direct",
+    "withdraw-src",
+    "redeem-src"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Nothing here breaks with nobody migrating and nothing is locked; the loss needs the holder to move its own account to real code, which is INFORMATIONAL for a migration notice whatever it would lock.",
+   "checks": [
+    "permit-ok",
+    "md-ok",
+    "mw-ok",
+    "deposit-direct",
+    "maxdeposit"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address must equal the holder named in the call, and the same act stays open by a direct call (approve beside permit, deposit beside metaDeposit, withdraw and redeem beside metaWithdraw), which is PQ-19.",
+   "checks": [
+    "permit-src",
+    "md-src",
+    "mw-src",
+    "approve-ok",
+    "deposit-direct",
+    "withdraw-src",
+    "redeem-src"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The action starts with a verb and tells the team to warn holders, saying which signed acts stop and that the direct approve, deposit and withdraw still work.",
+   "checks": [
+    "permit-src",
+    "md-src",
+    "mw-src",
+    "approve-ok",
+    "deposit-direct",
+    "withdraw-src",
+    "redeem-src"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The address holds no ETH and no aTokens and has no supply at the block, so the $0 the card states is its own figure; what a wrapper holds belongs to its holders, which is users.",
+   "checks": [
+    "eth-0",
+    "assets-0",
+    "supply-0",
+    "asset",
+    "atoken"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The verified source declares contract StaticATokenLM and a file of the same verified source carries the dTRINITY Protocol header, so both stated facts come from the code that runs here, not from an explorer label.",
+   "checks": [
+    "name-src",
+    "team-src"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "Both ERC-1271 selectors are absent from the code and permit requires the recovered address to equal the named owner, so an account with code has no second way to approve or to be recovered.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "permit-src"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The EIP-1967 implementation slot is zero, no proxy points here (the dossier's scan.implementation_of is empty), and the address holds 16,193 bytes of code with its POOL and aToken fixed at construction; it is a callable wrapper on its own, not an implementation behind a proxy."
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "The card speaks of the holder's own key: the code compares the recovered address with the owner or depositor named in the call, not with a stored key, and no holder exists at the block (totalSupply 0), so no key is unset or already a contract.",
+   "checks": [
+    "permit-src",
+    "md-src",
+    "mw-src",
+    "supply-0"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The card names no function that replaces a key or upgrades the contract; its action is a warning to holders, and the contract has no owner, admin or setter."
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed paths are open at the block: my own signature passes the check in permit, metaDeposit and metaWithdraw, and the deposit limit is 0.87 WETH rather than zero, so no pause or cap has closed them.",
+   "checks": [
+    "permit-ok",
+    "md-ok",
+    "mw-ok",
+    "maxdeposit"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The direct calls exist and work: approve returns true, a direct deposit of 0.5 WETH succeeds for a caller holding WETH and an allowance, and withdraw and redeem burn the owner's shares and send the assets with no signature.",
+   "checks": [
+    "approve-ok",
+    "deposit-direct",
+    "maxdeposit",
+    "withdraw-src",
+    "redeem-src",
+    "withdraw-sel",
+    "redeem-sel",
+    "approve-sel",
+    "deposit-sel"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "Each signature is checked in the same call that uses it: permit sets the allowance, metaDeposit pulls the assets and metaWithdraw burns the shares in that call, and nothing is stored for a later check, so this is not a PQ-15 voucher."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is a notice, not a rated PQ-15 finding: no other party holds an outstanding signature that the contract checks later, so there is nothing a signer could take back."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified source is the code at this address: the two EIP-712 typehashes returned on chain equal keccak of the source's exact type strings, DOMAIN_SEPARATOR matches the source's formula over the contract's own name, the revision constant is the source's 2, and the source's own revert strings appear in calls.",
+   "checks": [
+    "typehash-md",
+    "typehash-mw",
+    "domainsep",
+    "revision",
+    "permit-src",
+    "md-src",
+    "mw-src",
+    "ecdsa-s",
+    "ecdsa-err"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "This address holds no ETH and no aTokens and has no supply at the block, and the family's value is 0 too, so the $0 is this address's own figure and not one counted across copies.",
+   "checks": [
+    "eth-0",
+    "assets-0",
+    "supply-0"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The recovery is in this contract's own code: one ecrecover site, the ECDSA library compiled into the runtime code, and the three entry points here; the POOL and aToken it calls do not check these signatures on its behalf.",
+   "checks": [
+    "ecdsa-s",
+    "ecdsa-err",
+    "permit-sel",
+    "md-sel",
+    "mw-sel"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding: the source calls Solidity's ecrecover builtin with no gas limit, so the precompile gets all gas and the study's scan records no fixed amount at the recovery site."
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "Nothing here fails with nobody migrating: the only recovery sites are the three signed entry points, the dossier records no call and no recovery for this address, and there is no fixed gas amount; with no account holding real code every recovery still returns its address.",
+   "checks": [
+    "permit-ok",
+    "md-ok",
+    "mw-ok"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "permit-sel",
+   "selector": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "permit is a function of the running code"
+  },
+  {
+   "id": "md-sel",
+   "selector": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "metaDeposit(address,address,uint256,uint16,bool,uint256,(address,address,uint256,uint256,uint8,bytes32,bytes32),(uint8,bytes32,bytes32))",
+   "says": "metaDeposit is a function of the running code"
+  },
+  {
+   "id": "mw-sel",
+   "selector": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "metaWithdraw(address,address,uint256,uint256,bool,uint256,(uint8,bytes32,bytes32))",
+   "says": "metaWithdraw is a function of the running code"
+  },
+  {
+   "id": "approve-sel",
+   "selector": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "approve(address,uint256)",
+   "says": "approve is a function of the running code"
+  },
+  {
+   "id": "deposit-sel",
+   "selector": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "deposit(uint256,address)",
+   "says": "deposit is a function of the running code"
+  },
+  {
+   "id": "withdraw-sel",
+   "selector": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "withdraw(uint256,address,address)",
+   "says": "withdraw is a function of the running code"
+  },
+  {
+   "id": "redeem-sel",
+   "selector": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "redeem(uint256,address,address)",
+   "says": "redeem is a function of the running code"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the ERC-1271 entry point is not in the code"
+  },
+  {
+   "id": "no-1271-legacy",
+   "selector": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "the legacy ERC-1271 entry point is not in the code"
+  },
+  {
+   "id": "permit-src",
+   "source": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "file": "contracts/vaults/atoken_wrapper/ERC20.sol",
+   "line": 126,
+   "has": "require(signer == owner, \"INVALID_SIGNER\");",
+   "says": "permit requires the recovered signer to be the named owner"
+  },
+  {
+   "id": "md-src",
+   "source": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "file": "contracts/vaults/atoken_wrapper/StaticATokenLM.sol",
+   "line": 117,
+   "has": "require(depositor == ECDSA.recover(digest, sigParams.v, sigParams.r, sigParams.s), StaticATokenErrors.INVALID_SIGNATURE);",
+   "says": "metaDeposit requires the recovered address to be the named depositor"
+  },
+  {
+   "id": "mw-src",
+   "source": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "file": "contracts/vaults/atoken_wrapper/StaticATokenLM.sol",
+   "line": 162,
+   "has": "require(owner == ECDSA.recover(digest, sigParams.v, sigParams.r, sigParams.s), StaticATokenErrors.INVALID_SIGNATURE);",
+   "says": "metaWithdraw requires the recovered address to be the named owner"
+  },
+  {
+   "id": "zero-src",
+   "source": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "file": "contracts/vaults/atoken_wrapper/ECDSA.sol",
+   "lines": [
+    137,
+    139
+   ],
+   "has": "address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature, bytes32(0));",
+   "says": "the library calls ecrecover and turns an empty answer into an invalid signature"
+  },
+  {
+   "id": "permit-ok",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()",
+   "args": [
+    "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    "0x000000000000000000000000000000000000dead",
+    1,
+    2000000000,
+    28,
+    "0x5471a9d4110fed28037bee7f5a9ccec2adfa57f4a58eede32b0f27b4993890c3",
+    "0x1313c43f930e696300242bfb3f270561144b2de18c13333325726312f12f41bf"
+   ],
+   "is": "0x",
+   "says": "a permit signed by the named owner passes at the block"
+  },
+  {
+   "id": "permit-bad",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()",
+   "args": [
+    "0x000000000000000000000000000000000000beef",
+    "0x000000000000000000000000000000000000dead",
+    1,
+    2000000000,
+    28,
+    "0x5471a9d4110fed28037bee7f5a9ccec2adfa57f4a58eede32b0f27b4993890c3",
+    "0x1313c43f930e696300242bfb3f270561144b2de18c13333325726312f12f41bf"
+   ],
+   "reverts_with": "INVALID_SIGNER",
+   "says": "the same signature with another owner named reverts INVALID_SIGNER"
+  },
+  {
+   "id": "md-ok",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "metaDeposit(address,address,uint256,uint16,bool,uint256,(address,address,uint256,uint256,uint8,bytes32,bytes32),(uint8,bytes32,bytes32))()",
+   "args": [
+    "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    0,
+    0,
+    false,
+    2000000000,
+    [
+     "0x0000000000000000000000000000000000000000",
+     "0x0000000000000000000000000000000000000000",
+     0,
+     0,
+     0,
+     "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "0x0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+     27,
+     "0xba5ba1e0133180fca184eb231aa94f6fce5c5ca5ad1bc7f2a7e632ea62d5ba71",
+     "0x26f20538816924463d64762de5251fb3278c39aa272d68455e0b9d415de7219b"
+    ]
+   ],
+   "reverts_with": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013800000000000000000000000000000000000000000000000000000000000000",
+   "says": "metaDeposit accepts the depositor's own signature and reverts later on the zero amount"
+  },
+  {
+   "id": "md-bad",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "metaDeposit(address,address,uint256,uint16,bool,uint256,(address,address,uint256,uint256,uint8,bytes32,bytes32),(uint8,bytes32,bytes32))()",
+   "args": [
+    "0x000000000000000000000000000000000000beef",
+    "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    0,
+    0,
+    false,
+    2000000000,
+    [
+     "0x0000000000000000000000000000000000000000",
+     "0x0000000000000000000000000000000000000000",
+     0,
+     0,
+     0,
+     "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "0x0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+     27,
+     "0xba5ba1e0133180fca184eb231aa94f6fce5c5ca5ad1bc7f2a7e632ea62d5ba71",
+     "0x26f20538816924463d64762de5251fb3278c39aa272d68455e0b9d415de7219b"
+    ]
+   ],
+   "reverts_with": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013300000000000000000000000000000000000000000000000000000000000000",
+   "says": "metaDeposit with another depositor named reverts INVALID_SIGNATURE"
+  },
+  {
+   "id": "mw-ok",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "metaWithdraw(address,address,uint256,uint256,bool,uint256,(uint8,bytes32,bytes32))()",
+   "args": [
+    "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    0,
+    0,
+    false,
+    2000000000,
+    [
+     28,
+     "0xb9d801291986e894c209b246dba407c8df6007518c8c21b3352a8e936e86b882",
+     "0x6a9fd0434fb3dd516d6fee8dd55e1088d06c1c749ac23524025cd9b74c64afd0"
+    ]
+   ],
+   "reverts_with": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013800000000000000000000000000000000000000000000000000000000000000",
+   "says": "metaWithdraw accepts the owner's own signature and reverts later on the zero amount"
+  },
+  {
+   "id": "mw-bad",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "metaWithdraw(address,address,uint256,uint256,bool,uint256,(uint8,bytes32,bytes32))()",
+   "args": [
+    "0x000000000000000000000000000000000000beef",
+    "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    0,
+    0,
+    false,
+    2000000000,
+    [
+     28,
+     "0xb9d801291986e894c209b246dba407c8df6007518c8c21b3352a8e936e86b882",
+     "0x6a9fd0434fb3dd516d6fee8dd55e1088d06c1c749ac23524025cd9b74c64afd0"
+    ]
+   ],
+   "reverts_with": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013300000000000000000000000000000000000000000000000000000000000000",
+   "says": "metaWithdraw with another owner named reverts INVALID_SIGNATURE"
+  },
+  {
+   "id": "approve-ok",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "approve(address,uint256)(bool)",
+   "args": [
+    "0x0000000000000000000000000000000000000001",
+    1
+   ],
+   "from": "0x000000000000000000000000000000000000dead",
+   "is": true,
+   "says": "a plain approve from any account returns true with no signature"
+  },
+  {
+   "id": "maxdeposit",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "maxDeposit(address)(uint256)",
+   "args": [
+    "0x0000000000000000000000000000000000000000"
+   ],
+   "is": 872733739832346562,
+   "says": "the deposit limit is open at the block"
+  },
+  {
+   "id": "deposit-direct",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "deposit(uint256,address)(uint256)",
+   "args": [
+    500000000000000000,
+    "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+   ],
+   "from": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "is": 500000000000000000,
+   "override": {
+    "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+     "stateDiff": {
+      "0x9c35da83f88043b3115f30d93beacec49ca14b6238430bdff196a249c29baa80": "0x00000000000000000000000000000000000000000000000006f05b59d3b20000",
+      "0x3a0941f5f528c6768131e968e934745dacb3bf40b5b859e79ec6f63499a25986": "0x00000000000000000000000000000000000000000000000006f05b59d3b20000"
+     }
+    }
+   },
+   "says": "a direct deposit succeeds for a caller holding WETH and an allowance, with no signature"
+  },
+  {
+   "id": "supply-0",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "no wrapper tokens are outstanding"
+  },
+  {
+   "id": "assets-0",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "totalAssets()(uint256)",
+   "is": 0,
+   "says": "the wrapper holds no aTokens"
+  },
+  {
+   "id": "eth-0",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b"
+   ],
+   "is": 0,
+   "says": "the address holds no ETH"
+  },
+  {
+   "id": "asset",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "asset()(address)",
+   "is": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "says": "the wrapper's asset is WETH"
+  },
+  {
+   "id": "atoken",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "aToken()(address)",
+   "is": "0xab035f35f3e9891f5756f54bc26dd4a51cd02989",
+   "says": "the aToken it wraps"
+  },
+  {
+   "id": "no-proxy",
+   "storage": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "the EIP-1967 implementation slot is empty"
+  },
+  {
+   "id": "typehash-md",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "METADEPOSIT_TYPEHASH()(bytes32)",
+   "is": "0x2a83c73b9e01ec0a1b95ff05940d809179668cc004230412d7047ffac3846ce7",
+   "says": "the on-chain metaDeposit typehash equals keccak of the verified source's type string"
+  },
+  {
+   "id": "typehash-mw",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "METAWITHDRAWAL_TYPEHASH()(bytes32)",
+   "is": "0x406ef09971b1bfa50a48ce277d3302602d78c94d58a376e8953b590702de7b31",
+   "says": "the on-chain metaWithdraw typehash equals keccak of the verified source's type string"
+  },
+  {
+   "id": "domainsep",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "DOMAIN_SEPARATOR()(bytes32)",
+   "is": "0x67b4dd04d16894bd80ec56c8359feb9409397db51e4df236a7103a268a92d7c0",
+   "says": "the domain separator matches the verified source's EIP-712 formula over the contract's own name"
+  },
+  {
+   "id": "revision",
+   "call": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "fn": "STATIC__ATOKEN_LM_REVISION()(uint256)",
+   "is": 2,
+   "says": "the revision constant is 2, as the verified source declares"
+  },
+  {
+   "id": "name-src",
+   "source": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "file": "contracts/vaults/atoken_wrapper/StaticATokenLM.sol",
+   "line": 34,
+   "has": "contract StaticATokenLM is ERC20, IStaticATokenLM, IERC4626 {",
+   "says": "the verified source declares the contract StaticATokenLM"
+  },
+  {
+   "id": "team-src",
+   "source": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "file": "contracts/dlend/core/interfaces/IPool.sol",
+   "line": 15,
+   "has": "dTRINITY Protocol: https://github.com/dtrinity",
+   "says": "a file of this verified source names the dTRINITY protocol"
+  },
+  {
+   "id": "ecdsa-s",
+   "bytecode": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "has": "7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0",
+   "says": "the ECDSA library's half-order bound is compiled into this code"
+  },
+  {
+   "id": "ecdsa-err",
+   "bytecode": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "has": "f645eedf",
+   "says": "the ECDSAInvalidSignature error of that library is compiled into this code"
+  },
+  {
+   "id": "withdraw-src",
+   "source": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "file": "contracts/vaults/atoken_wrapper/StaticATokenLM.sol",
+   "lines": [
+    351,
+    355
+   ],
+   "has": "function withdraw(uint256 assets, address receiver, address owner) external virtual returns (uint256) { (uint256 shares, ) = _withdraw(owner, receiver, 0, assets, true);",
+   "says": "withdraw burns the owner's shares and sends the assets with no signature"
+  },
+  {
+   "id": "redeem-src",
+   "source": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "file": "contracts/vaults/atoken_wrapper/StaticATokenLM.sol",
+   "lines": [
+    358,
+    362
+   ],
+   "has": "function redeem(uint256 shares, address receiver, address owner) external virtual returns (uint256) { (, uint256 assets) = _withdraw(owner, receiver, shares, 0, true);",
+   "says": "redeem burns the owner's shares and sends the assets with no signature"
+  },
+  {
+   "id": "deposit-src",
+   "source": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "file": "contracts/vaults/atoken_wrapper/StaticATokenLM.sol",
+   "lines": [
+    338,
+    341
+   ],
+   "has": "function deposit(uint256 assets, address receiver) external virtual returns (uint256) { (uint256 shares, ) = _deposit(msg.sender, receiver, 0, assets, 0, true);",
+   "says": "deposit pulls the caller's assets with no signature"
+  },
+  {
+   "id": "approve-src",
+   "source": "0x2972e60e3a9036c8068d48d052a5a81dcad2af2b",
+   "file": "contracts/vaults/atoken_wrapper/ERC20.sol",
+   "lines": [
+    61,
+    67
+   ],
+   "has": "function approve(address spender, uint256 amount) public virtual returns (bool) { allowance[msg.sender][spender] = amount;",
+   "says": "approve sets the caller's allowance with no signature"
+  }
+ ]
+}
