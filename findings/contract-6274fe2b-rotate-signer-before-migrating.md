@@ -2,7 +2,7 @@
 id: contract-6274fe2b-rotate-signer-before-migrating
 format: 2
 title: Hub-signed account stops if its signer key moves to code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the signer moves its account to code, and the hub's owner can replace the signer first.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0x6a9cadaf81fb3c98cd7c41690fb7d130b627ff28"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -110,7 +110,7 @@ checks:
   data: "0xbff4e8ee0000000000000000000000006274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: the hub answers true for this account on selector 0xbff4e8ee, which the account asks before it checks a signature
-  for: [notes]
+  for: [what, notes]
 - id: hub-impl
   storage: "0xca79c2600079f555d7b02808b14a341f14714454"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -203,18 +203,213 @@ checks:
   ok: true
   says: the account was created and initialized in block 26,551,009
   for: [notes]
+- id: module-call
+  bytecode: "0x2270a342162a2c1a186eb6e5e67d6a67d1500c35"
+  has: 876001600160a01b031663468721a78484845f6040518563ffffffff1660e0
+  says: a route step calls execTransactionFromModule (0x468721a7) on its target, a Safe that runs the call with its own funds
+  for: [what, whose]
+- id: singleton-allowed
+  call: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  data: "0x242a44bf000000000000000000000000d9db270c1b5e3bd161e8c8503c55ceabee709552"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: the account's allow-list holds 0xd9db270c
+  for: [notes, whose]
+- id: singleton-version
+  call: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: VERSION()(string)
+  is: "1.3.0"
+  says: 0xd9db270c is a Safe singleton, version 1.3.0
+  for: [notes, whose]
+- id: other-not-allowed
+  call: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  data: "0x242a44bf000000000000000000000000000000000000000000000000000000000000dead"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: another address is not on that list
+  for: [notes]
+- id: fee-usdc
+  call: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  data: "0xb0303a8a000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  is: "0x00000000000000000000000000000000000000000000000000000000000083e7"
+  says: USDC is a fee token, with a gas allowance of 33,767
+  for: [notes]
+- id: no-route-1
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26551009
+  to: 26553008
+  count: 0
+  says: no completed route in blocks 26,551,009 to 26,553,008
+  for: [what, notes]
+- id: no-route-2
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26553009
+  to: 26555008
+  count: 0
+  says: no completed route in blocks 26,553,009 to 26,555,008
+  for: [what, notes]
+- id: no-route-3
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26555009
+  to: 26557008
+  count: 0
+  says: no completed route in blocks 26,555,009 to 26,557,008
+  for: [what, notes]
+- id: no-route-4
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26557009
+  to: 26559008
+  count: 0
+  says: no completed route in blocks 26,557,009 to 26,559,008
+  for: [what, notes]
+- id: no-route-5
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26559009
+  to: 26561008
+  count: 0
+  says: no completed route in blocks 26,559,009 to 26,561,008
+  for: [what, notes]
+- id: no-route-6
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26561009
+  to: 26563008
+  count: 0
+  says: no completed route in blocks 26,561,009 to 26,563,008
+  for: [what, notes]
+- id: no-route-7
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26563009
+  to: 26565008
+  count: 0
+  says: no completed route in blocks 26,563,009 to 26,565,008
+  for: [what, notes]
+- id: no-route-8
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26565009
+  to: 26567008
+  count: 0
+  says: no completed route in blocks 26,565,009 to 26,567,008
+  for: [what, notes]
+- id: no-route-9
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26567009
+  to: 26569008
+  count: 0
+  says: no completed route in blocks 26,567,009 to 26,569,008
+  for: [what, notes]
+- id: no-route-10
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26569009
+  to: 26571008
+  count: 0
+  says: no completed route in blocks 26,569,009 to 26,571,008
+  for: [what, notes]
+- id: no-route-11
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26571009
+  to: 26573008
+  count: 0
+  says: no completed route in blocks 26,571,009 to 26,573,008
+  for: [what, notes]
+- id: no-route-12
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26573009
+  to: 26575008
+  count: 0
+  says: no completed route in blocks 26,573,009 to 26,575,008
+  for: [what, notes]
+- id: no-route-13
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26575009
+  to: 26577008
+  count: 0
+  says: no completed route in blocks 26,575,009 to 26,577,008
+  for: [what, notes]
+- id: no-route-14
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26577009
+  to: 26579008
+  count: 0
+  says: no completed route in blocks 26,577,009 to 26,579,008
+  for: [what, notes]
+- id: no-route-15
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26579009
+  to: 26581008
+  count: 0
+  says: no completed route in blocks 26,579,009 to 26,581,008
+  for: [what, notes]
+- id: no-route-16
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26581009
+  to: 26583008
+  count: 0
+  says: no completed route in blocks 26,581,009 to 26,583,008
+  for: [what, notes]
+- id: no-route-17
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26583009
+  to: 26585008
+  count: 0
+  says: no completed route in blocks 26,583,009 to 26,585,008
+  for: [what, notes]
+- id: no-route-18
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26585009
+  to: 26587008
+  count: 0
+  says: no completed route in blocks 26,585,009 to 26,587,008
+  for: [what, notes]
+- id: no-route-19
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26587009
+  to: 26589008
+  count: 0
+  says: no completed route in blocks 26,587,009 to 26,589,008
+  for: [what, notes]
+- id: no-route-20
+  logs: "0x6274fe2bf2cc81beb090941de558ac2e5ebc1a3a"
+  topic: "0x66377d668947a3c31db96409381ea56c2a9d56b47d3a9b704f9abe2eaa5c529f"
+  from: 26589009
+  to: 26590000
+  count: 0
+  says: no completed route in blocks 26,589,009 to 26,590,000
+  for: [what, notes]
 sources:
 - who: "CPerezz:01a257fe, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26390-8a69-7278-8f05-5758cc02d373, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover, compare and bad-signer show an ecrecover-only match to the hub's signer; hub-setter-gate and set-tx show the owner Safe can replace it; module-call shows routes move Safes' funds"
+  claims: "537cce0ef8ac08efebb3a5a3aab0b9b48f3afbae2cc90cfbddf4e5c6fad8430c"
 related: []
 ---
 
 ## What happens
 
-It runs a signed route only if a 65-byte ECDSA signature, checked by ecrecover alone, comes from the signer its hub returns; no ERC-1271 path exists. If that signer's key moves to code, no route passes until the hub's owner replaces it. It holds no USDC or USDT and ran no route in 2,000 blocks.
+A signed route makes Safes that enabled this account as a module run calls with their funds. It needs a 65-byte ECDSA signature, checked by ecrecover alone, from the signer its hub returns; if that key moves to code, no route passes until the hub's owner replaces it. Live; none has run yet.
 
 ## Evidence
 
@@ -231,14 +426,12 @@ The proxy 0x6274fe2b delegates to the unverified code 0x2270a342 (EIP-1967 slot)
 ### Checks
 
 - Block 26,590,000. The signer is a different address from the account's owner (the hub's owner, a Safe version 1.5.0 with a threshold of one).
-- The explorer lists no transaction to this account after its creation and 14 setup calls in block 26,551,009, and no token transfer; read as a lead only (the `no-route` check covers 2,000 blocks, the gateway's limit for an agent).
+- The explorer lists no transaction to this account after its creation and 14 setup calls in block 26,551,009 (a lead only).
 - The Safe's own owner keys are ECDSA keys; not rated here.
-- The signer's secp256k1 key is also what a quantum computer would forge, since the account takes no other scheme; that is a separate card under the operator-key pattern (PQ-4), not filed here, and its rating would depend on what a signed route can move (see Questions).
+- Routes (disassembly of 0x2270a342): a route step calls execTransactionFromModule on its target; the owner listed 8 Safe singletons (1.3.0, 1.4.1, 1.5.0), 3 bytes32 keys and fee tokens ETH, USDC and USDT. On a fork with the hub's signer pointed at a test key, a correctly signed empty route passed the signature check. No route log since creation (block 26,551,009), read in 20 windows; which Safes enabled this account was not searched.
+- The signer's secp256k1 key is also what a quantum computer would forge, since the account takes no other scheme; that is a separate card under the operator-key pattern (PQ-4), not filed here, and its rating would depend on what the Safes using it hold.
 
 ### History
 
 - 2026-12-11: filed from row 440 of task #561 (study rows with no bytecode rule). The row note, uninitialized with every getter reverting, is wrong at this block: the account is initialized and its getters answer. The scaffold's open question on upgradeability is answered: the hub's owner can upgrade it.
-
-### Questions
-
-- Whose money passes through this account, and what a signed route can move, is not established: it holds no priced tokens and no route shows in the last 2,000 blocks, so `whose` is left empty.
+- 2026-12-11: read by skylenet:T-01a26390-8a69-7278-8f05-5758cc02d373 (task #1706): a route moves the funds of Safes that enabled the account (execTransactionFromModule), so whose is users; no route since creation; confirmed.

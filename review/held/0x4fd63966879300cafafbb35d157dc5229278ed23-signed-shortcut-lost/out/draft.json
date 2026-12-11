@@ -1,0 +1,38 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Pool token holders whose accounts take real code lose permit, not approve",
+ "justification": {"text": "Only a holder that moves its account to real code loses permit; it can still call approve itself.", "checks": ["ecdsa", "match", "approve"]},
+ "whose": {"value": "users", "checks": ["setallow", "supply"]},
+ "action": {"text": "Tell pool token holders to call approve directly, not permit, once their accounts take real code.", "checks": ["approve", "match"]},
+ "what": [
+  {"text": "This Balancer stable pool's token lets a holder grant an allowance by an ECDSA signature (permit) or by calling approve.", "checks": ["ecdsa", "setallow", "approve"]},
+  {"text": "A holder whose account takes real code loses permit and keeps approve; an EIP-7702 delegation keeps working.", "checks": ["match", "approve"]},
+  {"text": "Joins and exits through the Vault need no allowance.", "checks": ["vault"]}
+ ],
+ "evidence": [
+  {"text": "[permit](https://etherscan.io/address/0x4fd63966879300cafafbb35d157dc5229278ed23#code) recovers the signer with ecrecover and requires it to equal the named owner, with no ERC-1271 branch.", "checks": ["ecdsa", "match"]},
+  {"text": "[approve](https://etherscan.io/address/0x4fd63966879300cafafbb35d157dc5229278ed23#code) sets the same allowance for the caller with no signature.", "checks": ["approve"]}
+ ],
+ "mechanism": "permit (ERC20Permit.sol lines 36-58) checks the deadline (line 46), builds the EIP-712 hash with the owner's nonce, recovers the signer with a bare ecrecover (line 53), requires it to be non-zero and equal to the owner argument (line 54), bumps the nonce and calls _approve(owner, spender, value) (line 57). approve (ERC20.sol lines 135-138) calls _approve(msg.sender, spender, amount), the same act without a signature. BalancerPoolToken.allowance (lines 57-63) returns the maximum for the Vault, so Vault joins and exits never need an allowance. No pause, window or cap guards permit or approve: whenNotPaused sits only on pool operations. The code is not upgradeable. getVirtualSupply returns 300e18 at the block: pool tokens are in circulation outside the Vault.",
+ "ruled_out": [
+  "an ERC-1271 or code-size branch in permit: none (ERC20Permit.sol lines 36-58), so a holder with real code cannot use permit.",
+  "a guard that closes the signed path (pause, window, cap): none on permit; the deadline and nonce are per signature.",
+  "a rated issue: no fixed gas amount is given to the recovery (a Solidity ecrecover forwards all gas), and no other party holds a signature the contract re-checks later.",
+  "an implementation used only by proxies: the address is a plain pool, not upgradeable, and its virtual supply is 300 pool tokens at the block.",
+  "two other addresses run this code; they are not covered here."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x4fd63966879300cafafbb35d157dc5229278ed23", "file": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20Permit.sol", "line": 53, "has": "address signer = ecrecover(hash, v, r, s);", "says": "permit recovers the signer with a bare ecrecover"},
+  {"id": "match", "source": "0x4fd63966879300cafafbb35d157dc5229278ed23", "file": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20Permit.sol", "line": 54, "has": "_require((signer != address(0)) && (signer == owner), Errors.INVALID_SIGNATURE);", "says": "the recovered address must equal the owner named in the call; there is no other branch"},
+  {"id": "setallow", "source": "0x4fd63966879300cafafbb35d157dc5229278ed23", "file": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20Permit.sol", "line": 57, "has": "_approve(owner, spender, value);", "says": "a valid permit sets an allowance over the holder's own pool tokens"},
+  {"id": "approve", "source": "0x4fd63966879300cafafbb35d157dc5229278ed23", "file": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20.sol", "lines": [135, 138], "has": "_approve(msg.sender, spender, amount);", "says": "approve sets the same allowance for the caller without a signature"},
+  {"id": "vault", "source": "0x4fd63966879300cafafbb35d157dc5229278ed23", "file": "@balancer-labs/v2-pool-utils/contracts/BalancerPoolToken.sol", "lines": [57, 59], "has": "return uint256(-1);", "says": "the Vault always has the maximum allowance, so joins and exits need no permit"},
+  {"id": "supply", "call": "0x4fd63966879300cafafbb35d157dc5229278ed23", "fn": "getVirtualSupply()(uint256)", "is": "300000000000000000000", "says": "300 pool tokens are in circulation outside the Vault at the block"}
+ ]
+}

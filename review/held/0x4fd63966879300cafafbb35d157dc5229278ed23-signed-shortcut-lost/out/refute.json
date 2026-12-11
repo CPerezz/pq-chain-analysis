@@ -1,0 +1,50 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The pool token's permit accepts only a bare ecrecover signature from the owner, so a holder whose account takes real code can no longer use permit.",
+  "how_bad": "INFORMATIONAL migration notice: nothing breaks unless a holder moves its account to code, and approve still works.",
+  "whose_money": "Users': pool token holders (the address itself holds $0).",
+  "what_can_the_team_do": "Tell holders to call approve directly instead of permit once their accounts have code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "ERC20Permit.sol 36-57: permit checks the deadline, recovers with ecrecover, requires signer == owner and calls _approve; ERC20.sol 135-138: approve sets the caller's allowance. StablePhantomPool does not override either.", "checks": ["permit-ecrecover", "permit-match", "approve-direct", "permit-selector"]},
+  {"part": "what-2", "holds": true, "why": "Line 54 requires signer == owner with no other branch; under the change ecrecover returns nothing for an account with real code, while a 7702-delegated account still recovers. approve depends only on msg.sender.", "checks": ["permit-match", "no-1271", "approve-direct"]},
+  {"part": "what-3", "holds": true, "why": "BalancerPoolToken.sol 57-59 gives the Vault an unlimited allowance for every holder, so whatever the Vault pulls (BPT swaps, the paused proportional exit) needs no allowance. In this phantom pool joins and exits are swaps through the Vault; the sentence holds.", "checks": ["vault-allowance"]},
+  {"part": "evidence-1", "holds": true, "why": "ERC20Permit.sol 53-54: bare ecrecover, signer must equal owner; no isValidSignature selector in the code.", "checks": ["permit-ecrecover", "permit-match", "no-1271"]},
+  {"part": "evidence-2", "holds": true, "why": "ERC20.sol 135-138: approve calls _approve(msg.sender, spender, amount) without a signature.", "checks": ["approve-direct"]},
+  {"part": "title", "holds": true, "why": "Holders whose accounts take real code lose permit, keep approve: matches the code read.", "checks": ["permit-match", "approve-direct"]},
+  {"part": "justification", "holds": true, "why": "Only a holder that migrates loses permit; approve stays open to it.", "checks": ["permit-match", "approve-direct"]},
+  {"part": "severity", "holds": true, "why": "Nothing breaks with nobody migrating (no gas constant, no signature held by another party and checked later); a lost way of signing is a migration notice: INFORMATIONAL.", "checks": ["permit-match"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19, a signed shortcut (permit) lost while the direct call (approve) stays.", "checks": ["permit-match", "approve-direct"]},
+  {"part": "action", "holds": true, "why": "approve exists and needs no signature, so telling holders to use it is a correct step.", "checks": ["approve-direct"]},
+  {"part": "whose", "holds": true, "why": "Allowances are over holders' own pool tokens; 300 pool tokens circulate outside the Vault at the block.", "checks": ["supply"]},
+  {"part": "path-state", "holds": true, "why": "permit's only guards are the caller's deadline and the owner's nonce (ERC20Permit.sol 44-56); it has no pause or other modifier, so the signed path is live at the block, as the card's present tense says.", "checks": ["permit-no-modifier"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No ERC-1271 selector in the runtime code and line 54 has no second branch.", "checks": ["no-1271", "permit-match"]},
+  "unused-implementation": {"result": "tried-holds", "note": "The address is a pool itself, not a proxy implementation; it has 300 pool tokens in circulation at the block.", "checks": ["supply"]},
+  "key-state": {"result": "does-not-apply", "note": "No stored key: the signer is each holder, checked against the owner argument of the call."},
+  "setter": {"result": "tried-holds", "note": "The card names approve, which sets the caller's allowance with no signature.", "checks": ["approve-direct"]},
+  "path-closed": {"result": "tried-holds", "note": "permit has no pause or phase guard, only deadline and nonce, so it cannot be closed.", "checks": ["permit-no-modifier"]},
+  "direct-path": {"result": "tried-holds", "note": "approve gives the same allowance by a direct call.", "checks": ["approve-direct"]},
+  "rechecked-later": {"result": "tried-holds", "note": "A permit is consumed when submitted (nonce incremented, allowance set at once); nothing checks a held signature later on chain.", "checks": ["permit-nonce"]},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding; it is a notice."},
+  "wrong-code": {"result": "tried-holds", "note": "The verified source of this address is the one the checks read; permit is in its runtime code.", "checks": ["permit-selector", "permit-ecrecover"]},
+  "value-whose": {"result": "tried-holds", "note": "The card states $0 for this address only and users' funds; the dossier facts give value_usd 0 for this address.", "checks": ["supply"]},
+  "children": {"result": "does-not-apply", "note": "The signature check is in this contract's own permit; it deploys no contracts."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is used as a Solidity builtin with no fixed gas amount."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "A bare ecrecover by an EOA or 7702-delegated owner keeps recovering; nothing fails with nobody migrating, and the dossier lists no replays for this family.", "checks": ["permit-ecrecover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "permit-ecrecover", "source": "0x4fd63966879300cafafbb35d157dc5229278ed23", "file": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20Permit.sol", "line": 53, "has": "address signer = ecrecover(hash, v, r, s);", "says": "permit recovers the signer with a bare ecrecover"},
+  {"id": "permit-match", "source": "0x4fd63966879300cafafbb35d157dc5229278ed23", "file": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20Permit.sol", "line": 54, "has": "(signer == owner)", "says": "the recovered signer must equal the owner, with no other branch"},
+  {"id": "permit-nonce", "source": "0x4fd63966879300cafafbb35d157dc5229278ed23", "file": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20Permit.sol", "lines": [56, 57], "has": "_nonces[owner] = nonce + 1;", "says": "a permit is consumed at once: the nonce moves and the allowance is set in the same call"},
+  {"id": "permit-no-modifier", "source": "0x4fd63966879300cafafbb35d157dc5229278ed23", "file": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20Permit.sol", "line": 44, "has": ") public virtual override {", "says": "permit carries no pause or other modifier"},
+  {"id": "approve-direct", "source": "0x4fd63966879300cafafbb35d157dc5229278ed23", "file": "@balancer-labs/v2-solidity-utils/contracts/openzeppelin/ERC20.sol", "lines": [135, 138], "has": "_approve(msg.sender, spender, amount);", "says": "approve sets the caller's allowance without a signature"},
+  {"id": "vault-allowance", "source": "0x4fd63966879300cafafbb35d157dc5229278ed23", "file": "@balancer-labs/v2-pool-utils/contracts/BalancerPoolToken.sol", "lines": [57, 59], "has": "return uint256(-1);", "says": "the Vault always has an unlimited allowance"},
+  {"id": "permit-selector", "selector": "0x4fd63966879300cafafbb35d157dc5229278ed23", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "says": "permit is in the runtime code of this address"},
+  {"id": "no-1271", "bytecode": "0x4fd63966879300cafafbb35d157dc5229278ed23", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "supply", "call": "0x4fd63966879300cafafbb35d157dc5229278ed23", "fn": "getVirtualSupply()(uint256)", "is": "300000000000000000000", "says": "300 pool tokens circulate outside the Vault at the block"}
+ ]
+}
