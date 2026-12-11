@@ -1,0 +1,17 @@
+key	wave	ord	state	who	outcome	settled_at	reason
+sender-gas-limits|0x2540411f7146d7d887946e45a0541b4b45a6807d	1	2143	taken	reader-69			
+sender-gas-limits|0x7df6189fccb27ac8528f23f4bc36f9f23a705491	1	2144	taken	reader-69			
+sender-gas-limits|0x2fe17fa30a933693b3ae13d82d00ef18299c6435	1	2145	taken	reader-69			
+signed-shortcut-lost|0x297c338da24beecd4c412a3537650ac9010ea628	3	4271	authored	reader-69			
+signed-shortcut-lost|0x97f1725e5548f40020485756b7fe7cbd746298cc	3	4272	settled	reader-69	removed	2026-12-11T01:03:40Z	Implementation code never set up at its own address: UUPS implementation 0x97f1725e with OpenZeppelin 5 Initializable's namespaced slot at its highest version (initialize reverts 0xf92ee8a9), no name, zero supply, no ETH, no EIP-1967 slot of its own; upgradeToAndCall reverts UUPSUnauthorizedCallContext. Its one live use is the proxy 0xdac413d3948c3c4c751e4b86d9a820d4f7177ae8 (EIP-1967 slot read at the block), which holds the VIR token with 21,300,000,000 base units and gets a row of its own. Two refuters read the disproof independently and agreed; no objection.
+7702-own-key-only|0x94182a281bab6f36077c77a9fd8f6fc63bfa0492	3	4273	taken	reader-69			
+rotate-signer-before-migrating|0x2e311692d5cffc0c72ffc8b31a845707ccc17c0b	3	4274	taken	reader-69			
+rotate-signer-before-migrating|0x33a38ffaabea69212c6c2a5488bd437598218fb4	3	4275	settled	reader-69	removed	2026-12-11T01:14:36Z	ERC721ARareCirclesUpgradeableDedicatedV3 at this address is implementation code never set up at its own address: no owner, empty name, zero supply, zero mint limit, no ETH, not a proxy; the external setup function reverts ('Initializable: contract is already initialized') because the internal routine it calls carries the initializer, and the guarded setters revert too, so nobody can set it up. Its code runs only at the proxy 0x3b3c2dacfdd7b620c8916a5f7aa6476bdfb1aa07 with that proxy's own state (Children of Ukiyo, supply 10,000, paused, owner 0x85e488e4), which gets a row of its own. The first refuter objected that the disproof said the initializer was open and that the proxy had no row: the disproof now says the initializer reverts (with the call and source checks) and that the reader adds the proxy's row; a second fresh refuter read the corrected disproof and agreed with no objection.
+rotate-signer-before-migrating|0x94182a281bab6f36077c77a9fd8f6fc63bfa0492	3	4276	taken	reader-69			
+rotate-signer-before-migrating|0xc3ba43ff0a8e006c2aca1d9fd6443540b51372fa	3	4277	taken	reader-69			
+rotate-signer-before-migrating|0xea7844cef5b9fbb9ddcf80db5f554ab70767ed00	3	4278	taken	reader-69			
+signed-shortcut-lost|0x4388d5618b9e13bd580209cdf37a202778c75c54	3	4279	authored	reader-69			
+rotate-signer-before-migrating|0x253d69e39ed065593b63d5760331c67b980f605b	3	4280	taken	reader-69			
+rotate-signer-before-migrating|0x80e8ee519fdbfd4975fd57c2d8f1f0b94ea02c39	3	4281	taken	reader-69			
+signed-shortcut-lost|0x012badcc6e824c2ea32bd5367ebda3be3402c9c5	3	4282	taken	reader-69			
+7702-own-key-only|0xc5c7464862c35feba1664f3d1cf29c020a06efd9	3	4356	settled	reader-69	covered	2026-12-11T00:23:36Z	by contract-c5c74648-7702-own-key-only. Card contract-c5c74648-7702-own-key-only already covers this account and issue: read at block 26,590,000 (2026-12-09, confirmed), it shows the account's code is an EIP-7702 delegation (to 0x7e6bc545 at 26,438,999, 0x04fb6c8e at 26,590,000), that its ERC-1271 check accepts its own key, and that it holds ETH and USDT; the row's own read at 26,438,999 is the same account under the same pattern, so no second card.
