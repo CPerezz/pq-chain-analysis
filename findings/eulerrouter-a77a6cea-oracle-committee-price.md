@@ -2,9 +2,9 @@
 id: eulerrouter-a77a6cea-oracle-committee-price
 format: 2
 title: "Euler's shared price router trusts reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: LOW
-justification: "A forged stablecoin report prices collateral for many Euler vaults; Euler's governance Safe can switch the adapter."
+justification: "A forged USDC report misprices loans in the Euler vaults that use this router; its governor Safe can switch the adapter."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the router's stablecoin pairs at feeds verified with post-quantum signatures once they exist."
+action: "Point the router's Chainlink-priced pairs at feeds verified with post-quantum signatures once they exist."
 evidence_level: source
 checks:
 - id: router-gov-set
@@ -72,7 +72,7 @@ checks:
   call: "0xa77a6ceabd36b261c4ddea5a7528efed7299f627"
   fn: "governor()(address)"
   is: "0x060db084bf41872861f175d83f3cb1b5566dfea3"
-  says: "the router's governor is a Safe with a threshold of 1 and two owners"
+  says: "the router's governor is 0x060db084"
   for: [admin, justification, action, upgradeable]
 - id: pair-usdc
   call: "0xa77a6ceabd36b261c4ddea5a7528efed7299f627"
@@ -166,18 +166,36 @@ checks:
   says: "eUSDC-22 names this router as its oracle"
   for: [what, notes]
 
+- id: safe-threshold
+  call: "0x060db084bf41872861f175d83f3cb1b5566dfea3"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  says: "the Safe acts on one owner's signature"
+  for: [justification, notes]
+- id: safe-owners
+  call: "0x060db084bf41872861f175d83f3cb1b5566dfea3"
+  data: "0xa0e67e2b"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000349bb895db64f74ab9788693a16ee03776195504000000000000000000000000aa10a4d3fc764f8d0a7ce9e2adf54aa4d36251c7"
+  says: "the Safe has two owners, 0x349bb895 and 0xaa10a4d3"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26241-0c96-7246-b52e-e3d612eddbb8"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26287-60ca-704a-8c10-d31a92fc1703, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: router returns the configured ChainlinkOracle adapter quote (EulerRouter.sol 88); USDC / USD OCR aggregator checks f+1 ecrecover sigs (665, 677); governor Safe can repoint (56)"
+  claims: "3df7df042fa58c62d747f2dd664bbb5011029a8a7e884a6af23f02ba4b296821"
 related: []
 ---
 
 ## What happens
 
-Euler's price router prices the collateral and debt of many Euler vaults. For the stablecoin pairs it resolves to Euler adapters over Chainlink's USDC, USDT, DAI and RLUSD reports, signed by node keys with ECDSA; a forged report changes what a vault lends against, so a borrower over-borrows.
+Euler's price router prices the collateral and debt of many Euler vaults. For USDC it resolves to an Euler adapter over Chainlink's USDC / USD report, signed by node keys with ECDSA; a forged report changes what a vault lends against, so a borrower over-borrows.
 
 ## Evidence
 
@@ -189,7 +207,7 @@ Euler's price router prices the collateral and debt of many Euler vaults. For th
 
 ### Mechanism
 
-EulerRouter.getQuote (line 84) resolves the pair with resolveOracle (line 123): a configured oracle for (base, quote), else an ERC4626 vault converted to its asset, else the fallback oracle, and calls getQuote on it (line 88). getConfiguredOracle(USDC, USD) returns the Euler ChainlinkOracle adapter 0x6213f24332d35519039f2afa7e3bffe105a37d3f, whose feed() is 0x8fffffd4afb6115b954bd326cbe7b4ba576818f6 (description "USDC / USD", aggregator 0x54bcc589d9743e521c64233706fc8cb36d275b07), base USDC and quote USD. The adapter reads latestRoundData (ChainlinkOracle.sol line 66) and refuses an answer older than 90000 seconds (line 69); a fresh forged answer passes. Each aggregator needs f + 1 signatures (OCR2Aggregator.sol line 665), recovered with ecrecover (line 677). Euler vaults price both sides through their oracle(): the debt asset (LiquidityUtils line 89) and each collateral (line 113). A scan of the vaults Euler's factory lists at block 26,600,000 found 70 whose oracle() is this router; eUSDC-22 is one. Eight of the pairs the scan resolved go to Euler ChainlinkOracle adapters over USDC, USDT, DAI, RLUSD, PYUSD, frxUSD, USDS and USD1 feeds; the rest go to RedStone adapters, Pendle oracles and Euler's own PriceOracle. The governor 0x060db084bf41872861f175d83f3cb1b5566dfea3 (a Safe with a threshold of 1 and two owners) can repoint any pair with govSetConfig (line 56).
+EulerRouter.getQuote (line 84) resolves the pair with resolveOracle (line 123): a configured oracle for (base, quote), else an ERC4626 vault converted to its asset, else the fallback oracle, and calls getQuote on it (line 88). getConfiguredOracle(USDC, USD) returns the Euler ChainlinkOracle adapter 0x6213f24332d35519039f2afa7e3bffe105a37d3f, whose feed() is 0x8fffffd4afb6115b954bd326cbe7b4ba576818f6 (description "USDC / USD", aggregator 0x54bcc589d9743e521c64233706fc8cb36d275b07), base USDC and quote USD. The adapter reads latestRoundData (ChainlinkOracle.sol line 66) and refuses an answer older than 90000 seconds (line 69); a fresh forged answer passes. Each aggregator needs f + 1 signatures (OCR2Aggregator.sol line 665), recovered with ecrecover (line 677). Euler vaults price both sides through their oracle(): the debt asset (LiquidityUtils line 89) and each collateral (line 113). eUSDC-22 names this router as its oracle (check vault-oracle); other vaults that name it, and its other pairs, were not each read. The governor 0x060db084bf41872861f175d83f3cb1b5566dfea3 (a Safe with a threshold of 1 and two owners) can repoint any pair with govSetConfig (line 56).
 
 ### Checks
 
@@ -203,3 +221,4 @@ EulerRouter.getQuote (line 84) resolves the pair with resolveOracle (line 123): 
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed LOW (a governor Safe changes a setting).
+- 2026-12-11: checked by casparschwa (Claude): the governor Safe's threshold and owners read; unbacked pair and vault counts dropped; LOW kept.

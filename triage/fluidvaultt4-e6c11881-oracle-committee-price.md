@@ -196,18 +196,22 @@ Fluid's cbBTC / USDT vault lends a debt position against a cbBTC / USDT collater
 
 ### Mechanism
 
-The vault is a FluidVaultT4: its collateral and debt are both positions in the cbBTC / USDT DEX pool (0xd0810e5cf08dcde266ecebef40cad806c7768d72). The oracle is not stored: vaultVariables2 bits 92-121 hold a 30-bit nonce (readFromStorage(1)), and the operate implementation 0xa87c5bc0c948389148867bdf089792eb31e6f8c4 computes the oracle with AddressCalcs.addressCalc(DEPLOYER_CONTRACT, nonce) at mainOperate.sol line 400. The deployer is FluidContractFactory 0x4ec7b668baf70d4a4b0fc7941a7708a07b6d45be; nonce 111 gives 0x612d2e3198a5ce0c25094ddba59c95b770d5da86, whose infoName is CBBTC/USDT dbtSh. per 1 colSh. The collateral-factor check is line 434; the borrow is paid out of the debt pool at vaultT4/mainOperate.sol line 59. The oracle is DexSmartT4CLOracle: its conversion price is _getChainlinkExchangeRate() (conversionPriceCL.sol line 33) over BTC / USD 0xf4030086522a5beea4988f8ca5b36dbc97bee88c (aggregator 0x4a3411ac2948b33c69666b35cc6d055b27ea84f1), USDT / USD 0x3e7d1eab13ad0104d2750b8863b489d65364e32d (aggregator 0x9c41663bb8d6800c8050e2fbf98e86ad01c973e3), each read with latestRoundData and no bound of its own (chainlinkOracleImpl.sol line 150). Each aggregator needs f + 1 signatures (OCR2Aggregator.sol line 665), recovered with ecrecover (line 677). The admin module 0x644e0b92ef00847184acb0679d2f116d1fa66659 can set another nonce through updateOracle (adminModule line 162), reached only through the factory's global auth, the InstaTimelock 0x2386dc45added673317ef068992f19421b481f4c (isGlobalAuth true).
+The vault is a FluidVaultT4: its collateral and debt are both positions in the cbBTC / USDT DEX pool (0xd0810e5cf08dcde266ecebef40cad806c7768d72). The oracle is not stored: vaultVariables2 bits 92-121 hold a 30-bit nonce (readFromStorage(1)), and the operate implementation 0xa87c5bc0c948389148867bdf089792eb31e6f8c4 computes the oracle with AddressCalcs.addressCalc(DEPLOYER_CONTRACT, nonce) at mainOperate.sol line 400. The deployer is FluidContractFactory 0x4ec7b668baf70d4a4b0fc7941a7708a07b6d45be; nonce 111 gives 0x612d2e3198a5ce0c25094ddba59c95b770d5da86, whose infoName is CBBTC/USDT dbtSh. per 1 colSh. The collateral-factor check is line 434; the borrow is paid out of the debt pool at vaultT4/mainOperate.sol line 59. The oracle is DexSmartT4CLOracle: its conversion price is _getChainlinkExchangeRate() (conversionPriceCL.sol line 33) over BTC / USD 0xf4030086522a5beea4988f8ca5b36dbc97bee88c (aggregator 0x4a3411ac), USDT / USD 0x3e7d1eab13ad0104d2750b8863b489d65364e32d (aggregator 0x9c41663b), each read with latestRoundData and no bound of its own (chainlinkOracleImpl.sol line 150). Each aggregator needs f + 1 signatures (OCR2Aggregator.sol line 665), recovered with ecrecover (line 677). The admin module 0x644e0b92ef00847184acb0679d2f116d1fa66659 can set another nonce through updateOracle (adminModule line 162), reached only through the factory's global auth, the InstaTimelock 0x2386dc45added673317ef068992f19421b481f4c (isGlobalAuth true).
 
 ### Checks
 
 - The oracle address is not stored: it was derived from the deployer and the 30-bit nonce, and the derived address's infoName names this vault's pair. No check binds the vault to it directly.
 - The vault holds $0 at block 26,600,000; deposits sit in the DEX and the Liquidity layer, so the exposure is what it has lent out.
-- Who can fix it: the admin module sets another nonce through updateOracle (line 162), reached only through the factory's global auth, Fluid's InstaTimelock 0x2386dc45added673317ef068992f19421b481f4c. Rated MEDIUM: the fix is a governance vote.
-- eth_getCode at block 26,600,000: 23,008 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone. The vault delegatecalls its operate and admin implementations, so the tool left upgradeable empty; config-only is stated with the updateOracle and factory-auth checks. owner() and admin() gave no answer.
-- Sourcify for 0xe6c11881fa562e1553ac3877d3a2306e84c237ef: verified, name FluidVaultT4. value: 0.00 ETH + 0 priced tokens = $0
+- Who can fix it: the admin module sets another nonce through updateOracle (line 162), reached only through the factory's global auth, Fluid's InstaTimelock 0x2386dc45. Rated MEDIUM: the fix is a governance vote.
+- Not a proxy; it delegatecalls fixed operate and admin implementations, so config-only is stated with the updateOracle and factory-auth checks.
+
+### Questions
+
+- The oracle values the collateral shares and the debt shares of the same pool at the one Chainlink conversion price: it re-centres both curves on that price (dexPricesAndExchangePrices lines 656-750) and clamps at the pool's range. How far can a forged price move the debt-per-collateral rate, or does it largely cancel? Evaluate the formula on the pool's reserves at the block.
+- Does a Fluid team multisig hold an auth that can change this vault's oracle nonce?
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM (a governance timelock changes the oracle).
+- 2026-12-11: checked by casparschwa (Claude): kept a candidate; whether a forged price moves the rate is narrowed to a question.
