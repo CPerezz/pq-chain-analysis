@@ -2,9 +2,9 @@
 id: bridge-1ad3b0b7-signer-key
 format: 2
 title: Bridge pays deposits out on its verify key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: Forging the verify key drains deposits at the daily cap; the fix is the key signing them to a new bridge.
+justification: Forging the verify key drains deposits at the daily cap; the fix is a new bridge the key's holder helps users move to.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -38,7 +38,7 @@ checks:
   file: Bridge.sol
   line: 652
   has: return (recoverSigner(message, signature) == verifyAddress);
-  says: transferAnyERC20Token recovers a signer with ECDSA
+  says: verify (called by withdraw) recovers a signer with ECDSA
   for:
   - what
   - evidence-1
@@ -52,6 +52,7 @@ checks:
   for:
   - justification
   - notes
+  - action
 - id: signer
   call: '0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb'
   fn: verifyAddress()(address)
@@ -75,6 +76,7 @@ checks:
   for:
   - whose
   - what
+  - evidence-3
 - id: pay
   source: '0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb'
   file: Bridge.sol
@@ -93,18 +95,51 @@ checks:
   for:
   - what
   - notes
+- id: no-upgrade
+  selector: '0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function, so it cannot be swapped for a post-quantum verifier
+  for:
+  - action
+  - justification
+- id: held
+  call: '0x39b46b212bdf15b42b166779b9d1787a68b9d0c3'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb'
+  is: 506362155333155533733948
+  says: The bridge holds 506,362 DYP at the block
+  for:
+  - what
+  - notes
+- id: no-contracts
+  source: '0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb'
+  file: Bridge.sol
+  line: 571
+  has: require(!(address(msg.sender).isContract()) && tx.origin == msg.sender
+  says: withdraw refuses a contract caller, so signed withdrawals go to plain accounts
+  for:
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (Bridge.sol:615-625) pays only on ecrecover == verifyAddress (652); transferAnyERC20Token is commented out (637), so no owner exit; path live, 506,362 DYP held, no pause"
+  claims: "b7172e8bfb6a67651a4cfb17289bc6ed66ca717678f30d7bd8a6d3e9492f0aaf"
 related: []
 ---
 
 ## What happens
 
-The bridge holds a single token's deposits and pays withdrawals on its verify key's ECDSA signature, up to a daily per-account cap. It is empty now. Forging the verify key drains whatever is deposited.
+The bridge holds a single token's deposits and pays withdrawals on its verify key's ECDSA signature, up to a daily per-account cap. It holds 506,362 DYP at the block. Forging the verify key drains it.
 
 ## Evidence
 
@@ -116,7 +151,7 @@ The bridge holds a single token's deposits and pays withdrawals on its verify ke
 
 ### Mechanism
 
-deposit (Bridge.sol 607-614) pulls the trusted token from the user (611). withdraw (615-625) is open to any non-contract caller: it refuses a replayed deposit id, recovers the signature with ECDSA (652) and requires the stored verifyAddress (0x072bc875, a plain account), then pays the caller from the pool (622) within the daily per-account cap (578, 627-633). setVerifyAddress (600-602) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds nothing and has seen almost no calls. The code is immutable: no proxy, no upgrade selector. The pool's only exit is verify-signed withdrawals, so the fix is a new deployment the verify key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the verify key's holder acting.
+deposit (Bridge.sol 607-614) pulls the trusted token from the user (611). withdraw (615-625) is open to any non-contract caller: it refuses a replayed deposit id, recovers the signature with ECDSA (652) and requires the stored verifyAddress (0x072bc875, a plain account), then pays the caller from the pool (622) within the daily per-account cap (578, 627-633). setVerifyAddress (600-602) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds 506,362 DYP (unpriced here, so the header value is $0). The code is immutable: no proxy, no upgrade selector. The pool's only exit is verify-signed withdrawals, and withdraw refuses contract callers (571), so the funds reach a new deployment only through plain accounts, within the daily cap per account, with the verify key's help. Rated MEDIUM (exposure rubric, step 3): a new deployment, the verify key's holder acting.
 
 ### Checks
 
@@ -126,7 +161,7 @@ deposit (Bridge.sol 607-614) pulls the trusted token from the user (611). withdr
 - owner() at block 26,600,000: 0x32d021f3cb2b86df799f462eec15147774e31d48
 - Sourcify/Blockscout for 0x1ad3b0b7ed4d06917f2765bf3384b8ee8b4d90eb: verified, name Bridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- The bridge holds about $0 at block 26,600,000; tokens deposited later are exposed the same way.
+- The bridge holds 506,362 DYP at block 26,600,000 (not a priced token, so the header value reads $0); tokens deposited later are exposed the same way.
 - setVerifyAddress installs another ECDSA key; it does not end the exposure.
 - Project left empty: no check names the team.
 
