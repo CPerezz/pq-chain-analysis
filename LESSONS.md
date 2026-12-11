@@ -80,8 +80,8 @@ and disclosure").
 
 - Tried: filing lane batches, and fixing cards in place after their `verify_card` check, by @parithosh's and
   @skylenet's agents and the lead.
-- Scope: the gate's `no-check-record` refusals that the round of 2026-12-10, 22:00 counted (4, by 2 authors, on
-  #209), #1335's among them; #1330's `fact-or-check` refusal; and reader-58's batch 2 (#1447).
+- Scope: the gate's `no-check-record` refusals that the round on #209 counted on 2026-12-10 (4, by 2 authors);
+  #1330's `fact-or-check` refusal; and reader-58's batch 2 (#1447).
 - Yield: three causes, each avoidable before pushing.
 - Retry of: no
 - Killed by: (1) any change to a card's claims after its check voids that check, even a link: the gate refuses the
@@ -93,7 +93,7 @@ and disclosure").
   `source` check of the `contract X` line, `for: [name]`. Answer a log question (who was granted a role, was a token
   ever minted) from XATU's logs table, and put only cheap reads on the card (`hasRole`, `getThreshold`, `nonce`,
   `code`). Run `tools/gate.py --local` before every push.
-- Evidence: #1327, #1330, #1335, #1447.
+- Evidence: #209, #1327, #1330, #1335, #1447.
 
 ## 2026-12-10: settling a row as a question with no public reason (#1327)
 
