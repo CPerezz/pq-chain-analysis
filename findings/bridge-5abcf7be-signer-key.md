@@ -2,9 +2,9 @@
 id: bridge-5abcf7be-signer-key
 format: 2
 title: CON bridge pays claims on its trusted signer's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: Forging the trusted signer drains the CON deposits; the fix is the key signing them to a new bridge.
+justification: Forging a trusted signer drains the CON deposits; the fix is a new bridge the owner moves them to.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -61,6 +61,7 @@ checks:
   for:
   - justification
   - notes
+  - action
 - id: pay-token
   call: '0x5abcf7be3b0ac44d12000ef677048e09f3dceb7e'
   fn: CON_IERC20()(address)
@@ -89,18 +90,59 @@ checks:
   for:
   - whose
   - what
+  - evidence-3
+- id: no-upgrade
+  selector: '0x5abcf7be3b0ac44d12000ef677048e09f3dceb7e'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function, so it cannot be swapped for a post-quantum verifier
+  for:
+  - action
+  - justification
+- id: owner-exit
+  source: '0x5abcf7be3b0ac44d12000ef677048e09f3dceb7e'
+  file: Bridge.sol
+  line: 684
+  has: function withdraw(uint256 _amount) external onlyOwner
+  says: the owner can pay any amount of the CON in the bridge to itself
+  for:
+  - justification
+  - notes
+- id: owner-trusted
+  call: '0x5abcf7be3b0ac44d12000ef677048e09f3dceb7e'
+  fn: trustedSigner(address)(bool)
+  args:
+  - '0x53da4af6c30487ddb30d3259aebf522af08d464c'
+  is: true
+  says: The owner is a trusted signer at the block
+  for:
+  - what
+  - notes
+- id: owner-eoa
+  code: '0x53da4af6c30487ddb30d3259aebf522af08d464c'
+  is: empty
+  says: 'the owner, a trusted signer, has no code: an ECDSA key controls it'
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimTokens (Bridge.sol 641-670) pays CON on a signer recovered by ECDSA (652) and trustedSigner (653); no ERC-1271, pause or deadline; lines and checks match; path dormant (0 CON), refillable."
+  claims: "db77e38badfc8b54e0238cda60d34652de8965b2ff36ef3fa72c4e977291da60"
 related: []
 ---
 
 ## What happens
 
-The bridge holds CON deposits and pays claims on its stored trusted signer's ECDSA signature. It holds none now; anyone can deposit CON to refill it. Forging the trusted signer drains whatever is deposited.
+The bridge holds CON deposits and pays claims on its stored trusted signer's ECDSA signature. It holds none now; anyone can deposit CON to refill it. The owner is one of the trusted signers. Forging a trusted signer drains whatever is deposited.
 
 ## Evidence
 
@@ -112,7 +154,7 @@ The bridge holds CON deposits and pays claims on its stored trusted signer's ECD
 
 ### Mechanism
 
-depositTokens (Bridge.sol 589-) is open to anyone and pulls CON into the bridge (608). claimTokens (641-) recovers the claim signature with ECDSA (652) and requires a stored trusted signer (653), then pays the CON out (669). setTrustedSigner (680) replaces the key. At block 26,600,000 the bridge holds no CON, so every claim reverts at the balance check. The code is immutable: no proxy, no upgrade selector. The pool's only exit is signer-approved claims, so the fix is a new deployment the trusted signer signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the trusted signer's holder acting.
+depositTokens (Bridge.sol 589-) is open to anyone and pulls CON into the bridge (609). claimTokens (641-) recovers the claim signature with ECDSA (652) and requires a stored trusted signer (653), then pays the CON out (670). setTrustedSigner (680) replaces the key. At block 26,600,000 the bridge holds no CON, so any claim for more than zero reverts at the balance check. The code is immutable: no proxy, no upgrade selector. The owner can also pay CON out of the pool to itself (withdraw, 684), so the fix is a new deployment the owner moves the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the owner acting.
 
 ### Checks
 

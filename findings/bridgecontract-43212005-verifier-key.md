@@ -2,9 +2,9 @@
 id: bridgecontract-43212005-verifier-key
 format: 2
 title: BridgeContract pays ETH deposits on its verifiers' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: Forging a verifier key drains the ETH deposits; the fix is the keys signing them to a new bridge.
+justification: Forging a verifier key drains the ETH deposits; the fix is a new bridge the owner or the keys move them to.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -61,6 +61,7 @@ checks:
   for:
   - justification
   - notes
+  - action
 - id: eth-payout
   source: '0x43212005a9ed2dab40b7901662965fb282664091'
   file: BridgeContract.sol
@@ -90,18 +91,78 @@ checks:
   for:
   - whose
   - what
+  - evidence-3
+- id: no-upgrade
+  selector: '0x43212005a9ed2dab40b7901662965fb282664091'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function, so it cannot be swapped for a post-quantum verifier
+  for:
+  - action
+  - justification
+- id: owner-exit
+  source: '0x43212005a9ed2dab40b7901662965fb282664091'
+  file: BridgeContract.sol
+  line: 870
+  has: function ownerWithdrawEth(uint amount) external onlyOwner
+  says: the owner can withdraw any amount of the bridge's ETH to itself
+  for:
+  - justification
+  - notes
+- id: unpaused
+  call: '0x43212005a9ed2dab40b7901662965fb282664091'
+  fn: paused()(bool)
+  is: false
+  says: The bridge is not paused at the block
+  for:
+  - what
+  - notes
+- id: erc20-exit
+  source: '0x43212005a9ed2dab40b7901662965fb282664091'
+  file: BridgeContract.sol
+  line: 840
+  has: function withdrawERC20(IERC20 token
+  says: the same verifier signatures also release ERC-20 tokens
+  for:
+  - notes
+- id: held-myid
+  call: '0x5273063725a43a323300c502478c22fbb4e92c2d'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x43212005a9ed2dab40b7901662965fb282664091'
+  is: 1000000100000000000000000000
+  says: The bridge holds 1,000,000,100 MYID at the block
+  for:
+  - what
+  - notes
+- id: held-collar
+  call: '0x9783b81438c24848f85848f8df31845097341771'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x43212005a9ed2dab40b7901662965fb282664091'
+  is: 10000000000000000000000000
+  says: The bridge holds 10,000,000 COLLAR at the block
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawEth/withdrawERC20 (BridgeContract.sol 829-860) pay on ECDSA.recover + isVerifier; unpaused, holds 1,000,000,100 MYID and 10,000,000 COLLAR; exits and line numbers match."
+  claims: "86e16436c2589999f2aa3e36c3f4bac3709fb117768515fd6576adbc8e60ff58"
 related: []
 ---
 
 ## What happens
 
-The bridge holds ETH deposits and pays withdrawals on a stored verifier's ECDSA signature. It holds none now; anyone can deposit ETH to refill it. Forging a verifier key drains whatever is deposited.
+The bridge holds ETH deposits and pays withdrawals on a stored verifier's ECDSA signature. It holds no ETH now, but 1,000,000,100 MYID and 10,000,000 COLLAR that the same signatures release. Forging a verifier key drains them. The bridge is not paused.
 
 ## Evidence
 
@@ -113,7 +174,7 @@ The bridge holds ETH deposits and pays withdrawals on a stored verifier's ECDSA 
 
 ### Mechanism
 
-swapEth (BridgeContract.sol 807) is open to anyone and pulls ETH into the bridge. withdrawEth (816-835) recovers the withdrawal signature with ECDSA (829) and requires a stored verifier (831), then transfers the ETH out (835). addVerifier (755) replaces keys. At block 26,600,000 the bridge holds no ETH, so every payout reverts at the transfer. The code is immutable: no proxy, no upgrade selector. The pool's only exit is verifier-approved withdrawals, so the fix is a new deployment the verifiers sign the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the verifiers acting.
+swapEth (BridgeContract.sol 807) is open to anyone and pulls ETH into the bridge. withdrawEth (816-835) recovers the withdrawal signature with ECDSA (829) and requires a stored verifier (831), then transfers the ETH out (835). addVerifier (755) replaces keys. At block 26,600,000 the bridge holds no ETH, so every ETH payout reverts at the transfer; the same signatures also release ERC-20 tokens (withdrawERC20, 840): it holds 1,000,000,100 MYID and 10,000,000 COLLAR (neither priced here, so the header value is $0); other tokens were not read. The code is immutable: no proxy, no upgrade selector. The owner can also withdraw any ETH or token to itself (ownerWithdrawEth, 870; ownerWithdrawErc20, 865), so the fix is a new deployment the owner or the verifiers move the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the owner or the verifiers acting.
 
 ### Checks
 
