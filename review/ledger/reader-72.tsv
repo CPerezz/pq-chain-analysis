@@ -642,3 +642,56 @@ at	key	who	step	outcome	detail
 2026-12-11T03:54:28Z	sender-gas-limits|0xd8878a2ec434d1661940d4b2591b03cbef486ca8	reader-72	file	kept	findings/bridgemintertl-d8878a2e-sender-gas-limits.md
 2026-12-11T03:54:28Z	sender-gas-limits|0xed3309a515ca607c4687f096d6e60e639e03d793	reader-72	file	kept	findings/verifiablebacktestoraclev2-ed3309a5-sender-gas-limits.md
 2026-12-11T03:54:28Z	signed-shortcut-lost|0xba7c0fbc8fde123565094252ca7f2990f8c4a54e	reader-72	file	covered	triage/eip-8151-signed-shortcut-lost.md
+2026-12-11T04:03:21Z	entry-by-own-signature-only|0x424d6f84adeca707b231b11b3b11897feb239e3f	reader-72	take		
+2026-12-11T04:03:21Z	rotate-signer-before-migrating|0xdf3a5f8576a6ff359990688d94cf9c74245607f3	reader-72	take		
+2026-12-11T04:03:21Z	signed-shortcut-lost|0x09467b92980619c8824c24cc60e5eae8d7708bae	reader-72	take		
+2026-12-11T04:03:21Z	signed-shortcut-lost|0x6917037f8944201b2648198a89906edf863b9517	reader-72	take		
+2026-12-11T04:03:21Z	signed-shortcut-lost|0x7d26ad6f6ba9d6ba1de0218ae5e20cd3a273a55a	reader-72	take		
+2026-12-11T04:03:21Z	signed-shortcut-lost|0x81521a9cea2aeea9cdde68a3ff02d1943ab59ebd	reader-72	take		
+2026-12-11T04:03:21Z	signed-shortcut-lost|0x8f4507d315acf966fe21f9f4fee4f7e1a6d4c400	reader-72	take		
+2026-12-11T04:03:21Z	signed-shortcut-lost|0xb8d692e46d624b3c650282ed3011bf6d7b1db5e8	reader-72	take		
+2026-12-11T04:03:21Z	signed-shortcut-lost|0xbd8fdda057de7e0162b7a386bec253844b5e07a5	reader-72	take		
+2026-12-11T04:03:21Z	signed-shortcut-lost|0xd7ef4da8157665bc2ecc99489230d95d1df9f719	reader-72	take		
+2026-12-11T04:05:28Z	signed-shortcut-lost|0x8f4507d315acf966fe21f9f4fee4f7e1a6d4c400	a-8f4507d3	author	finding	confirmed INFORMATIONAL PQ-19 as stakedusdrf-8f4507d3-signed-shortcut-lost
+2026-12-11T04:05:40Z	signed-shortcut-lost|0x7d26ad6f6ba9d6ba1de0218ae5e20cd3a273a55a	a-7d26ad6f	author	finding	confirmed INFORMATIONAL PQ-19 as validatorticket-7d26ad6f-signed-shortcut-lost
+2026-12-11T04:05:42Z	signed-shortcut-lost|0x6917037f8944201b2648198a89906edf863b9517	a-6917037f	author	finding	confirmed INFORMATIONAL PQ-19 as token-6917037f-signed-shortcut-lost
+2026-12-11T04:05:47Z	signed-shortcut-lost|0x09467b92980619c8824c24cc60e5eae8d7708bae	a-09467b92	author	finding	confirmed INFORMATIONAL PQ-19 as adsg-09467b92-signed-shortcut-lost
+2026-12-11T04:06:02Z	signed-shortcut-lost|0xd7ef4da8157665bc2ecc99489230d95d1df9f719	a-d7ef4da8	author	finding	candidate INFORMATIONAL PQ-19 as contract-d7ef4da8-signed-shortcut-lost
+2026-12-11T04:06:09Z	signed-shortcut-lost|0x81521a9cea2aeea9cdde68a3ff02d1943ab59ebd	a-81521a9c	author	finding	candidate INFORMATIONAL PQ-19 as contract-81521a9c-signed-shortcut-lost
+2026-12-11T04:06:09Z	signed-shortcut-lost|0xbd8fdda057de7e0162b7a386bec253844b5e07a5	a-bd8fdda0	author	finding	confirmed INFORMATIONAL PQ-19 as jarvistokenimplementation-bd8fdda0-signed-shortcut-lost
+2026-12-11T04:06:11Z	signed-shortcut-lost|0xb8d692e46d624b3c650282ed3011bf6d7b1db5e8	a-b8d692e4	author	finding	confirmed INFORMATIONAL PQ-19 as wrappedasset-b8d692e4-signed-shortcut-lost
+2026-12-11T04:06:20Z	entry-by-own-signature-only|0x424d6f84adeca707b231b11b3b11897feb239e3f	a-424d6f84	author	finding	confirmed INFORMATIONAL PQ-21 as intexauction-424d6f84-entry-by-own-signature-only
+2026-12-11T04:07:22Z	rotate-signer-before-migrating|0xdf3a5f8576a6ff359990688d94cf9c74245607f3	a-df3a5f85	author	finding	candidate INFORMATIONAL PQ-17 as contract-df3a5f85-rotate-signer-before-migrating
+2026-12-11T04:08:02Z	signed-shortcut-lost|0x6917037f8944201b2648198a89906edf863b9517	r-6917037f	refuter	agree	
+2026-12-11T04:08:05Z	signed-shortcut-lost|0xbd8fdda057de7e0162b7a386bec253844b5e07a5	r-bd8fdda0	refuter	disagree	state: the card does not say the token looks idle (supply 4.2e25 unchanged since block 20,000,000, activity not established); it should say so, backed by supply-early
+2026-12-11T04:08:09Z	signed-shortcut-lost|0x09467b92980619c8824c24cc60e5eae8d7708bae	r-09467b92	refuter	agree	
+2026-12-11T04:08:11Z	signed-shortcut-lost|0xbd8fdda057de7e0162b7a386bec253844b5e07a5	r-bd8fdda0	refuter	disagree	state: the card does not say the token looks idle (supply 4.2e25 unchanged since block 20,000,000, activity not established); it should say so, backed by supply-early
+2026-12-11T04:08:11Z	signed-shortcut-lost|0xd7ef4da8157665bc2ecc99489230d95d1df9f719	r-d7ef4da8	refuter	agree	
+2026-12-11T04:08:13Z	signed-shortcut-lost|0x7d26ad6f6ba9d6ba1de0218ae5e20cd3a273a55a	r-7d26ad6f	refuter	agree	
+2026-12-11T04:08:21Z	signed-shortcut-lost|0x81521a9cea2aeea9cdde68a3ff02d1943ab59ebd	r-81521a9c	refuter	agree	
+2026-12-11T04:08:24Z	signed-shortcut-lost|0xb8d692e46d624b3c650282ed3011bf6d7b1db5e8	r-b8d692e4	refuter	agree	
+2026-12-11T04:08:31Z	signed-shortcut-lost|0x8f4507d315acf966fe21f9f4fee4f7e1a6d4c400	r-8f4507d3	refuter	agree	
+2026-12-11T04:08:56Z	entry-by-own-signature-only|0x424d6f84adeca707b231b11b3b11897feb239e3f	r-424d6f84	refuter	agree	
+2026-12-11T04:09:30Z	rotate-signer-before-migrating|0xdf3a5f8576a6ff359990688d94cf9c74245607f3	r-df3a5f85	refuter	disagree	state: the card must say the sale has been idle (totalSupply 24104 at blocks 25438999 and 26438999; 896 of 25000 left) with a check at an earlier block
+2026-12-11T04:09:36Z	signed-shortcut-lost|0xbd8fdda057de7e0162b7a386bec253844b5e07a5	reader-72	author	finding	confirmed INFORMATIONAL PQ-19 as jarvistokenimplementation-bd8fdda0-signed-shortcut-lost
+2026-12-11T04:09:38Z	rotate-signer-before-migrating|0xdf3a5f8576a6ff359990688d94cf9c74245607f3	reader-72	author	finding	candidate INFORMATIONAL PQ-17 as contract-df3a5f85-rotate-signer-before-migrating
+2026-12-11T04:11:28Z	entry-by-own-signature-only|0x424d6f84adeca707b231b11b3b11897feb239e3f	reader-72	author	finding	candidate INFORMATIONAL PQ-21 as intexauction-424d6f84-entry-by-own-signature-only
+2026-12-11T04:12:00Z	signed-shortcut-lost|0x81521a9cea2aeea9cdde68a3ff02d1943ab59ebd	reader-72	reader	re-rated	Refuter agreed; the live proxy of a removed bare implementation.
+2026-12-11T04:12:01Z	signed-shortcut-lost|0xb8d692e46d624b3c650282ed3011bf6d7b1db5e8	reader-72	reader	re-rated	Refuter agreed; the live proxy of a removed bare implementation.
+2026-12-11T04:12:02Z	signed-shortcut-lost|0x7d26ad6f6ba9d6ba1de0218ae5e20cd3a273a55a	reader-72	reader	re-rated	Refuter agreed; the live proxy of a removed bare implementation.
+2026-12-11T04:12:02Z	signed-shortcut-lost|0x8f4507d315acf966fe21f9f4fee4f7e1a6d4c400	reader-72	reader	re-rated	Refuter agreed; the live proxy of a removed bare implementation.
+2026-12-11T04:12:03Z	signed-shortcut-lost|0x6917037f8944201b2648198a89906edf863b9517	reader-72	reader	re-rated	Refuter agreed; the live proxy of a removed bare implementation.
+2026-12-11T04:12:03Z	signed-shortcut-lost|0xd7ef4da8157665bc2ecc99489230d95d1df9f719	reader-72	reader	re-rated	Refuter agreed; the live proxy of a removed bare implementation.
+2026-12-11T04:12:04Z	signed-shortcut-lost|0x09467b92980619c8824c24cc60e5eae8d7708bae	reader-72	reader	re-rated	Refuter agreed; the live proxy of a removed bare implementation.
+2026-12-11T04:12:04Z	signed-shortcut-lost|0xbd8fdda057de7e0162b7a386bec253844b5e07a5	reader-72	reader	re-rated	Refuter objected that the card did not say the token looks idle (supply unchanged since block 20,000,000): the sentence and its check were added.
+2026-12-11T04:12:05Z	rotate-signer-before-migrating|0xdf3a5f8576a6ff359990688d94cf9c74245607f3	reader-72	reader	re-rated	Refuter objected that the card did not say the sale is idle (supply 24,104 of 25,000 at blocks 25,438,999 and 26,438,999): the sentence and its checks were added.
+2026-12-11T04:12:45Z	entry-by-own-signature-only|0x424d6f84adeca707b231b11b3b11897feb239e3f	reader-72	reader	question	The live proxy of IntexAuction: the reveal recovers the bidder with ECDSA only and cancelCommit needs no signature, but whether the signed reveal path is live or dormant is not established (revealBid works only in the revealing stage of a day an operator opened with auctionStart, gated by a relayer role; four days probed had no auction, and listing the days needs logs). A card reviewer rejected the card as unproven for that. A reader with log access can settle it.
+2026-12-11T04:12:57Z	signed-shortcut-lost|0x7d26ad6f6ba9d6ba1de0218ae5e20cd3a273a55a	reader-72	file	re-rated	findings/validatorticket-7d26ad6f-signed-shortcut-lost.md
+2026-12-11T04:12:57Z	signed-shortcut-lost|0x81521a9cea2aeea9cdde68a3ff02d1943ab59ebd	reader-72	file	re-rated	findings/contract-81521a9c-signed-shortcut-lost.md
+2026-12-11T04:12:57Z	signed-shortcut-lost|0x8f4507d315acf966fe21f9f4fee4f7e1a6d4c400	reader-72	file	re-rated	findings/stakedusdrf-8f4507d3-signed-shortcut-lost.md
+2026-12-11T04:12:57Z	signed-shortcut-lost|0xb8d692e46d624b3c650282ed3011bf6d7b1db5e8	reader-72	file	re-rated	findings/wrappedasset-b8d692e4-signed-shortcut-lost.md
+2026-12-11T04:12:58Z	rotate-signer-before-migrating|0xdf3a5f8576a6ff359990688d94cf9c74245607f3	reader-72	file	re-rated	findings/contract-df3a5f85-rotate-signer-before-migrating.md
+2026-12-11T04:12:58Z	signed-shortcut-lost|0x09467b92980619c8824c24cc60e5eae8d7708bae	reader-72	file	re-rated	findings/adsg-09467b92-signed-shortcut-lost.md
+2026-12-11T04:12:58Z	signed-shortcut-lost|0x6917037f8944201b2648198a89906edf863b9517	reader-72	file	re-rated	findings/token-6917037f-signed-shortcut-lost.md
+2026-12-11T04:12:58Z	signed-shortcut-lost|0xbd8fdda057de7e0162b7a386bec253844b5e07a5	reader-72	file	re-rated	findings/jarvistokenimplementation-bd8fdda0-signed-shortcut-lost.md
+2026-12-11T04:12:58Z	signed-shortcut-lost|0xd7ef4da8157665bc2ecc99489230d95d1df9f719	reader-72	file	re-rated	findings/contract-d7ef4da8-signed-shortcut-lost.md
