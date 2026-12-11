@@ -2,7 +2,7 @@
 id: channelmastercopy-08859f92-signature-rechecked
 format: 2
 title: 'Connext channel: withdraw before either account takes real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a participant moves its own account to real code; both must withdraw first.
 category: migration-notice
@@ -608,6 +608,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); nonce-16 dispute lapsed in 2021, defundNonce 0, nothing exitable; no owner or sweep"
   claims: "e56588cbbc00e96f39f67bd24045b2db17101d8782be85e8e06a904c361078f1"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; the nonce-16 dispute lapsed with nothing defunded and nothing above it on record, so only the holder's own act is lost."
+  claims: "b81577092698d1c13400f8c7902fee6d873319038c2fa6c627cec9dd48349499"
 related: []
 ---
 
@@ -644,4 +650,4 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing on chain records a state above nonce 16 or an unexecuted withdrawal, so no signature another party can still present is voided and only the holder's own act is lost. Confirmed by a reader of another model family (DeepSeek).
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; status back to candidate until a reader of another model family checks it again.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; checked again and confirmed by another model family (DeepSeek).
