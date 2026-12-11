@@ -68,6 +68,12 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: init-disabled
+  storage: "0xd7f1785f9f6ece7c328bb72bcd9e7119d568d6c4"
+  slot: "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00"
+  is: "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+  says: the initializers are disabled, so the public initialize can never set an owner here
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -84,13 +90,13 @@ An unverified order-filler in the 1inch limit-order shape (fillOrderArgs, takerI
 ## Evidence
 
 - The [code](https://etherscan.io/address/0xd7f1785f9f6ece7c328bb72bcd9e7119d568d6c4#code) carries `fillOrderArgs`, `takerInteraction`, `setAttestation`, `setAllowedCallers`, an ERC-1967 upgrade interface and one OZ ecrecover callsite.
-- `owner()` reads the zero address and a simulated `isValidSignature` with a dummy signature reverts at block 26,590,000 ([the account](https://etherscan.io/address/0xd7f1785f9f6ece7c328bb72bcd9e7119d568d6c4)).
+- `owner()` reads the zero address and a simulated `isValidSignature` with a dummy signature answers invalid at block 26,590,000 ([the account](https://etherscan.io/address/0xd7f1785f9f6ece7c328bb72bcd9e7119d568d6c4)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-The dispatch decodes to a 1inch limit-order/fusion-shaped filler: fillOrderArgs((8 uints),bytes32,bytes32,uint256,uint256,bytes), takerInteraction, finalise with attestation structs (r, s, v-style fields), rawRemainingInvalidatorForOrder, OrderAlreadyFilled, execute(address,uint256,bytes), setAllowedCallers with NotAllowedCaller, UUPS upgrade and OZ Ownable2Step + Initializable. The ERC-1271 handler decodes and reverts on a bad signature rather than returning the invalid magic. One OZ try-recover ecrecover site exists; the recovered word is masked and branched on right after. At the block the contract is uninitialized (owner zero), so the signed paths cannot run. The code also compares a caller address with a mapping-of-bools slot (the allowed-callers shape) beside the signature logic.
+The dispatch decodes to a 1inch limit-order/fusion-shaped filler: fillOrderArgs((8 uints),bytes32,bytes32,uint256,uint256,bytes), takerInteraction, finalise with attestation structs (r, s, v-style fields), rawRemainingInvalidatorForOrder, OrderAlreadyFilled, execute(address,uint256,bytes), setAllowedCallers with NotAllowedCaller, UUPS upgrade and OZ Ownable2Step + Initializable. The ERC-1271 handler returns the invalid magic 0xffffffff for a signer that is neither the owner nor an allowed caller. One OZ try-recover ecrecover site exists; the recovered word is masked and branched on right after. At the block the contract is uninitialized (owner zero) and its initializers are disabled (OZ v5 Initializable slot reads the maximum version), so no owner can ever be set here. The code also compares a caller address with a mapping-of-bools slot (the allowed-callers shape) beside the signature logic.
 
 ### Checks
 
@@ -102,7 +108,8 @@ The dispatch decodes to a 1inch limit-order/fusion-shaped filler: fillOrderArgs(
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #536, rows 421 to 500).
+- 2026-12-11: second reading from bytecode and reads at block 26,590,000; question narrowed (task #1554).
 
 ### Questions
 
-- Which stored value the recovered signer must match (the owner, or an attestation authority set by setAttestation), and whether the ERC-1271 check serves the filler's own orders or outside callers.
+- isValidSignature (pc 0x588) accepts a recovered signer that is the owner or is marked in the allowed-callers mapping (pc 0x1631-0x166f). The owner is unset and initializers are disabled, so nothing can set either later: is any allowed-callers entry set at the block (only the creation code could have set one)? If none, the signed path is closed for good.

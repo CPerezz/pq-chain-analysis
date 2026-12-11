@@ -60,13 +60,19 @@ This token module pays claims against CLAIM_TYPEHASH vouchers of stored controll
 
 ### Mechanism
 
-A standalone unverified module (no proxy). Its ABI resolves CLAIM_TYPEHASH, APPROVE_TYPEHASH, addController, controllers, GRACE_PERIOD and STEALTH_SCHEME_ID; the code carries the ecrecover precompile call. The controller setter guard was not resolved.
+The implementation 0xcebb4e0d checks claimWithSig and approveWithSig through OpenZeppelin 4.x SignatureChecker: tryRecover (ecrecover staticcall at pc 0x4183) first, then isValidSignature on the signer. Which address the signature is checked against (the name's owner, an approved operator, or a controller) was not decoded.
 
 ### Checks
 
 - Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
-- Questions: the compare target of the recovery, and the guard on the entry that reaches it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: read the typehash getters and the controller setter at the block; the compare target is the controllers mapping entry for the voucher's account. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
+- 2026-12-11: rebased on #1563's reading; this reading keeps the question of whose signature is checked; the controllers lead is not yet read in code.
+
+### Questions
+
+- Whose signature do claimWithSig and approveWithSig check: the name owner's, or a controller's from controllers(address)? The first makes it a signed shortcut (ERC-1271 still answers for an account with code), the second a stored key the owner can replace.

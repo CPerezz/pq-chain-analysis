@@ -176,12 +176,16 @@ The vault is a FluidVaultT4: its collateral and debt are both positions in the U
 
 - The oracle address is not stored: it was derived from the deployer and the 30-bit nonce, and the derived address's infoName names this vault's pair. No check binds the vault to it directly.
 - The vault holds $0 at block 26,600,000; deposits sit in the DEX and the Liquidity layer, so the exposure is what it has lent out.
-- Who can fix it: the admin module sets another nonce through updateOracle (line 162), reached only through the factory's global auth, Fluid's InstaTimelock 0x2386dc45added673317ef068992f19421b481f4c. Rated MEDIUM: the fix is a governance vote.
-- eth_getCode at block 26,600,000: 23,001 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone. The vault delegatecalls its operate and admin implementations, so the tool left upgradeable empty; config-only is stated with the updateOracle and factory-auth checks. owner() and admin() gave no answer.
-- Sourcify for 0xaf861f04304216a0ceea709d87556c826109e7f3: verified, name FluidVaultT4. value: 0.00 ETH + 0 priced tokens = $0
+- Who can fix it: the admin module sets another nonce through updateOracle (line 162), reached only through the factory's global auth, Fluid's InstaTimelock 0x2386dc45. Rated MEDIUM: the fix is a governance vote.
+- Not a proxy; it delegatecalls fixed operate and admin implementations, so config-only is stated with the updateOracle and factory-auth checks.
+
+### Questions
+
+- The oracle values the collateral shares and the debt shares of the same pool at the one Chainlink conversion price: it re-centres both curves on that price (dexPricesAndExchangePrices lines 656-750) and clamps at the pool's range. How far can a forged price move the debt-per-collateral rate, or does it largely cancel? Evaluate the formula on the pool's reserves at the block.
+- Does a Fluid team multisig hold an auth that can change this vault's oracle nonce?
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM (a governance timelock changes the oracle).
+- 2026-12-11: checked by casparschwa (Claude): kept a candidate; whether a forged price moves the rate is narrowed to a question.

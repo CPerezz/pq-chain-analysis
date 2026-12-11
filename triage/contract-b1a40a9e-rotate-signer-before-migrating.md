@@ -54,6 +54,11 @@ checks:
   is: empty
   says: the signer's account is a plain key today, so it still signs
   for: [justification]
+- id: level-up
+  bytecode: "0xb1a40a9efc6f9ffc8f2c2840dea1229f2453e875"
+  has: 636c4f356a
+  says: the code dispatches 0x6c4f356a(address,uint8,uint256,bytes), the only function that reaches the recovery
+  for: [what, evidence-1]
 - id: guard
   call: "0xb1a40a9efc6f9ffc8f2c2840dea1229f2453e875"
   data: "0x6c19e7830000000000000000000000001111111111111111111111111111111111111111"
@@ -85,30 +90,32 @@ related: []
 
 ## What happens
 
-An unverified ticket-and-levels game stores a signer that the sweep's flag ties to an ecrecover comparison, and the ECDSA invalid-signature errors show a live verification path. The signer is a plain key at the block.
+An unverified ticket-and-levels game raises a player's level for a token on a signature from the signer it stores, a plain key at the block. If that account takes real code, level-ups stop until the owner re-keys. Whether any token is set up, which the path needs, is not read yet.
 
 ## Evidence
 
-- The [code](https://etherscan.io/address/0xb1a40a9efc6f9ffc8f2c2840dea1229f2453e875#code) carries `signer()`, `setSigner(address)`, `draw(address)`, `claim()`, `hook()` and `router()`, with the ECDSA invalid-signature errors.
+- The [code](https://etherscan.io/address/0xb1a40a9efc6f9ffc8f2c2840dea1229f2453e875#code) carries `signer()`, `setSigner(address)`, `draw(address)`, `claim()`, `fund(address)` and a signed level-up, 0x6c4f356a(address,uint8,uint256,bytes).
 - `signer()` reads 0x7974cda0…c151, a plain key, and a simulated setSigner succeeds only from the owner, at block 26,590,000 ([the account](https://etherscan.io/address/0xb1a40a9efc6f9ffc8f2c2840dea1229f2453e875)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-The contract runs a ticketed game (ticketsOf, MAX_TICKETS, cfgOf with MIN_CAP/MAX_CAP, levels, kingOf, lightOf, owed, totalHeld) with a hook (hook() reads 0x0bc6f633…, a 23,912-byte companion) and a router. The stored `signer` backs an ECDSA path somewhere in the draw/claim flow (the sweep's eq_storage; a simulated draw without a signature succeeds, and claim reverts 0x969bf728 for an unentitled caller, so the exact gated function is not decoded). setSigner is owner-gated; the owner is an EIP-7702-delegated account, whose direct calls keep working under EIP-8151, so re-keying stays possible.
+Decoded from bytecode: 0x6c4f356a(token, level, deadline, signature) requires the deadline not passed, a configuration for the token (cfgOf, slot 4), a level up to 20 and above the caller's current one (slot 8), then recovers a personal-message signature over (chain id, this contract, caller, token, level, deadline) and requires it to equal the stored signer (slot 3, nonzero). It then stores the caller's new level and emits an event. It is the only external function that reaches the recovery, and the contract makes no ERC-1271 call. setSigner is owner-gated; the owner is an EIP-7702-delegated account whose direct calls keep working.
 
 ### Checks
 
 - eth_getCode at block 26,590,000: 17,982 bytes; no EIP-7702 designator on the account itself; not a proxy; Sourcify and Blockscout hold no verified source
-- unit() reads 2,450,000,000,000,000; pendingOwner() reads zero
+- totalHeld() reads 0 at the block; unit() reads 2,450,000,000,000,000; pendingOwner() reads zero
+- Ruled out: a direct twin. No other function raises a player's level.
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
+- 2026-12-11: second reading on #1553: the signed function decoded (0x6c4f356a, a level-up); hook() and router() dropped from the evidence; it stays a candidate until the token guard is read.
 
 ### Questions
 
-- Which function consumes the stored signer's signature (a draw authorization, a claim, or the hook), and who operates that key.
+- Does any token have a configuration (cfgOf) at the block? The level-up requires one. 0xcdfecd4c(address,address) writes it; its caller and events are not read.

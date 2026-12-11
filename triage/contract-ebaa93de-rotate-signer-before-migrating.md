@@ -90,7 +90,8 @@ The dispatch decodes to a desk/lane market framework: desks (deskOf, deskCellOf,
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
+- 2026-12-11: second reading from bytecode and reads at block 26,590,000; question narrowed (task #1554).
 
 ### Questions
 
-- Which stored value the firm-quote signature must match (the desk's word key or a global key), and whether any desk has a word key set at the block.
+- Which value the compact (r, vs) recover at pc 0x5752 is compared with at its two call sites (pc 0x2ffa and pc 0x3b8f): a desk's word key from setWordKey or a global key; and whether any desk has a word key set at the block.

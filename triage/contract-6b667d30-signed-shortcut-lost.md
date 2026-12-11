@@ -68,15 +68,21 @@ This tiny proxy module recovers a signer beside direct functions; a signer whose
 
 ### Mechanism
 
-An unverified proxy whose runtime embeds its implementation 0x5fe31dbb68cb1a7c1616454fd967b0525c5f976c as a constant and dispatches to it. The implementation is 861 bytes and decompiles to the same two signed entries as 0x2ebd7651 (a recovery helper beside an entry that asks the signer's account). Filed on the shape; the compare target is the open question.
+No proxy in the sense of the scaffold: the address is an ERC-7579 validator module (validateUserOp, isValidSignatureWithSender, operatorOf, controllerOf, recovery) that delegatecalls 0x5fe31dbb. That helper's 0x60843031 recovers a signature (ecrecover at pc 0x1ff) and compares it (EQ, pc 0x2ab) with its first argument, the expected signer the module passes in from validateUserOp and isValidSignatureWithSender (helper address pushed at pc 0x47a9).
 
 ### Checks
 
 - Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
 - The proxy runtime embeds the implementation address as a constant (PUSH20, GAS, DELEGATECALL): no implementation slot, no upgrade path.
-- Questions: the compare target of the recovery, and the guard on the entry that reaches it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: proxy_of read from the proxy runtime's embedded implementation constant; upgradeable set from the same read. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-10: read the helper and the router's call into it at the block; the compare target is the router's per-caller mapped signer. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
+- 2026-12-11: rebased on #1563's reading; this reading keeps the validator-module reading; the per-caller mapped signer is the lead for the open question.
+
+### Questions
+
+- Which address does the module pass to 0x60843031 for an account: its operatorOf, its controllerOf or another per-account key? Its setter (setOperator, setController) is called by the account itself.
