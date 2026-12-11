@@ -2,7 +2,7 @@
 id: blssignaturechecker-6f81db20-operator-bls-bn254
 format: 2
 title: "Mach's BLS signature checker verifies BN254 quorums quantum can forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged quorum passes this check, but its one reader found on Ethereum, a Mach manager, only records an alert."
 category: classical-exposure
@@ -176,7 +176,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2637f-bfbf-75eb-9095-b6567ece5eb0, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkSignatures (BLSSignatureChecker.sol 88) ends in BN254.safePairing (327, BN254.sol 262); Mach manager 0x71a77037 names it, calls it in confirmAlert and only stores an alert hash"
+  claims: "ee83c86fe0fffd747777d684308c74740680f6482adb72295f4784df7c692cab"
 related: []
 ---
 

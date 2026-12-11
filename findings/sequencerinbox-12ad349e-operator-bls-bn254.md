@@ -2,7 +2,7 @@
 id: sequencerinbox-12ad349e-operator-bls-bn254
 format: 2
 title: "Orbit sequencer inbox accepts EigenDA batches on BN254 quorums quantum can forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged EigenDA quorum lets a batch poster add a batch nobody can read; the rollup owner can set another verifier."
 category: classical-exposure
@@ -316,7 +316,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2637f-bfbf-75eb-9095-b6567ece5eb0, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: addSequencerL2BatchFromEigenDA calls verifyDACertV1 (line 501) on verifier 0x787c88e7, which the rollup owner 0xfa4d1d30 can replace (line 922); dormant state stated from batchCount and batchId reads"
+  claims: "eb12efabc54528f7b44533d627838179d4e89513a526f3036201e0e92a178d9c"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: eigendacertverifier-787c88e7-operator-bls-bn254
 format: 2
 title: "EigenDA V1/V2 certificate verifier trusts BN254 quorums quantum can forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged operator quorum passes any V2 certificate; the verifier is fixed, so its users must move to a new one."
 category: classical-exposure
@@ -211,7 +211,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2637f-bfbf-75eb-9095-b6567ece5eb0, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyDACertV2 calls checkSignatures (Utils line 188) and V1 reads the batch store (line 35), both the immutable ServiceManager 0x870679e1; path state stated from batchId and batchCount reads"
+  claims: "ff288c7a1698cae2a3a4d340cf76ae124eaf7245342a4105dc58def81f85ff02"
 related: []
 ---
 
