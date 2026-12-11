@@ -483,3 +483,751 @@ at	key	who	step	outcome	detail
 2026-12-10T19:28:20Z	signed-shortcut-lost|0xbdbadc891bb95dee80ebc491699228ef0f7d6ff1	reader-59	reader	removed	Balancer StableSurgeHook: sets swap fees, inherits no token, and has no permit, DOMAIN_SEPARATOR, nonces or ERC-1271 selector and no ecrecover call; the old claim came from BalancerPoolToken's permit bundled in its source, which runs at the pool addresses. No signature path here: not affected. Two refuters agree.
 2026-12-10T19:28:35Z	rotate-signer-before-migrating|0xe0176ba60efddb29cac5b15338c9962daee9de0c	reader-59	reader	re-rated	PremintCollector: the signed mint accepts only an ECDSA signature from the owner-managed signer set (one key, no code, no ERC-1271 path); sales are sold out but the owner (nonce 802) can raise the inventory and change signers with addSigner and removeSigner. Dormant migration notice: INFORMATIONAL PQ-17 (re-rated from LOW). Author and refuter agree.
 2026-12-10T19:28:36Z	signed-shortcut-lost|0x0971b1690d101169bfca4715897ad3a9b3c39b26	reader-59	reader	re-rated	DAI-collateral Market: withdrawOnBehalf, withdrawMaxOnBehalf and borrowOnBehalf accept only an ECDSA signature from the borrower (Market.sol 535, no ERC-1271), while a direct withdraw stays open. A borrower that takes real code loses only the signed paths: INFORMATIONAL PQ-19 (re-rated from LOW). Borrowing is paused by gov; whether a contract can still borrow directly is not established, so the card speaks of withdrawals. Author and refuter agree.
+2026-12-10T19:28:50Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T19:28:50Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T19:28:50Z	signed-shortcut-lost|0x65001d6d1b5422cca67522c72ad84ac8a3b83008	reader-59	take		
+2026-12-10T19:29:02Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T19:29:03Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T19:30:05Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	reader-59	take		
+2026-12-10T19:30:05Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	reader-59	take		
+2026-12-10T19:30:05Z	sender-gas-limits|0xc8b7d105b4e4ab8337c617249fed817861fe0851	reader-59	take		
+2026-12-10T19:30:05Z	sender-gas-limits|0xe41c726421007e133a59365432fe886a73b45126	reader-59	take		
+2026-12-10T19:30:05Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T19:30:05Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T19:30:05Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T19:30:05Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T19:30:05Z	signed-shortcut-lost|0x50f395e423c9251bfdc5b16398f5c7a55d54590a	reader-59	take		
+2026-12-10T19:30:05Z	signed-shortcut-lost|0x7ca334286e9519de99703ab49d4eff6e5559499f	reader-59	take		
+2026-12-10T19:30:05Z	signed-shortcut-lost|0xa28c2d79f0c5b78cec699dab0303008179815396	reader-59	take		
+2026-12-10T19:30:05Z	signed-shortcut-lost|0xc05ff9851c2a000f3c319d2986d8712317583b79	reader-59	take		
+2026-12-10T19:30:08Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	reader-59	release		
+2026-12-10T19:30:08Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	reader-59	release		
+2026-12-10T19:30:08Z	sender-gas-limits|0xc8b7d105b4e4ab8337c617249fed817861fe0851	reader-59	release		
+2026-12-10T19:30:08Z	signed-shortcut-lost|0x50f395e423c9251bfdc5b16398f5c7a55d54590a	reader-59	release		
+2026-12-10T19:30:08Z	signed-shortcut-lost|0x7ca334286e9519de99703ab49d4eff6e5559499f	reader-59	release		
+2026-12-10T19:30:08Z	signed-shortcut-lost|0xa28c2d79f0c5b78cec699dab0303008179815396	reader-59	release		
+2026-12-10T19:33:45Z	signed-shortcut-lost|0x65001d6d1b5422cca67522c72ad84ac8a3b83008	a-65001d6d	author	finding	candidate INFORMATIONAL PQ-19 as toonstakingtoken-65001d6d-signed-shortcut-lost
+2026-12-10T19:34:41Z	signed-shortcut-lost|0xc05ff9851c2a000f3c319d2986d8712317583b79	a-c05ff985	author	not-affected	not-affected
+2026-12-10T19:34:54Z	sender-gas-limits|0xe41c726421007e133a59365432fe886a73b45126	a-e41c7264	author	finding	candidate LOW PQ-18 as tychorouterv3-e41c7264-sender-gas-limits
+2026-12-10T19:35:31Z	signed-shortcut-lost|0x9ed5175aecb6653c1bdaa19793c16fd74fbeeb37	reader-59	add		Surge tETH-Lido wstETH pool (579.86 BPT; about 181.4 waEthLidowstETH and 309.6 tETH in the Vault), the largest copy in use of the Stable Surge pool code the parent mock pool runs.
+2026-12-10T19:37:38Z	signed-shortcut-lost|0x65001d6d1b5422cca67522c72ad84ac8a3b83008	r-65001d6d	refuter	agree	
+2026-12-10T19:37:39Z	signed-shortcut-lost|0xc05ff9851c2a000f3c319d2986d8712317583b79	r-c05ff985	refuter	disagree	disproof: an empty, never-initialized pool is still a pool in use at this address (anyone can initialize it through the Vault); holding nothing does not remove it, the rules file it like any other; disproof: the card should stay an INFORMATIONAL PQ-19 notice for this address, saying it is an uninitialized test pool with no supply, and not describe the copy 0x9ed5175a...
+2026-12-10T19:38:31Z	sender-gas-limits|0xe41c726421007e133a59365432fe886a73b45126	r-e41c7264	refuter	agree	
+2026-12-10T19:38:55Z	signed-shortcut-lost|0x65001d6d1b5422cca67522c72ad84ac8a3b83008	reader-59	reader	re-rated	xTOON staking token: delegateBySig accepts only an ECDSA signature (no ERC-1271) and delegate() stays open by direct call; dormant (xTOON and its staked TOON supply are 0). A holder that takes real code loses only the signed delegation: INFORMATIONAL PQ-19 (re-rated from LOW), candidate with whether a copy is the staking token in use open. Author and refuter agree.
+2026-12-10T19:38:56Z	sender-gas-limits|0xe41c726421007e133a59365432fe886a73b45126	reader-59	reader	kept	Tycho RouterV3: a real Permit2 swap that succeeds today reverts under EIP-8151 at its sender's gas limit (311,479 of 315,326 used, the 1/64 pattern of an inner call out of gas); the router fixes no gas amount, and the fee signer and the 7702 sender still recover. LOW PQ-18, kept a candidate (no eip8151_more_gas replay). Author and refuter agree.
+2026-12-10T19:38:56Z	signed-shortcut-lost|0xc05ff9851c2a000f3c319d2986d8712317583b79	reader-59	reader	redo	Sent back on the refuter's objection: the mock pool is a deployed pool anyone can initialize through the Vault, not code unused on its own, so it gets its own notice; feedback.md says what to write.
+2026-12-10T19:39:06Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	take		
+2026-12-10T19:39:06Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	reader-59	take		
+2026-12-10T19:39:06Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	reader-59	take		
+2026-12-10T19:39:06Z	sender-gas-limits|0xc8b7d105b4e4ab8337c617249fed817861fe0851	reader-59	take		
+2026-12-10T19:39:06Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T19:39:06Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T19:39:06Z	signed-shortcut-lost|0x50f395e423c9251bfdc5b16398f5c7a55d54590a	reader-59	take		
+2026-12-10T19:39:06Z	signed-shortcut-lost|0x7ca334286e9519de99703ab49d4eff6e5559499f	reader-59	take		
+2026-12-10T19:39:06Z	signed-shortcut-lost|0xa28c2d79f0c5b78cec699dab0303008179815396	reader-59	take		
+2026-12-10T19:39:06Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	reader-59	take		
+2026-12-10T19:39:07Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T19:39:07Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T19:39:08Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	release		
+2026-12-10T19:39:08Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	reader-59	release		
+2026-12-10T19:39:08Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	reader-59	release		
+2026-12-10T19:39:08Z	sender-gas-limits|0xc8b7d105b4e4ab8337c617249fed817861fe0851	reader-59	release		
+2026-12-10T19:39:08Z	signed-shortcut-lost|0x7ca334286e9519de99703ab49d4eff6e5559499f	reader-59	release		
+2026-12-10T19:39:08Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	reader-59	release		
+2026-12-10T19:40:39Z	signed-shortcut-lost|0xc05ff9851c2a000f3c319d2986d8712317583b79	a-c05ff985	author	finding	confirmed INFORMATIONAL PQ-19 as stablepool-c05ff985-signed-shortcut-lost
+2026-12-10T19:41:10Z	signed-shortcut-lost|0xa28c2d79f0c5b78cec699dab0303008179815396	a-a28c2d79	author	not-affected	not-affected
+2026-12-10T19:42:44Z	signed-shortcut-lost|0x50f395e423c9251bfdc5b16398f5c7a55d54590a	a-50f395e4	author	finding	confirmed INFORMATIONAL PQ-19 as plasmavault-50f395e4-signed-shortcut-lost
+2026-12-10T19:43:06Z	signed-shortcut-lost|0x48c3399719b582dd63eb5aadf12a40b4c3f52fa2	reader-59	add		SWISE token proxy (1e9 supply, EIP-1967 admin 0x3eb0175d) that runs the StakeWiseToken implementation 0xa28c2d79; the token holders use.
+2026-12-10T19:44:55Z	signed-shortcut-lost|0xc05ff9851c2a000f3c319d2986d8712317583b79	r-c05ff985	refuter	agree	
+2026-12-10T19:44:59Z	signed-shortcut-lost|0xa28c2d79f0c5b78cec699dab0303008179815396	r-a28c2d79	refuter	agree	
+2026-12-10T19:45:22Z	signed-shortcut-lost|0x50f395e423c9251bfdc5b16398f5c7a55d54590a	r-50f395e4	refuter	agree	
+2026-12-10T19:45:41Z	signed-shortcut-lost|0xc05ff9851c2a000f3c319d2986d8712317583b79	reader-59	reader	re-rated	Balancer V3 mock Stable Surge pool: registered with the Vault, not paused, never initialized and empty; its permit accepts only an ECDSA signature from the holder (no ERC-1271) while approve stays open. If it ever gets holders, one that takes real code loses only permit: INFORMATIONAL PQ-19 (re-rated from LOW). The first draft proposed removal; the refuter objected that the pool is deployed and can still be initialized, the reader agreed and sent it back, and the new card has the refuter's agreement. The largest copy in use, 0x9ed5175a, is its own row.
+2026-12-10T19:45:43Z	signed-shortcut-lost|0x50f395e423c9251bfdc5b16398f5c7a55d54590a	reader-59	reader	re-rated	PlasmaVault (vault-only test, 1.5 shares): its fallback passes permit to the base 0x80f45101, whose OpenZeppelin permit accepts only an ECDSA signature from the holder, no ERC-1271; approve is not overridden and stays open. A holder that takes real code loses only permit: INFORMATIONAL PQ-19 (re-rated from LOW). Author and refuter agree.
+2026-12-10T19:45:44Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T19:45:44Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	take		
+2026-12-10T19:45:44Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	reader-59	take		
+2026-12-10T19:45:44Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	take		
+2026-12-10T19:45:44Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	reader-59	take		
+2026-12-10T19:45:44Z	sender-gas-limits|0xc8b7d105b4e4ab8337c617249fed817861fe0851	reader-59	take		
+2026-12-10T19:45:44Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T19:45:44Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T19:45:44Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T19:45:44Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T19:45:44Z	signed-shortcut-lost|0x7ca334286e9519de99703ab49d4eff6e5559499f	reader-59	take		
+2026-12-10T19:45:44Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	reader-59	take		
+2026-12-10T19:45:46Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	release		
+2026-12-10T19:45:46Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	reader-59	release		
+2026-12-10T19:45:46Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	release		
+2026-12-10T19:45:46Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	reader-59	release		
+2026-12-10T19:45:46Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	reader-59	release		
+2026-12-10T19:45:47Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T19:47:38Z	signed-shortcut-lost|0xa28c2d79f0c5b78cec699dab0303008179815396	r-a28c2d79-2	refuter	agree	
+2026-12-10T19:48:21Z	signed-shortcut-lost|0x7ca334286e9519de99703ab49d4eff6e5559499f	a-7ca33428	author	finding	confirmed INFORMATIONAL PQ-19 as pendlefxsavesy-7ca33428-signed-shortcut-lost
+2026-12-10T19:49:15Z	sender-gas-limits|0xc8b7d105b4e4ab8337c617249fed817861fe0851	a-c8b7d105	author	not-affected	not-affected
+2026-12-10T19:49:48Z	signed-shortcut-lost|0xa28c2d79f0c5b78cec699dab0303008179815396	reader-59	reader	removed	StakeWiseToken implementation never initialized at its own address (slot 0 zero, no supply, no name, no ETH); the SWISE token in use is the proxy 0x48c33997 (1e9 supply), added as its own row, signed-shortcut-lost|0x48c3399719b582dd63eb5aadf12a40b4c3f52fa2. Not affected here; two refuters agree.
+2026-12-10T19:49:49Z	fixed-signer|0xc8b7d105b4e4ab8337c617249fed817861fe0851	reader-59	add		Second issue the author found: this paymaster's fixed signer is its owner 0x9289c9f9 (no code, nonce 376); a migration notice like its copy's card contract-e4edf643-fixed-signer.
+2026-12-10T19:49:49Z	sender-gas-limits|0xe4edf643884a5e0ddfe9d3bc30be2e760504bbb5	reader-59	add		Paymaster copy (about 0.62 ETH at the EntryPoint) that the parent row's only failing transaction 0x9ba182be... uses; whether its check or the account's own signature check fails is this row's question.
+2026-12-10T19:50:00Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T19:50:00Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T19:50:00Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	take		
+2026-12-10T19:50:00Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	reader-59	take		
+2026-12-10T19:50:00Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	take		
+2026-12-10T19:50:00Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	reader-59	take		
+2026-12-10T19:50:00Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T19:50:00Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T19:50:00Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T19:50:00Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T19:50:00Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	reader-59	take		
+2026-12-10T19:50:01Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T19:50:01Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T19:50:01Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	release		
+2026-12-10T19:50:01Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	release		
+2026-12-10T19:50:01Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	reader-59	release		
+2026-12-10T19:50:01Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	reader-59	release		
+2026-12-10T19:51:02Z	signed-shortcut-lost|0x7ca334286e9519de99703ab49d4eff6e5559499f	r-7ca33428	refuter	agree	
+2026-12-10T19:52:16Z	sender-gas-limits|0xc8b7d105b4e4ab8337c617249fed817861fe0851	r-c8b7d105	refuter	agree	
+2026-12-10T19:53:28Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	a-39bb5d49	author	not-affected	not-affected
+2026-12-10T19:54:03Z	rotate-signer-before-migrating|0x031e597bcf680f1f2293b119b4b2b14096b15497	reader-59	add		Guardian contract of Lido's Deposit Security Module 0x39bb5d49: the module asks it through ERC-1271, and it answers by recovering its delegate key with ECDSA; it has owner() and nominateDelegate to replace that key.
+2026-12-10T19:54:03Z	rotate-signer-before-migrating|0x35506190ca6df385aa6bc4a970646dd4f49426c1	reader-59	add		Guardian contract of Lido's Deposit Security Module 0x39bb5d49: the module asks it through ERC-1271, and it answers by recovering its delegate key with ECDSA; it has owner() and nominateDelegate to replace that key.
+2026-12-10T19:54:04Z	rotate-signer-before-migrating|0x6a22d74a816662078f2371a7138e7614874cd61d	reader-59	add		Guardian contract of Lido's Deposit Security Module 0x39bb5d49: the module asks it through ERC-1271, and it answers by recovering its delegate key with ECDSA; it has owner() and nominateDelegate to replace that key.
+2026-12-10T19:54:05Z	rotate-signer-before-migrating|0x915f0fa50e1af761b113b41c79ab33bf4734c36e	reader-59	add		Guardian contract of Lido's Deposit Security Module 0x39bb5d49: the module asks it through ERC-1271, and it answers by recovering its delegate key with ECDSA; it has owner() and nominateDelegate to replace that key.
+2026-12-10T19:54:06Z	rotate-signer-before-migrating|0xdc1579636686c082fc3b00b9eb25259a110d0c44	reader-59	add		Guardian contract of Lido's Deposit Security Module 0x39bb5d49: the module asks it through ERC-1271, and it answers by recovering its delegate key with ECDSA; it has owner() and nominateDelegate to replace that key.
+2026-12-10T19:54:06Z	rotate-signer-before-migrating|0xe387ba1d5c9f6306ece9ac949c7fb6233dd5411e	reader-59	add		Guardian contract of Lido's Deposit Security Module 0x39bb5d49: the module asks it through ERC-1271, and it answers by recovering its delegate key with ECDSA; it has owner() and nominateDelegate to replace that key.
+2026-12-10T19:54:07Z	signed-shortcut-lost|0x7ca334286e9519de99703ab49d4eff6e5559499f	reader-59	reader	re-rated	Pendle SY-fxSAVE proxy (4,362,634 fxSAVE backing its shares): permit accepts only an ECDSA signature from the owner, no ERC-1271 path, and approve stays open by direct call; the owner's pause stops transfers, not permit. A holder that takes real code loses only permit: INFORMATIONAL PQ-19 (re-rated from LOW). Author and refuter agree.
+2026-12-10T19:54:43Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T19:54:43Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T19:54:43Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	take		
+2026-12-10T19:54:43Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	take		
+2026-12-10T19:54:43Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	reader-59	take		
+2026-12-10T19:54:43Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T19:54:43Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T19:54:43Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T19:54:43Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T19:54:43Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	reader-59	take		
+2026-12-10T19:54:43Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	take		
+2026-12-10T19:54:45Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	release		
+2026-12-10T19:54:45Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	reader-59	release		
+2026-12-10T19:54:46Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T19:54:46Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T19:54:46Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	release		
+2026-12-10T19:54:46Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	release		
+2026-12-10T19:56:35Z	sender-gas-limits|0xc8b7d105b4e4ab8337c617249fed817861fe0851	r-c8b7d105-2	refuter	agree	
+2026-12-10T19:56:47Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	r-39bb5d49	refuter	agree	
+2026-12-10T19:57:08Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	a-c2aebd1a	author	not-affected	not-affected
+2026-12-10T19:57:29Z	sender-gas-limits|0xc8b7d105b4e4ab8337c617249fed817861fe0851	reader-59	reader	removed	Paymaster with no failing transaction of its own: the cited 0x9ba182be names only the copy paymaster 0xe4edf643, and EntryPoint logged no operation paid by this address in that block or the 2,000 blocks before the pinned block; its recovery forwards all gas. Not affected; the copy was added as its own row, and this address's fixed-signer notice as a separate row. Two refuters agree.
+2026-12-10T19:57:52Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T19:57:52Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T19:57:52Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	take		
+2026-12-10T19:57:52Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	take		
+2026-12-10T19:57:52Z	sender-gas-limits|0x461ffa24b716f68c5a4fb583592f295db5f7ba36	reader-59	add		Proxy (implementation 0x6f93c484, which links library 0x111b3992, another deployment of the parent's library code) that the parent row's failing transaction 0x55f82568... calls; it fails under EIP-8151, with no extra-gas replay yet.
+2026-12-10T19:57:52Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	take		
+2026-12-10T19:57:52Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T19:57:52Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T19:57:52Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	reader-59	take		
+2026-12-10T19:57:52Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	take		
+2026-12-10T19:57:53Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T19:57:53Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T19:57:53Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	release		
+2026-12-10T19:57:53Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	release		
+2026-12-10T19:57:53Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	release		
+2026-12-10T19:57:53Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T19:57:53Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T19:57:53Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	release		
+2026-12-10T19:59:50Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	r-c2aebd1a	refuter	agree	
+2026-12-10T20:00:15Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	a-b18fa0cb	author	not-affected	not-affected
+2026-12-10T20:00:23Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	r-39bb5d49-2	refuter	agree	
+2026-12-10T20:00:45Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	reader-59	reader	removed	Lido Deposit Security Module: it counts a signature only from a guardian, all six guardians are contracts it checks through ERC-1271, and it refuses a guardian without ERC-1271; its own ecrecover never decides. Not affected here. The keys that break are the guardians' delegate keys, recovered inside the six guardian contracts, each added as its own rotate-signer row. Two refuters agree.
+2026-12-10T20:00:46Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T20:00:46Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T20:00:46Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	take		
+2026-12-10T20:00:46Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	take		
+2026-12-10T20:00:46Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	take		
+2026-12-10T20:00:46Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	take		
+2026-12-10T20:00:46Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T20:00:46Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T20:00:46Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T20:00:46Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T20:00:46Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	take		
+2026-12-10T20:00:47Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T20:00:47Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T20:00:47Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	release		
+2026-12-10T20:00:47Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	release		
+2026-12-10T20:00:47Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	release		
+2026-12-10T20:00:47Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	release		
+2026-12-10T20:02:23Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	r-b18fa0cb	refuter	agree	
+2026-12-10T20:02:41Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	r-c2aebd1a-2	refuter	agree	
+2026-12-10T20:07:50Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	a-05652ec9	author	not-affected	not-affected
+2026-12-10T20:08:19Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	reader-59	reader	removed	Stateless Solidity library (library call guard; a direct call reverts) that no proxy or contract on record uses; both failing transactions (0x55f82568, 0xdf332c57) call proxy 0x461ffa24, whose implementation links another deployment of this library, 0x111b3992. Not affected here; the proxy was added as its own row, sender-gas-limits|0x461ffa24b716f68c5a4fb583592f295db5f7ba36. Two refuters agree.
+2026-12-10T20:08:35Z	rotate-signer-before-migrating|0x755e9a5b4baefc78bb82ba7e6d2386ccb2f238a5	reader-59	add		Data availability committee of rollup 8 (pay-chain), implementation 0xace9269e: the copy in use of the parent's committee code; its rollup sequenced batches up to the block.
+2026-12-10T20:08:47Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T20:08:47Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T20:08:47Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	take		
+2026-12-10T20:08:47Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	take		
+2026-12-10T20:08:47Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	take		
+2026-12-10T20:08:47Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	take		
+2026-12-10T20:08:47Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T20:08:47Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T20:08:47Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	take		
+2026-12-10T20:08:48Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T20:08:48Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T20:08:51Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T20:08:51Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T20:08:51Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	release		
+2026-12-10T20:08:51Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	release		
+2026-12-10T20:08:51Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	release		
+2026-12-10T20:08:51Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	release		
+2026-12-10T20:10:08Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	r-b18fa0cb-2	refuter	agree	
+2026-12-10T20:11:32Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	a-7bdd0ce7	author	finding	candidate LOW PQ-18 as memecardminterv7-7bdd0ce7-sender-gas-limits
+2026-12-10T20:12:58Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	r-05652ec9	refuter	agree	
+2026-12-10T20:13:18Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	reader-59	reader	removed	Balancer StableSurgeHook: a swap-fee hook with no permit, nonces or ERC-1271 selector and no ecrecover call; its setters check the caller directly. The cited permit belongs to the BalancerPoolToken at each pool's own address. No signature path here: not affected. Two refuters agree.
+2026-12-10T20:13:34Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T20:13:34Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T20:13:34Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	take		
+2026-12-10T20:13:34Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	take		
+2026-12-10T20:13:34Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	take		
+2026-12-10T20:13:34Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T20:13:34Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T20:13:34Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	take		
+2026-12-10T20:13:34Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T20:13:35Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T20:13:35Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T20:13:35Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T20:13:38Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	release		
+2026-12-10T20:13:38Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	release		
+2026-12-10T20:13:38Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	release		
+2026-12-10T20:13:38Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	release		
+2026-12-10T20:13:38Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	release		
+2026-12-10T20:15:11Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	r-7bdd0ce7	refuter	agree	
+2026-12-10T20:15:31Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	r-05652ec9-2	refuter	agree	
+2026-12-10T20:15:55Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	a-e3ee6989	author	finding	confirmed INFORMATIONAL PQ-20 as antidrainweb-e3ee6989-7702-own-key-only
+2026-12-10T20:16:18Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	reader	removed	X Layer's retired data availability committee: at the block X Layer's rollup runs code with no verifyMessage or dataAvailabilityProtocol, none of the rollup manager's 31 rollups names this committee, and it holds no ETH; the last recoveries were at block 23,074,472. Not in use: not affected; reusing it would need a governance change back to validium code. Its copy in use, the rollup-8 committee 0x755e9a5b, was added as its own row. Two refuters agree.
+2026-12-10T20:16:18Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	reader	kept	MemeCard minter V7: mint 0x11e791fe (237,711 limit, 3,030 spare) runs out of gas under EIP-8151 at its sender's limit, while a mint with a 3,000,000 limit passes; the signature check forwards all gas and mint is open. LOW PQ-18, kept a candidate (no eip8151_more_gas replay). The signer notice is the separate confirmed card memecardminterv7-7bdd0ce7-rotate-signer-before-migrating. Author and refuter agree.
+2026-12-10T20:16:20Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	take		
+2026-12-10T20:16:20Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	take		
+2026-12-10T20:16:20Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	take		
+2026-12-10T20:16:20Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	take		
+2026-12-10T20:16:20Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	reader-59	take		
+2026-12-10T20:16:20Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T20:16:20Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T20:16:20Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T20:16:20Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T20:16:20Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	take		
+2026-12-10T20:16:20Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	take		
+2026-12-10T20:16:20Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T20:16:20Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T20:16:22Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	release		
+2026-12-10T20:16:22Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	release		
+2026-12-10T20:16:22Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	release		
+2026-12-10T20:16:22Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	reader-59	release		
+2026-12-10T20:16:22Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	release		
+2026-12-10T20:18:08Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	r-e3ee6989	refuter	agree	
+2026-12-10T20:18:34Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	a-e3ee6989	author	not-affected	not-affected
+2026-12-10T20:21:30Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	a-b2abd4b9	author	finding	candidate INFORMATIONAL PQ-19 as contract-b2abd4b9-signed-shortcut-lost
+2026-12-10T20:21:50Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	reader	re-rated	EIP-7702 account delegated to AntidrainWeb, whose ERC-1271 (line 317) and asset-moving paths (394, 453, 736) accept only the account's own key via ecrecover. Installed as real code it would lock its 0.00045 ETH: INFORMATIONAL PQ-20 (re-rated from LOW), impact funds-locked. Not paused, not blocked. Author and refuter agree.
+2026-12-10T20:22:00Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	take		
+2026-12-10T20:22:00Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	take		
+2026-12-10T20:22:00Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	take		
+2026-12-10T20:22:00Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	reader-59	take		
+2026-12-10T20:22:00Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	reader-59	take		
+2026-12-10T20:22:00Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T20:22:00Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T20:22:00Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T20:22:00Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T20:22:00Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	take		
+2026-12-10T20:22:00Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T20:22:00Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T20:22:01Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	release		
+2026-12-10T20:22:01Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	release		
+2026-12-10T20:22:01Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	reader-59	release		
+2026-12-10T20:22:01Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	reader-59	release		
+2026-12-10T20:22:01Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	release		
+2026-12-10T20:23:28Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	r-e3ee6989	refuter	agree	
+2026-12-10T20:24:33Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	r-b2abd4b9	refuter	agree	
+2026-12-10T20:24:56Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	a-1dafd820	author	finding	confirmed INFORMATIONAL PQ-17 as inximplementationv7-1dafd820-rotate-signer-before-migrating
+2026-12-10T20:25:18Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	reader	re-rated	Unverified swap contract (Uniswap v4 unlockCallback, MdexSwapFactory strings, not the zkLink code the old note named): the signed entry 0xe8b5901f continues only if the recovered signer is tx.origin, with no ERC-1271 path, while the unsigned entry 0xcd0dd49a runs the same trade routine for whitelisted senders. A sender that takes real code loses only the signed entry: INFORMATIONAL PQ-19 (re-rated from LOW), candidate (bytecode). Author and refuter agree.
+2026-12-10T20:25:19Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	take		
+2026-12-10T20:25:19Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	take		
+2026-12-10T20:25:19Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	reader-59	take		
+2026-12-10T20:25:19Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	reader-59	take		
+2026-12-10T20:25:19Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T20:25:19Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T20:25:19Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T20:25:19Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T20:25:19Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T20:25:19Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	take		
+2026-12-10T20:25:19Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T20:25:20Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	release		
+2026-12-10T20:25:20Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	reader-59	release		
+2026-12-10T20:25:20Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	reader-59	release		
+2026-12-10T20:25:20Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T20:25:20Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	release		
+2026-12-10T20:25:20Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T20:27:03Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	r-e3ee6989-2	refuter	agree	
+2026-12-10T20:27:53Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	r-1dafd820	refuter	agree	
+2026-12-10T20:35:31Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	a-b57ed3b7	author	not-affected	not-affected
+2026-12-10T20:35:56Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	reader	removed	AntidrainWeb relay account: moveERC20, moveNFT and rescue first require the exact EIP-7702 delegation (_verifyDelegation, lines 775-791), which already refuses an account with real code before any signature is recovered; a delegated signer still recovers under EIP-8151. Nothing changes here: not affected. The account's own-key notice is its 7702-own-key-only card. Two refuters agree.
+2026-12-10T20:35:57Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	reader	re-rated	INX proxy (implementation V7): rerolls accept only an OpenZeppelin ECDSA signature from one stored signer, no ERC-1271; mints are closed (supply 2,500), rerolls are dormant but the owner (no code, nonce 103) can reopen them with setPhase and replace the signer with setSigner. Migration notice: INFORMATIONAL PQ-17 (re-rated from LOW). Author and refuter agree.
+2026-12-10T20:35:58Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	take		
+2026-12-10T20:35:58Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	reader-59	take		
+2026-12-10T20:35:58Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	reader-59	release		
+2026-12-10T20:35:58Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	reader-59	take		
+2026-12-10T20:35:58Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T20:35:58Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T20:35:58Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T20:35:58Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T20:35:58Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T20:35:58Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T20:35:58Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	take		
+2026-12-10T20:35:58Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	release		
+2026-12-10T20:35:58Z	signed-shortcut-lost|0xb686f195ecfb7cbdfc16d7d17cf12f500709c867	reader-59	take		
+2026-12-10T20:35:58Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T20:35:58Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T20:35:59Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	reader-59	release		
+2026-12-10T20:35:59Z	signed-shortcut-lost|0xb686f195ecfb7cbdfc16d7d17cf12f500709c867	reader-59	release		
+2026-12-10T20:36:23Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	reader-59	take		
+2026-12-10T20:36:23Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	reader-59	take		
+2026-12-10T20:36:23Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T20:36:23Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T20:36:23Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T20:36:23Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	take		
+2026-12-10T20:36:23Z	signed-shortcut-lost|0xb686f195ecfb7cbdfc16d7d17cf12f500709c867	reader-59	take		
+2026-12-10T20:36:23Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T20:36:23Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T20:36:24Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	reader-59	release		
+2026-12-10T20:36:24Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T20:36:24Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T20:36:24Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T20:36:24Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	release		
+2026-12-10T20:36:24Z	signed-shortcut-lost|0xb686f195ecfb7cbdfc16d7d17cf12f500709c867	reader-59	release		
+2026-12-10T20:36:24Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T20:36:24Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T20:39:08Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	a-032f5621	author	finding	confirmed INFORMATIONAL PQ-17 as hyperminterc721a-2-2-0-032f5621-rotate-signer-before-migrating
+2026-12-10T20:39:35Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	a-b67e4f72	author	not-affected	not-affected
+2026-12-10T20:40:09Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	r-b57ed3b7	refuter	agree	
+2026-12-10T20:42:28Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	r-032f5621	refuter	agree	
+2026-12-10T20:42:48Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	r-b67e4f72	refuter	agree	
+2026-12-10T20:46:01Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	r-b57ed3b7-2	refuter	agree	
+2026-12-10T20:46:30Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	reader	removed	Factory vault clone (unverified): its only signature check is the signed deposit, which first reverts because the deposit deadline (slot 12, 2026-06-30) has passed; only the initializer writes it, it cannot run again, and the clone cannot be upgraded. Nothing deposited, nothing held. Closed for good: not affected. All 6,704 vaults of the factory have past deadlines (latest 2026-09-25) and the factory is paused. Two refuters agree.
+2026-12-10T20:46:31Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	reader	re-rated	HyperMint ERC721A 2.2.0 collection: buyAuthorised and transferAuthorised accept only ECDSA signatures from the stored authorisation key, no ERC-1271; sales are off and supply is 0, but the contract manager (no code, nonce 421) can reopen sales and replace the key with setAddresses. Dormant migration notice: INFORMATIONAL PQ-17 (re-rated from LOW); admin is the manager, not the owner, which can only change ownership. Author and refuter agree.
+2026-12-10T20:46:33Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	reader-59	take		
+2026-12-10T20:46:33Z	sender-gas-limits|0xb6522e94f18f53806ac5feac97584181521639d3	reader-59	take		
+2026-12-10T20:46:33Z	sender-gas-limits|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	take		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	take		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0xb686f195ecfb7cbdfc16d7d17cf12f500709c867	reader-59	take		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T20:46:33Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T20:46:34Z	sender-gas-limits|0xb6522e94f18f53806ac5feac97584181521639d3	reader-59	release		
+2026-12-10T20:46:34Z	sender-gas-limits|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	release		
+2026-12-10T20:46:34Z	signed-shortcut-lost|0xb686f195ecfb7cbdfc16d7d17cf12f500709c867	reader-59	release		
+2026-12-10T20:48:23Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	a-c99c679c	author	not-affected	not-affected
+2026-12-10T20:48:29Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	r-b67e4f72-2	refuter	agree	
+2026-12-10T20:49:16Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	a-7ea7ea50	author	not-affected	not-affected
+2026-12-10T20:49:36Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	reader-59	reader	removed	Zodiac Delay clone: only enabled modules queue transactions, and a module can call directly (no signature) or sign through ERC-1271 with v = 0; its one module keeps both ways if it takes real code, and execution needs no signature. Not affected. Two refuters agree.
+2026-12-10T20:49:37Z	rotate-signer-before-migrating|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	take		
+2026-12-10T20:49:37Z	sender-gas-limits|0xb6522e94f18f53806ac5feac97584181521639d3	reader-59	take		
+2026-12-10T20:49:37Z	sender-gas-limits|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	take		
+2026-12-10T20:49:37Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T20:49:37Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T20:49:37Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T20:49:37Z	signed-shortcut-lost|0xb686f195ecfb7cbdfc16d7d17cf12f500709c867	reader-59	take		
+2026-12-10T20:49:37Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T20:49:37Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T20:49:38Z	rotate-signer-before-migrating|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	release		
+2026-12-10T20:49:38Z	sender-gas-limits|0xb6522e94f18f53806ac5feac97584181521639d3	reader-59	release		
+2026-12-10T20:49:38Z	sender-gas-limits|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	release		
+2026-12-10T20:49:38Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T20:49:38Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T20:49:38Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T20:49:38Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T20:49:38Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T20:51:29Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	r-c99c679c	refuter	agree	
+2026-12-10T20:52:07Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	r-7ea7ea50	refuter	agree	
+2026-12-10T20:53:55Z	signed-shortcut-lost|0xb686f195ecfb7cbdfc16d7d17cf12f500709c867	a-b686f195	author	finding	confirmed INFORMATIONAL PQ-19 as market-b686f195-signed-shortcut-lost
+2026-12-10T20:55:38Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	r-c99c679c-2	refuter	agree	
+2026-12-10T20:56:08Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	r-7ea7ea50-2	refuter	agree	
+2026-12-10T20:56:10Z	signed-shortcut-lost|0xb686f195ecfb7cbdfc16d7d17cf12f500709c867	r-b686f195	refuter	agree	
+2026-12-10T20:56:31Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	reader-59	reader	removed	KillaBears: its only signed path, mintWithVoucher, can mint nothing: totalSupply equals maxTokens (3,333), maxTokens has no setter, there is no burn and no proxy, so the owner's cap, mode and signer settings cannot reopen it. Closed for good: not affected. Two refuters agree.
+2026-12-10T20:56:32Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	reader	removed	Tea token: permit, permitBurn, the EIP-3009 transfers and cancelAuthorization all go through Crypto.verifySignature, which asks a holder with code through ERC-1271 with the full signature when ECDSA does not return it (the isValidSignature selector is in the deployed code). A holder that takes real code keeps the signed paths: not affected. Two refuters agree.
+2026-12-10T20:56:33Z	signed-shortcut-lost|0xb686f195ecfb7cbdfc16d7d17cf12f500709c867	reader-59	reader	re-rated	PT-USDe Market: borrowOnBehalf, withdrawOnBehalf and withdrawMaxOnBehalf accept only an ECDSA signature from the user (no ERC-1271), while withdraw needs none; borrowing is paused by gov (two-day timelock). A borrower that takes real code loses only the signed paths: INFORMATIONAL PQ-19 (re-rated from LOW). Author and refuter agree.
+2026-12-10T20:56:34Z	rotate-signer-before-migrating|0x2fe43e976f8b0ece699d7a41c4e1b5c8faac3280	reader-59	take		
+2026-12-10T20:56:34Z	rotate-signer-before-migrating|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	take		
+2026-12-10T20:56:34Z	sender-gas-limits|0xb6522e94f18f53806ac5feac97584181521639d3	reader-59	take		
+2026-12-10T20:56:34Z	sender-gas-limits|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	take		
+2026-12-10T20:56:34Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T20:56:34Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T20:56:34Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T20:56:34Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T20:56:34Z	signed-shortcut-lost|0x0d53c7eb325506c929f9d2418ad5d8a5b37c20a0	reader-59	take		
+2026-12-10T20:56:34Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T20:56:34Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T20:56:34Z	signed-shortcut-lost|0x4c069db75699ffafc130363620785911a652ad14	reader-59	take		
+2026-12-10T20:56:34Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T20:56:34Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T20:56:34Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T20:56:35Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T20:56:39Z	rotate-signer-before-migrating|0x2fe43e976f8b0ece699d7a41c4e1b5c8faac3280	reader-59	release		
+2026-12-10T20:56:39Z	signed-shortcut-lost|0x0d53c7eb325506c929f9d2418ad5d8a5b37c20a0	reader-59	release		
+2026-12-10T20:56:39Z	signed-shortcut-lost|0x4c069db75699ffafc130363620785911a652ad14	reader-59	release		
+2026-12-10T20:59:17Z	sender-gas-limits|0xb6522e94f18f53806ac5feac97584181521639d3	a-b6522e94	author	not-affected	not-affected
+2026-12-10T21:00:13Z	sender-gas-limits|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	a-e1e8f7c0	author	finding	candidate LOW PQ-18 as spaceport-e1e8f7c0-sender-gas-limits
+2026-12-10T21:00:58Z	rotate-signer-before-migrating|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	a-e1e8f7c0	author	finding	confirmed INFORMATIONAL PQ-17 as spaceport-e1e8f7c0-rotate-signer-before-migrating
+2026-12-10T21:01:30Z	sender-gas-limits|0x3fc98a885e99420d0ce43bcb81bf21a4e3f45e5f	reader-59	add		MYRT token proxy (452,983.9 MYRT supply) whose implementation slot points to 0xb6522e94; the failing transaction 0xfc5107... of the parent row was sent to it.
+2026-12-10T21:03:17Z	sender-gas-limits|0xb6522e94f18f53806ac5feac97584181521639d3	r-b6522e94	refuter	agree	
+2026-12-10T21:04:40Z	sender-gas-limits|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	r-e1e8f7c0	refuter	agree	
+2026-12-10T21:04:54Z	rotate-signer-before-migrating|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	r-e1e8f7c0	refuter	agree	
+2026-12-10T21:05:19Z	sender-gas-limits|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	reader	kept	SpacePort: onboardExistingUrbitID calls ecrecover with all remaining gas; two real onboardings (limits 159,788 and 142,144, signers without code) run out of gas under EIP-8151 at their senders' limits. LOW PQ-18, kept a candidate (no eip8151_more_gas replay). Author and refuter agree.
+2026-12-10T21:05:20Z	rotate-signer-before-migrating|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	reader	re-rated	SpacePort: an existing Urbit ID joins a space only on an ECDSA signature from its Azimuth owner or management proxy (lines 629-649), no ERC-1271; an owner that moves to real code can name a management proxy through Ecliptic's setManagementProxy first. Migration notice: INFORMATIONAL PQ-17 (re-rated from LOW). The EIP-8151 out-of-gas replays are this address's separate sender-gas-limits card. Author and refuter agree.
+2026-12-10T21:05:21Z	rotate-signer-before-migrating|0x2fe43e976f8b0ece699d7a41c4e1b5c8faac3280	reader-59	take		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0x07b8edf68941e39e78325b7830f9b53d9c8e018a	reader-59	take		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0x0d53c7eb325506c929f9d2418ad5d8a5b37c20a0	reader-59	take		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0x4c069db75699ffafc130363620785911a652ad14	reader-59	take		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0x6ec989702626fbf210cc6cf421a63a949740a84a	reader-59	take		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:05:21Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:05:22Z	signed-shortcut-lost|0x07b8edf68941e39e78325b7830f9b53d9c8e018a	reader-59	release		
+2026-12-10T21:05:22Z	signed-shortcut-lost|0x0d53c7eb325506c929f9d2418ad5d8a5b37c20a0	reader-59	release		
+2026-12-10T21:05:23Z	signed-shortcut-lost|0x6ec989702626fbf210cc6cf421a63a949740a84a	reader-59	release		
+2026-12-10T21:07:04Z	sender-gas-limits|0xb6522e94f18f53806ac5feac97584181521639d3	r-b6522e94-2	refuter	agree	
+2026-12-10T21:07:16Z	rotate-signer-before-migrating|0x2fe43e976f8b0ece699d7a41c4e1b5c8faac3280	a-2fe43e97	author	not-affected	not-affected
+2026-12-10T21:10:26Z	signed-shortcut-lost|0x4c069db75699ffafc130363620785911a652ad14	a-4c069db7	author	finding	candidate INFORMATIONAL PQ-19 as contract-4c069db7-signed-shortcut-lost
+2026-12-10T21:10:56Z	sender-gas-limits|0xb6522e94f18f53806ac5feac97584181521639d3	reader-59	reader	removed	MYRT implementation, locked (initialize reverts 'already initialized'; only a version-2 reinitializer exists), no supply, no owner, nothing held. The failing transaction 0xfc5107 went to the MYRT proxy 0x3fc98a88, added as its own row, sender-gas-limits|0x3fc98a885e99420d0ce43bcb81bf21a4e3f45e5f. Not affected here; two refuters agree.
+2026-12-10T21:11:15Z	signed-shortcut-lost|0x2fe43e976f8b0ece699d7a41c4e1b5c8faac3280	reader-59	add		Second issue the author found on ED1 token 0x2fe43e97: the inherited OpenZeppelin permit (ERC20PermitUpgradeable line 64) is not overridden and checks only ECDSA, so a holder that takes real code loses permit.
+2026-12-10T21:12:07Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0x07b8edf68941e39e78325b7830f9b53d9c8e018a	reader-59	take		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0x0d53c7eb325506c929f9d2418ad5d8a5b37c20a0	reader-59	take		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0x257c71ecdb944ec09780c97e874ed41e98e00913	reader-59	take		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0x6ec989702626fbf210cc6cf421a63a949740a84a	reader-59	take		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:12:07Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:12:08Z	signed-shortcut-lost|0x07b8edf68941e39e78325b7830f9b53d9c8e018a	reader-59	release		
+2026-12-10T21:12:08Z	signed-shortcut-lost|0x257c71ecdb944ec09780c97e874ed41e98e00913	reader-59	release		
+2026-12-10T21:12:08Z	signed-shortcut-lost|0x6ec989702626fbf210cc6cf421a63a949740a84a	reader-59	release		
+2026-12-10T21:13:53Z	rotate-signer-before-migrating|0x2fe43e976f8b0ece699d7a41c4e1b5c8faac3280	r-2fe43e97	refuter	agree	
+2026-12-10T21:14:02Z	signed-shortcut-lost|0x4c069db75699ffafc130363620785911a652ad14	r-4c069db7	refuter	agree	
+2026-12-10T21:16:16Z	signed-shortcut-lost|0x0d53c7eb325506c929f9d2418ad5d8a5b37c20a0	a-0d53c7eb	author	not-affected	not-affected
+2026-12-10T21:16:39Z	rotate-signer-before-migrating|0x2fe43e976f8b0ece699d7a41c4e1b5c8faac3280	reader-59	reader	removed	The attester signature goes through ecrecover only while the attester has no code (ED1TokenV1.sol line 631); with code it is asked through ERC-1271 (lines 635-637), so migrating voids nothing. Two readers agree. The holder-side permit is a separate issue, added as signed-shortcut-lost|0x2fe43e97.
+2026-12-10T21:16:40Z	signed-shortcut-lost|0x4c069db75699ffafc130363620785911a652ad14	reader-59	reader	re-rated	Migration notice: the pair checks permit by ECDSA only, with no ERC-1271 path; a holder who moves to code loses permit and keeps approve. LOW to INFORMATIONAL; refuter agrees.
+2026-12-10T21:16:54Z	signed-shortcut-lost|0x0f38f1ce62776d4a0038bc6cac66877a5687383b	reader-59	add		Proxy running the share-token implementation 0x0d53c7eb, whose row is not affected as an unused implementation; the permit notice belongs to the proxy.
+2026-12-10T21:16:55Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	take		
+2026-12-10T21:16:55Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:16:55Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:16:55Z	signed-shortcut-lost|0x07b8edf68941e39e78325b7830f9b53d9c8e018a	reader-59	take		
+2026-12-10T21:16:55Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:16:55Z	signed-shortcut-lost|0x257c71ecdb944ec09780c97e874ed41e98e00913	reader-59	take		
+2026-12-10T21:16:55Z	signed-shortcut-lost|0x6ec989702626fbf210cc6cf421a63a949740a84a	reader-59	take		
+2026-12-10T21:16:55Z	signed-shortcut-lost|0xbe8159cdf0e0c271242b104ce2f80bf4b03055f4	reader-59	add		Proxy running the share-token implementation 0x0d53c7eb, whose row is not affected as an unused implementation; the permit notice belongs to the proxy.
+2026-12-10T21:16:55Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:16:55Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:16:56Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	release		
+2026-12-10T21:16:56Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:16:56Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:16:56Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:16:56Z	signed-shortcut-lost|0x257c71ecdb944ec09780c97e874ed41e98e00913	reader-59	release		
+2026-12-10T21:16:56Z	signed-shortcut-lost|0x6ec989702626fbf210cc6cf421a63a949740a84a	reader-59	release		
+2026-12-10T21:16:56Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:16:56Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:17:09Z	rotate-signer-before-migrating|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	take		
+2026-12-10T21:17:09Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	take		
+2026-12-10T21:17:09Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:17:09Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:17:09Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:17:09Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:17:09Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:17:09Z	signed-shortcut-lost|0x257c71ecdb944ec09780c97e874ed41e98e00913	reader-59	take		
+2026-12-10T21:17:09Z	signed-shortcut-lost|0x6ec989702626fbf210cc6cf421a63a949740a84a	reader-59	take		
+2026-12-10T21:17:09Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:17:09Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:17:10Z	rotate-signer-before-migrating|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	release		
+2026-12-10T21:17:10Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	release		
+2026-12-10T21:17:10Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:17:10Z	signed-shortcut-lost|0x257c71ecdb944ec09780c97e874ed41e98e00913	reader-59	release		
+2026-12-10T21:17:10Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:17:10Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:18:55Z	signed-shortcut-lost|0x0d53c7eb325506c929f9d2418ad5d8a5b37c20a0	r-0d53c7eb	refuter	agree	
+2026-12-10T21:19:13Z	signed-shortcut-lost|0x07b8edf68941e39e78325b7830f9b53d9c8e018a	a-07b8edf6	author	finding	confirmed INFORMATIONAL PQ-19 as syrupbar-07b8edf6-signed-shortcut-lost
+2026-12-10T21:20:48Z	signed-shortcut-lost|0x6ec989702626fbf210cc6cf421a63a949740a84a	a-6ec98970	author	finding	candidate INFORMATIONAL PQ-19 as contract-6ec98970-signed-shortcut-lost
+2026-12-10T21:21:05Z	signed-shortcut-lost|0x0d53c7eb325506c929f9d2418ad5d8a5b37c20a0	reader-59	reader	removed	UUPS implementation of a share token, never used alone: initializers disabled for good, no supply, no authority, upgradeToAndCall on it reverts. Its two proxies 0x0f38f1ce and 0xbe8159cd are added as their own rows. Two readers agree.
+2026-12-10T21:21:14Z	rotate-signer-before-migrating|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	take		
+2026-12-10T21:21:14Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	take		
+2026-12-10T21:21:14Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:21:14Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:21:14Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:21:14Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:21:14Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:21:14Z	signed-shortcut-lost|0x257c71ecdb944ec09780c97e874ed41e98e00913	reader-59	take		
+2026-12-10T21:21:14Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	take		
+2026-12-10T21:21:14Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:21:14Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:21:14Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:21:15Z	rotate-signer-before-migrating|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	release		
+2026-12-10T21:21:15Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	release		
+2026-12-10T21:21:15Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:21:15Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	release		
+2026-12-10T21:21:15Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:22:31Z	signed-shortcut-lost|0x07b8edf68941e39e78325b7830f9b53d9c8e018a	r-07b8edf6	refuter	agree	
+2026-12-10T21:23:06Z	signed-shortcut-lost|0x6ec989702626fbf210cc6cf421a63a949740a84a	r-6ec98970	refuter	agree	
+2026-12-10T21:24:11Z	signed-shortcut-lost|0x257c71ecdb944ec09780c97e874ed41e98e00913	a-257c71ec	author	finding	confirmed INFORMATIONAL PQ-19 as plusfund-257c71ec-signed-shortcut-lost
+2026-12-10T21:24:26Z	signed-shortcut-lost|0x07b8edf68941e39e78325b7830f9b53d9c8e018a	reader-59	reader	re-rated	Migration notice: SyrupBar delegateBySig checks ECDSA only (line 140), no ERC-1271 path; delegate() stays open as a direct call. LOW to INFORMATIONAL; refuter agrees.
+2026-12-10T21:24:27Z	signed-shortcut-lost|0x6ec989702626fbf210cc6cf421a63a949740a84a	reader-59	reader	re-rated	Migration notice from bytecode: permit checks ECDSA only, no ERC-1271 path, no owner; approve stays open. LOW to INFORMATIONAL; stays a candidate on bytecode evidence. Refuter agrees.
+2026-12-10T21:24:28Z	entry-by-own-signature-only|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	take		
+2026-12-10T21:24:28Z	rotate-signer-before-migrating|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	take		
+2026-12-10T21:24:28Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	take		
+2026-12-10T21:24:28Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:24:28Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:24:28Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:24:28Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:24:28Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:24:28Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:24:28Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	take		
+2026-12-10T21:24:28Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:24:28Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:24:28Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:24:29Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	release		
+2026-12-10T21:24:29Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:24:30Z	entry-by-own-signature-only|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	release		
+2026-12-10T21:24:30Z	rotate-signer-before-migrating|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	release		
+2026-12-10T21:24:31Z	entry-by-own-signature-only|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	take		
+2026-12-10T21:24:31Z	rotate-signer-before-migrating|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	take		
+2026-12-10T21:24:31Z	rotate-signer-before-migrating|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	take		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	take		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	release		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:24:31Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:24:32Z	entry-by-own-signature-only|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	release		
+2026-12-10T21:24:32Z	rotate-signer-before-migrating|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	release		
+2026-12-10T21:27:02Z	signed-shortcut-lost|0x257c71ecdb944ec09780c97e874ed41e98e00913	r-257c71ec	refuter	agree	
+2026-12-10T21:27:13Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	a-b5fd9fff	author	not-affected	not-affected
+2026-12-10T21:28:54Z	rotate-signer-before-migrating|0xb5fd9fffddd02de0f570d63759367ed830e22134	a-b5fd9fff	author	finding	confirmed INFORMATIONAL PQ-17 as archetypeerc721a-b5fd9fff-rotate-signer-before-migrating
+2026-12-10T21:29:08Z	signed-shortcut-lost|0x257c71ecdb944ec09780c97e874ed41e98e00913	reader-59	reader	re-rated	Migration notice: TKCASH+ permit checks ECDSA only, no ERC-1271 path; approve is not overridden and stays open. LOW to INFORMATIONAL; refuter agrees.
+2026-12-10T21:29:26Z	sender-gas-limits|0xfd4d4db5ae13a636e370a46dc8b6e9eb9cbca136	reader-59	add		Clone of the ArchetypeERC721a code that received the family's tight-gas mint 0xd13dd6e8 (holds 329 tokens); the row's failing transaction belongs here, not to 0xb5fd9fff.
+2026-12-10T21:29:27Z	sender-gas-limits|0x069a36df165662d021343a64ccda7220c9dfdd93	reader-59	add		Clone of the ArchetypeERC721a code that received the tight-gas mint 0x09422f18 (holds 258 tokens); no replay yet.
+2026-12-10T21:29:37Z	entry-by-own-signature-only|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	take		
+2026-12-10T21:29:37Z	rotate-signer-before-migrating|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	take		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	take		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	release		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	take		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	release		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:29:37Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:29:40Z	rotate-signer-before-migrating|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	release		
+2026-12-10T21:31:18Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	r-b5fd9fff	refuter	agree	
+2026-12-10T21:32:25Z	rotate-signer-before-migrating|0xb5fd9fffddd02de0f570d63759367ed830e22134	r-b5fd9fff	refuter	agree	
+2026-12-10T21:32:55Z	entry-by-own-signature-only|0xa009a9fdc0ef474e7a3938a89f80329139291568	a-a009a9fd	author	finding	confirmed INFORMATIONAL PQ-21 as vault-a009a9fd-entry-by-own-signature-only
+2026-12-10T21:33:13Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	reader	removed	No transaction to this clone fails on its gas limit: nothing minted (totalSupply 0), its own transactions are owner setInvite calls that recover no signature. The tight mints 0xd13dd6e8 and 0x09422f18 went to clones 0xfd4d4db5 and 0x069a36df, added as their own rows. Two readers agree.
+2026-12-10T21:33:14Z	rotate-signer-before-migrating|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	reader	re-rated	Migration notice: affiliate mints need an ECDSA signature from the signer stored in the shared registry 0xcedc28ef, whose live owner can replace it with setAffiliateSigner; public mint stays open without a signature. LOW to INFORMATIONAL; refuter agrees.
+2026-12-10T21:33:35Z	entry-by-own-signature-only|0x543247332ba9e21c14d71f885dd223cd63ea6e07	reader-59	take		
+2026-12-10T21:33:35Z	entry-by-own-signature-only|0x86b60e813f9b739516ddbdc443526be5ef8336aa	reader-59	add		Copy Vault proxy of the same code family (implementation 0x568cebd3), in use; its own deposit path needs reading.
+2026-12-10T21:33:35Z	rotate-signer-before-migrating|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	take		
+2026-12-10T21:33:35Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:33:35Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:33:35Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:33:35Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	take		
+2026-12-10T21:33:35Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	take		
+2026-12-10T21:33:35Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:33:35Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:33:36Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:33:36Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:33:36Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:33:36Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	release		
+2026-12-10T21:33:36Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	release		
+2026-12-10T21:33:36Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:33:36Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:33:37Z	entry-by-own-signature-only|0x543247332ba9e21c14d71f885dd223cd63ea6e07	reader-59	release		
+2026-12-10T21:33:39Z	entry-by-own-signature-only|0x543247332ba9e21c14d71f885dd223cd63ea6e07	reader-59	take		
+2026-12-10T21:33:39Z	sender-gas-limits|0x01e82b67367de9f805e55de730d5007a752912a8	reader-59	take		
+2026-12-10T21:33:39Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:33:39Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:33:39Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:33:39Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	take		
+2026-12-10T21:33:39Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	take		
+2026-12-10T21:33:39Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:33:39Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:33:40Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:33:40Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:33:40Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:33:40Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	release		
+2026-12-10T21:33:40Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	release		
+2026-12-10T21:33:40Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:33:40Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:33:43Z	sender-gas-limits|0x01e82b67367de9f805e55de730d5007a752912a8	reader-59	release		
+2026-12-10T21:36:46Z	entry-by-own-signature-only|0xa009a9fdc0ef474e7a3938a89f80329139291568	r-a009a9fd	refuter	disagree	breaks-by-itself: a real relayed deposit reverts under EIP-8151 alone and succeeds with more gas; a PQ-18 (relayer gas limit, LOW) finding is missing for this address; justification: 'Breaks only if a user moves its account to real code' is contradicted by that replay; it should say the signature lockout needs a migration while tight relayer gas limits fail at activation; action: the ERC-1271 option needs an UPGRADER_ROLE holder whose identity and liveness are not established
+2026-12-10T21:37:35Z	entry-by-own-signature-only|0x543247332ba9e21c14d71f885dd223cd63ea6e07	a-54324733	author	finding	candidate INFORMATIONAL PQ-21 as contract-54324733-entry-by-own-signature-only
+2026-12-10T21:38:28Z	rotate-signer-before-migrating|0xa009a9fdc0ef474e7a3938a89f80329139291568	a-a009a9fd	author	finding	confirmed INFORMATIONAL PQ-17 as vault-a009a9fd-rotate-signer-before-migrating
+2026-12-10T21:38:49Z	entry-by-own-signature-only|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	author	finding	confirmed INFORMATIONAL PQ-21 as vault-a009a9fd-entry-by-own-signature-only
+2026-12-10T21:38:59Z	entry-by-own-signature-only|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	reader	re-rated	Migration notice: deposits and fills need an ECDSA signature from the named user, no ERC-1271 path. LOW to INFORMATIONAL. Refuter's objections resolved: the relayed-deposit gas failure (0xb18ea9d6) is the separate existing card vault-a009a9fd-sender-gas-limits, now named in related, and the justification says so; the upgrade option was dropped from the action because the UPGRADER_ROLE holder is not established.
+2026-12-10T21:39:09Z	rotate-signer-before-migrating|0x01e82b67367de9f805e55de730d5007a752912a8	reader-59	take		
+2026-12-10T21:39:09Z	sender-gas-limits|0x01e82b67367de9f805e55de730d5007a752912a8	reader-59	take		
+2026-12-10T21:39:09Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:39:09Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:39:09Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:39:09Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	take		
+2026-12-10T21:39:09Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	take		
+2026-12-10T21:39:09Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:39:09Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:39:10Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:39:10Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:39:10Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:39:10Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	release		
+2026-12-10T21:39:10Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	release		
+2026-12-10T21:39:10Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:39:10Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:39:12Z	rotate-signer-before-migrating|0x01e82b67367de9f805e55de730d5007a752912a8	reader-59	release		
+2026-12-10T21:41:17Z	sender-gas-limits|0x01e82b67367de9f805e55de730d5007a752912a8	a-01e82b67	author	not-affected	not-affected
+2026-12-10T21:42:25Z	entry-by-own-signature-only|0x543247332ba9e21c14d71f885dd223cd63ea6e07	r-54324733	refuter	disagree	what-2: 'an EIP-7702 delegation keeps working' is contradicted by the dossier's delegated-signer replay (reverts): the router passes a delegated user, but USDC's permit then asks the delegate code through ERC-1271 and the router does not catch a failed permit; the card should say a delegated account can bridge only if its delegate code answers ERC-1271 for the account's key
+2026-12-10T21:42:50Z	entry-by-own-signature-only|0x543247332ba9e21c14d71f885dd223cd63ea6e07	reader-59	author	finding	candidate INFORMATIONAL PQ-21 as contract-54324733-entry-by-own-signature-only
+2026-12-10T21:42:58Z	entry-by-own-signature-only|0x543247332ba9e21c14d71f885dd223cd63ea6e07	reader-59	reader	re-rated	Migration notice from bytecode: the router bridges only on the named user's ECDSA signature, no ERC-1271 path. LOW to INFORMATIONAL; stays a candidate. Refuter's objection resolved: the claim that an EIP-7702 delegation keeps working was dropped, since the delegated replay reverts in USDC's permit (SignatureChecker asks any account with code through ERC-1271).
+2026-12-10T21:43:14Z	rotate-signer-before-migrating|0x01e82b67367de9f805e55de730d5007a752912a8	reader-59	take		
+2026-12-10T21:43:14Z	rotate-signer-before-migrating|0xb84b0084895cd1d51152eda88ffc9459fec55a88	reader-59	take		
+2026-12-10T21:43:14Z	sender-gas-limits|0x579a3bde631c3d8068cbfe3dc45b0f14ec18dd43	reader-59	add		Alephium token bridge: the failing completeTransfer 0x80173fc7 behind the core's row was sent to this address, so the gas row belongs here; no more-gas replay yet.
+2026-12-10T21:43:14Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:43:14Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:43:14Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:43:14Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	take		
+2026-12-10T21:43:14Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	take		
+2026-12-10T21:43:14Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:43:14Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:43:15Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:43:15Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:43:15Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:43:15Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	release		
+2026-12-10T21:43:15Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	release		
+2026-12-10T21:43:15Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:43:15Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:43:16Z	rotate-signer-before-migrating|0xb84b0084895cd1d51152eda88ffc9459fec55a88	reader-59	release		
+2026-12-10T21:43:38Z	rotate-signer-before-migrating|0xa009a9fdc0ef474e7a3938a89f80329139291568	r-a009a9fd	refuter	disagree	justification: 'Settlements stop only if the verifier key moves to real code' is false: settle tx 0x383f... left 894 gas of headroom (limit 79,184, used 78,290) while the cold recovery costs 3,100 more under the change, so settlements at the sender's current gas limit fail on activation; drop 'only' (e.g. 'A settlement key that moves to real code stops settlements; the admin multisig can grant the role to a new key').; breaks-by-itself: the activation-day gas failure of settle is not filed: the 
+2026-12-10T21:44:05Z	rotate-signer-before-migrating|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	author	finding	confirmed INFORMATIONAL PQ-17 as vault-a009a9fd-rotate-signer-before-migrating
+2026-12-10T21:44:15Z	rotate-signer-before-migrating|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	reader	re-rated	Migration notice: settle pays only on an ECDSA signature from a settlement-verifier role holder (lines 484-485); the live 3-of-6 admin Safe can grant the role to a new key and has rotated it before. LOW to INFORMATIONAL. Refuter's objection resolved: the justification now speaks only of the key's signatures; the settle gas margin (tx 0x383f13, 894 gas spare) is the same contract and pattern as the existing card vault-a009a9fd-sender-gas-limits, now in related, and is raised on the task as a lead for that card.
+2026-12-10T21:45:33Z	sender-gas-limits|0x01e82b67367de9f805e55de730d5007a752912a8	r-01e82b67	refuter	agree	
+2026-12-10T21:46:37Z	sender-gas-limits|0x01e82b67367de9f805e55de730d5007a752912a8	reader-59	reader	removed	Alephium's Wormhole core: the failing completeTransfer 0x80173fc7 (limit 157,998, used 155,596) was sent to the token bridge 0x579a3bde, added as its own row; every recovered transaction goes to the bridge, and the other replay passes under EIP-8151. Not affected here; two readers agree.
+2026-12-10T21:46:38Z	rotate-signer-before-migrating|0xb84b0084895cd1d51152eda88ffc9459fec55a88	reader-59	take		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0x0ffddb08620db192c1a00c55138790695d9a14e9	reader-59	take		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	take		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	take		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:46:38Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:46:39Z	signed-shortcut-lost|0x0ffddb08620db192c1a00c55138790695d9a14e9	reader-59	release		
+2026-12-10T21:46:39Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	release		
+2026-12-10T21:46:39Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	release		
+2026-12-10T21:47:28Z	rotate-signer-before-migrating|0x01e82b67367de9f805e55de730d5007a752912a8	a-01e82b67	author	finding	confirmed INFORMATIONAL PQ-17 as contract-01e82b67-rotate-signer-before-migrating
+2026-12-10T21:49:16Z	rotate-signer-before-migrating|0xb84b0084895cd1d51152eda88ffc9459fec55a88	a-b84b0084	author	not-affected	not-affected
+2026-12-10T21:49:43Z	rotate-signer-before-migrating|0xf573e9e3de1f86b085417ab294f56e7920b4e9be	reader-59	take		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0x0ffddb08620db192c1a00c55138790695d9a14e9	reader-59	take		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	take		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	release		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	take		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	release		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-10T21:49:43Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-10T21:49:44Z	rotate-signer-before-migrating|0xf573e9e3de1f86b085417ab294f56e7920b4e9be	reader-59	release		
+2026-12-10T21:50:22Z	7702-own-key-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	file	re-rated	findings/antidrainweb-e3ee6989-7702-own-key-only.md
+2026-12-10T21:50:22Z	entry-by-own-signature-only|0x543247332ba9e21c14d71f885dd223cd63ea6e07	reader-59	file	re-rated	findings/contract-54324733-entry-by-own-signature-only.md
+2026-12-10T21:50:22Z	entry-by-own-signature-only|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	file	re-rated	findings/vault-a009a9fd-entry-by-own-signature-only.md
+2026-12-10T21:50:22Z	entry-by-own-signature-only|0xe3ee69895834ba3971ca1bac9126be1636fd2ece	reader-59	file	removed	findings/e3ee6989-entry-by-own-signature-only.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0x032f5621949e2a4bb1b5509c97626315afc35ea2	reader-59	file	re-rated	findings/hyperminterc721a-2-2-0-032f5621-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0x05652ec92366f3c2255991a265c499e01ba58e6a	reader-59	file	removed	findings/polygondatacommittee-05652ec9-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0x1dafd82031eff6863adf3a25907310faee72ca5f	reader-59	file	re-rated	findings/inximplementationv7-1dafd820-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0x39bb5d491e98a44d1bfe8047a737a81e296a63e0	reader-59	file	removed	findings/depositsecuritymodule-39bb5d49-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0x3d34097bcd526d7f554ff5e19efbdfd07d2aba7a	reader-59	file	removed	findings/visions-3d34097b-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0xa009a9fdc0ef474e7a3938a89f80329139291568	reader-59	file	re-rated	findings/vault-a009a9fd-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0xb57ed3b7b7be5a25356639145261530027d9390e	reader-59	file	removed	findings/b57ed3b7-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	file	re-rated	findings/archetypeerc721a-b5fd9fff-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0xb67e4f72512f5aa96c82ca58e02fbf841e53c2c8	reader-59	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0xc99c679c50033bbc5321eb88752e89a93e9e83c5	reader-59	file	removed	findings/killabears-c99c679c-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0xd9822f2878edb457ec6d04ff3b2c8311136ea9ff	reader-59	file	removed	findings/keelnotes-d9822f28-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0xe0176ba60efddb29cac5b15338c9962daee9de0c	reader-59	file	re-rated	findings/premintcollector-e0176ba6-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	rotate-signer-before-migrating|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	file	re-rated	findings/spaceport-e1e8f7c0-rotate-signer-before-migrating.md
+2026-12-10T21:50:22Z	sender-gas-limits|0x7bdd0ce75eefead46328e260abd41c68098bf791	reader-59	file	kept	findings/memecardminterv7-7bdd0ce7-sender-gas-limits.md
+2026-12-10T21:50:22Z	sender-gas-limits|0xb6522e94f18f53806ac5feac97584181521639d3	reader-59	file	removed	findings/myrt-b6522e94-sender-gas-limits.md
+2026-12-10T21:50:22Z	sender-gas-limits|0xc2aebd1a60ae8e27115b380fb6ed17a7fa924c4c	reader-59	file	removed	findings/c2aebd1a-sender-gas-limits.md
+2026-12-10T21:50:22Z	sender-gas-limits|0xc8b7d105b4e4ab8337c617249fed817861fe0851	reader-59	file	removed	findings/c8b7d105-sender-gas-limits.md
+2026-12-10T21:50:22Z	sender-gas-limits|0xe1e8f7c0f15e8d5f9f09023695368981b27d7357	reader-59	file	kept	findings/spaceport-e1e8f7c0-sender-gas-limits.md
+2026-12-10T21:50:22Z	sender-gas-limits|0xe41c726421007e133a59365432fe886a73b45126	reader-59	file	kept	findings/tychorouterv3-e41c7264-sender-gas-limits.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0x07b8edf68941e39e78325b7830f9b53d9c8e018a	reader-59	file	re-rated	findings/syrupbar-07b8edf6-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0x0971b1690d101169bfca4715897ad3a9b3c39b26	reader-59	file	re-rated	findings/market-0971b169-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0x257c71ecdb944ec09780c97e874ed41e98e00913	reader-59	file	re-rated	findings/plusfund-257c71ec-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0x4c069db75699ffafc130363620785911a652ad14	reader-59	file	re-rated	findings/contract-4c069db7-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0x50f395e423c9251bfdc5b16398f5c7a55d54590a	reader-59	file	re-rated	findings/plasmavault-50f395e4-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0x65001d6d1b5422cca67522c72ad84ac8a3b83008	reader-59	file	re-rated	findings/toonstakingtoken-65001d6d-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0x6ec989702626fbf210cc6cf421a63a949740a84a	reader-59	file	re-rated	findings/contract-6ec98970-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0x7ca334286e9519de99703ab49d4eff6e5559499f	reader-59	file	re-rated	findings/pendlefxsavesy-7ca33428-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0x7ea7ea50ed58bc4d0a9194bcd328e21f7be80c2b	reader-59	file	removed	findings/tea-7ea7ea50-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0x8fd56c1f60efff25484f28a4d0caa3c4e231c1b8	reader-59	file	re-rated	findings/contract-8fd56c1f-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0xa28c2d79f0c5b78cec699dab0303008179815396	reader-59	file	removed	findings/stakewisetoken-a28c2d79-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0xb18fa0cb5de8cecb8899aae6e38b1b7ed77885da	reader-59	file	removed	triage/eip-8151-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0xb2abd4b9877eb495ebde086afced713940c37e4d	reader-59	file	re-rated	findings/contract-b2abd4b9-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0xb686f195ecfb7cbdfc16d7d17cf12f500709c867	reader-59	file	re-rated	findings/market-b686f195-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0xbdbadc891bb95dee80ebc491699228ef0f7d6ff1	reader-59	file	removed	triage/eip-8151-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0xc05ff9851c2a000f3c319d2986d8712317583b79	reader-59	file	re-rated	findings/stablepool-c05ff985-signed-shortcut-lost.md
+2026-12-10T21:50:22Z	signed-shortcut-lost|0xcaf3e79132e62862d44fc8b15246d381124f1d04	reader-59	file	removed	triage/eip-8151-signed-shortcut-lost.md
+2026-12-10T21:50:51Z	rotate-signer-before-migrating|0xb84b0084895cd1d51152eda88ffc9459fec55a88	r-b84b0084	refuter	agree	
+2026-12-10T21:50:57Z	rotate-signer-before-migrating|0x01e82b67367de9f805e55de730d5007a752912a8	r-01e82b67	refuter	agree	
+2026-12-10T21:51:16Z	rotate-signer-before-migrating|0x01e82b67367de9f805e55de730d5007a752912a8	reader-59	reader	re-rated	Migration notice: the bridge core needs 3 of 4 guardian ECDSA signatures; the guardians can install a new set with submitNewGuardianSet before any moves. LOW to INFORMATIONAL; replay 0x847fc84e reverts with real code at a guardian and passes with a delegation. Refuter agrees.
+2026-12-10T21:51:17Z	rotate-signer-before-migrating|0xb84b0084895cd1d51152eda88ffc9459fec55a88	reader-59	reader	removed	Implementation of a static multisig module factory, never used alone: no signer stored, the factory (nonce 2) never deployed a clone of it. The family's failing replay ran in another copy, 0x36b25e1f. Not affected here.
+2026-12-10T21:53:03Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	r-b5fd9fff-2	refuter	agree	
+2026-12-10T21:53:45Z	signed-shortcut-lost|0x0ffddb08620db192c1a00c55138790695d9a14e9	a-0ffddb08	author	finding	candidate INFORMATIONAL PQ-19 as contract-0ffddb08-signed-shortcut-lost
+2026-12-10T21:54:05Z	sender-gas-limits|0x01e82b67367de9f805e55de730d5007a752912a8	r-01e82b67-2	refuter	agree	
+2026-12-10T21:55:31Z	rotate-signer-before-migrating|0xb84b0084895cd1d51152eda88ffc9459fec55a88	r-b84b0084-2	refuter	agree	
+2026-12-10T21:55:43Z	rotate-signer-before-migrating|0x2fe43e976f8b0ece699d7a41c4e1b5c8faac3280	r-2fe43e97-2	refuter	agree	
+2026-12-10T21:56:25Z	signed-shortcut-lost|0x0d53c7eb325506c929f9d2418ad5d8a5b37c20a0	r-0d53c7eb-2	refuter	agree	
+2026-12-10T21:56:41Z	rotate-signer-before-migrating|0x01e82b67367de9f805e55de730d5007a752912a8	reader-59	file	re-rated	findings/contract-01e82b67-rotate-signer-before-migrating.md
+2026-12-10T21:56:41Z	rotate-signer-before-migrating|0x2fe43e976f8b0ece699d7a41c4e1b5c8faac3280	reader-59	file	removed	findings/ed1tokenv1-2fe43e97-rotate-signer-before-migrating.md
+2026-12-10T21:56:41Z	rotate-signer-before-migrating|0xb84b0084895cd1d51152eda88ffc9459fec55a88	reader-59	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-10T21:56:41Z	sender-gas-limits|0x01e82b67367de9f805e55de730d5007a752912a8	reader-59	file	removed	findings/01e82b67-sender-gas-limits.md
+2026-12-10T21:56:41Z	sender-gas-limits|0xb5fd9fffddd02de0f570d63759367ed830e22134	reader-59	file	removed	findings/archetypelogicerc721a-b5fd9fff-sender-gas-limits.md
+2026-12-10T21:56:41Z	signed-shortcut-lost|0x0d53c7eb325506c929f9d2418ad5d8a5b37c20a0	reader-59	file	removed	findings/0d53c7eb-signed-shortcut-lost.md
+2026-12-10T21:58:09Z	signed-shortcut-lost|0x3ba2dc13acdcc37ffc53fae08e5f09a1af349d1f	reader-59	file	re-rated	findings/contract-3ba2dc13-signed-shortcut-lost.md
