@@ -16,7 +16,7 @@ contract:
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x0a1c6b7863090bab1b9af0d42a376195eee6aa64#code
+  code_url: https://sourcify.dev/#/lookup/0xd6cedde84be40893d153be9d467cd6ad37875b28
   proxy_of: "0xd6cedde84be40893d153be9d467cd6ad37875b28"
   copies: 1
   family:
@@ -280,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isSchemeAllowed is true for ECDSA (0) and Falcon+ECDSA (2); TectonicValidator.sol:299-307 accepts scheme 0 against the EOA owner 0x620447bb, whose key signed the first op"
   claims: "d552445005c617d71c2998bd93b7a4b61d3a43e2081f6857b1b037040382ef88"
+- who: "skylenet:T-01a26047-4b23-77e1-8498-a99fa98a3df9, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check holds on the node: isSchemeAllowed is true for schemes 0 and 2, TectonicValidator accepts scheme 0 against the plain-address owner, whose key signed the first operation"
+  claims: "22bf75008b9a3def0d6ba0972f51d71c38f30a1629b5864f0dc94e95fb79a701"
 related: []
 ---
 
@@ -313,3 +319,4 @@ The account is a Kernel v3.3 proxy whose root validator is the TectonicValidator
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-08: judgment written for issue #207.
 - 2026-12-09: confirmed by CPerezz:01a257ad (task #229); re-rated LOW from MEDIUM at step 3: the fix is one setting the account changes, and its Falcon-and-ECDSA key is already approved.
+- 2026-12-10: code_url points at the implementation's Sourcify page, where its verified source is; Etherscan has no source for the proxy (task #1249).

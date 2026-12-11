@@ -4,7 +4,7 @@ format: 2
 title: 'This contract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: No fund is registered, so release is off. If the owner registers one, a signer with real code breaks release.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x80ff4af0eefa351e53b8e736a5986d34df549238'
+  file: SecureTokenizationExecutor.sol
+  line: 77
+  has: 'require(funds[h].isRegistered, "Fund not found");'
+  says: 'release, the signed entry, carries the exists modifier and reverts unless the fund is registered'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x80ff4af0eefa351e53b8e736a5986d34df549238'
+  fn: 'registered()(uint256)'
+  is: 0
+  says: 'At the block no fund has been registered, so the guard fails for every fund'
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-setter
+  source: '0x80ff4af0eefa351e53b8e736a5986d34df549238'
+  file: SecureTokenizationExecutor.sol
+  lines:
+  - 92
+  - 98
+  has: 'function register( bytes32 h, uint256 eur, uint256 usd, address[] calldata addrs, uint256[] calldata pcts ) external onlyOwner mainnet whenNotPaused {'
+  says: 'Only the owner can register a fund with register'
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-counter
+  source: '0x80ff4af0eefa351e53b8e736a5986d34df549238'
+  file: SecureTokenizationExecutor.sol
+  line: 119
+  has: 'registered++;'
+  says: 'register counts every fund it registers'
+  for:
+  - notes
+- id: owner
+  call: '0x80ff4af0eefa351e53b8e736a5986d34df549238'
+  fn: 'owner()(address)'
+  is: '0xb81087f5a42d3f1246dcc374bae98f7c0fc04167'
+  says: 'The owner, the same account as the signer, can reopen it'
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner-nonce
+  nonce: '0xb81087f5a42d3f1246dcc374bae98f7c0fc04167'
+  min: 1
+  says: 'The owner has sent transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,17 +155,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: release (line 138) accepts only an ECDSA signature from the stored signer, with no 1271 path; owner-only setSigner (line 200) replaces it; the signer 0xb810\u20264167 has no code at the block."
   claims: "bfb3f96fe928bf44d1d9c7d456e74c9f057a1b424dbd751fc3f692218007390d"
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release carries exists(h) (line 77) before ECDSA vs signer (138); registered() is 0 and only register (onlyOwner, line 92) sets isRegistered and increments it; owner=signer is a live EOA"
+  claims: "aeed9a3fb31fb3b6c199eeae3fd0c10bd121904ec11e8114e5b06a887535bc5e"
 related: []
 ---
 
 ## What happens
 
-This contract accepts a call to release only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+This contract checks the signer's ECDSA signature in release, but no fund is registered, so release is off. The owner can register a fund; then a signer that takes real code breaks release. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [release](https://etherscan.io/address/0x80ff4af0eefa351e53b8e736a5986d34df549238#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x80ff4af0eefa351e53b8e736a5986d34df549238#code) changes the signer; only the owner can call it.
+- [setSigner and register](https://etherscan.io/address/0x80ff4af0eefa351e53b8e736a5986d34df549238#code) change the signer and register a fund, without which release is off; only the owner can call them.
 - The signer at the block is [0xb810…4167](https://etherscan.io/address/0xb81087f5a42d3f1246dcc374bae98f7c0fc04167), an account without code.
 
 ## Reviewer notes
@@ -121,7 +184,7 @@ release (SecureTokenizationExecutor.sol, line 125) recovers a signer on line 138
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: registered() is 0, so no fund exists and release, the signed entry, reverts in its exists modifier (line 77) for every fund. register (line 92), which counts each fund it registers (line 119), is onlyOwner; the owner, the signer's own account, has no code and has sent transactions, so it can register a fund and the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +192,4 @@ release (SecureTokenizationExecutor.sol, line 125) recovers a signer on line 138
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.

@@ -15,8 +15,8 @@ contract:
   name: "MiniChain"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x52c5507fb3abc86842eeb792c0ceceec9da16ac1#code
+  code: verified
+  code_url: https://etherscan.io/address/0x20155a9704c5a939b9e8a52a62f4697ad917c945#code
   proxy_of: "0x20155a9704c5a939b9e8a52a62f4697ad917c945"
   copies: 8
   family: "0x1ccecef5fb6a2e6092475be8cc8ecac151521ba73012c3908571d1b2ee245c9a"
@@ -79,6 +79,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: what holds: withdrawFor relays a signed withdrawal recovering to request.from (withdraw-for-src, recover-src) while withdraw burns the caller's balance by direct call (withdraw-src)"
   claims: "9ff81d7e0485e11548d6ef128776114b633c615d0845dbbe35ddc3d7cdce8a41"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0x20155a97, verified on Sourcify or Blockscout (#1114)"
+  claims: "6bc691225eebbdacf7bc9ba4f89f4999990f9bd6a357c214bf1ec336ad3fe8b7"
 related: []
 ---
 
@@ -104,3 +110,4 @@ The account is a PUSH0-variant EIP-1167 clone of MiniChain 0x20155a9704c5a939b9e
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

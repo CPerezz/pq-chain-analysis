@@ -168,7 +168,8 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PDesign NFT proxy (verified): buyNewToken needs an ECDSA signature from the owner or the stored alternate signer; open (a dummy call fails only on the signer). The live owner (nonce 5) can replace ..."
   claims: "61e1bbe74faf5b500fda6709d169d05df3e3c48582b8ae5787f3a6054cabe95e"
-related: []
+related:
+- erc721standardcollection-0c6e8671-fixed-signer
 ---
 
 ## What happens

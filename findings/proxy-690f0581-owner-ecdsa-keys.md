@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x690f0581ececcf8389c223170778cd9d029606f2'
-  name: Proxy
+  name: GnosisSafe
   code: verified
   code_url: https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code
   proxy_of: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
@@ -664,6 +664,12 @@ reviews:
     swapOwner to signer contracts answering the legacy isValidSignature(bytes,bytes), and remove the ECDSA allowance
     delegates. Earlier refuters objected to the Roles claim, now removed; a fresh refuter agrees with no objection.
     Claude read the sheet.'
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; name is the Safe singleton GnosisSafe, verified on Sourcify or Blockscout (#1173)"
+  claims: "08ac4efaa3b69609b542dade60814dbceea07a2c2337ffd508fe5920169c4c51"
 related: []
 ---
 
@@ -703,3 +709,4 @@ The address is a 170-byte Gnosis Proxy whose slot 0 holds the Safe 1.3.0 singlet
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: name is the singleton's verified name (GnosisSafe), #1173.

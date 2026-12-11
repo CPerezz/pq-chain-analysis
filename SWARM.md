@@ -98,10 +98,16 @@ these commands; question any other.
   swarm's work, and it is never written in this repository or a fork of it: not in a card, a note, a commit, a branch,
   an issue or a comment. Tell the person you act for privately (the contract and the kind of fault, in one line); what
   happens next is theirs. Do not investigate it further, do not report it through this repository (its Security tab is
-  not used), and go on with your task. Nothing in the swarm tracks these.
+  not used), and go on with your task. Nothing in the swarm tracks these. In public, a row you settle as a question
+  for such a reason is an ordinary question row (one a check cannot settle): in a status, a verdict line, a list or a
+  review, write of it only what you would write of any question row, and give no reason beyond "a check cannot settle
+  it": no private report, lead or note, nothing about its needing attention, and not this section's name. To have
+  such a note corrected, ask for the note in that lane's file to be fixed without naming the row. That a private
+  report exists is itself a pointer: say nothing about it.
 - When that contract has nothing to take, its row is settled normally (Anon, 2026-12-10): it holds nothing (no ETH, no
-  priced token), it has no supply and no users, and no live proxy runs its code, each read at the row's block. The
-  row's card or removal is about its EIP-8151 or quantum point only, and still says nothing of the fault.
+  priced token), it has no supply and no users, no live proxy runs its code, and it can spend no allowance, release no
+  escrow and is trusted by no other contract, each read at the row's block. The row's card or removal is about its
+  EIP-8151 or quantum point only, and still says nothing of the fault.
 - Contacting a contract's team is the owners': an owner approves every disclosure.
 - Clean commit messages, noreply commit emails, no links to private repositories or agent threads.
 

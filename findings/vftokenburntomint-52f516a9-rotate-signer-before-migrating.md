@@ -4,7 +4,7 @@ format: 2
 title: 'VFTokenBurnToMint: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Mint is shut at the block (minting off). An admin can turn it on; then a signer with real code breaks mints.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -81,9 +81,117 @@ checks:
     still controls it'
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
+- id: mint-condition
+  source: '0x52f516a94d0eb5fd8fa628484e864c80bed497e4'
+  file: contracts/examples/VFTokenBurnToMintV1.sol
+  line: 155
+  has: ') external nonReentrant notLocked mintActive {'
+  says: burnAndMint runs only through the notLocked and mintActive modifiers
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: mint-active-rule
+  source: '0x52f516a94d0eb5fd8fa628484e864c80bed497e4'
+  file: contracts/token/ERC721VF.sol
+  lines:
+  - 68
+  - 69
+  has: if (!isMintActive) { revert ERC721VFMintIsNotActive();
+  says: mintActive reverts while isMintActive is false
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: mint-active-now
+  call: '0x52f516a94d0eb5fd8fa628484e864c80bed497e4'
+  fn: isMintActive()(bool)
+  is: false
+  says: minting is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: not-locked-now
+  call: '0x52f516a94d0eb5fd8fa628484e864c80bed497e4'
+  fn: mintingPermanentlyLocked()(bool)
+  is: false
+  says: minting is not locked for good at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: toggle-setter
+  source: '0x52f516a94d0eb5fd8fa628484e864c80bed497e4'
+  file: contracts/examples/VFTokenBurnToMintV1.sol
+  line: 110
+  has: function toggleMintActive() external onlyRole(getAdminRole()) {
+  says: a holder of the admin role can call toggleMintActive
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: toggle-write
+  source: '0x52f516a94d0eb5fd8fa628484e864c80bed497e4'
+  file: contracts/token/ERC721VF.sol
+  line: 510
+  has: isMintActive = !isMintActive;
+  says: toggleMintActive flips isMintActive, so it turns minting back on
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: control-contract
+  storage: '0x52f516a94d0eb5fd8fa628484e864c80bed497e4'
+  slot: 8
+  is: '0x000000000000000000cdf831868185c4e92433b2f66a88123523011ecf010000'
+  says: 'slot 8 holds the role contract 0xcdf8…1ecf beside the flags: locked false, mint active false, burn active true'
+  for:
+  - evidence-3
+  - notes
+- id: admin-role
+  call: '0x52f516a94d0eb5fd8fa628484e864c80bed497e4'
+  fn: getAdminRole()(bytes32)
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the admin role is the role contract's default admin role
+  for:
+  - evidence-3
+  - notes
+- id: admin-holder
+  call: '0xcdf831868185c4e92433b2f66a88123523011ecf'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0xefbf105ca4bd45c3bdff25a7a4e2fe0a7ff2b8a8'
+  is: true
+  says: 0xefbf105ca4bd45c3bdff25a7a4e2fe0a7ff2b8a8 holds the admin role at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: admin-code
+  code: '0xefbf105ca4bd45c3bdff25a7a4e2fe0a7ff2b8a8'
+  is: empty
+  says: the admin-role holder is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: admin-live
+  nonce: '0xefbf105ca4bd45c3bdff25a7a4e2fe0a7ff2b8a8'
+  min: 1
+  says: the admin-role holder has sent transactions, so it can turn minting on
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,19 +199,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: burnAndMint recovers ECDSA against _mintSigner (VFTokenBurnToMintV1.sol:213-214), gated by mintActive (off, not locked); live EOA admin can toggle it and call setMintSigner (line 70)"
+  claims: "9ab1d31ab185aa22a0ba09191977d0aec8fcc9042fd85548ad901b08333460eb"
 related: []
 ---
 
 ## What happens
 
-VFTokenBurnToMint checks an ECDSA signature in _isValidMintSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setMintSigner changes the signer.
+VFTokenBurnToMint checks the stored signer's ECDSA signature in burnAndMint, but minting is off at the block. An admin can turn it on with toggleMintActive; then a signer that takes real code breaks burn-to-mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
-- [_isValidMintSignature](https://etherscan.io/address/0x52f516a94d0eb5fd8fa628484e864c80bed497e4#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setMintSigner](https://etherscan.io/address/0x52f516a94d0eb5fd8fa628484e864c80bed497e4#code) changes the signer; only a role holder can call it.
-- The address recovered in its latest signature check on record is [0x91e2…629b](https://etherscan.io/address/0x91e29c8cfdc161217d75286188507f07a576629b), an account with an EIP-7702 delegation, which keeps working.
+- [burnAndMint](https://etherscan.io/address/0x52f516a94d0eb5fd8fa628484e864c80bed497e4#code) runs only while minting is on, then recovers the signature with ECDSA against the stored signer.
+- [toggleMintActive and setMintSigner](https://etherscan.io/address/0x52f516a94d0eb5fd8fa628484e864c80bed497e4#code) turn minting on and replace the signer; only an admin-role holder can call them.
+- Minting is off and not locked at the block; an admin is [0xefbf…b8a8](https://etherscan.io/address/0xefbf105ca4bd45c3bdff25a7a4e2fe0a7ff2b8a8), an account without code.
 
 ## Reviewer notes
 
@@ -115,7 +229,7 @@ _isValidMintSignature (contracts/examples/VFTokenBurnToMintV1.sol, line 209) rec
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-05-17, recovering 0x91e2…629b; 51 transactions called the address in the 90 days before the block.
+- The signature path is dormant: burnAndMint carries notLocked and mintActive (line 155), and mintActive reverts while isMintActive is false (ERC721VF.sol, line 68); isMintActive() is false and mintingPermanentlyLocked() is false at the block. toggleMintActive (line 110) flips it and needs the admin role (0x00) in the role contract 0xcdf8…1ecf, which 0xefbf…b8a8, an account without code that has sent transactions, holds; the path is not closed for good. It last recovered a signature on record on 2023-05-17, recovering 0x91e2…629b; 51 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +237,4 @@ _isValidMintSignature (contracts/examples/VFTokenBurnToMintV1.sol, line 209) rec
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#518) states that minting is off and that an admin-role holder can turn it on with toggleMintActive; migration notice and rating stand.

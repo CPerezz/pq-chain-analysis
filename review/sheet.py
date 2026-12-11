@@ -13,7 +13,9 @@ author's disproof, and the refuter's agreement or a note saying how the reader r
 same address carries the card; this row is filed with it, like a removal), trusted
 (a first-study row whose finding the owner takes as valid, a copy of a filed card (review.rows copies), or a card
 written by a recipe (review.recipes): the draft is accepted with every check re-run, and no refuter is sent). A copy
-the author finds not affected is removed on the author's disproof and the reader's note, also without a refuter.
+the author finds not affected is removed on the author's disproof and the reader's note, also without a refuter; so is a
+row a removal recipe settles (REMOVERS, review.recipes: a shape qualified against the rows readers removed, the owner's
+go of 2026-12-10), on its disproof and note.
 Nothing is filed into the registry here.
 
 A card the reader corrected after its refuter answered keeps that answer as refute-before-edit.json and is settled
@@ -29,6 +31,13 @@ from . import rows as R
 from .submit import dossier, out_dir
 
 OUTCOMES = ("kept", "re-rated", "moved", "removed", "question", "redo", "covered", "trusted")
+REMOVERS = {"locked"}  # the recipes that settle a row as removed, with no refuter (review/README.md, "Recipes")
+
+
+def removed_by_recipe(out) -> bool:
+    """The row's draft was written by a removal recipe (its stamped.json names one of REMOVERS)."""
+    stamp = out / "stamped.json"
+    return stamp.exists() and json.loads(stamp.read_text()).get("recipe") in REMOVERS
 
 
 def reopen(key: str, who: str, note: str) -> str:
@@ -187,11 +196,16 @@ def main():
                 sys.exit("trusted needs an accepted finding (review.submit printed ACCEPTED) and --note")
             R.advance(args.key, "settled", args.who, "reader", "trusted", args.note)
             return print("settled as trusted")
-        if args.outcome == "removed" and copy:
+        if args.outcome == "removed" and (copy or removed_by_recipe(out)):
             if not (json.loads((out / "draft.json").read_text()).get("verdict") == "not-affected" and args.note):
-                sys.exit("a copy is removed on its author's disproof (verdict not-affected) and --note")
+                sys.exit("a copy, or a row a removal recipe read, is removed on its disproof (verdict not-affected) and --note")
             R.advance(args.key, "settled", args.who, "reader", "removed", args.note)
             return print("settled as removed")
+        if args.outcome == "question" and copy:  # a copy has no refuter (the owner's rule of 2026-11-24): its author's draft and the note
+            if not ((out / "draft.json").exists() and args.note):
+                sys.exit("a copy is settled as a question after its author's draft, with --note")
+            R.advance(args.key, "settled", args.who, "reader", "question", args.note)
+            return print("settled as question")
         answer = next((p for p in (out / "refute.json", out / "refute-before-edit.json") if p.exists()), None)
         if answer is None or (answer.name != "refute.json" and not args.note):
             sys.exit("not refuted yet: a row is settled only after the author, the refuter and your own reading"

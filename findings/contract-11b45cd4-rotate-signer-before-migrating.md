@@ -15,8 +15,8 @@ contract:
   name: "DepositAddress"
   project:
   label:
-  code: bytecode
-  code_url: https://sourcify.dev/#/lookup/0xa5da6cdef7b5955075b9a1157296b0e79783964b
+  code: verified
+  code_url: https://etherscan.io/address/0xa5da6cdef7b5955075b9a1157296b0e79783964b#code
   proxy_of: "0xa5da6cdef7b5955075b9a1157296b0e79783964b"
   copies: 15
   family: "0x2c371352e3c29a761154c746358201a872f6bf7a5fb358757b1154517f1972c3"
@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: refundTo recovers the clone's fixed refund signer by ECDSA only (DepositAddress.sol 81-82); plain refund reverts with no refund address (66-67); checks ok."
   claims: "5f4426b14897fdec1593cfaaab310d5542ea1c109534934676131e3e89f0eac7"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xa5da6cde, verified on Sourcify or Blockscout (#1114)"
+  claims: "b9eb0172bd0a4dea212802e4fbee5621fddb9c055109d8deb98e58fc02c5642f"
 related: []
 ---
 
@@ -166,4 +172,5 @@ or a wrong token (lines 62-64) leave only by refundTo, and stay locked once the 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #555, family F25 of the post-snapshot proxy rows).
 - 2026-12-09: corrected on integration: plain refund is closed for a clone with a refund signer, so the impact is
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
   funds-locked, not liveness.

@@ -15,8 +15,8 @@ contract:
   name: "AcrossBridgeEscrow"
   project:
   label:
-  code: bytecode
-  code_url: https://sourcify.dev/#/lookup/0x49e5a38c822e22222d1c7a7445e73b33b484eff6
+  code: verified
+  code_url: https://etherscan.io/address/0x49e5a38c822e22222d1c7a7445e73b33b484eff6#code
   proxy_of: "0x49e5a38c822e22222d1c7a7445e73b33b484eff6"
   copies: 19
   family: "0x1ba716e574d89cb182a923d25e11f606022b3f8415d118003608ed8fc7f5415f"
@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recoverERC20/ETH need the committed account's signature, ECDSA or ERC-1271 (RecoveryAuthLib 31-36); the source names the depositor (99-100); checks ok."
   claims: "5de70c0113936286de43101392e85d848860f9c78b10af701466e83657f9aa06"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0x49e5a38c, verified on Sourcify or Blockscout (#1114)"
+  claims: "578c1f00c182ff99358b07888cf392c1c5748eecced5705ee4ea8bc697090575"
 related: []
 ---
 
@@ -175,3 +181,4 @@ recovery account's signature stops working, nothing else in the contract reaches
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #555, family F23 of the post-snapshot proxy rows).
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

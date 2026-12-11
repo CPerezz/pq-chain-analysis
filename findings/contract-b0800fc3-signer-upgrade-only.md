@@ -13,8 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb0800fc3af73f583f297583f38d693b551eb9091'
-  code: bytecode
-  code_url: https://etherscan.io/address/0xb0800fc3af73f583f297583f38d693b551eb9091#code
+  code: verified
+  code_url: https://etherscan.io/address/0xac78f1101883a68babcfbaccccaadc7d55e657ba#code
   proxy_of: '0xac78f1101883a68babcfbaccccaadc7d55e657ba'
   copies: 75
   family: 7c3308e3411f9a033c6a5443566fa448
@@ -136,6 +136,12 @@ reviews:
   note: 're-rated: Unverified Biconomy-style ERC-4337 account: operations need the single stored owner''s ECDSA
     signature; before migrating the owner can self-call updateImplement to replace the check. Re-rated HIGH to INFORMATIONAL,
     PQ-17. Refuter agreed with no objection.'
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of '0xac78f11, verified on Sourcify or Blockscout (#1114)"
+  claims: "ba43aaf6ecbb37071e2a7d28bb6afca6a510aadba19c80e45c9ad04935318d37"
 related: []
 ---
 
@@ -167,3 +173,4 @@ This ERC-4337 smart account accepts an operation only when its single stored own
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

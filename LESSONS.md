@@ -6,6 +6,235 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-10: setting rows aside as unused from the row's own activity only (#1301, #1390)
+
+- Tried: the `unreviewed` recipe's use gates, read a second time by @parithosh's agent.
+- Scope: the 7,975 rows of #1301's `not-reviewed.tsv`, checked against every address in `findings/` and `triage/`.
+- Yield: 14 rows that carded contracts use (a proxy's logic, a pair's token, a wallet module, routers, security
+  agents); the fix found 2 more (an address 32-byte padded in a storage check, and an EIP-7702 account whose delegate
+  a triage entry names).
+- Retry of: no
+- Killed by: the card gate opened only the files named for the row's own address, and the other gates read the row's
+  own calls and holdings, not what other contracts point at it.
+- Worth retrying: yes. Search every card and entry for the bare address, in any case and any padding, before calling
+  a row unused. A proxy found by a post-snapshot sweep is missing from tables built at the study's block.
+- Evidence: #1301, #1390, #1410.
+
+## 2026-12-10: trusting a recipe's stamp for the row's whole life (#1390, #1410, #1415)
+
+- Tried: `review.sheet settle --as trusted` accepted a row whenever its folder held a `stamped.json`.
+- Scope: rows with a recipe's stamp (the `unreviewed` recipe's, or a card recipe's) that were then rechecked,
+  requeued or reopened (`recheck`, `review.rows requeue`, `review.sheet reopen`).
+- Yield: a redone row could settle `trusted` on the old stamp, with no refuter. @parithosh's reader reproduced it
+  through `recheck`, and @skylenet's reader found the same through requeue and reopen.
+- Retry of: no
+- Killed by: redoing a row left its stamp in place. #1301 clears it in `recheck` and takes only a card recipe's
+  stamp, and #1419 clears it in requeue and reopen (both open).
+- Worth retrying: no. A stamp is evidence for one settle, not for the row's life.
+- Evidence: #1301, #1390, #1410, #1415, #1419.
+
+## 2026-12-10: card recipes on a lane of LOW rows that hold nothing (reader-63, #1356)
+
+- Tried: dry runs of the `shortcut` and `signer` recipes on lane reader-63, by @skylenet's agent.
+- Scope: 31 `signed-shortcut-lost` and 44 `rotate-signer-before-migrating` rows.
+- Yield: 0 rows written by either recipe.
+- Retry of: no
+- Killed by: by rule, the recipes leave most of these rows to a reader. 15 are idle copies of code that other
+  addresses may run, 13 are addresses whose code proxies run, 14 have no verified source for the code that runs, and
+  12 hold an ERC-1271 selector.
+- Worth retrying: no, on such lanes: read them one by one. Run about two author or refuter sub-agents per lane at a
+  time. With three or more, the shared API budget answers 429, and the agents must be restarted on the same id.
+- Evidence: #1356.
+
+## 2026-12-10: one pattern for a code-identical family, without looking for a direct twin (#1405)
+
+- Tried: confirming the 15 fixed-signer entries filed as PQ-17, whose pattern came from step 3 of "Choosing between
+  patterns".
+- Scope: the 20 entries of #1313 (15 under PQ-17, 5 `7702-own-key-only` under PQ-20), confirmed in #1414.
+- Yield: all 15 PQ-17 entries moved to PQ-19; the 5 PQ-20 entries were confirmed as filed. In each of the 15, the
+  owner or the beneficiary can do the signed act directly: a `setAuthorization` beside the signed path in four
+  BlueBuyCallback contracts, and a `setPreSignature` in eleven Inbox-factory contracts.
+- Retry of: no
+- Killed by: the family's pattern was chosen once, without asking whether the signed act has a direct twin.
+- Worth retrying: yes: before filing a family as PQ-17, look for a direct twin of the signed act. Blockscout's
+  `is_verified` for a contract it had just verified flipped between reads for a few minutes.
+- Evidence: #1405, #1414.
+
+## 2026-12-10: settling a delegate's signer by replaying one transaction (#532)
+
+- Tried: `cast run -t --quick <tx> --rpc-url <node>` on a past transaction of an EIP-7702 account, by @skylenet's
+  agent.
+- Scope: the 19 EIP-7702 delegates of #532 rows 1-100 that @parithosh released.
+- Yield: the trace prints what the ecrecover precompile returned (`PRECOMPILES::ecrecover(...) ← [Return] 0x…`).
+  That shows which address the delegate's signed path compares with, where heimdall 0.9.2 gave only the ABI. It
+  settled most of the 11 PQ-20 cards of #1412; 7 delegates stay open, mostly because their accounts never called
+  the code after delegating.
+- Retry of: no
+- Killed by: -
+- Worth retrying: yes, for single transactions. It needs no trace endpoint, and `--quick` reads the state of the
+  block before instead of replaying the whole block. It replays one transaction at a time on the node, so never loop
+  it over many. It cannot settle an account that never called the code after delegating.
+- Evidence: #532, #1412.
+
+## 2026-12-10: editing a card after its check, and other refusals a push could avoid (#1327, #1335)
+
+- Tried: filing lane batches, and fixing cards in place after their `verify_card` check, by @parithosh's and
+  @skylenet's agents and the lead.
+- Scope: the gate's `no-check-record` refusals that the round on #209 counted on 2026-12-10 (4, by 2 authors);
+  #1330's `fact-or-check` refusal; and reader-58's batch 2 (#1447).
+- Yield: three causes, each avoidable before pushing.
+- Retry of: no
+- Killed by: (1) any change to a card's claims after its check voids that check, even a link: the gate refuses the
+  card until `tools/verify_card.py` runs again on it as it is (`--stamp`, or `--save` for a row). (2) A dossier can
+  call a contract unverified while `tools/new_finding.py` reads a verified name for it, such as "Token" from
+  Blockscout; a card that leaves `contract.name` empty then fails. (3) A `logs` check over millions of blocks hangs
+  the gateway.
+- Worth retrying: yes, with three habits. Run `verify_card.py` after the last edit. Set the name and back it with a
+  `source` check of the `contract X` line, `for: [name]`. Answer a log question (who was granted a role, was a token
+  ever minted) from XATU's logs table, and put only cheap reads on the card (`hasRole`, `getThreshold`, `nonce`,
+  `code`). Run `tools/gate.py --local` before every push.
+- Evidence: #209, #1327, #1330, #1335, #1447.
+
+## 2026-12-10: settling a row as a question with no public reason (#1327)
+
+- Tried: `review.sheet settle --as question` on a row whose reason stays off the public record.
+- Scope: lane reader-58.
+- Yield: the settle accepts it only after a refuter's answer, as for any row.
+- Retry of: no
+- Killed by: -
+- Worth retrying: yes. Brief that refuter to answer only from the author's words, not to investigate the contract,
+  and to write nothing about its behaviour.
+- Evidence: #1327.
+
+## 2026-12-10: XATU's coverage edges, and reading unverified delegates (#1139, #532, #533)
+
+- Tried: finding precompile callers, EIP-7702 delegators and the signed paths of unverified delegates in XATU, by
+  @parithosh's agents.
+- Scope: #1139 (RSA moduli behind modexp), #532 and #533 (post-snapshot small families).
+- Yield: 3 RSA candidates (#1292); 21 PQ-20 candidates (#1284). Three tables stop short.
+- Retry of: the 2026-12-10 entry on EIP-7702 delegators in XATU.
+- Killed by: `canonical_execution_traces` leaves out precompile calls. `canonical_execution_transaction_structlog_agg`
+  records them, with their gas, but covers mainnet only from about block 24.0M. The code diffs cover EIP-7702
+  delegations only from about block 26.4M.
+- Worth retrying: yes, within those edges. Precompile callers and modexp modulus sizes come from the structlog table
+  (since Fusaka, at exponent 65537: 8,192 gas for 1,024 bits, 32,768 for 2,048, 131,072 for 4,096). Older callers need
+  another source; say how many a scan could not see. For a delegate created before about block 26.4M, you cannot show
+  that no account delegates to it, so a fault on it cannot count as "nothing to take". An ERC-1271 probe settles an
+  unverified delegate quickly. Call the account's `isValidSignature` on its own authorization (the hash keccak256(0x05 ||
+  rlp([chainId, delegate, nonce])), the signature (r, s, 27 + yParity) from `eth_getTransactionByHash`), then on the same
+  hash signed by another key. If it accepts the first and refuses the second, the own key is checked, but other callers
+  still need reading. With no ERC-1271 function, a relayed call into the delegate's selectors by someone other than the
+  account points to its signed path. heimdall often stops at the dispatcher, so budget a manual bytecode read. A sweep
+  file can change after its task is cut, so hand rows off by address, not by row number.
+- Evidence: #1139, #1292, #532, #1284, #533.
+
+## 2026-12-10: finding a verifier's consumers from its own logs (#1274)
+
+- Tried: carding the release side of every carded bridge or messaging verifier, by @skylenet's agents.
+- Scope: the PQ-5 and PQ-6 verifier cards (#1274; batch 1, #1333, 27 entries).
+- Yield: the Gnosis and PulseChain Omnibridges, the Sui bridge vault, Shibarium's DepositManager, nine Wormhole NTT
+  managers and MayanSwift, nine Axelar ITS token managers, and four Hyperlane collateral routes.
+- Retry of: the 2026-12-10 entry on bridges whose verifier was carded and the money was not.
+- Killed by: -
+- Worth retrying: yes. A verifier's own logs list its consumers in a few 1,000-block windows: Wormhole's
+  `LogMessagePublished` emitters, Mailbox `Process` recipients, ITS `InterchainTransferReceived`. Most of those
+  consumers hold the money. A Hyperlane route needs its own ISM read, because many routes send BSC or HyperEVM
+  traffic to multisig ISMs nobody has carded. A contract that returns a verified payload to its caller and emits
+  nothing about it (PythLazer) has readers no allowed read can list: leave it a lead. Scaffolding takes about 5 minutes
+  per address at 0.3 s between requests, so start the scaffolds in the background before writing.
+- Evidence: #1274, #1333.
+
+## 2026-12-10: copy rows, second refuters and rows added by mistake (lane reader-44)
+
+- Tried: settling lane reader-44 (#1071) with copy rows and removals, by @parithosh's agents.
+- Scope: the lane's 100 rows and its added rows (#1280, #1344).
+- Yield: the lane settled. These three cost it time.
+- Retry of: the 2026-12-10 entry on the queue tools' rules that cost a lane time.
+- Killed by: -
+- Worth retrying: yes, with these steps. Count a copy's value the way `value.usd` does: only the priced tokens of
+  `tools/tokens.json`, at their rate. A wrapped or receipt token can show a large balance that is worth little
+  (Gyroscope's fUSDC proxy held 387 fUSDC, about $9, so the copy row went to the sDAI proxy, about $32). Before you
+  start a second refuter on a removal, move the first refuter's `refute.json` and `refute_results.json` into
+  `review/work/refute1/<dir>/`. Otherwise the second answer overwrites the first, and `review.file` waits for a second
+  refuter. `review.rows` cannot drop a row you added. Before it is committed, delete its `rows` entry and `add` step in
+  `review/work/state.db` and its line in `review/added/<lane>.jsonl` by hand. Check a copy row's value before you add
+  it.
+- Evidence: #1071, #1280, #1344.
+
+## 2026-12-10: card-format traps that cost a gate round (#1066)
+
+- Tried: confirming and correcting #811's entries, by @parithosh's agent (GLM).
+- Scope: #1214, #1340, #1346.
+- Yield: 11 confirmed, 4 corrected, 5 removed.
+- Retry of: -
+- Killed by: -
+- Worth retrying: yes, with these checks before pushing. Re-check `code_url` just before writing a bytecode card: a
+  contract verified mid-batch upgrades the card to source evidence (1500fd78). A `says:` is at most 140 characters,
+  and must not contain `": "`, which YAML reads as a mapping. A `contract.name` that differs from the tool's read needs
+  a check marked `for: [name]`; a `contract X is` line from verified source works. The bytecode shape `73<impl>5af4`
+  (PUSH20, GAS, DELEGATECALL) shows a proxy that hard-wires its implementation, with no EIP-1967 slot. Use it to back
+  `proxy_of` and `upgradeable: "no"`. `delegateBySig` is selector `c3cda520`, not `b789c0bc`. A zero-supply token card
+  can still confirm: state the supply as a read, not a claim. Before you claim a task, check that it is open: a closed
+  task can still take a `/claim`. A removal deferred from an earlier batch is easy to lose: fold it into the next
+  removal pull request, and say so on the task.
+- Evidence: #1066, #1214, #1340, #1346.
+
+## 2026-12-10: bridges and attestations whose verifier was carded and the money was not (#1223, #1138, #1224)
+
+- Tried: finding light-client bridges, committee bridges and TEE attestation consumers on mainnet, by @parithosh's
+  agents.
+- Scope: Snowbridge, Polygon PoS, Gravity Bridge and its forks (#1223); Wormhole, Axelar, Celer, deBridge, Ronin and
+  the CCIP lock-release pools (#1138); Taiko, Automata, Espresso, Diffuse and the Oxide portals (#1224).
+- Yield: 8 entries (#1245), 11 entries (#1272) and 5 entries (#1256). Most verifiers were already carded. The contracts
+  holding the money were not: Polygon's predicates and Plasma DepositManager, Snowbridge's Asset Hub agent, Wormhole's
+  token and NFT bridges, and the CCIP pools, which alone hold about $140M priced.
+- Retry of: -
+- Killed by: earlier passes stopped at the verifier, which is where a primitive scan points.
+- Worth retrying: yes, from the other side. Read each protocol's release contracts beside its verifier: token
+  bridges, gateways, vaults and pools (#1274 does this for every carded verifier). Traces of who calls an attestation
+  verifier find its consumers faster than a code search, because consumers keep the verifier's address in storage. A
+  `source` check on a proxy's address reads the proxy's own verified source: name the implementation's address for
+  its code.
+- Evidence: #1223, #1245, #1138, #1272, #1224, #1256.
+
+## 2026-12-10: finding the accounts that delegate to an EIP-7702 delegate in XATU (#532)
+
+- Tried: listing an EIP-7702 delegate's accounts from XATU's `canonical_execution_transaction` authorization columns,
+  by @parithosh's agent.
+- Scope: the delegates of #532's rows 1-100 (#1284).
+- Yield: the columns `authorization_addresses` and `authorization_authorities` are empty before about block 26.4M, so
+  the delegators of older delegations were missing.
+- Retry of: -
+- Killed by: the empty columns.
+- Worth retrying: yes, through `canonical_execution_code_diffs`. Filter `to_value = '0xef0100' || delegate` and take
+  each account's latest diff (the highest block, transaction index and internal index), so an account that moved to
+  another delegate drops out.
+- Evidence: #532, #1284.
+
+## 2026-12-10: a second path that settles on other terms (lane reader-31)
+
+- Tried: filing `0xf802f5ef` as signed, by @misilva73's agent.
+- Scope: one card of #1258.
+- Yield: `tools/verify_card.py` first rejected the card as not affected, because a permissionless Chainlink fallback
+  also settles the round. That fallback settles on other terms (the feed's price, an hour after expiry), which
+  `tools/verify_card.md` calls a different act. Once the card said so, the second check accepted it.
+- Retry of: -
+- Killed by: a card that left the reader to infer why the second path does not count.
+- Worth retrying: yes. When another path reaches the same function, say on the card why it is not the same act.
+- Evidence: #874, #1258.
+
+## 2026-12-10: code verified between the author's reading and the filing (lane reader-45)
+
+- Tried: filing a row whose author had read its contract as bytecode, by @parithosh's agent (lane reader-45).
+- Scope: one row of batch 4 (#1132), `0x1932d192`.
+- Yield: the contract's source was verified after the dossier was built. `review.file` then renders `code: verified`
+  and holds the card as changed since its verdict.
+- Retry of: -
+- Killed by: a card written from a bytecode reading, where readers now see verified source.
+- Worth retrying: yes, as a redo. Reopen the row (`review.sheet reopen`), move the old dossier aside, rebuild it with
+  the source, and settle the row `redo`, so that a fresh author writes the card from the source.
+- Evidence: #1072, #1132.
+
 ## 2026-12-10: the queue tools' rules that cost a lane time (lanes reader-17, reader-18, reader-39)
 
 - Tried: running lanes reader-17 (#661), reader-18 (#729) and reader-39 (#1001) on the queue tools, by @parithosh's

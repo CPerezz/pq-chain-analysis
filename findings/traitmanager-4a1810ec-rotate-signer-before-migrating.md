@@ -92,6 +92,84 @@ checks:
   - evidence-3
   - justification
   - what
+- id: eligible-condition
+  source: '0x4a1810ec2c8f47d62ff290c9d4f46130b8353de9'
+  file: src/TraitManager.sol
+  line: 637
+  has: if (!_attestationEligible[categoryId][variantId]) revert RequirementDoesNotExist();
+  says: equipTraitWithAttestation reverts unless the variant has been enabled for attestations
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: eligible-setter
+  source: '0x4a1810ec2c8f47d62ff290c9d4f46130b8353de9'
+  file: src/TraitManager.sol
+  lines:
+  - 1129
+  - 1134
+  has: function addAttestationRequirement(uint256 categoryId, uint256 variantId) external onlyOwner { if (variantId >= traitStorage.variantCount(categoryId) || variantId > MAX_VARIANT_ID) { revert VariantDoesNotExist(); } _attestationEligible[categoryId][variantId] = true; emit AttestationRequirementAdded(categoryId, variantId);
+  says: the owner alone enables a variant, and each enabling emits AttestationRequirementAdded
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: eligible-none
+  logs: '0x4a1810ec2c8f47d62ff290c9d4f46130b8353de9'
+  topic: '0x4053952534a4131a4b7bbf753ccd754d7f678083745c5a38bc9da66c2b1bef73'
+  from: 26035705
+  count: 0
+  says: no AttestationRequirementAdded event from its deployment block to the block, so no variant is enabled
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: eligible-sample
+  call: '0x4a1810ec2c8f47d62ff290c9d4f46130b8353de9'
+  fn: isAttestationEligible(uint256,uint256)(bool)
+  args: [0, 0]
+  is: false
+  says: the first variant of the first category is not enabled at the block
+  for:
+  - evidence-3
+  - notes
+- id: variants-exist
+  call: '0xab2311847dfa5e14ecedc589d4196de912ce543f'
+  fn: variantCount(uint256)(uint256)
+  args: [0]
+  is: 11
+  says: the trait storage holds 11 variants in category 0, so the owner's call to enable one would not revert
+  for:
+  - what
+  - notes
+- id: owner
+  call: '0x4a1810ec2c8f47d62ff290c9d4f46130b8353de9'
+  fn: owner()(address)
+  is: '0x98b79edfff63baa82db85df61688ada2666ca0c6'
+  says: the owner at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x98b79edfff63baa82db85df61688ada2666ca0c6'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0x98b79edfff63baa82db85df61688ada2666ca0c6'
+  min: 1
+  says: the owner's account has sent transactions, so it can enable a variant
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,19 +177,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: equipTraitWithAttestation gates on _attestationEligible (line 637), set only by owner-only addAttestationRequirement (1133); ECDSA vs stored signer (647-648); setSigner (241); 0 enable logs"
+  claims: "c0085860a60f360aa1011f92cbbe25b647f62305fd513ff0bdafb293df3486ea"
 related: []
 ---
 
 ## What happens
 
-TraitManager accepts a call to equipTraitWithAttestation only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+TraitManager checks the stored signer's ECDSA signature in equipTraitWithAttestation, but that path is shut at the block: no trait variant is enabled for attestations. The owner can enable one; then a signer that takes real code breaks it. The signer can be replaced first.
 
 ## Evidence
 
-- [equipTraitWithAttestation](https://etherscan.io/address/0x4a1810ec2c8f47d62ff290c9d4f46130b8353de9#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x4a1810ec2c8f47d62ff290c9d4f46130b8353de9#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x6c67…27b7](https://etherscan.io/address/0x6c6735f90b665a23efbfedb722c3d84905a027b7), an account without code.
+- [equipTraitWithAttestation](https://etherscan.io/address/0x4a1810ec2c8f47d62ff290c9d4f46130b8353de9#code) runs only for a variant enabled for attestations, then recovers the signature with ECDSA and accepts only the stored signer.
+- [addAttestationRequirement and setSigner](https://etherscan.io/address/0x4a1810ec2c8f47d62ff290c9d4f46130b8353de9#code) enable a variant and replace the signer; only the owner can call them.
+- No variant has been enabled up to the block; the owner is [0x98b7…a0c6](https://etherscan.io/address/0x98b79edfff63baa82db85df61688ada2666ca0c6), an account without code.
 
 ## Reviewer notes
 
@@ -123,7 +207,8 @@ equipTraitWithAttestation (src/TraitManager.sol, line 627) recovers a signer on 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 154 transactions called the address in the 90 days before the block.
+- The signature path is dormant: equipTraitWithAttestation requires _attestationEligible[categoryId][variantId] (line 637), a private flag set to true only by addAttestationRequirement (line 1129), which emits AttestationRequirementAdded; no such event exists from deployment (block 26,035,705) to the block, and isAttestationEligible(0, 0) is false. The owner, an account without code that has sent transactions, can enable a variant (the trait storage has 11 in category 0); the path is not closed for good.
+- Ruled out: No signature recovery by this address is on record; 154 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +216,4 @@ equipTraitWithAttestation (src/TraitManager.sol, line 627) recovers a signer on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#517) states that no variant is enabled for attestations and the owner's way to enable one; migration notice and rating stand.

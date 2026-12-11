@@ -4,7 +4,7 @@ format: 2
 title: 'SingletonPaymasterV7: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The EntryPoint deposit is 0; once anyone funds it, a signer with real code breaks sponsorships.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +75,77 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  file: contracts/core/EntryPoint.sol
+  line: 533
+  has: 'revert FailedOp(opIndex, "AA31 paymaster deposit too low");'
+  says: The EntryPoint reverts a sponsored op when the paymaster's deposit cannot cover the prefund
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-prefund
+  source: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  file: contracts/core/EntryPoint.sol
+  line: 412
+  has: 'requiredPrefund = requiredGas * mUserOp.maxFeePerGas;'
+  says: The required prefund is the gas times maxFeePerGas, so it is nonzero for every op with a nonzero fee
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: entrypoint
+  call: '0xa4fd0dd242f7e51caee98de78d93d5b717b542e3'
+  fn: entryPoint()(address)
+  is: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  says: The paymaster's EntryPoint is the v0.7 EntryPoint
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-before-sig
+  source: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  file: contracts/core/EntryPoint.sol
+  line: 538
+  has: 'IPaymaster(paymaster).validatePaymasterUserOp{gas: pmVerificationGasLimit}('
+  says: The deposit check runs before the EntryPoint calls the paymaster's signature check
+  for:
+  - what
+  - notes
+- id: guard-state
+  call: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xa4fd0dd242f7e51caee98de78d93d5b717b542e3'
+  is: 0
+  says: The paymaster's deposit on the EntryPoint is 0 at the block, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-setter
+  source: '0xa4fd0dd242f7e51caee98de78d93d5b717b542e3'
+  file: src/base/BasePaymaster.sol
+  line: 25
+  has: 'function deposit() public payable {'
+  says: deposit is public and payable, so anyone can fund the paymaster's EntryPoint deposit
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner
+  call: '0xa4fd0dd242f7e51caee98de78d93d5b717b542e3'
+  fn: owner()(address)
+  is: '0xeb7a5de7924946082520fc2b3d953fdf12684804'
+  says: The owner, who can call removeSigner and addSigner, is this account
+  for:
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -82,18 +153,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EntryPoint.sol:533 reverts AA31 before validatePaymasterUserOp (538) when deposit < gas*maxFeePerGas (412); deposit 0 at block; deposit() public; removeSigner onlyOwner"
+  claims: "c76c1ac6fc027715f471286fb15765feb2add39c0e5c141196cc40645f462e94"
 related: []
 ---
 
 ## What happens
 
-SingletonPaymasterV7 checks an ECDSA signature in _validateVerifyingMode and accepts only an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. removeSigner changes who may sign.
+SingletonPaymasterV7 sponsors nothing: its EntryPoint deposit is 0, so the EntryPoint refuses every op with a nonzero fee before the paymaster's check. Anyone can fund it with deposit(); then a signer with real code breaks sponsorships. EIP-7702 delegations work. removeSigner changes who may sign.
 
 ## Evidence
 
 - [_validateVerifyingMode](https://etherscan.io/address/0xa4fd0dd242f7e51caee98de78d93d5b717b542e3#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
-- [removeSigner](https://etherscan.io/address/0xa4fd0dd242f7e51caee98de78d93d5b717b542e3#code) changes who may sign; only the owner can call it.
+- [deposit](https://etherscan.io/address/0xa4fd0dd242f7e51caee98de78d93d5b717b542e3#code) is public; the EntryPoint deposit is 0, so ops with a nonzero fee are refused and nothing is sponsored until someone funds it. Only the owner can call removeSigner.
 
 ## Reviewer notes
 
@@ -105,7 +182,7 @@ _validateVerifyingMode (src/SingletonPaymasterV7.sol, line 107) recovers a signe
 
 - Header facts: this address alone, at block 26,438,999; 10 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: entryPoint() is the v0.7 EntryPoint, whose _validatePaymasterPrepayment reverts AA31 (line 533) when the deposit cannot cover the prefund, before it calls validatePaymasterUserOp (line 538). The prefund is gas times maxFeePerGas (line 412) and the deposit is 0 at the block, so every op with a nonzero fee is refused before the signature check and the paymaster sponsors nothing. The path is not closed for good: deposit() (BasePaymaster.sol, line 25) is public and payable, so anyone can fund it.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +190,4 @@ _validateVerifyingMode (src/SingletonPaymasterV7.sol, line 107) recovers a signe
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.

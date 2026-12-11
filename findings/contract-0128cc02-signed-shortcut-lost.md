@@ -15,8 +15,8 @@ contract:
   name: "TokenERC20"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x0128cc02d35df6bd202f34803e2a5121dad01ae9#code
+  code: verified
+  code_url: https://etherscan.io/address/0x071b36bce6a1e1693a864b933275fc3775fc7cc9#code
   proxy_of: "0x071b36bce6a1e1693a864b933275fc3775fc7cc9"
   copies: 7
   family: "0xcb4b80aa34a530d385829e226ec5d98a2ca8d2e4cbb499697ed696fb4dd737f7"
@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the runtime calls the ecrecover precompile and holds no ERC-1271 selector; a foreign permit reverts while a direct approve returns true, so only the signed approval is lost."
   claims: "d2227292da92a79b3e85d564280f0d893a59829ec47817896b0e098d5cc5e10a"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0x071b36bc, verified on Sourcify or Blockscout (#1114)"
+  claims: "94eced077c4b08d6214b069558ac6c788812f659828d85185cab45c11e78da65"
 ---
 
 ## What happens
@@ -137,4 +143,5 @@ The address is a proxy of TokenERC20, an ERC-20 with an EIP-2612 permit. permit 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
 - 2026-12-09: judged from the verified source (task #559).

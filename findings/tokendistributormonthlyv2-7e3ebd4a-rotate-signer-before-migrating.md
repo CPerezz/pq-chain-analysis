@@ -81,7 +81,7 @@ checks:
   says: The signer it keeps in storage is 0xa10ae026bbb2736eea1bb7754a3e8baba4910a5b at the block
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
 - id: signer-code
@@ -90,9 +90,96 @@ checks:
   says: 'the signer''s account has no code: an ECDSA key controls it'
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
+- id: refundable-condition
+  source: '0x7e3ebd4a03c657ea276caae889d28124cc3cf21a'
+  file: contracts/TokenDistributorMonthlyV2.sol
+  lines:
+  - 196
+  - 197
+  has: if(_distrib.isRefundable){ (_signingOk,_isPartial) = _verify(_sender,_poolId,_message, _signature);
+  says: initClaim checks the signature only for a pool whose distribution is refundable
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: no-pool-claim
+  source: '0x7e3ebd4a03c657ea276caae889d28124cc3cf21a'
+  file: contracts/TokenDistributorMonthlyV2.sol
+  line: 208
+  has: require(_distrib.unlockDates.length != 0, "Pool is not set");
+  says: initClaim reverts for a pool with no distribution set
+  for:
+  - what
+  - notes
+- id: no-distribution
+  logs: '0x7e3ebd4a03c657ea276caae889d28124cc3cf21a'
+  topic: '0x66edab81f2b2dbeef0de6e0c3aab91226ff651eae529528a95b9e9417f23713d'
+  from: 23138332
+  count: 0
+  says: from its deployment to the block it never emitted TokenDistributionSet, so no pool, refundable or not, has been set
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: distribution-setter
+  source: '0x7e3ebd4a03c657ea276caae889d28124cc3cf21a'
+  file: contracts/TokenDistributorMonthlyV2.sol
+  lines:
+  - 137
+  - 143
+  has: function setTokenDistribution( address _tokenAddress, uint256 _fromPoolId, uint256[] calldata _unlockPercentages, uint256[] calldata _unlockDates, bool _isRefundable ) external onlyAdmin{
+  says: an admin or the owner can set a pool's distribution, refundable or not
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: distribution-event
+  source: '0x7e3ebd4a03c657ea276caae889d28124cc3cf21a'
+  file: contracts/TokenDistributorMonthlyV2.sol
+  line: 169
+  has: emit TokenDistributionSet(_tokenAddress, _unlockPercentages,_unlockDates);
+  says: every distribution it sets emits TokenDistributionSet
+  for:
+  - what
+  - notes
+- id: admin-modifier
+  source: '0x7e3ebd4a03c657ea276caae889d28124cc3cf21a'
+  file: contracts/TokenDistributorMonthlyV2.sol
+  line: 54
+  has: require(isAdmin[_msgSender()] || _msgSender() == owner(), "Only admin authorized");
+  says: onlyAdmin lets an admin or the owner call
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x7e3ebd4a03c657ea276caae889d28124cc3cf21a'
+  fn: owner()(address)
+  is: '0x207b2decea5620bc1b811e8b9f6dfd3d66b4545e'
+  says: the owner at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x207b2decea5620bc1b811e8b9f6dfd3d66b4545e'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0x207b2decea5620bc1b811e8b9f6dfd3d66b4545e'
+  min: 1
+  says: the owner's account has sent transactions, so it can set a pool
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,18 +195,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (lines 96-97) accepts only the stored signerValidator, with no 1271 path; setNewSignerValidator (line 118, onlyAdmin) replaces it; the owner and signer both have no code."
   claims: "c77a74f40f618fec8e32843610452ead5f31ecdd81447bc9b6b1144aa2543dc5"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verify (lines 96-97) accepts only the stored code-less signerValidator, no 1271 path; setNewSignerValidator (line 118, onlyAdmin) replaces it; no TokenDistributionSet since deploy"
+  claims: "819fe99a42065116bbb00265c6a76c41ba7230e84be1b8f91b160bea994aed72"
 related: []
 ---
 
 ## What happens
 
-This contract checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setNewSignerValidator changes the signer.
+TokenDistributorMonthlyV2 checks the stored signer's ECDSA signature when a user starts a claim from a refundable pool, but no pool is set at the block. The owner or an admin can set a refundable pool; then a signer that takes real code breaks claims. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [_verify](https://etherscan.io/address/0x7e3ebd4a03c657ea276caae889d28124cc3cf21a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setNewSignerValidator](https://etherscan.io/address/0x7e3ebd4a03c657ea276caae889d28124cc3cf21a#code) changes the signer; only a role holder can call it.
-- The signer at the block is [0xa10a…0a5b](https://etherscan.io/address/0xa10ae026bbb2736eea1bb7754a3e8baba4910a5b), an account without code.
+- [initClaim](https://etherscan.io/address/0x7e3ebd4a03c657ea276caae889d28124cc3cf21a#code) recovers a signature with ECDSA against the stored signer only for a refundable pool.
+- [setTokenDistribution and setNewSignerValidator](https://etherscan.io/address/0x7e3ebd4a03c657ea276caae889d28124cc3cf21a#code) set a pool and replace the signer; only an admin or the owner can call them.
+- No pool was set up to the block; the owner is [0x207b…545e](https://etherscan.io/address/0x207b2decea5620bc1b811e8b9f6dfd3d66b4545e), an account without code.
 
 ## Reviewer notes
 
@@ -131,7 +224,7 @@ _verify (contracts/TokenDistributorMonthlyV2.sol, line 92) recovers a signer on 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: initClaim calls _verify only when the pool's distribution is refundable (lines 196 to 197), and reverts for a pool not set (line 208). It emitted no TokenDistributionSet from its deployment (block 23,138,332) to the block, and setTokenDistribution emits it for every pool it sets (line 169), so no pool exists. The owner, an account without code that has sent transactions, or an admin it names can set a refundable pool with setTokenDistribution (lines 137 to 143); the path is not closed for good. No signature recovery by this address is on record.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +232,4 @@ _verify (contracts/TokenDistributorMonthlyV2.sol, line 92) recovers a signer on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#517) states that no pool has been set and the owner's or an admin's way to set a refundable one; migration notice and rating stand.

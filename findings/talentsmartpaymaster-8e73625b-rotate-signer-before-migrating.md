@@ -4,7 +4,7 @@ format: 2
 title: 'TalentSmartPaymaster: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Sponsorship is off, with no deposit. Once anyone funds it, a signer with real code breaks sponsorship.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -85,6 +85,85 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xa1e57dab6c025846e1a404bd6f96897248843902'
+  file: contracts/paymaster/TalentSmartPaymaster.sol
+  line: 243
+  has: entryPoint.balanceOf(address(this)) >= maxCost,
+  says: validatePaymasterUserOp, the signed entry, reverts before the signature unless its EntryPoint deposit covers the operation's maximum cost
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-cost
+  source: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  file: contracts/core/EntryPoint.sol
+  line: 412
+  has: requiredPrefund = requiredGas * mUserOp.maxFeePerGas;
+  says: The maximum cost passed to the paymaster is the gas times the operation's maxFeePerGas, nonzero for any operation that offers a gas price
+  for:
+  - what
+  - notes
+- id: guard-entrypoint
+  call: '0x8e73625b88c136376afd62a40c33987d648437c9'
+  fn: entryPoint()(address)
+  is: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  says: The paymaster's EntryPoint is the v0.7 EntryPoint
+  for:
+  - notes
+- id: guard-state
+  call: '0x8e73625b88c136376afd62a40c33987d648437c9'
+  fn: getDeposit()(uint256)
+  is: 0
+  says: At the block the paymaster's EntryPoint deposit is 0, so the guard refuses every operation with a nonzero gas price
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-setter
+  source: '0xa1e57dab6c025846e1a404bd6f96897248843902'
+  file: contracts/paymaster/TalentSmartPaymaster.sol
+  line: 450
+  has: function deposit() external payable onlyOwner {
+  says: The owner can fund the deposit with deposit
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter-anyone
+  source: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  file: contracts/core/StakeManager.sol
+  line: 63
+  has: function depositTo(address account) public virtual payable {
+  says: Anyone can fund the paymaster's deposit through the EntryPoint's depositTo
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner
+  call: '0x8e73625b88c136376afd62a40c33987d648437c9'
+  fn: owner()(address)
+  is: '0x95746bc44c544853547c5e4da6999bdd05ce4139'
+  says: The owner, who is also the signer, can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-code
+  code: '0x95746bc44c544853547c5e4da6999bdd05ce4139'
+  is: delegation
+  target: '0x63c0c19a282a1b52b07dd5a65b58948a07dae32b'
+  says: The owner's account holds an EIP-7702 delegation, so an ECDSA key controls it
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x95746bc44c544853547c5e4da6999bdd05ce4139'
+  min: 1632
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -92,18 +171,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp (TalentSmartPaymaster.sol:242-245) requires EntryPoint deposit >= maxCost before _verifySignature; getDeposit is 0; deposit/depositTo refund it; signer is a 7702 EOA"
+  claims: "9bdb05b77d224906329535c4afa7373fc2bba032f1d730e7a1c014c53ae5c6a8"
 related: []
 ---
 
 ## What happens
 
-TalentSmartPaymaster checks an ECDSA signature in _verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifyingSigner changes the signer.
+TalentSmartPaymaster checks the signer's ECDSA signature to sponsor operations, but its deposit is zero, so it refuses any operation with a nonzero gas price. Anyone can fund it; then a signer that takes real code breaks sponsorship. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verifySignature](https://etherscan.io/address/0xa1e57dab6c025846e1a404bd6f96897248843902#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setVerifyingSigner](https://etherscan.io/address/0xa1e57dab6c025846e1a404bd6f96897248843902#code) changes the signer; only the owner can call it.
+- [setVerifyingSigner and deposit](https://etherscan.io/address/0xa1e57dab6c025846e1a404bd6f96897248843902#code) change the signer and fund the empty deposit that keeps sponsorship off; only the owner can call them.
 - The signer at the block is [0x9574…4139](https://etherscan.io/address/0x95746bc44c544853547c5e4da6999bdd05ce4139), an account with an EIP-7702 delegation, which keeps working.
 
 ## Reviewer notes
@@ -116,7 +201,7 @@ _verifySignature (contracts/paymaster/TalentSmartPaymaster.sol, line 297) recove
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: getDeposit() is 0, so validatePaymasterUserOp, the signed entry, reverts at line 243 before the signature for any operation whose maximum cost, gas times maxFeePerGas (EntryPoint line 412), is nonzero. The owner, who is also the signer and holds an EIP-7702 delegation, can fund it with deposit (line 450), and anyone can through the EntryPoint's depositTo (StakeManager line 63); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -124,3 +209,4 @@ _verifySignature (contracts/paymaster/TalentSmartPaymaster.sol, line 297) recove
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.

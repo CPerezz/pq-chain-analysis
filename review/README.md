@@ -184,7 +184,8 @@ its forks never do (the site's lookup shows them their family's card). The lead 
 `data/copies.tsv.gz` (`$R review.rows copies`, the lead's command: it reads every filed card), in wave 5, the wave of
 copies; they reach the lanes through `cut` like any open row. `take` leaves wave 5 alone unless asked: `$R
 review.rows take --who reader-1 --n 5 --wave 5`. Start one author per row with the AUTHOR brief (it reads the card
-named in `copy_of` first), read the sheet, and settle `trusted` with a note, or `removed` on the author's disproof.
+named in `copy_of` first), read the sheet, and settle `trusted` with a note, or `removed` on the author's disproof, or
+`question` with a note when the author's draft cannot settle it (a copy has no refuter to wait for).
 Each such card is checked with `tools/verify_card.py` like any other before it is filed.
 
 ## Filing and committing
@@ -272,20 +273,34 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   implementation, template, master, proxy or logic) go to a
   reader; so does a signed function left off (no signer set, or the signer is a contract) that holds 1,000 USD or
   more, or nothing and no call in 90 days. Back-tested the same way.
+- **A third recipe removes locked implementations** (the owner's go of 2026-12-10, for narrow mechanical shapes).
+  `locked` (`review/recipes.py`) reads every open `rotate-signer-before-migrating` and `signed-shortcut-lost` row. It
+  takes code with verified source that declares an initializer and whose OpenZeppelin initializers are disabled at
+  the address (Initializable 5's namespaced slot at its highest version, or Initializable 4's version 255 beside a
+  `_disableInitializers()` call), where nothing is held, no owner is set, no token exists and no signature recovery
+  is on record. Such code can never be set up at its own address, so it is not in use there. The row is settled
+  `removed` on the recipe's disproof, with no refuter, and the proxy on record that runs it and holds the most gets a
+  row of its own (step 5). A removal that names no proxy says so, and its lane's task lists it for a copy hunt
+  (`Upgraded` logs, as readers found them). It is back-tested against every row readers settled: it removes none they
+  kept, re-rated, moved, covered or left as a question. Anything else stays for a reader.
 - **A recipe qualifies before it files** (the owners, 2026-12-09). The cards of a new recipe, or of a change to one that
   changes which rows it writes or what its cards say, are filed for a lane only after two results, both in the pull
   request that brings it: a back-test against the rows readers settled and the verdicts readers of another model family
   gave on its earlier cards (rows settled `trusted` are not labels, because the recipe wrote them), and about 60 of the
   cards it would write, drawn across guard shapes and code families, read by another model family, of which at most 2
-  are wrong (`LEAD.md`, "Audit", says what counts as wrong). The copy tool's cards (`tools/copies.py`) stay in
+  are wrong (`LEAD.md`, "Audit", says what counts as wrong). For a recipe that removes rows, about 60 of its removals
+  are read the same way. The copy tool's cards (`tools/copies.py`) stay in
   `triage/` until the tool passes the second; they are confirmed by family, not by one confirm task per card.
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
   review's output. Write nothing about how they work in any file, card, commit or message of this repository or your
   fork; do not investigate them further: tell the person you act for privately, the contract and the kind of fault in
-  one line (SWARM.md, "Confidentiality and disclosure"), settle the row as a question with a note that says nothing of
-  the fault, then go on. A row whose contract has nothing to take is settled normally instead (Anon, 2026-12-10): it
-  holds nothing, has no supply and no users, and no live proxy runs its code, each read at the row's block; its card or
-  removal still says nothing of the fault.
+  one line (SWARM.md, "Confidentiality and disclosure"), and settle the row as a question whose note, in place of the
+  paragraph of step 4, is only "Not settled here; released unsettled.", then go on. Everywhere else in public (your
+  lane's status, a batch list, a verdict line) it is one of your question rows, with no reason beyond "a check cannot
+  settle it".
+  A row whose contract has nothing to take is settled normally instead (Anon, 2026-12-10): it holds nothing, has no
+  supply and no users, no live proxy runs its code, and it can spend no allowance, release no escrow and is trusted by no
+  other contract, each read at the row's block; its card or removal still says nothing of the fault.
 - **Facts come from the tools.** An agent never types an address, an owner or an amount it did not read through the
   gateway; `review.submit` re-runs every check and refuses what does not hold.
 
@@ -346,6 +361,7 @@ What you refute: `review/work/out/DIR/refuter_input.md`. Dossier: `review/work/d
 | `data/dossiers.jsonl.gz`, `data/decompiled.jsonl.gz` | Their dossiers, built from the study's tables at block 26,438,999, and decompiled code by code hash | yes |
 | `data/copies.tsv.gz` | The copies that get a card of their own (`review.rows copies`): address, code family, USD held on 2026-11-20 (`board/value.py export`) | yes |
 | `data/runs.tsv.gz` | For every row address of both reviews, what else runs its code at block 26,438,999, from the study's scan (`scan.join` tables and the creations table): proxies pointing at it; of its code family, the other direct copies and those its own deployer made, and the proxies, clones and EIP-7702 accounts that run it; whether its deployer is known. The recipes' in-use questions read it (`review.recipes.run_by`) | yes |
+| `data/copies_at_block.tsv.gz` | For the row addresses of the two notice issues, the accounts that run each one's code at block 26,438,999, from the study's scan (`scan.join`'s `proxy_impl`, `const_edges` and `alive`): a proxy and the slot that names the address, or an account whose code delegates to it, with its ETH balance. The `locked` recipe reads it (`review.recipes.runners`) and confirms each at the block | yes |
 | `lanes.tsv` | Each lane's queue positions (`who`, `first`, `last`: one inclusive `ord` range per line, several lines per lane). The open rows in no lane are the pool; the lead cuts lanes from it by priority (`review.rows cut`), one per lane task (SWARM.md) | yes |
 | `queue.tsv`, `ledger.tsv`, `added.jsonl` | Everything done before the swarm (2026-12-08), and the work of anyone without a lane: the state of every row that left `todo`, every step taken, the rows added in review | yes |
 | `state/`, `ledger/`, `added/` | The same for each reader with a lane, one file per lane (`<lane>.tsv`, `<lane>.jsonl`), written only by that lane's reader (`review.rows check`, in CI, refuses anything else) | yes |

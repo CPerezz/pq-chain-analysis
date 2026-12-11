@@ -4,7 +4,7 @@ format: 2
 title: 'TokenSale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Signed sales are shut at the block (all stages ended). The owner can add one; then a signer with real code breaks them.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,157 @@ checks:
   - evidence-3
   - justification
   - what
+- id: stage-current
+  source: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  file: contracts/utils/TokenSaleStages.sol
+  line: 191
+  has: if (stageId != _getCurrentStageIdRaw()) {
+  says: a signed sale call must name the current stage
+  for:
+  - what
+  - notes
+- id: stage-cap
+  source: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  file: contracts/utils/TokenSaleStages.sol
+  line: 196
+  has: if (stage.sold >= stage.cap) {
+  says: the stage must have tokens left
+  for:
+  - what
+  - notes
+- id: stage-start
+  source: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  file: contracts/utils/TokenSaleStages.sol
+  line: 200
+  has: if (stage.startAt == 0) {
+  says: the stage must have a start time
+  for:
+  - what
+  - notes
+- id: stage-window
+  source: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  file: contracts/utils/TokenSaleStages.sol
+  line: 206
+  has: block.timestamp >= (stage.startAt + stage.duration)
+  says: the stage must not have ended
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: stage-guard-1
+  source: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  file: contracts/utils/TokenSalePurchase.sol
+  line: 172
+  has: external thenStageIsActive(stageId) whenNotPaused {
+  says: release requires the stage to be active
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: stage-guard-2
+  source: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  file: contracts/utils/TokenSalePurchase.sol
+  line: 196
+  has: external thenStageIsActive(stageId) whenNotPaused {
+  says: releaseTo requires the stage to be active
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: stage-guard-3
+  source: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  file: contracts/utils/TokenSalePurchase.sol
+  line: 498
+  has: private onlyPaymentToken(token) thenStageIsActive(stageId) whenNotPaused {
+  says: the purchase at a signed price requires the stage to be active
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: sale-state
+  call: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  fn: getSaleState()(uint256,uint256,uint256)
+  is:
+  - 2
+  - 2
+  - 610894160108837911616064
+  says: the sale has 2 stages and stage 2 is current at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: stage-ended
+  call: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  fn: getSaleStage(uint256)(bool,uint256,uint256,uint256,uint256,address[],uint256[])
+  args:
+  - 1
+  is:
+  - false
+  - 1729382400
+  - 2764800
+  - 61000000000000000000000000000
+  - 25739863674017264012641
+  - - '0xdac17f958d2ee523a2206206994597c13d831ec7'
+    - '0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce'
+    - '0x0000000000000000000000000000000000000000'
+  - - 77
+    - 0
+    - 0
+  says: the last stage started at 1729382400 and ran for 2764800 seconds, long before the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: release-reverts
+  call: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  data: '0xc3c027b10000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: '0x768ff9f2'
+  says: a release in the current stage reverts with StageIsNotActive() before any signature is read
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: stage-create
+  source: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  file: contracts/utils/TokenSaleStages.sol
+  lines:
+  - 422
+  - 430
+  has: function createNextSaleStage( uint256 stageId, bool whitelist, uint256 startAt, uint256 duration, uint256 cap, address[] calldata tokens, uint256[] calldata prices ) external onlyOwner {
+  says: the owner can add a new stage
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x9a98bd874ec6994f436f0783bf57001d7ecd212f'
+  fn: owner()(address)
+  is: '0xee2d2655cab0f48009f011da5c2f5ce02ce824e8'
+  says: the owner at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xee2d2655cab0f48009f011da5c2f5ce02ce824e8'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0xee2d2655cab0f48009f011da5c2f5ce02ce824e8'
+  min: 1
+  says: the owner's account has sent transactions, so it can add a stage
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,18 +259,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: checkSignatureBuyWithPrice (Signature.sol:83) checks ECDSA.recover against stored _signer with no 1271 path; onlyOwner setSigner (l.143) replaces it, owner is a live EOA; signer has no code"
   claims: "79271dc99496f823127c913c511ce3e6095a379b8dad4765b6e9f672b08c43e9"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signature.sol:158-185 compares ECDSA recovery to _signer with no 1271 path; thenStageIsActive gates all signed calls, both stages ended at the block; onlyOwner setSigner/createNextSaleStage"
+  claims: "b5ceb06786dbe14d5218e50e36e38e1ebe62121baa081f1dcba47fb978e6e6d9"
 related: []
 ---
 
 ## What happens
 
-TokenSale checks an ECDSA signature in checkSignatureBuyWithPrice and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+TokenSale checks the stored signer's ECDSA signature for signed purchases and releases, but they are shut at the block: its sale stages have all ended. The owner can add a new stage; then a signer that takes real code breaks them. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
-- [checkSignatureBuyWithPrice](https://etherscan.io/address/0x9a98bd874ec6994f436f0783bf57001d7ecd212f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x9a98bd874ec6994f436f0783bf57001d7ecd212f#code) changes the signer (through _setSigner); only the owner can call it.
-- The signer at the block is [0xda40…ef3d](https://etherscan.io/address/0xda406e77d34286e5bd1a1a6226e6a88da34fef3d), an account without code.
+- [Signed purchases and releases](https://etherscan.io/address/0x9a98bd874ec6994f436f0783bf57001d7ecd212f#code) require an active sale stage, then recover the signature with ECDSA against the stored signer.
+- [createNextSaleStage and setSigner](https://etherscan.io/address/0x9a98bd874ec6994f436f0783bf57001d7ecd212f#code) add a stage and replace the signer; only the owner can call them.
+- At the block both of its sale stages have ended; the owner is [0xee2d…24e8](https://etherscan.io/address/0xee2d2655cab0f48009f011da5c2f5ce02ce824e8), an account without code.
 
 ## Reviewer notes
 
@@ -131,7 +288,8 @@ checkSignatureBuyWithPrice (contracts/utils/Signature.sol, line 83) recovers a s
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: every signed call (TokenSalePurchase.sol, line 172, line 196, line 498) requires the named stage to be current, started, not sold out and not ended (TokenSaleStages.sol, lines 191-206). At the block getSaleState() gives 2 stages with current stage 2: stage 1, the last, ended long before the block, and stage 2 does not exist; a release there reverts with StageIsNotActive(). The owner, an account without code that has sent transactions, can add a stage with createNextSaleStage (line 422); the path is not closed for good.
+- Ruled out: No signature recovery by this address is on record; calls in the last 90 days were not read.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +297,4 @@ checkSignatureBuyWithPrice (contracts/utils/Signature.sol, line 83) recovers a s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#517) states that all sale stages have ended and the owner's way to add one; migration notice and rating stand.

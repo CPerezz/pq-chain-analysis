@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EOA delegated (EIP-7702) to unverified logic 0x4d1b454258: the signed batch runs only when the signature recovers the account itself, the unsigned batch only on a self-call; guards (used orderId, c..."
   claims: "cb8852a7adf19b3a304b6f9395a16ce287f230ea1c682f8a449c9076ab127b6a"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EOA delegated to 0x4d1b4542: the signed batch needs the account's own key and the unsigned batch a self-call; as real code it can neither sign nor send, so its 0.000076 ETH locks."
+  claims: "cb8852a7adf19b3a304b6f9395a16ce287f230ea1c682f8a449c9076ab127b6a"
 related: []
 ---
 

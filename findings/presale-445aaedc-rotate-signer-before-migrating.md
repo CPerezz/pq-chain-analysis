@@ -4,7 +4,7 @@ format: 2
 title: 'PreSale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Every sale round has ended. If the owner opens a new round, a signer with real code breaks signed purchases.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -89,6 +89,78 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: guard-call
+  source: '0x445aaedca2d8345705098abcf4c1c823888ea036'
+  file: 'contracts/PreSale.sol'
+  line: 489
+  has: '_verifyInRound(round);'
+  says: '_validatePurchase, which both signed purchases call before _verifyMessage, checks the round'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-condition
+  source: '0x445aaedca2d8345705098abcf4c1c823888ea036'
+  file: 'contracts/Rounds.sol'
+  lines:
+  - 216
+  - 217
+  has: 'if (block.timestamp >= dataRound.endTime) { revert RoundEnded();'
+  says: 'A purchase reverts once the round it names has ended'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-round-count
+  call: '0x445aaedca2d8345705098abcf4c1c823888ea036'
+  fn: 'getRoundCount()(uint32)'
+  is: 1
+  says: 'Round 1 is the last round created at the block'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-state
+  call: '0x445aaedca2d8345705098abcf4c1c823888ea036'
+  fn: 'rounds(uint32)(uint256,uint256,uint256)'
+  args:
+  - 1
+  is:
+  - 1791795600
+  - 1793005200
+  - 10000000000000000
+  says: 'Round 1 ended at 1793005200 (2026-10-26), before the block, so the guard fails for every round'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x445aaedca2d8345705098abcf4c1c823888ea036'
+  file: 'contracts/Rounds.sol'
+  line: 97
+  has: 'function createNewRound(uint256 startTime, uint256 endTime, uint256 price) external onlyOwner {'
+  says: 'The owner can open a new round with createNewRound'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x445aaedca2d8345705098abcf4c1c823888ea036'
+  fn: 'owner()(address)'
+  is: '0xc75ed5af2a7da9a2e4d6653eaf2bc311f3f2d7be'
+  says: 'The owner can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-safe
+  bytecode: '0xc75ed5af2a7da9a2e4d6653eaf2bc311f3f2d7be'
+  has: 'a619486e'
+  says: 'The owner''s code is a Safe proxy: it answers masterCopy()'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -96,18 +168,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: dormant signed path: both signed purchases run _validatePurchase->_verifyInRound (PreSale.sol:489) before _verifyCode; round 1 ended 2026-10-26, before the block; Safe owner can createNewRound"
+  claims: "21894bc9bfe9e5d03b768078aaa323a4944cafe5997f3073bf0aa84ffffd6ccd"
 related: []
 ---
 
 ## What happens
 
-PreSale checks an ECDSA signature in _verifyMessage and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeSigner changes the signer.
+PreSale checks the signer's ECDSA signature for purchases, but its only sale round ended in October 2026. The owner can open a new round; then a signer that takes real code breaks signed purchases. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verifyMessage](https://etherscan.io/address/0x445aaedca2d8345705098abcf4c1c823888ea036#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [changeSigner](https://etherscan.io/address/0x445aaedca2d8345705098abcf4c1c823888ea036#code) changes the signer; only the owner can call it.
+- [changeSigner and createNewRound](https://etherscan.io/address/0x445aaedca2d8345705098abcf4c1c823888ea036#code) change the signer and open a new sale round; every round has ended; only the owner can call them.
 - The signer at the block is [0x1059…c7c4](https://etherscan.io/address/0x1059ef575920befa6bb9929374ac46df3131c7c4), an account without code.
 
 ## Reviewer notes
@@ -120,7 +198,7 @@ _verifyMessage (contracts/PreSale.sol, line 517) recovers a signer on line 518 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-10-26, recovering 0x1059…c7c4; 9 transactions called the address in the 90 days before the block.
+- The signature path is dormant: getRoundCount() is 1 and round 1 ended on 2026-10-26, so purchaseTokenWithETH and purchaseTokenWithToken, the signed entries, revert in _verifyInRound (contracts/Rounds.sol, line 216, called at contracts/PreSale.sol, line 489) before the signature check. buyEnabled() is true. The owner, a Safe multisig, can open a new round with createNewRound (contracts/Rounds.sol, line 97); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -128,3 +206,4 @@ _verifyMessage (contracts/PreSale.sol, line 517) recovers a signer on line 518 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.

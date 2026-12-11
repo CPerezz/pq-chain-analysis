@@ -170,6 +170,15 @@ def submit_reads_verification_live():
         S.verify.nf.verification = old
 
 
+def clean_leaves_no_pointer():
+    """`rows.clean` (what `review.rows save` writes) leaves no private file name and no half-cut path, whatever the clone
+    the note was written in (qu0b on #952: `review2/` forms kept their file name, or left "Held. md)")."""
+    for note in ("Held for a private lead in review2/work/disclosures/x-lead.md.", "see review2/work/disclosures/abc-lead.md for it",
+                 "Held for a private lead (review2/work/disclosures/y-lead.md).", "Held for the owner: see review/work/disclosures/a-lead.md (maintainer's clone)."):
+        out = R.clean(note)
+        assert "disclosures" not in out and "-lead.md" not in out and " md" not in out and "private" not in out, f"{note!r} -> {out!r}"
+
+
 def submit_needs_the_row_held():
     """A row nobody holds is not authored: authored with no holder, it could never be claimed or settled (#818)."""
     key = row("signed-4337-gas-limits")
@@ -211,11 +220,87 @@ def file_keeps_a_card_it_never_filed():
     assert Fi.overwrites(card, key, c, 26438999) is None, "the row's own card, filed before, may be filed again"
 
 
+def file_keeps_a_card_it_just_wrote():
+    """A covered row whose old card has the name of the card that covers it, filed in the same run by a moved row of the
+    same address, leaves that card in place (#1461: the run wrote ecdsavalidator-d9ab5096-signed-shortcut-lost.md, then
+    the covered row deleted it)."""
+    from . import file as Fi
+    reg, who, c = Path(tempfile.mkdtemp(prefix="review-selftest-registry-")), "reader-selftest-file", R.db()
+    (reg / "findings").mkdir()
+    card = f"---\nid: {{}}\nstatus: candidate\nblock: 1\ncontract:\n  address: '{ADDRESS}'\n---\n"
+    for fid in ("scratch-moved-from", "scratch-shared"):
+        (reg / "findings" / f"{fid}.md").write_text(card.format(fid))
+    for issue, outcome, old, reason in (("selftest-moved", "moved", "scratch-moved-from", None), ("selftest-covered", "covered", "scratch-shared", "by scratch-shared. scratch")):
+        key = f"{issue}|{ADDRESS}"
+        R.rows()[key] = {"key": key, "src": "finding", "issue": issue, "address": ADDRESS, "old_path": f"findings/{old}.md"}
+        c.execute("INSERT INTO rows (key, src, issue, address, wave, ord, state, who, settled_at, outcome, reason) VALUES (?, 'finding', ?, ?, 1, 0, 'settled', ?, ?, ?, ?)",
+                  (key, issue, ADDRESS, who, issue, outcome, reason))
+        R.log(c, key, who, "settle", outcome)
+        S.out_dir(key).mkdir(parents=True, exist_ok=True)
+        (S.out_dir(key) / "draft.json").write_text("{}")
+        (S.out_dir(key) / "verify.json").write_text('{"model": "scratch"}')
+    stubs = {(Fi, "REGISTRY"): reg, (Fi, "WORK"): R.WORK, (Fi, "ready"): lambda *a: None, (R, "save"): lambda who: "saved",
+             (S, "shape"): lambda draft: ([], {}), (S, "render"): lambda *a: ("scratch-shared", card.format("scratch-shared"), {"id": "scratch-shared", "block": 1}),
+             (S, "card"): lambda head, text: text, (Fi.verify_card, "stamped"): lambda text, *a: text}
+    saved = {k: getattr(*k) for k in stubs}
+    try:
+        for (m, name), v in stubs.items():
+            setattr(m, name, v)
+        run(Fi.main, "--who", who)
+    finally:
+        for (m, name), v in saved.items():
+            setattr(m, name, v)
+    assert (reg / "findings" / "scratch-shared.md").exists(), "the covered row deleted the card the moved row wrote in the same run"
+    assert not (reg / "findings" / "scratch-moved-from.md").exists(), "the moved row's old card stayed"
+
+
+def removal_by_recipe():
+    """A removal recipe's row (stamped.json names one of review.sheet.REMOVERS) is settled removed on its disproof and a
+    note, with no refuter, and review.file files it without one; a card recipe's stamp, or no note, settles nothing."""
+    from . import file as Fi
+    for recipe, note, expected in (("locked", "removed by the scratch recipe", ("settled", "removed")), ("locked", "", ("authored", None)),
+                                   ("signer", "a card recipe's stamp", ("authored", None))):
+        key = row(f"selftest-recipe-{recipe}-{bool(note)}")
+        submit(key, REMOVAL)
+        (S.out_dir(key) / "stamped.json").write_text(json.dumps({"recipe": recipe}))
+        try:
+            settle(key, "removed", note)
+        except SystemExit:
+            pass
+        assert state(key) == expected, f"{recipe} stamp, note {note!r}: row is {state(key)}, expected {expected}"
+    old, Fi.WORK = Fi.WORK, R.WORK
+    try:
+        assert Fi.ready(f"selftest-recipe-locked-True|{ADDRESS}", "removed", None, None) is None, "a recipe removal waits for refuters it never gets"
+    finally:
+        Fi.WORK = old
+
+
+def copy_question():
+    """A copy (review.rows copies) has no refuter: once its author's draft exists it settles as a question with a note,
+    as it settles trusted or removed; with no draft or no note it settles nothing, and a row that is no copy still waits
+    for its refuter."""
+    for name, copy, draft, note, expected in (("copy", True, True, "Not settled here; released unsettled.", ("settled", "question")),
+                                              ("copy-no-note", True, True, "", ("authored", None)),
+                                              ("copy-no-draft", True, False, "a scratch note", ("taken", None)),
+                                              ("not-a-copy", False, True, "a scratch note", ("authored", None))):
+        key = row(f"selftest-question-{name}")
+        if copy:
+            R.rows()[key]["copy_of"] = "scratch-parent"
+        if draft:
+            submit(key, REMOVAL)
+        try:
+            settle(key, "question", note)
+        except SystemExit:
+            pass
+        assert state(key) == expected, f"{name}: row is {state(key)}, expected {expected}"
+
+
 def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
-                 submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed):
+                 clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
+                 file_keeps_a_card_it_just_wrote, removal_by_recipe, copy_question):
         try:
             test()
             print(f"ok    {test.__name__}")

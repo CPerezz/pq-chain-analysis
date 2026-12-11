@@ -15,8 +15,8 @@ contract:
   name:
   project: hyperlane
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x062be4e7780b83add1ec832610a16253e8472fc1#code
+  code: verified
+  code_url: https://etherscan.io/address/0xd4dacca08737d2a910b4ad401f805f83d0c170f3#code
   proxy_of: "0xd4dacca08737d2a910b4ad401f805f83d0c170f3"
   copies: 4
   family: "0x0f5c88c33b15ee8aef9b37d646a91f04db8abe6098f6e0df84fd468ad61a0cab"
@@ -89,6 +89,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: what holds: the clone runs Hyperlane's StaticMerkleRootMultisigIsm with a fixed 3-of-5 set (validatorsAndThreshold ok at the block); verify recovers threshold ECDSA in validator order"
   claims: "d1a1f07d2aa8357f71a8492577701bb2a99903479472b1b5d3eb214823ceea22"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xd4dacca0, verified on Sourcify or Blockscout (#1114)"
+  claims: "3f826547d94ebb23678218a5399f605d2a4f0d55d505f8b000eacb098783dc7c"
 related: []
 ---
 
@@ -115,3 +121,4 @@ The runtime is a Hyperlane MetaProxy clone of StaticMerkleRootMultisigIsm 0xd4da
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
