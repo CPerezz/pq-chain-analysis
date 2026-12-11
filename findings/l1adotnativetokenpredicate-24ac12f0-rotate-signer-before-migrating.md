@@ -201,7 +201,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-24ac12f0, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-2 and justification: the account returned by getMultisig() (0xce68...) has no code; it is
+    one EOA key, not a multisig. The card should say ''the registry''s admin key'' (or ''the account the registry
+    names as multisig, a single key''). (the card was edited after this answer)'
+- who: reader-48, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: L1 ADOT native-token bridge predicate: ETH payouts need validators'' ECDSA signatures reaching
+    the power threshold, and one validator alone meets it; the registry''s admin key can replace validators with
+    modifyValidators. INFORMATIONAL PQ-17 notice, not LOW. Refuter objected that the card called that key a multisig
+    though it has no code: reader had it renamed the admin key.'
+- who: "reader-48"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the guards were read at the block (isPaused false, validator 0xb1c2 valid at power 80 equal to the threshold 80), the card states the signed path is live, and the admin can still reach the ETH"
+  claims: "c94a9989c09abdd1ab2f8db8fd4e072d3c2f25f599aee946d910832286ead3b7"
 related: []
 ---
 
@@ -231,4 +253,4 @@ The proxy runs L1AdotNativeTokenPredicate. syncWithdraw (lines 63-94) decodes th
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.

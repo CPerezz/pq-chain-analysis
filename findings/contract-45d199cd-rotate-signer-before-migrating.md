@@ -159,7 +159,27 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-45d199cd, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-48, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified BVGS bags contract: each of 13 bags has its own ECDSA key, and every withdrawal and
+    key rotation needs the bag owner as caller plus that key''s signature, no ERC-1271 path; the owner and current
+    key can rotate first. INFORMATIONAL PQ-17 notice, not LOW; the old note that the signer is the contract owner
+    was wrong. Bytecode evidence, so a candidate. Refuter agreed.'
+- who: "reader-48"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the withdrawal check compares the recovered signer with the bag's stored key, the rotation needs the current key's signature so a migrated key locks the bag, and the cited withdrawal tx shows the path ran"
+  claims: "7e05190a60179f07ebdbcd91903c7a0d761ecbd3eea9efb0503999dd291a7966"
 related: []
 ---
 
@@ -191,4 +211,4 @@ Unverified code, read from the bytecode. Each bag's record sits in mapping slot 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.

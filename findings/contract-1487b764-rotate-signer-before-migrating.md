@@ -177,7 +177,31 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-1487b764, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-2: the card speaks as if bets were taken; at the block 0.0702 ETH is locked in bets and
+    jackpot against 0.00375 ETH held, so ordinary bets revert ''Cannot afford to lose this bet.'' and nothing called
+    it in 90 days; the card should state it is dormant until someone funds it, and that new signed bets then stop
+    if the signer migrates (the card was edited after this answer)'
+- who: reader-48, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified betting contract: placeBet accepts a bet only if the signature recovers the secret
+    signer in slot 2; the owner (live EOA) can swap it with setSecretSigner. INFORMATIONAL PQ-17 notice, not LOW.
+    Refuter objected that ordinary bets cannot pass now (balance below locked bets and jackpot): reader had what-2
+    reworded with bytecode and call checks to say bets fail until anyone funds the contract. Bytecode evidence,
+    so a candidate.'
+- who: "reader-48"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: placeBet compares the recovered signer with the stored slot-2 key, the ERC-1271 selector is genuinely absent from the runtime code, and the card reads the affordability guard at the block and says the funding fallback reopens bets"
+  claims: "b5ca587cc9002db2a34baf8c399224712a8cb101a2c4a7e66405c24a0e5abfda"
 related: []
 ---
 
@@ -208,4 +232,4 @@ Unverified code, read from the bytecode. placeBet (0x5e83b463) hashes the commit
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.
