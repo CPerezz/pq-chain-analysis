@@ -2,9 +2,9 @@
 id: fluidvaultt1-e6867f58-oracle-committee-price
 format: 2
 title: "Fluid's wstETH / sUSDS vault lends on reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Forged Chainlink reports set the price, letting a borrower take sUSDS; a governance vote can switch the oracle."
+justification: "Forged Chainlink reports set the price for a paused vault guardians can reopen; a governance vote can switch the oracle."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -284,31 +284,110 @@ checks:
   is: "0x00000000000000000000000052aa899454998be5b000ad077a46bbe360f4e497000000000000000000000000324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d0000000000000000000000005ddf07980add152d518ae463269e1a97e93ee1a9000000000000000000000000bd6c8ee7cb9a13333e043c4d5fcf3ac125f7f8900000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca0000000000000000000000000a3931d71877c0e7a3148cb7eb4463524fec27fbd000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000055c24eaceff5753c99066a839532d708a8661af7a9b01d44d0cd915c53969eb72528e5024de98b800deddc6c8fed08100372277551494fb432a9670410e41744d6961e3a92b6947760684aad56c4d1761d18701a7d9fa74703bb64c67f6544565c55b604794be42b7a4c83cee6a7c88ce8f6b063cca9371865beb302b8405441cf"
   says: "the vault's constants name its user borrow slot at the Liquidity layer, 0x55b60479…"
   for: [notes]
-- id: ub-paused-bit
-  source: "0xe6867f586ca5f630093247b910e448a92f3d0f67"
-  file: "contracts/libraries/liquiditySlotsLink.sol"
-  line: 86
-  has: "uint256 internal constant BITS_USER_BORROW_IS_PAUSED = 255;"
-  says: "bit 255 of a user borrow word is the Liquidity layer's pause flag"
-  for: [notes]
 - id: ub-word
   storage: "0x52aa899454998be5b000ad077a46bbe360f4e497"
   slot: "0x55b604794be42b7a4c83cee6a7c88ce8f6b063cca9371865beb302b8405441cf"
   is: "0x80000050000a00ffffff0004d48e9616000000000000280046dc17bcf01cd401"
-  says: "this vault's user borrow word has bit 255 set: the Liquidity layer has paused its borrowing"
+  says: "this vault's user borrow word has pause mode 2 (top bits 10): borrows and paybacks are paused"
+  for: [notes]
+- id: liq-operate-impl
+  call: "0x52aa899454998be5b000ad077a46bbe360f4e497"
+  data: "0xa5fcc8bcad967e1500000000000000000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000babdde2060797e135b79616920ca350ad7c88e94"
+  says: "the Liquidity layer routes operate to the user module 0xbabdde20"
+  for: [notes]
+- id: liq-borrow-pause
+  source: "0xbabdde2060797e135b79616920ca350ad7c88e94"
+  file: "contracts/liquidity/userModule/main.sol"
+  line: 405
+  has: "if (user_ == address(0) && _isUserBorrowOperationPaused(userBorrowData_, amount_ > 0)) {"
+  says: "a vault's borrow or payback is refused when its borrow side is paused"
+  for: [notes]
+- id: liq-supply-pause
+  source: "0xbabdde2060797e135b79616920ca350ad7c88e94"
+  file: "contracts/liquidity/userModule/main.sol"
+  line: 165
+  has: "if (user_ == address(0) && _isUserSupplyOperationPaused(userSupplyData_, amount_ > 0)) {"
+  says: "a vault's deposit or withdrawal is refused when its supply side is paused"
+  for: [notes]
+- id: liq-pause-bits
+  source: "0xbabdde2060797e135b79616920ca350ad7c88e94"
+  file: "contracts/libraries/liquiditySlotsLink.sol"
+  line: 104
+  has: "uint256 internal constant BITS_USER_BORROW_PAUSE_MODE = 254;"
+  says: "bits 254-255 of a user word hold its pause mode"
+  for: [notes]
+- id: liq-pause-all
+  source: "0xbabdde2060797e135b79616920ca350ad7c88e94"
+  file: "contracts/libraries/liquiditySlotsLink.sol"
+  line: 92
+  has: "uint256 internal constant USER_PAUSE_MODE_ALL = 2;"
+  says: "pause mode 2 (top bits 10) pauses both directions"
+  for: [notes]
+- id: liq-payback
+  source: "0xe6867f586ca5f630093247b910e448a92f3d0f67"
+  file: "contracts/protocols/vault/vaultT1/coreModule/main.sol"
+  line: 1206
+  has: "// payback at liquidity"
+  says: "a liquidation pays back debt at the Liquidity layer"
+  for: [notes]
+- id: liq-withdraw
+  source: "0xe6867f586ca5f630093247b910e448a92f3d0f67"
+  file: "contracts/protocols/vault/vaultT1/coreModule/main.sol"
+  line: 1216
+  has: "LIQUIDITY.operate(SUPPLY_TOKEN, -int(actualColAmt_), 0, to_, address(0), new bytes(0));"
+  says: "and then withdraws the collateral it pays the liquidator"
+  for: [notes]
+- id: us-word
+  storage: "0x52aa899454998be5b000ad077a46bbe360f4e497"
+  slot: "0x961e3a92b6947760684aad56c4d1761d18701a7d9fa74703bb64c67f6544565c"
+  is: "0x8000000002142cffffff0004d48e96160000000000000000000c41676c984a01"
+  says: "this vault's user supply word has pause mode 2 (top bits 10): deposits and withdrawals are paused"
+  for: [notes]
+- id: liq-unpause-impl
+  call: "0x52aa899454998be5b000ad077a46bbe360f4e497"
+  data: "0xa5fcc8bc5344919e00000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009a6a7b532041765f83b7421c19430be5865e5252"
+  says: "unpauseUserBorrow runs in the admin module 0x9a6a7b53"
+  for: [notes]
+- id: liq-unpause
+  source: "0x9a6a7b532041765f83b7421c19430be5865e5252"
+  file: "contracts/liquidity/adminModule/main.sol"
+  line: 1290
+  has: ") public onlyGuardians returns (bool[] memory actedBorrow_, bool[] memory actedPayback_) {"
+  says: "guardians or governance unpause a vault's borrow side; unpauseUserSupply is the same for the supply side"
+  for: [notes]
+- id: liq-guardians
+  source: "0x9a6a7b532041765f83b7421c19430be5865e5252"
+  file: "contracts/liquidity/adminModule/main.sol"
+  line: 1075
+  has: "if (_isGuardian[msg.sender] & 1 != 1 && _getGovernanceAddr() != msg.sender) {"
+  says: "a guardian is a flagged address or governance"
+  for: [notes]
+- id: team-guardian
+  storage: "0x52aa899454998be5b000ad077a46bbe360f4e497"
+  slot: "0x033caf23a4a11372bfd069fd377b6f65f67febf18d6814afeb2cd8d538b22b33"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "Fluid's team multisig 0x4f6f977a is a Liquidity guardian"
   for: [notes]
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26287-60ca-704a-8c10-d31a92fc1703, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: oracle read per borrow and liquidation (main.sol 422, 637); OCR ecrecover f+1; both user words pause mode ALL, so the path is dormant and guardians can reopen it; no team auth on the oracle"
+  claims: "dc921072d54edd936e55f336be5a72a9eeebd47d22c7eaead8697865c95b23d0"
 related: []
 ---
 
 ## What happens
 
-Fluid's wstETH / sUSDS vault lends sUSDS against wstETH at its oracle's price. The oracle multiplies 5 rate hops, 3 of them Chainlink reports signed by node keys with ECDSA. A forged report lets a borrower take sUSDS.
+Fluid's wstETH / sUSDS vault lends sUSDS against wstETH at its oracle's price. The oracle multiplies 5 rate hops, 3 of them Chainlink reports signed by node keys with ECDSA. A forged report would let a borrower take sUSDS; the vault is paused, and its guardians can reopen it.
 
 ## Evidence
 
@@ -324,19 +403,16 @@ The vault's operate path reads the oracle stored in vaultVariables2 (main.sol li
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 0 sUSDS there against a borrow limit of about 0 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
+- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 0 sUSDS there against a borrow limit of about 0 that expands with use (read from the Liquidity layer's user borrow slot, not a check).
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
-- Path state: the Liquidity layer has paused this vault's borrowing (bit 255 of its user borrow word, check ub-word); the state of the oracle-read paths is open (Questions).
+- Path dormant: the Liquidity layer pauses both sides of this vault (checks ub-word, us-word), so a borrow, a payback, a withdrawal and a liquidation (payback then withdrawal, vault lines 1206, 1216) all revert; no path that reads the oracle moves tokens. Reopening: guardians or governance unpause it (adminModule 1290); the team multisig is a guardian.
 - Bounded: nothing else checks the price; the vault's collateral factor is applied to the forged rate itself.
 
-
-### Questions
-
-- The Liquidity layer has paused this vault's borrowing. Which paths that read the oracle still move value while it is paused (a collateral withdrawal against existing debt, a liquidation), and which function and role can unpause it?
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
 - 2026-12-11: checked by casparschwa (Claude): the open question answered as in #1458 (no team multisig holds an auth that can switch the oracle), MEDIUM kept; the path's state is narrowed to a question.
+- 2026-12-11: settled by casparschwa (Claude) for #1669: path state read from both user words and the Liquidity modules' source; MEDIUM kept.

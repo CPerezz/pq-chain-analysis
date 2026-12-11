@@ -119,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit (ERC20Permit.sol:59-64) accepts only ECDSA.recover == owner, no ERC-1271; approve (ERC20.sol:120-124) does the same act by direct call; plain OZ token, owner an EOA"
   claims: "5d79a62df2faea88e490b451eea072f43c30560258f34ac7d7eb0838e6e1b4ae"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit-recover and approve re-read: permit accepts only ECDSA.recover == owner with no ERC-1271 in the source, approve does the same act by direct call; not paused, all checks matched"
+  claims: "5d79a62df2faea88e490b451eea072f43c30560258f34ac7d7eb0838e6e1b4ae"
 related: []
 ---
 

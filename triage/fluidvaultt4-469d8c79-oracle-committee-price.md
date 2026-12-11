@@ -181,7 +181,7 @@ The vault is a FluidVaultT4: its collateral and debt are both positions in the U
 
 ### Questions
 
-- The oracle values the collateral shares and the debt shares of the same pool at the one Chainlink conversion price: it re-centres both curves on that price (dexPricesAndExchangePrices lines 656-750) and clamps at the pool's range. How far can a forged price move the debt-per-collateral rate, or does it largely cancel? Evaluate the formula on the pool's reserves at the block.
+- A forged price moves the rate: getExchangeRateOperate at the block is 0.2888; with the USDC / ETH proxy's code replaced by a stub answering the real answer times a factor it is 0.1× 0.0383, 0.5× 0.1915, 2× 0.1471, 10× 0.0294. No check re-runs such a call, so how to record it is open on the task.
 - Does a Fluid team multisig hold an auth that can change this vault's oracle nonce?
 
 ### History
@@ -189,3 +189,4 @@ The vault is a FluidVaultT4: its collateral and debt are both positions in the U
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM (a governance timelock changes the oracle).
 - 2026-12-11: checked by casparschwa (Claude): kept a candidate; whether a forged price moves the rate is narrowed to a question.
+- 2026-12-11: #1669: forged-price rates read (casparschwa, Claude).
