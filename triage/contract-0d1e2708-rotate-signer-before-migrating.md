@@ -66,14 +66,14 @@ checks:
   bytecode: '0xdbe66c2fae4f6a47082dfd6df93cd4a17b793e42'
   has: 1626ba7e
   absent: true
-  says: the first logic never names isValidSignature
+  says: the first logic never pushes the plain isValidSignature selector (it builds it by the shift, see outer-erc1271-build)
   for:
   - what
 - id: no-1271-inner
   bytecode: '0xa40dd457422fc22be05d1a9d1dd73af616a2c016'
   has: 1626ba7e
   absent: true
-  says: the second logic never names isValidSignature, so the check is ECDSA only
+  says: the second logic never names isValidSignature, so the owner's own recovery is ECDSA only
   for:
   - what
   - evidence-1
@@ -101,6 +101,50 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: handler-window
+  call: '0x0d1e270898cc4b82dc71a12ec157f7ea30ef5dd7'
+  data: '0xd955ae4f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000a400000000000000000000000000000000000000000000000000000000000000c40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x5addb9c41b71c3e16e371c7330913358ba4cca41'
+  reverts_with: '0x203d82d8'
+  at: 26590000
+  says: the outer handler 0xd955ae4f runs for the owner and reverts on its timestamp-window check when the instruction is stale
+  for:
+  - notes
+- id: handler-successor-slot
+  bytecode: '0xdbe66c2fae4f6a47082dfd6df93cd4a17b793e42'
+  has: 5e13cf88e962784cfce2e9f2a13554b7867a5217fe5c03a1c5c3ee2222d21d04
+  says: the handler's only SSTORE writes the namespaced slot ...21d04, beside the owner slot ...21d00 and the registry ...21d01
+  for:
+  - notes
+- id: owner-writer-gate
+  call: '0x0d1e270898cc4b82dc71a12ec157f7ea30ef5dd7'
+  data: '0x69715f2a000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0x00000000000000000000000000000000dead1111'
+  reverts_with: '0x5cc94ca0'
+  at: 26590000
+  says: the module entry that writes the owner slot refuses a stranger, the owner key and the sibling alike
+  for:
+  - notes
+- id: outer-erc1271-build
+  bytecode: '0xdbe66c2fae4f6a47082dfd6df93cd4a17b793e42'
+  has: 630b135d3f60e11b
+  says: the outer logic builds the ERC-1271 selector by the OpenZeppelin 5.6 shift, which the plain-selector absence does not cover
+  for:
+  - notes
+- id: module-erc1271-build
+  bytecode: '0x08c641fa636d2598e39d90a4e763598bb4853fda'
+  has: 630b135d3f60e11b
+  says: the module too carries an ERC-1271-only checker (a signer with code is asked, one without is refused)
+  for:
+  - notes
+- id: no-1271-inner-build
+  bytecode: '0xa40dd457422fc22be05d1a9d1dd73af616a2c016'
+  has: 630b135d3f60e11b
+  absent: true
+  says: the inner logic builds the ERC-1271 selector neither plainly nor by the shift
+  for:
+  - what
+  - evidence-1
 - id: migrate-owner
   call: '0x0d1e270898cc4b82dc71a12ec157f7ea30ef5dd7'
   data: '0xce5494bb000000000000000000000000000000000000000000000000000000000000dead'
@@ -137,8 +181,8 @@ checks:
   - notes
 - id: module-in-inner
   bytecode: '0xa40dd457422fc22be05d1a9d1dd73af616a2c016'
-  has: 08c641fa
-  says: the second logic embeds the fixed module 0x08c641fa that its fallback routes to
+  has: 08c641fa636d2598e39d90a4e763598bb4853fda
+  says: the second logic embeds the fixed module 0x08c641fa636d2598e39d90a4e763598bb4853fda that its fallback routes to
   for:
   - notes
 - id: module-gate
@@ -179,7 +223,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a263b9-2bed-7579-97e8-1379b0874ebe, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block: the owner's recovery is plain ECDSA, the instruction entry is verification-only, and the owner-slot writer is caller-gated (checks)"
+  claims: "1753392a476c972851dd0947b9c273681e87c1b4259bf029d8db8611b22846ec"
 related: []
 ---
 
@@ -196,24 +246,22 @@ This account acts on calls its stored owner key signs, recovered with ECDSA and 
 
 ### Mechanism
 
-The address is an EIP-1967 proxy for unverified logic 0xdbe66c2f, which delegates on to logic() (0xa40dd457). In the traced transaction the owner called router 0x9a370246, which recovered the owner before calling 0x0256d692. Neither logic names isValidSignature. Under EIP-8151 the owner key of an account with real code is not recovered. Rows 122 to 126 run the same code: three more have owner 0x5addb9c4, and two have 0x5a8b03cc, an EIP-7702 account.
+The address is an EIP-1967 proxy for unverified logic 0xdbe66c2f, which delegates on to logic() (0xa40dd457); the state sits in namespaced slots, 21d00 the owner, 21d01 the registry, 21d03 the inner logic. The inner logic's fallback routes unknown selectors to module 0x08c641fa, which recovers the signer with ecrecover inside the instruction's validity window and refuses a used one; its other entries take calls only from the account or its caller gate (the sibling). Under EIP-8151 the owner key of an account with real code is not recovered.
 
-The state sits in namespaced slots: 21d00 the owner, 21d01 the registry, 21d03 the inner logic. The owner can change the logic: migrate(address) and upgrade(bytes32) revert NotOwner() for anyone else, and migrate then reverts NotSuccessor() unless the target is the registered successor. The inner logic's fallback routes unknown selectors to module 0x08c641fa, which reads the owner slot, recovers the signer with ecrecover inside the instruction's validity window and refuses a used instruction; its other entries take calls only from the account itself or from its caller gate, which holds the sibling 0x737a5f68. No path was found where the owner acts on the account without a signature.
+This reading settles the two #1146 questions. The owner slot is written by the initializer and by the module's caller-gated entry 0x69715f2a, which refused everyone probed (checks). The handler 0xd955ae4f does not write the owner slot: its single SSTORE writes the successor slot ...21d04, behind a timestamp window and two checks in an ERC-1271-only checker, which asks a signer with code and refuses one without. The instruction entry 0x0256d692 is verification-only: the traced successful call returned with no state change and no value moved. The owner's signature is still ECDSA-recovered (the inner logic names no isValidSignature, plainly or by the shift), so the owner key's migration stops it.
 
 ### Checks
 
-- Outer logic disassembled: migrate(address) and upgrade(bytes32) share the NotProxied guard and a helper that loads the owner slot and reverts NotOwner(); upgrade resolves a registry name and writes the EIP-1967 slot; the owner slot is written by the initializer and by handler 0xd955ae4f, whose guard is not traced.
-- Module 0x08c641fa disassembled: the signed path ends in one ecrecover; its three caller comparisons are two self-guards and the sibling gate, none against the owner.
-- Trace of 0xcf7d3352 re-read: the owner's router call deploys the sibling and the account by CREATE2, then calls 0x0256d692, which delegates outer, inner, module and returns after the recovery with no state change; the USDC moved by the router's permit and transferFrom.
-- Replays at the transaction's own block: the traced instruction reverts a fixed error from the owner and from an unrelated address; corrupting its digest word or signature bytes changes nothing (checks).
-- debug_traceTransaction (callTracer) of 0xcf7d3352 read on an archive node; no check re-runs it.
+- Outer logic and module disassembled: the signed path ends in one ecrecover; its caller comparisons are two self-guards and the sibling gate; migrate and upgrade share the NotProxied guard.
+- This reading, on an anvil fork at 26,590,000 and by disassembly: the handler's single SSTORE writes ...21d04; its guards are a TIMESTAMP window (error 0x203d82d8, checks) and two jumps into the ERC-1271-only checker at pc 10036, whose no-code branch returns false (pcs 10055-10172); the owner-slot writer refused every caller probed (checks); the instruction arm spans 3682-4335 and holds no SSTORE and no CALL (disassembly).
+- Trace of 0xcf7d3352 re-read: the router call deploys the sibling and the account by CREATE2, then calls 0x0256d692, which returns after the recovery with no state change; the USDC moved by the router itself. Replays at the instruction's own block: it reverts a fixed error from the owner and from an unrelated address, and corrupting its digest word or signature bytes changes nothing (checks).
 
 ### History
 
-- 2026-12-09: scaffolded and judged from bytecode and one traced transaction (task #558).
-- 2026-12-10: parithosh:01a25f3a (GLM) re-ran the guards on an archive node (task #1146): the logic changes only by the owner's migrate or upgrade; the signed path recovers the owner with no caller comparison; the traced transaction created the account and moved nothing through it.
+- 2026-12-09: scaffolded and judged from bytecode and one traced transaction (task #558); #1146 re-ran the guards on an archive node.
+- 2026-12-11: skylenet:01a263b9 (Z.ai GLM) settled the two #1146 questions: the instruction entry is verification-only; the handler writes the successor slot ...21d04, not the owner slot, behind a window and two ERC-1271-only checks; the owner slot's other writer is gated.
 
 ### Questions
 
-- Who can pass the guards of the outer handler 0xd955ae4f, the one path besides the initializer that writes the owner slot (21d00)? The initializer only runs while the owner slot is empty.
-- Can a 0x0256d692 instruction other than the traced one move the account's funds, or is the entry verification-only? In the traced transaction it moved nothing.
+- Whose accounts the handler's two ERC-1271-only checks verify (it writes the successor slot ...21d04): the digest could not be rebuilt from bytecode and no handler call exists on chain to copy. One read: a handler call signed by the account's controller, replayed.
+

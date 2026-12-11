@@ -195,12 +195,56 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: record-entry-role
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  data: '0x0f0a3433000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000440000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000dead1111'
+  reverts_with: '0xe2517d3f00000000000000000000000000000000000000000000000000000000dead111187b06b2de9d95f5176a73924c43c23f09636c30ba953fd8b3a868a60cb97fe6d'
+  at: 26590000
+  says: the record-writing entry 0x0f0a3433 refuses a caller without AccessControl role 0x87b06b2d...fe6d
+  for:
+  - what
+  - notes
+- id: record-entry-role-holder
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  data: '0x0f0a3433000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000440000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xbce0e4fb3831078cb188d82a0680cf951b3836b1'
+  reverts: true
+  at: 26590000
+  says: the same call from a role holder passes the role gate and fails later on the payload shape
+  for:
+  - notes
+- id: role-flag
+  storage: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  slot: '0xc44fb5c6f477dc7107a61e0d1aa4af4f231760c3e5d4e972f420825c40df1709'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  at: 26590000
+  says: the gate flag the role helper reads, at keccak(holder ++ role id), is set for 0xbce0e4fb
+  for:
+  - notes
+- id: grants
+  logs: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  topic: '0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d'
+  topics:
+  - '0x87b06b2de9d95f5176a73924c43c23f09636c30ba953fd8b3a868a60cb97fe6d'
+  from: 26515143
+  to: 26515200
+  count: 4
+  says: role 0x87b06b2d...fe6d was granted exactly four times, at setup, to 0xbce0e4fb, 0x2cccb6c7, 0xf6fcee9c and 0xb5694816
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a25c2a-91a3-73fa-85c0-fa914438ea25 (Claude)"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a263b9-2bed-7579-97e8-1379b0874ebe, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block: the co-signers are ECDSA-recovered, the pinned signer cannot be replaced, and the second writer's entries are role-gated (checks)"
+  claims: "deef5e8d63d31845330fbb0a9311275cb2c942d25c8c8328e2af5639d07f9d84"
 related: []
 ---
 
@@ -218,28 +262,24 @@ This contract runs calls co-signed by two stored signer keys, each recovered wit
 
 ### Mechanism
 
-The contract's code names unverified modules it delegates to by function (0x0133e97c, 0xd1ee1148, 0x5033b62d, 0xf2999450, 0x5e207ea0, 0xe5ffddd0). In the traced call 0xbddcbc1e (755 calls in the 151,000 blocks before the block) the module 0x0133e97c recovered 0x108070a4 and 0xaec25aa2; call 0xdcf230c9 (70 calls, module 0x5e207ea0) recovered the same two. The traced call moves no value: it emits one event about the subject address (five data words, among them the block timestamp) and writes three storage words, two computed slots and the fixed slot 0x8397...701a, which the signer-set module reads back in a 64-bit time comparison. Setup call 0x5e6d7110 enabled 0x108070a4; the one-shot configuration 0x1a047d3f named 0xaec25aa2 as its fourth address and wrote it, through module 0xe5ffddd0, into the fixed slot 0x2dd2...7005 with a flag byte above the address. The signer setter delegates to module 0xd1ee1148, whose add and remove entry compares the argument with that slot's address and reverts SameSigner (0x77576900) when they are equal, both ways; other addresses pass a count check and toggle. Replaying the configuration at the block reverts AlreadyConfigured (0x11b61b6a) even for the current default admin 0xf7a915b7; the setup sender 0xb6934ff0 renounced the role. Under EIP-8151 a signer whose account has real code is not recovered; an EIP-7702 delegation still recovers.
+The contract's code names unverified modules it delegates to by function (0x0133e97c, 0xd1ee1148, 0x5033b62d, 0xf2999450, 0x5e207ea0, 0xe5ffddd0). In the traced call 0xbddcbc1e (755 calls in the 151,000 blocks before it) module 0x0133e97c recovered 0x108070a4 and 0xaec25aa2; call 0xdcf230c9 recovered the same two. The traced call moves no value: one event and three writes. The pinned signer sits in the fixed slot 0x2dd2...7005, where the setter's entry in module 0xd1ee1148 reverts SameSigner (0x77576900) both ways and the one-shot configuration cannot rerun (0x11b61b6a). Under EIP-8151 a signer whose account has real code is not recovered; an EIP-7702 delegation still recovers.
+
+The two other entries that write the record slot, 0x17e094a3 and 0x0f0a3433, are role-gated first: their arms check a flag at keccak(caller ++ role id), the storage role id 0xcd626e66...e7b7, the public role 0x87b06b2d...fe6d, and revert AccessControlUnauthorizedAccount otherwise. That role was granted exactly four times, at setup, to 0xbce0e4fb, 0x2cccb6c7, 0xf6fcee9c and 0xb5694816. The flows then delegate through modules 0xf2999450, 0x5033b62d, 0xe5ffddd0 and 0x0133e97c; the record-writing entry they reach there (0x18cce055) holds no caller check and no ecrecover of its own. Neither the contract nor that module makes a direct ecrecover call (the traced call's two ecrecover results happen deeper in the tree).
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 22,251 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,590,000: no answer
-- Sourcify/Blockscout for 0x8fd93633233b7d1a7ee95b1db931960779337054: not verified
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- callTracer of 0x6632b984 and 0x4b8b70ef read on an archive node (not re-run by a check).
-- prestateTracer diffMode of 0x6632b984: no ETH or token balance change; one event and three storage writes.
-- Disassembly of the contract and its eight modules for the pinned slot constant 0x2dd2...7005: six load sites and the configuration module's two write sites; nothing else stores to it.
-- Roles at setup: default admin 0xf7a915b7 (a contract, not a Safe); the deployer renounced its roles. The contract holds nothing priced.
+- eth_getCode at the block: 22,251 bytes; proxy and clone slots empty; unverified anywhere. callTracer of 0x6632b984 read on an archive node (not re-run by a check); its prestate diff: no balance change, one event, three writes.
+- Disassembly of the contract and its modules for the pinned-slot constant: six load sites, two write sites, nothing else stores to it.
+- This reading: the role helper at pc 19429 hashes (CALLER ++ 0xcd626e66...) and SLOADs it; the flag reads 1 only for the four setup-granted accounts (checks). 0x0f0a3433 from a non-holder reverts AccessControlUnauthorizedAccount; from a holder it passes the gate and fails on the payload (checks). No STATICCALL in the contract or that module is fed the ecrecover precompile (disassembly).
 
 ### History
 
-- 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-09: judged from bytecode and two traced calls (task #558, rows 168, 194, 196 and 197).
-- 2026-12-10: answered #1146's questions: pinned signer refused both ways, configuration one-shot, co-signed call moves no value.
-- 2026-12-11: second reading for #1640: a second writer of the co-signed record found; stays a candidate.
+- 2026-12-09: scaffolded; judged from bytecode and two traced calls (#558).
+- 2026-12-10: answered #1146: pinned signer refused both ways, configuration one-shot, call moves no value.
+- 2026-12-11: second reading for #1640: a second record writer found; stays a candidate.
+- 2026-12-11: skylenet:01a263b9 (Z.ai GLM): the second writer's entries are role-gated, four setup holders; the record entry they reach has no caller check and no ecrecover. Question narrowed.
 
 ### Questions
 
-- Module 0x0133e97c writes the record slot 0x2dd2...701a also from 0x18cce055, which the contract's 0x17e094a3 and 0x0f0a3433 call. Do they need the co-signature, and who may call them?
+- Whether the two role-gated entries also pass a signature check in the modules after their role gate: the record write they reach has no caller check and no ecrecover, and no call of either exists on chain. One read: replay one call from a role holder, whose payload shape only the project's tooling makes.
+

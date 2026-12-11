@@ -121,12 +121,33 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: delegate-1271
+  bytecode: '0x1ae22049f8d14b73098f392670c1d264a6adf2f4'
+  has: 1626ba7e
+  says: the delegate pushes the plain isValidSignature selector, so the account answers ERC-1271 for its own signatures
+  for:
+  - notes
+- id: sig-refused
+  call: '0x54ceb5fee14f4d0b1a864593b92e36a79308f4b4'
+  data: '0x1626ba7e111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000440000000000000000000000000000000000000000000000000000000000000041010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000dead1111'
+  reverts: true
+  at: 26590000
+  says: a stranger's isValidSignature call with a 65-byte signature that recovers to nobody reverts, so the recovery entry runs and refuses it
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a25b83-63cd-71c8-936a-45baeb9161e6 (Claude)"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a263b9-2bed-7579-97e8-1379b0874ebe, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block: the delegate recovers the root owner by ECDSA and the direct path answers only that key (checks)"
+  claims: "15a9287afec43fcc4111d1065c591abeca8e9c4600d5bace0c86b705ad223bb4"
 related: []
 ---
 
@@ -171,7 +192,8 @@ a root owner whose account has real code is not recovered; its direct calls stil
 - 2026-12-09: judged from bytecode (task #558, row 180; also #557 row 95).
 - 2026-12-10: #1146 task (Zhipu (GLM)): enumerated the fleet — 1,007 accounts the owner relayed delegations for all store the same root owner; the owner relayed each tx itself. Question narrowed to who controls the owner.
 - 2026-12-11: second reading for #1640: every check re-read at the block; only the off-chain question of who controls the fleet owner remains.
+- 2026-12-11: skylenet:01a263b9 (Z.ai GLM): no check settles who controls the plain key — it is off chain. The question joins the owners' and teams' questions (#1160) and the entry stays a candidate. Added the delegate's isValidSignature selector and refusal checks.
 
 ### Questions
 
-- Who controls fleet owner 0x2272...1901? It is a plain key (no code, nonce 7,954) that relayed every delegation tx of the fleet itself and sweeps tokens; control is off-chain.
+- Who controls fleet owner 0x2272...1901? It is a plain key (no code, nonce 7,954) that relayed every delegation tx of the fleet itself and sweeps tokens; control is off chain. No check settles it; the question joins the owners' and teams' questions (#1160).
