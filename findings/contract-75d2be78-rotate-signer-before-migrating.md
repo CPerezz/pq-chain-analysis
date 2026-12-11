@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode compares ecrecover result with slot 4 for kinds 1 and 2 (checks verify, verify2); owner-gated setTrustedSigner rewrites it; owner = signer, no code"
   claims: "87837f6732a0efc9c9c4b07943b766f3a6e99d2cf125ecc3aea4b24a03643cc4"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode checks re-read: kinds 1 and 2 compare ecrecover with slot 4, setTrustedSigner is owner-gated, owner equals signer without code; the family replay runs today, all checks matched"
+  claims: "87837f6732a0efc9c9c4b07943b766f3a6e99d2cf125ecc3aea4b24a03643cc4"
 related: []
 ---
 

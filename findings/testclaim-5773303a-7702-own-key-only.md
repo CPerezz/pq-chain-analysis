@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature accepts only ecrecover == address(this) (src/testclaim.sol:302); relay requires a 7702 delegation (lines 771-776); rescue tx succeeded"
   claims: "a3fc3ecce8d09b7a0f5ccad248b5fe6285374c2f72ef1a6c9d9bb01de03b6bd2"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isvalid and delegation re-read: isValidSignature accepts only recover == address(this) and the relay requires an exact EIP-7702 delegation, so nothing breaks until real code; all checks matched"
+  claims: "a3fc3ecce8d09b7a0f5ccad248b5fe6285374c2f72ef1a6c9d9bb01de03b6bd2"
 related: []
 ---
 

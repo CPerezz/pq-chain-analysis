@@ -229,6 +229,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _checkSigners uses ECDSA.recover then state.resolvePolicySigner (CFHelpersVaultTemplatev1.sol:242-251); rotateUser by current key or admins (CFHelpersUsersv1.sol:541-561); 2 active admins"
   claims: "9d60887ae62886a4820b0c90c041346a9ec695d232ec6b11f5b8ac493ee47eb9"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover and resolve re-read: payouts count only ECDSA policy signers resolved in the state, rotated by the current key or two admins; client wired, admins live, all checks matched"
+  claims: "9d60887ae62886a4820b0c90c041346a9ec695d232ec6b11f5b8ac493ee47eb9"
 related: []
 ---
 
