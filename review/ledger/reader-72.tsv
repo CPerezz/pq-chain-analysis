@@ -695,3 +695,52 @@ at	key	who	step	outcome	detail
 2026-12-11T04:12:58Z	signed-shortcut-lost|0x6917037f8944201b2648198a89906edf863b9517	reader-72	file	re-rated	findings/token-6917037f-signed-shortcut-lost.md
 2026-12-11T04:12:58Z	signed-shortcut-lost|0xbd8fdda057de7e0162b7a386bec253844b5e07a5	reader-72	file	re-rated	findings/jarvistokenimplementation-bd8fdda0-signed-shortcut-lost.md
 2026-12-11T04:12:58Z	signed-shortcut-lost|0xd7ef4da8157665bc2ecc99489230d95d1df9f719	reader-72	file	re-rated	findings/contract-d7ef4da8-signed-shortcut-lost.md
+2026-12-11T04:43:56Z	rotate-signer-before-migrating|0x2ac62cff912c2890927cbafcdbd87c036b23e403	reader-72	take		
+2026-12-11T04:43:56Z	rotate-signer-before-migrating|0x37ed9fb736bf48b8bceba599938372cbd70fb378	reader-72	take		
+2026-12-11T04:43:56Z	rotate-signer-before-migrating|0x6eae6bc2d0e81e3f20bd6d6b66e939dd1294906a	reader-72	take		
+2026-12-11T04:43:56Z	rotate-signer-before-migrating|0x6fc79ddd0379fd11d67dd73056465e822b843d13	reader-72	take		
+2026-12-11T04:43:56Z	rotate-signer-before-migrating|0xabc7777777641b746429c25961fe99ea48797cbe	reader-72	take		
+2026-12-11T04:43:56Z	rotate-signer-before-migrating|0xb7532cf6b31e89a21e94a6d0e294d460aea4bc28	reader-72	take		
+2026-12-11T04:43:56Z	sender-gas-limits|0x1576293434078be25148d1c7c837042e778c6cc4	reader-72	take		
+2026-12-11T04:43:56Z	sender-gas-limits|0xd69e57336377460707d579cb24f9ba0aedf88003	reader-72	take		
+2026-12-11T04:43:56Z	signed-shortcut-lost|0x6957bac0d09de885e98910bb4b314757dc8b3ba4	reader-72	take		
+2026-12-11T04:45:20Z	sender-gas-limits|0x1576293434078be25148d1c7c837042e778c6cc4	a-15762934	author	question	question
+2026-12-11T04:45:40Z	rotate-signer-before-migrating|0x37ed9fb736bf48b8bceba599938372cbd70fb378	a-37ed9fb7	author	not-affected	not-affected
+2026-12-11T04:45:44Z	signed-shortcut-lost|0x6957bac0d09de885e98910bb4b314757dc8b3ba4	a-6957bac0	author	not-affected	not-affected
+2026-12-11T04:45:51Z	rotate-signer-before-migrating|0xb7532cf6b31e89a21e94a6d0e294d460aea4bc28	a-b7532cf6	author	finding	confirmed INFORMATIONAL PQ-17 as shibadogearmy-v1-c-b7532cf6-rotate-signer-before-migrating
+2026-12-11T04:46:11Z	rotate-signer-before-migrating|0x6eae6bc2d0e81e3f20bd6d6b66e939dd1294906a	a-6eae6bc2	author	finding	confirmed INFORMATIONAL PQ-17 as assetvault-6eae6bc2-rotate-signer-before-migrating
+2026-12-11T04:46:23Z	rotate-signer-before-migrating|0xabc7777777641b746429c25961fe99ea48797cbe	a-abc77777	author	finding	candidate INFORMATIONAL PQ-17 as contract-abc77777-rotate-signer-before-migrating
+2026-12-11T04:46:40Z	sender-gas-limits|0xd69e57336377460707d579cb24f9ba0aedf88003	a-d69e5733	author	finding	confirmed LOW PQ-18 as rewards-d69e5733-sender-gas-limits
+2026-12-11T04:46:41Z	rotate-signer-before-migrating|0x2ac62cff912c2890927cbafcdbd87c036b23e403	a-2ac62cff	author	finding	confirmed INFORMATIONAL PQ-17 as deadlinkzproxy-2ac62cff-signer-upgrade-only
+2026-12-11T04:47:29Z	sender-gas-limits|0x1576293434078be25148d1c7c837042e778c6cc4	r-15762934	refuter	agree	
+2026-12-11T04:47:44Z	rotate-signer-before-migrating|0x37ed9fb736bf48b8bceba599938372cbd70fb378	r-37ed9fb7	refuter	agree	
+2026-12-11T04:47:46Z	signed-shortcut-lost|0x6957bac0d09de885e98910bb4b314757dc8b3ba4	r-6957bac0	refuter	agree	
+2026-12-11T04:47:53Z	rotate-signer-before-migrating|0xabc7777777641b746429c25961fe99ea48797cbe	r-abc77777	refuter	agree	
+2026-12-11T04:47:58Z	sender-gas-limits|0xd69e57336377460707d579cb24f9ba0aedf88003	r-d69e5733	refuter	agree	
+2026-12-11T04:48:00Z	rotate-signer-before-migrating|0x6eae6bc2d0e81e3f20bd6d6b66e939dd1294906a	r-6eae6bc2	refuter	agree	
+2026-12-11T04:48:03Z	rotate-signer-before-migrating|0xb7532cf6b31e89a21e94a6d0e294d460aea4bc28	r-b7532cf6	refuter	disagree	activity: card says 'not established'; it should say the contract is idle (NFTSupply 3458, unchanged between block 26000000 and 26438999)
+2026-12-11T04:48:12Z	rotate-signer-before-migrating|0x6fc79ddd0379fd11d67dd73056465e822b843d13	a-6fc79ddd	author	finding	candidate INFORMATIONAL PQ-17 as contract-6fc79ddd-rotate-signer-before-migrating
+2026-12-11T04:48:28Z	rotate-signer-before-migrating|0xb7532cf6b31e89a21e94a6d0e294d460aea4bc28	reader-72	author	finding	confirmed INFORMATIONAL PQ-17 as shibadogearmy-v1-c-b7532cf6-rotate-signer-before-migrating
+2026-12-11T04:48:30Z	rotate-signer-before-migrating|0x2ac62cff912c2890927cbafcdbd87c036b23e403	r-2ac62cff	refuter	disagree	pattern: PQ-19 not PQ-17, the signer key can mint crew by a direct call; action/justification: no upgrade needed; the owner mints crew directly; idle: unrevealed list and crew supply unchanged since block 17000000 (card should say so)
+2026-12-11T04:49:03Z	signed-shortcut-lost|0x6957bac0d09de885e98910bb4b314757dc8b3ba4	r-6957bac0-2	refuter	agree	
+2026-12-11T04:49:05Z	rotate-signer-before-migrating|0x2ac62cff912c2890927cbafcdbd87c036b23e403	reader-72	reader	redo	The refuter shows the stored signer (also the proxy owner) is authorised on the D3ADCREW contract and mints crew directly with no signature (checks owner-mints-crew-direct and stranger-cannot-mint-crew), so the act stays open by a direct call: patterns.md 'Choosing between patterns' step 3 gives PQ-19 (signed-shortcut-lost), not PQ-17. Re-author as a PQ-19 finding with those two checks, the crew-supply-early and crew-supply-now checks (reveal path looks idle: crew supply 2 at blocks 17,000,000 and 26,438,999) and no-1271; the action is for holders of a signature, not an upgrade. Keep the sold-out state (4,004 of 4,004).
+2026-12-11T04:49:17Z	rotate-signer-before-migrating|0x37ed9fb736bf48b8bceba599938372cbd70fb378	r-37ed9fb7-2	refuter	agree	
+2026-12-11T04:49:46Z	rotate-signer-before-migrating|0x6fc79ddd0379fd11d67dd73056465e822b843d13	r-6fc79ddd	refuter	disagree	justification/what: card never says the contract looks idle: no logs of the proxy in blocks 26437000-26438999 (check quiet-2000); say so; no check shows a current holder of the signing role; the card should not imply a live signer until one is shown
+2026-12-11T04:49:58Z	rotate-signer-before-migrating|0x2ac62cff912c2890927cbafcdbd87c036b23e403	a-2ac62cff-b	author	finding	confirmed INFORMATIONAL PQ-19 as deadlinkzproxy-2ac62cff-signed-shortcut-lost
+2026-12-11T04:51:39Z	rotate-signer-before-migrating|0x2ac62cff912c2890927cbafcdbd87c036b23e403	r-2ac62cff-b	refuter	agree	
+2026-12-11T04:52:28Z	rotate-signer-before-migrating|0xabc7777777641b746429c25961fe99ea48797cbe	reader-72	reader	re-rated	Refuter agreed; the live proxy (an ERC-4337 paymaster) of a removed bare implementation.
+2026-12-11T04:52:29Z	rotate-signer-before-migrating|0x6eae6bc2d0e81e3f20bd6d6b66e939dd1294906a	reader-72	reader	re-rated	Refuter agreed; the live proxy (AssetVault) of a removed bare implementation.
+2026-12-11T04:52:29Z	rotate-signer-before-migrating|0xb7532cf6b31e89a21e94a6d0e294d460aea4bc28	reader-72	reader	re-rated	Refuter objected that the card did not say the contract is idle (NFTSupply 3,458 at blocks 26,000,000 and 26,438,999): the sentence and its checks were added.
+2026-12-11T04:52:30Z	rotate-signer-before-migrating|0x6fc79ddd0379fd11d67dd73056465e822b843d13	reader-72	reader	re-rated	Refuter objected that the card does not say the contract looks idle and that no check shows who holds the signing role. Both are written under the card's Questions (role holders need RoleGranted logs, which the gateway does not give), the card stays a candidate; the card reviewer accepted it. An idle claim from a 2,000-block log window was not added: too short to mean idle.
+2026-12-11T04:52:30Z	sender-gas-limits|0xd69e57336377460707d579cb24f9ba0aedf88003	reader-72	reader	kept	Refuter agreed (the copy that received the failing transaction; its margin is 882 gas, below the extra cost of a recovery).
+2026-12-11T04:52:31Z	rotate-signer-before-migrating|0x37ed9fb736bf48b8bceba599938372cbd70fb378	reader-72	reader	removed	Not affected: the Pepunks implementation has no ecrecover (its only staticcall goes to the operator-filter registry); mint(uint256,bytes) never reads its signature argument and _mintVerify has no caller. Two refuters agree.
+2026-12-11T04:52:31Z	signed-shortcut-lost|0x6957bac0d09de885e98910bb4b314757dc8b3ba4	reader-72	reader	removed	Not affected: every signature check goes through OpenZeppelin 5.6 SignatureChecker, which asks a signer with code through ERC-1271 (the deployed code has the shifted selector 0x0b135d3f). Two refuters agree.
+2026-12-11T04:52:32Z	sender-gas-limits|0x1576293434078be25148d1c7c837042e778c6cc4	reader-72	reader	question	The implementation behind the clone 0xbd82771e…: the failing replays of this family went to it or to its clone, and their own gas limits, calls and recoveries were not replayed here (no replay engine on this machine), so it is open until replays are run; the refuter agrees it is a question.
+2026-12-11T04:53:19Z	rotate-signer-before-migrating|0x2ac62cff912c2890927cbafcdbd87c036b23e403	reader-72	reader	question	The live DeadLinkz proxy: reveal recovers a stored signer with ECDSA only (no ERC-1271), the contract is sold out (4,004 of 4,004), and the stored signer, also the owner, mints crew directly. The readers split on the pattern: the author and the card reviewer say PQ-17 (the approval holders have no direct call, the key is replaceable only by an upgrade), the refuters say PQ-19 (the key holder keeps a direct mint). INFORMATIONAL either way; left for the owners to rule on the pattern.
+2026-12-11T04:53:24Z	rotate-signer-before-migrating|0x37ed9fb736bf48b8bceba599938372cbd70fb378	reader-72	file	removed	
+2026-12-11T04:53:24Z	rotate-signer-before-migrating|0x6eae6bc2d0e81e3f20bd6d6b66e939dd1294906a	reader-72	file	re-rated	findings/assetvault-6eae6bc2-rotate-signer-before-migrating.md
+2026-12-11T04:53:24Z	rotate-signer-before-migrating|0x6fc79ddd0379fd11d67dd73056465e822b843d13	reader-72	file	re-rated	findings/contract-6fc79ddd-rotate-signer-before-migrating.md
+2026-12-11T04:53:24Z	rotate-signer-before-migrating|0xabc7777777641b746429c25961fe99ea48797cbe	reader-72	file	re-rated	findings/contract-abc77777-rotate-signer-before-migrating.md
+2026-12-11T04:53:24Z	rotate-signer-before-migrating|0xb7532cf6b31e89a21e94a6d0e294d460aea4bc28	reader-72	file	re-rated	findings/shibadogearmy-v1-c-b7532cf6-rotate-signer-before-migrating.md
+2026-12-11T04:53:24Z	sender-gas-limits|0xd69e57336377460707d579cb24f9ba0aedf88003	reader-72	file	kept	findings/rewards-d69e5733-sender-gas-limits.md
+2026-12-11T04:53:24Z	signed-shortcut-lost|0x6957bac0d09de885e98910bb4b314757dc8b3ba4	reader-72	file	removed	
