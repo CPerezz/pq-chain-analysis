@@ -2,7 +2,7 @@
 id: ethbridge-d40ffe9b-canister-key
 format: 2
 title: EthBridge pays the token pool out on the fixed canister key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the fixed canister key pays the 5,842 USDT pool out; the fix is the canister signing it to a new bridge.
 category: quantum-exposure
@@ -140,12 +140,34 @@ checks:
   for:
   - whose
   - notes
+- id: no-proxy
+  storage: '0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for:
+  - justification
+  - action
+- id: no-upgrade
+  selector: '0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - justification
+  - action
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn pays only when the voucher recovers to the immutable CANISTER; vouchers are single-use; only fees leave otherwise; no proxy or upgrade"
+  claims: "c16dc799700dcc1beb5fccba8db222aff8541204c5a571648ca8dae2e6c81baa"
 related: []
 ---
 
@@ -180,3 +202,4 @@ bridgeIn (EthBridge.sol 1696-1726) hashes (account, value, token, nonce, chainid
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1638 against verified source; backed immutability with checks and tied the evidence and action to their checks.

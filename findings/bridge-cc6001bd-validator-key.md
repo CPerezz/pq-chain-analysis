@@ -2,7 +2,7 @@
 id: bridge-cc6001bd-validator-key
 format: 2
 title: Bridge mints wrapped tokens on its validator key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the validator key mints unbacked wrapped tokens; the fix is a new deployment users move to.
 category: quantum-exposure
@@ -50,6 +50,7 @@ checks:
   has: function updateValidator
   says: updateValidator changes the signer
   for:
+  - evidence-3
   - justification
   - notes
 - id: signer
@@ -82,14 +83,37 @@ checks:
   has: IToken(token).burn(msg.sender, amount);
   says: a swap burns the wrapped tokens users hold when bridging out
   for:
+  - evidence-2
   - whose
   - what
+- id: no-proxy
+  storage: '0xcc6001bda09619d89caf99d52ed1e70225028703'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for:
+  - justification
+  - action
+- id: no-upgrade
+  selector: '0xcc6001bda09619d89caf99d52ed1e70225028703'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - justification
+  - action
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem recovers the voucher with ecrecover and requires the stored validator, then mints; processedRedeem stops replay; no proxy or upgrade"
+  claims: "bfe87a750d66b51aa152176233878533cecea5cdd6b5b7b58ed16d5ae1309935"
 related: []
 ---
 
@@ -124,3 +148,4 @@ redeem (contracts/Bridge.sol 49-70) is open to any caller: it hashes (from, to, 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1638 against verified source; backed immutability with checks and tied the evidence and action to their checks.

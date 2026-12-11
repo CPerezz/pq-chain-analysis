@@ -2,7 +2,7 @@
 id: cosmosbridge-e4e22a52-validator-key
 format: 2
 title: Cosmos bridge pays USDC on one whitelist validator's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging one of five validator keys drains the 839 USDC held; the fix is a validator signing it to a new bridge.
 category: quantum-exposure
@@ -135,12 +135,34 @@ checks:
   - evidence-3
   - justification
   - notes
+- id: no-proxy
+  storage: '0xe4e22a524f2b104cb71fb154f72736bd02722ff4'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for:
+  - justification
+  - action
+- id: no-upgrade
+  selector: '0xe4e22a524f2b104cb71fb154f72736bd02722ff4'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - justification
+  - action
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw recovers one signature and requires a validator of the deployed WhiteListVault, whose owner sets validators; pays USDC; no proxy or upgrade"
+  claims: "88a8ae13137cdefa769c3df216bc85a09225fa0c3582dfd7d7a1c81ebc70f70a"
 related: []
 ---
 
@@ -175,3 +197,4 @@ deposit (CosmosBridge.sol 71) pulls any caller's tokens in. withdraw (85-100) ha
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1638 against verified source; backed immutability with checks and tied the evidence and action to their checks.

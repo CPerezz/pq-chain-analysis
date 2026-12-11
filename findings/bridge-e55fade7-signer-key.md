@@ -2,7 +2,7 @@
 id: bridge-e55fade7-signer-key
 format: 2
 title: Idle bridge pays redeems on its one stored signer's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the signer key pays the 0.57 ETH held out; the fix is the owner withdrawing it to a new deployment.
 category: quantum-exposure
@@ -134,12 +134,42 @@ checks:
   for:
   - action
   - justification
+- id: signer-count
+  storage: '0xe55fade7825ad88581507c51c9f1b33827aae5e8'
+  slot: '0x1'
+  is: 1
+  says: the signers array (slot 1, per the verified storage layout) holds one address
+  for:
+  - what
+  - evidence-1
+- id: no-proxy
+  storage: '0xe55fade7825ad88581507c51c9f1b33827aae5e8'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for:
+  - justification
+  - action
+- id: no-upgrade
+  selector: '0xe55fade7825ad88581507c51c9f1b33827aae5e8'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - justification
+  - action
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem compares the recovered signer with signers[signerId]; the array holds one address; the owner can withdraw funds; no proxy or upgrade"
+  claims: "8c28865984ada1a4e1378af7501a5cb5c8d4bf7bc0532c8dad7756b923eb4cc9"
 related: []
 ---
 
@@ -174,3 +204,4 @@ redeem (contracts/Bridge.sol 26-56) is open to any caller: it requires an unexpi
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1638 against verified source; read the signer array's length and backed immutability with checks.
