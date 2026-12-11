@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: plans and quotes are checked with ECDSA against the stored planSigner and quoteSigner, both live at the block, and the owner can replace either key."
   claims: "f075c1da40413b841773c871eb46ce5637c8161234ef6a20936774948714280f"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: plans and quotes recover to the stored planSigner and quoteSigner, the live owner key can replace both, and real subscribe and charge txs succeeded."
+  claims: "f075c1da40413b841773c871eb46ce5637c8161234ef6a20936774948714280f"
 related: []
 ---
 

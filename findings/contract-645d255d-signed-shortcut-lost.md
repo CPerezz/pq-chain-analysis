@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode permit reverts INVALID_SIGNER unless ecrecover equals owner; approve direct; creator nonces read; checks pass"
   claims: "a89e33e0f0cd434d860143ff7e7fa315d42d4f0a5264ba02b74492b5c55488bb"
+- who: "skylenet:T-01a2645f-2eb8-7158-bd60-437e93290338, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one ecrecover with all gas compared to owner, INVALID_SIGNER; 0x1626ba7e and 0x0b135d3f both absent; approve from the creator returns true; no ETH"
+  claims: "a89e33e0f0cd434d860143ff7e7fa315d42d4f0a5264ba02b74492b5c55488bb"
 related: []
 ---
 

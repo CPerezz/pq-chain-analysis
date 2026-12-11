@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers with OZ ECDSA (Votes.sol 103-120); delegate (95-98) needs no signature; checks pass"
   claims: "33bd1d0833977e1dd308c33ae7b3bf8348b76ea95075a8d149951023b3a64f88"
+- who: "skylenet:T-01a2645f-2eb8-7158-bd60-437e93290338, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig (Votes.sol 103-120) is the only recovery, ECDSA only; delegate() (95-98) for the caller; votes are NFT balance; no ETH held"
+  claims: "33bd1d0833977e1dd308c33ae7b3bf8348b76ea95075a8d149951023b3a64f88"
 related: []
 ---
 

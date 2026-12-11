@@ -2,7 +2,7 @@
 id: channelmastercopy-39b1e710-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -424,6 +424,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (CMCWithdraw.sol 92-99) and disputeChannel (CMCAdjudicator.sol 351-358) only ECDSA-recover both participants; no dispute stored, both EOAs, 4,642.65 DAI held, clone fixed"
   claims: "8452485b18fc9dd823d47d2b1537ffe24e85743e88a915a909aa6feac6fd4943"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both exits need the stored participants' ECDSA signatures; no dispute stored, 4,642.65 DAI held; the latest call was a successful withdraw recovering to both; fixed clone"
+  claims: "26df9ad4ddfccb8181ccd8e9a37e6161c21dc2d73db08bfcf6e3dd9bca5c5800"
 related: []
 ---
 
@@ -455,11 +461,8 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (0xe688…a910) and bo
 - Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0 (it only signed). Both keys are presumed live.
 - Ruled out: value: 4,642.65 DAI is this address's own; no ETH, USDC, USDT or WETH.
 
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).

@@ -89,6 +89,13 @@ checks:
   has: "function updateOracle(address newOracle_) public _updateExchangePrice _verifyCaller {"
   says: "the admin module replaces the vault's oracle"
   for: [justification, action, notes, upgradeable]
+- id: rescue-funds
+  source: "0x5ddf07980add152d518ae463269e1a97e93ee1a9"
+  file: "contracts/protocols/vault/vaultT1/adminModule/main.sol"
+  line: 257
+  has: "function rescueFunds(address token_) external _verifyCaller {"
+  says: "the admin module can sweep any token stuck in the vault, but only to the Liquidity layer, not to an arbitrary address"
+  for: [notes]
 - id: tl-auth
   call: "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
   fn: "isGlobalAuth(address)(bool)"
@@ -219,6 +226,20 @@ checks:
   is: "0x000009808fcd1f002a302710d62b56f60003cd0000000000000038684bbaac01"
   says: "this vault's user borrow word has bit 255 clear and its borrow limits set: the Liquidity layer has not paused its borrowing"
   for: [notes]
+- id: held-paxg
+  call: "0x45804880de22913dafe09f4980848ece6ecbaf78"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3fbbb642cb0419e6c796af3ae5b32be39a44c12e"]
+  is: 0
+  says: "The vault holds 0 PAXG at the block"
+  for: [notes]
+- id: held-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3fbbb642cb0419e6c796af3ae5b32be39a44c12e"]
+  is: 0
+  says: "The vault holds 0 USDT at the block"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
@@ -231,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: vault reads its oracle per borrow (main.sol 422, 455); every Chainlink hop is an OCR aggregator checked with ecrecover (line 677); no team auth can switch it (fx checks); borrow word live"
   claims: "ebe10790435e079c139b6afc18bb5cb15fe5b04a2fb15d1a741966225ead1bbb"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Oracle reads OCR XAU/USD via latestRoundData unbounded (chainlinkSourceReader:8), ecrecover at OCR2Aggregator:677; no team auth; borrow word unpaused, so live"
+  claims: "2788d4c3a0556872daf817fe796eaf7a10501939e69f10566660fe1adf72acd5"
 related: []
 ---
 
@@ -252,7 +279,7 @@ The vault's operate path reads the oracle stored in vaultVariables2 (main.sol li
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 149,052 USDT there against a borrow limit of about 2,571,068 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
+- Value basis held: the vault holds no ETH, PAXG or USDT itself (checks held-paxg, held-usdt; one HEX, dust, is its only other token); deposits and loans sit in the Liquidity layer 0x52aa8994. Its only transfers out are refunds of excess ETH sent with a call, the pull of tokens into the Liquidity layer (main.sol 534, 1197, 1252), and an auth-gated rescueFunds that also only sweeps to the Liquidity layer (check rescue-funds), never to an arbitrary address. At block 26,600,000 the vault owed about 149,052 USDT there against a borrow limit of about 2,571,068 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
 - Path live: the vault's user borrow word at the Liquidity layer has the pause bit clear and its borrow limits set (check ub-word).

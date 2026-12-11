@@ -197,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: permit recovers the holder with ECDSA and requires the named owner, the token has zero supply and no calls, and approve keeps working."
   claims: "d2f3c8b25a54ab9aa07d8e0957f1fcdd8ccdc011e800906fbe8fbcdbca292ea6"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: permit recovers with ECDSA and requires the named owner, approve needs no signature, and the card states the zero supply and no calls it read."
+  claims: "d2f3c8b25a54ab9aa07d8e0957f1fcdd8ccdc011e800906fbe8fbcdbca292ea6"
 related: []
 ---
 

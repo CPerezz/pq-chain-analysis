@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode permit uses the Uniswap V2 typehash and INVALID_SIGNATURE, approve is direct; checks pass, no other card for this address"
   claims: "0fd93b98821565ffd3bf0eb9531d0e7393d5e25a3ec07af41743acc39406dd40"
+- who: "skylenet:T-01a2645f-2eb8-7158-bd60-437e93290338, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit selector, Uniswap V2 typehash and INVALID_SIGNATURE text in the code, approve present; reserves 0.0948 aUSD (8 dp) and 1.94 aMANA (18 dp), unpriced"
+  claims: "0fd93b98821565ffd3bf0eb9531d0e7393d5e25a3ec07af41743acc39406dd40"
 related: []
 ---
 

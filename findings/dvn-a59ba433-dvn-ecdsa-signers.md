@@ -58,6 +58,41 @@ checks:
   says: setSigner is onlySelf and sets signer addresses.
   for:
   - evidence-3
+- id: x1
+  source: '0xa59ba433ac34d2927232918ef5b2eaafcf130ba5'
+  file: contracts/uln/dvn/DVN.sol
+  line: 222
+  has: function withdrawFeeFromUlnV2(address _lib, address payable _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {
+  says: 'Fee withdrawal from the message library is ADMIN_ROLE only'
+  for:
+  - notes
+- id: held-hex
+  call: '0x2b591e99afe9f32eaa6214f7b7629768c40eeb39'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xa59ba433ac34d2927232918ef5b2eaafcf130ba5'
+  is: 100000000
+  says: The DVN holds 1 HEX at the block
+  for:
+  - notes
+- id: held-apu
+  call: '0x594daad7d77592a2b97b725a7ad59d7e188b5bfa'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xa59ba433ac34d2927232918ef5b2eaafcf130ba5'
+  is: 3000000000000000000
+  says: The DVN holds 3 APU at the block
+  for:
+  - notes
+- id: held-aic
+  call: '0x8e27f5bf0eb69faf8bce5cf54e2ca0bfa9db5313'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xa59ba433ac34d2927232918ef5b2eaafcf130ba5'
+  is: 3000000000000000000
+  says: The DVN holds 3 AIC at the block
+  for:
+  - notes
 - id: q1
   source: '0xa59ba433ac34d2927232918ef5b2eaafcf130ba5'
   file: contracts/uln/dvn/MultiSig.sol
@@ -88,7 +123,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks c1,c3,c4,q1,s95,x1 pass and HEX/APU/AIC amounts match held-* checks; 245,658 txs in 90d shows the signed path live; holdings stated as dust, not empty."
+  claims: "5744310729752e39082a994f6d14966cf49b985bce8d559c9ed5ec7fd0005584"
 related: []
 ---
 
@@ -111,7 +152,7 @@ DVN.execute (ADMIN_ROLE) hashes each target call and checks MultiSig.verifySigna
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: The DVN itself holds no funds; the value sits in the OApps that require it.
+- Ruled out: The DVN is not a vault. The scaffold read no ETH or priced token, and the three tokens read at the block were dust (HEX 1, APU 3, AIC 3; SSV not readable). Exits: `execute` (ADMIN_ROLE plus quorum signatures, any target call, line 171 and 205) and `withdrawFeeFromUlnV2` (ADMIN_ROLE, collected fees only, line 222). The value sits in the OApps that require it.
 - Ruled out: No proxy or upgrade function.
 
 ### History
