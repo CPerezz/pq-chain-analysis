@@ -164,3 +164,5 @@ at	key	who	step	outcome	detail
 2026-12-11T07:26:29Z	sender-gas-limits|0x2fe17fa30a933693b3ae13d82d00ef18299c6435	reader-69	release		
 2026-12-11T07:26:29Z	sender-gas-limits|0x38872faddaf13876bfc60152d69f15f2bab85f36	reader-69	release		
 2026-12-11T07:26:29Z	sender-gas-limits|0x7df6189fccb27ac8528f23f4bc36f9f23a705491	reader-69	release		
+2026-12-11T07:35:48Z	rotate-signer-before-migrating|0x3b3c2dacfdd7b620c8916a5f7aa6476bdfb1aa07	reader-69	release		
+2026-12-11T07:35:48Z	signed-shortcut-lost|0xdac413d3948c3c4c751e4b86d9a820d4f7177ae8	reader-69	release		
