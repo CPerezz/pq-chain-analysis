@@ -2,7 +2,7 @@
 id: channelmastercopy-42567846-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -288,6 +288,16 @@ checks:
   for:
   - evidence-3
   - what
+- id: mana
+  call: '0x0f5d2fb29fb7d3cfee444a200298f468908cc942'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x42567846e7a813c05814df871da769b2d217d38d'
+  is: '41375000000000000000'
+  says: the channel also holds 41.375 MANA, a token without an on-chain price here
+  for:
+  - evidence-3
+  - what
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -424,24 +434,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both stored participants' ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); setup-once, 45-byte clone, no dispute stored: live"
   claims: "ade5a35deff1483a8fa7b36e0a184456c7eeda12b958f738b1c37c3a2f5053f2"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both exits need the two stored participants' ECDSA signatures; no dispute stored, 5,684.10 DAI and 41.375 MANA held; the latest withdraw succeeded with both signatures; no upgrade path"
+  claims: "b9000240b489d2f2054df811421b2e12e88d30ab2607d41dabc5948bae74c4c9"
 related: []
 ---
 
 ## What happens
 
-This two-party channel pays out only on ECDSA signatures of both participants. Once one account takes real code, no withdrawal or new dispute passes, and a dispute opened earlier on an old balance cannot be answered: the other loses. No dispute is open and it holds DAI.
+This two-party channel pays out only on ECDSA signatures of both participants. Once one account takes real code, no withdrawal or new dispute passes, and a dispute opened earlier on an old balance cannot be answered: the other loses. No dispute is open and it holds DAI and MANA.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) needs both participants' signatures, recovered with ECDSA; an account with real code is never asked itself.
 - [disputeChannel](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) checks both signatures on every balance submitted, so a newer one cannot replace an old one once a signer has real code.
-- The [channel](https://etherscan.io/address/0x42567846e7a813c05814df871da769b2d217d38d) holds 5,684 DAI; no dispute is open, and both participants are accounts without code.
+- The [channel](https://etherscan.io/address/0x42567846e7a813c05814df871da769b2d217d38d) holds 5,684.10 DAI and 41.38 MANA; no dispute is open, and both participants are accounts without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is a 45-byte clone that delegates to the mastercopy 0xd105…0476. alice and bob are set once in setup (CMCCore.sol line 44); nothing replaces them. withdraw (CMCWithdraw.sol lines 52-83) and disputeChannel (CMCAdjudicator.sol lines 85-122) each require checkSignature for alice and for bob: ECDSA.recover of a prefixed digest compared with the stored address, with no ERC-1271 branch; the library reverts when the precompile returns no address. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing: withdraw and disputeChannel revert for every state it signed. If a dispute on an older state was opened before, the other's newer state is rejected and defundChannel pays by the older one. At the block the signed path is live: no dispute was ever stored (getChannelDispute and slots 3 to 8 all zero), no exitable DAI for either participant, 5,684.10 DAI held, both participants are accounts without code or delegation.
+The address is a 45-byte clone that delegates to the mastercopy 0xd105…0476. alice and bob are set once in setup (CMCCore.sol line 44); nothing replaces them. withdraw (CMCWithdraw.sol lines 52-83) and disputeChannel (CMCAdjudicator.sol lines 85-122) each require checkSignature for alice and for bob: ECDSA.recover of a prefixed digest compared with the stored address, with no ERC-1271 branch; the library reverts when the precompile returns no address. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing: withdraw and disputeChannel revert for every state it signed. If a dispute on an older state was opened before, the other's newer state is rejected and defundChannel pays by the older one. At the block the signed path is live: no dispute was ever stored (getChannelDispute and slots 3 to 8 all zero), no exitable DAI for either participant, 5,684.10 DAI and 41.375 MANA held, both participants are accounts without code or delegation.
 
 ### Checks
 
@@ -453,13 +469,10 @@ The address is a 45-byte clone that delegates to the mastercopy 0xd105…0476. a
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (gas-all); no replay is listed for this code.
 - Ruled out: whose money: alice deposited 10,645.49 DAI by depositAlice and the code counts 43,662.27 DAI as bob's deposits, 48,623.66 DAI went out; the current split is set by the latest state signed off chain, so whose is left empty.
 - Ruled out: use: the latest withdraw, block 12,590,037, sent by alice, succeeded; its two signatures recover to alice (0xe688…a910) and bob (0x75dd…1e9f). alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0.
-- Ruled out: value: 5,684.10 DAI and no ETH, USDC, USDT or WETH at the block.
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
+- Ruled out: value: 5,684.10 DAI, 41.375 MANA (unpriced here), and no ETH, USDC, USDT or WETH at the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM); the 41.375 MANA added to the named holdings.
