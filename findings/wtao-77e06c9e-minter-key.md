@@ -2,7 +2,7 @@
 id: wtao-77e06c9e-minter-key
 format: 2
 title: wTAO mints from one bridge EOA key a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One EOA holds BRIDGE_ROLE and minted in the window; the owner EOA can replace it, but a PQ verifier is not built.
 category: quantum-exposure
@@ -102,7 +102,7 @@ checks:
   call: '0x1c88503c9a52ae6aae1f9bb99b3b7e9b8ab35459'
   data: '0xfeaf968c'
   is: '0x000000000000000000000000000000000000000000000002000000000000190100000000000000000000000000000000000000000000000000000003765d4070000000000000000000000000000000000000000000000000000000006b18af3a000000000000000000000000000000000000000000000000000000006b18af470000000000000000000000000000000000000000000000020000000000001901'
-  says: TAO/USD is $148.7072472 at the block
+  says: the TAO/USD feed answers 929,420,295 ($9.29420295 at 8 decimals) at the block
   for: [justification, notes]
 - id: mint-tx
   tx: '0x0e1368bebd56db6d0a281f9446ed746cb7ddedd13b19e4783a2281709020dc9e'
@@ -131,12 +131,66 @@ checks:
   absent: true
   says: the token has no upgradeTo function
   for: [upgradeable, action]
+- id: paxg-price
+  call: '0x9944d86ceb9160af5c5feb251fd671923323f8c3'
+  data: '0xfeaf968c'
+  is: '0x0000000000000000000000000000000000000000000000010000000000000f28000000000000000000000000000000000000000000000000000000572284ce23000000000000000000000000000000000000000000000000000000006b18c609000000000000000000000000000000000000000000000000000000006b18c61b0000000000000000000000000000000000000000000000010000000000000f28'
+  says: PAXG/USD is $3,742.41283619 at the block
+  for: [notes]
+- id: eth-balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44']
+  is: '0'
+  says: the token holds no ETH
+  for: [notes]
+- id: paxg-balance
+  call: '0x45804880de22913dafe09f4980848ece6ecbaf78'
+  fn: balanceOf(address)(uint256)
+  args: ['0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44']
+  is: '146834566213912907'
+  says: the token holds 0.146834566213912907 PAXG
+  for: [notes]
+- id: usdc-balance
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args: ['0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44']
+  is: '94319481'
+  says: the token holds 94.319481 USDC
+  for: [notes]
+- id: usdt-balance
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args: ['0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44']
+  is: '279425220'
+  says: the token holds 279.425220 USDT
+  for: [notes]
+- id: self-balance
+  call: '0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44'
+  fn: balanceOf(address)(uint256)
+  args: ['0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44']
+  is: '40140291949'
+  says: the token holds 40.140291949 of its own wTAO, sent to it
+  for: [notes]
+- id: reclaim
+  source: '0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44'
+  file: contracts/wTAO.sol
+  lines: [78, 82]
+  has: 'public onlyOwner'
+  says: the owner's reclaimToken sweeps any token's full balance and the contract's ETH to the owner
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim re-ran clean on the node at the block: an EOA bridge holds BRIDGE_ROLE and minted in the window, an EOA owner can replace it, and the value documents its market price against the mis-scaled feed"
+  claims: "af0f91dd0feded9e482f3449db93bf3d7188094af6a056566da98710a725cc00"
 related: []
 ---
 
@@ -161,8 +215,9 @@ wTAO is a plain ERC20 with AccessControl and Ownable. bridgedTo(string[],address
 - Header facts read at block 26,590,000: no proxy, no upgrade function, owner 0x9dd3d2a9, name wTAO.
 - Ruled out: a contract bridge. hasRole(BRIDGE_ROLE, 0x446314fa) is true and eth_getCode there is empty at the block.
 - Ruled out: a contract owner. owner() answers 0x9dd3d2a9 and eth_getCode there is empty.
-- The value is the token's whole supply at the block's TAO/USD price (115,842.186501523 wTAO, $148.7072472 per TAO); the contract holds 3 priced tokens worth $923 itself, not the backing.
+- The value is the token's whole supply at the block's TAO market price (115,842.186501523 wTAO; about $148.71 per TAO on 2026-12-09 on bittensor.ai, CoinLore and CoinMarketCap), not funds held. The official Chainlink TAO/USD feed 0x1c88503c answers $9.29420295 at the block, exactly 1/16 of the market price, and answers the market scale ($142.12) in the rounds checked on 2026-12-11, so the feed was mis-scaled at the block and the value uses the market price. The token holds 0 ETH and three priced tokens (0.146834566 PAXG, 94.319481 USDC, 279.425220 USDT, about $923 at the block's feed prices), 40.140291949 of its own wTAO, and no other priced token; of the rest it ever received (the ERC-20 transfer list with to_address = the token, checked 2026-12-11), nothing resembles a TAO backing. The owner sweeps any of it with reclaimToken.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the role and owner calls, and the mint transaction.
+- 2026-12-11: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): corrected the price check (the Chainlink TAO/USD feed answers 1/16 of the market price at the block; the value keeps the market price from three market sources), and backed the holdings claim with the priced-token balances and the owner's reclaimToken sweep.
