@@ -60,42 +60,42 @@ rotate-signer-before-migrating|0x5a215aa9883cefe5fa74085ba66288388b83700c	3	5544
 rotate-signer-before-migrating|0x614d5475fe81ef4b6dd8093b5c73efeee03167e0	3	5545	settled	reader-81	kept	2026-12-11T13:00:50Z	
 rotate-signer-before-migrating|0x666cbd4227ed0558e5397b6ee1bd66697eead350	3	5546	settled	reader-81	removed	2026-12-11T13:06:54Z	Not affected: presaleMint, the only signed path, is closed for good; 1,234 of the constructor-set cap of 1,234 are minted, no burn, no upgrade; even the owner's airdrop reverts at the cap. Two refuters agree.
 rotate-signer-before-migrating|0x723368d7e3bfcbd9143b205550bdfaf918bcda86	3	5547	settled	reader-81	kept	2026-12-11T13:06:52Z	
-rotate-signer-before-migrating|0x77d8b2ee061f472aecfdc2c39dfb4131b83ab28d	3	5548	refuted	reader-81			
+rotate-signer-before-migrating|0x77d8b2ee061f472aecfdc2c39dfb4131b83ab28d	3	5548	settled	reader-81	kept	2026-12-11T13:19:57Z	Kept as INFORMATIONAL PQ-17. The code was verified on Sourcify after the dossier was built, so the card was rebuilt on source, with the name Gateway. The second refuter objected that a signer with code reverts the call rather than being skipped, and that what-1 listed unsigned claims; both corrected with checks.
 rotate-signer-before-migrating|0x7930a8e41574544034b00ef81a547e98101baf03	3	5549	settled	reader-81	removed	2026-12-11T13:09:26Z	Not affected: the only recovery sits behind a CHAINID gate (56 or 97) and reverts on mainnet with 'Unsupported chain'; no proxy, no delegatecall, nothing can reopen it. Two refuters agree.
 rotate-signer-before-migrating|0x802789e9305b181d4f2ae453a82f8d06b5832ea7	3	5550	settled	reader-81	moved	2026-12-11T13:06:53Z	Moved to PQ-19: the owner can switch trading and swaps on directly with enableTrading and updateSwapEnabled. Refuter agrees.
 rotate-signer-before-migrating|0x84b25f6d50000d5e64ef15a98bf0a9affa7b922c	3	5551	settled	reader-81	kept	2026-12-11T13:11:08Z	
 rotate-signer-before-migrating|0x964099b09212e732f1f73d0aa4a8162c4dfd0ca4	3	5552	settled	reader-81	kept	2026-12-11T13:11:41Z	Kept. The refuter asked to call signed minting dormant because the last recovery was in July 2022; no flag, window or cap closes the signed mints (975 of 8,888, no sale flag), and activity never decides a card, so 'open' stands.
 rotate-signer-before-migrating|0x9cb9ae7480ee98a41373100d4304194043f02c9d	3	5553	settled	reader-81	kept	2026-12-11T13:16:12Z	
-rotate-signer-before-migrating|0xa2580a7c34d4ccc3b22acb2fd1e7018b929db201	3	5554	taken	reader-81			
-rotate-signer-before-migrating|0xa69425b46985f3bb483b1db89a392d5c0ad4535f	3	5555	authored	reader-81			
-rotate-signer-before-migrating|0xb6750050f56fbc1aea3a1bbf85855e3c730c16b9	3	5556	taken	reader-81			
-rotate-signer-before-migrating|0xb6f60256e54e0be8eb4754b8f4d46c62207445f0	3	5557	taken	reader-81			
-rotate-signer-before-migrating|0xc39e0302eef1cd9ec05fd9eb27188a6eec1d26fd	3	5558	taken	reader-81			
+rotate-signer-before-migrating|0xa2580a7c34d4ccc3b22acb2fd1e7018b929db201	3	5554	settled	reader-81	kept	2026-12-11T13:47:56Z	Kept as INFORMATIONAL PQ-17, candidate on unverified code. Refuter agreed. contract.admin set to the vault 0x2c6a…a18b, backed by checks: upgradeToAndCall succeeds from the vault and reverts NotVault from the owner.
+rotate-signer-before-migrating|0xa69425b46985f3bb483b1db89a392d5c0ad4535f	3	5555	settled	reader-81	kept	2026-12-11T13:18:26Z	
+rotate-signer-before-migrating|0xb6750050f56fbc1aea3a1bbf85855e3c730c16b9	3	5556	settled	reader-81	kept	2026-12-11T13:23:05Z	
+rotate-signer-before-migrating|0xb6f60256e54e0be8eb4754b8f4d46c62207445f0	3	5557	settled	reader-81	kept	2026-12-11T13:35:07Z	Kept as INFORMATIONAL PQ-17, confirmed on executed evidence (simulated mints and setter calls on the deployed bytecode), which the refuter accepted as the second check for unverified code. 174 other addresses run this code.
+rotate-signer-before-migrating|0xc39e0302eef1cd9ec05fd9eb27188a6eec1d26fd	3	5558	settled	reader-81	moved	2026-12-11T13:26:11Z	Moved to PQ-19: permit checks the account's owner(), and approve does the same by a direct call. Refuter objected only to the title implying granted approvals are lost; reworded, and the name Cian backed by the verified source line.
 rotate-signer-before-migrating|0xc6b582fe107f9873894df587b837f7f8b4a93f84	3	5559	settled	reader-81	kept	2026-12-11T11:31:39Z	Unverified relayer (bytecode and decompile) that settles operator-submitted orders only with a quote signed by the key stored in slot 8; the live codeless owner can replace it with setQuoteSigner, so a signer moving to real code is a migration notice: PQ-17, INFORMATIONAL, rotate the key first. The refuter objected that the justification said nothing breaks unless the signer migrates, while the order's EIP-8151 replay runs out of gas on its own: true, and that failure is this address's own sender-gas-limits card (LOW, filed beside it). I reworded the justification to claim only what the signer's migration does; no other change.
-rotate-signer-before-migrating|0xc73b967d046be340c87e027f1c818448ef6d75d3	3	5560	taken	reader-81			
-rotate-signer-before-migrating|0xca405d5f348e7f760d392256c84c4058d7de966d	3	5561	taken	reader-81			
-rotate-signer-before-migrating|0xe75c693cc30c7d1422679a00bb242d5336431e59	3	5562	taken	reader-81			
-rotate-signer-before-migrating|0xf0026b73c85a11377c57b5c9e8fbb7bb6b7e592d	3	5563	taken	reader-81			
+rotate-signer-before-migrating|0xc73b967d046be340c87e027f1c818448ef6d75d3	3	5560	settled	reader-81	removed	2026-12-11T13:27:22Z	Not affected: WLMint, the only signed path, is closed for good; totalSupply 999 equals the constant caps (666 + 333), no burn, no upgrade, the signer has no setter. Two refuters agree.
+rotate-signer-before-migrating|0xca405d5f348e7f760d392256c84c4058d7de966d	3	5561	settled	reader-81	moved	2026-12-11T13:29:42Z	Moved to PQ-19. The author first proposed removal because trading cannot be switched off; the signed path also sets bSwapEnabled, which the owner can turn off, so the path is dormant, not closed. Reworked card refuted and agreed.
+rotate-signer-before-migrating|0xe75c693cc30c7d1422679a00bb242d5336431e59	3	5562	settled	reader-81	kept	2026-12-11T13:37:45Z	
+rotate-signer-before-migrating|0xf0026b73c85a11377c57b5c9e8fbb7bb6b7e592d	3	5563	settled	reader-81	kept	2026-12-11T13:29:40Z	
 signed-shortcut-lost|0x000ab3853737842bed7dabe3540e3e5336fe62a6	3	5564	settled	reader-81	kept	2026-12-11T12:29:13Z	Balancer v3 ReClamm test pool ('DO NOT USE - Mock ReClamm Pool', TEST): its share token's permit checks only an ECDSA signature (ecrecover precompile), no ERC-1271; approve stays open directly. A holder whose account takes real code loses only permit: PQ-19, INFORMATIONAL. Dormant: registered in the vault but not initialized, share supply 0, no ETH. Project not set: nothing shows who deployed it. Refuter agreed on every part. No corrections.
-signed-shortcut-lost|0x06f7a9c2783db50380467848bc8e1b363ba0c09c	3	5565	taken	reader-81			
-signed-shortcut-lost|0x0a26e7ab5c554232314a8d459eff0ede72333f08	3	5566	taken	reader-81			
-signed-shortcut-lost|0x0d0709351f7b04155e793100cefb22c04c6c765a	3	5567	taken	reader-81			
-signed-shortcut-lost|0x0d14e6d1b102c18ae470b5b1614c19afd2ebe3a2	3	5568	taken	reader-81			
-signed-shortcut-lost|0x0e540c7ff02bb96b5d06ffe1ecbdfbf787ba3758	3	5569	taken	reader-81			
+signed-shortcut-lost|0x06f7a9c2783db50380467848bc8e1b363ba0c09c	3	5565	settled	reader-81	kept	2026-12-11T13:36:34Z	Kept as INFORMATIONAL PQ-19. Refuter objected that the reads show only the state at the block, not that no token or claim phase ever existed; reworded in the card and its notes.
+signed-shortcut-lost|0x0a26e7ab5c554232314a8d459eff0ede72333f08	3	5566	settled	reader-81	kept	2026-12-11T13:33:34Z	
+signed-shortcut-lost|0x0d0709351f7b04155e793100cefb22c04c6c765a	3	5567	settled	reader-81	kept	2026-12-11T13:36:57Z	
+signed-shortcut-lost|0x0d14e6d1b102c18ae470b5b1614c19afd2ebe3a2	3	5568	settled	reader-81	kept	2026-12-11T13:40:12Z	Kept as INFORMATIONAL PQ-19, candidate on unverified code. Refuter agreed; afterwards the action was reworded to tell holders, so it speaks to the team.
+signed-shortcut-lost|0x0e540c7ff02bb96b5d06ffe1ecbdfbf787ba3758	3	5569	settled	reader-81	kept	2026-12-11T13:42:24Z	
 signed-shortcut-lost|0x10963dea0a7bae56cd4c822bd2a58dace5a88e7c	3	5570	settled	reader-81	removed	2026-12-11T11:08:28Z	Removed by the locked recipe: USDEToken at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists at this address. Nothing is held here. Its code runs at 0x1d00e86748573c322f4cc41518aa0e77bd912eb4 with that account's own state, which is a row of its own. Not used on its own, so not affected here. All 7 checks hold. No agent read this contract.
-signed-shortcut-lost|0x19d5491d91d0f823db5cf3a8fd3d15735562c3a6	3	5572	taken	reader-81			
-signed-shortcut-lost|0x1a1afc1c1010af336d3b884cbf63fa2b23a02b4f	3	5573	taken	reader-81			
-signed-shortcut-lost|0x1e2fd842190e59f36c94bab98f0a9faec6ebb6b7	3	5574	taken	reader-81			
-signed-shortcut-lost|0x384f6e0c98de722e4163e81f286335b96aa8b178	3	5575	taken	reader-81			
-signed-shortcut-lost|0x51172f8df06db83f6ce31a5497ea5520914e83b6	3	5576	taken	reader-81			
-signed-shortcut-lost|0x59c2d40a9b08fa99eb52b9e9b6d0f2deed6ce431	3	5577	taken	reader-81			
-signed-shortcut-lost|0x66330b6df1ad41ba5c71fc04209747c4e1ab1e7d	3	5578	taken	reader-81			
-signed-shortcut-lost|0x79b86bd100bf0ebe7732d88921adeaa63a700eea	3	5580	taken	reader-81			
-signed-shortcut-lost|0x7bbe8ce7d095189d147e2f02db8c2b39b819576c	3	5581	taken	reader-81			
-signed-shortcut-lost|0x7d884930ed7b880aa8ef08236b6561455fa9743c	3	5582	taken	reader-81			
-signed-shortcut-lost|0x8336f590e52a0e56819f7f5582d781cd3708aab3	3	5583	taken	reader-81			
-signed-shortcut-lost|0x88d6a1826130a34af47e4778221c29765e982840	3	5584	taken	reader-81			
-signed-shortcut-lost|0x8ad830b307b8b9ada1d9e18142fdbc7ab595565e	3	5585	taken	reader-81			
-signed-shortcut-lost|0x8ddcef56944094df8ef8836a6f8168a75a133192	3	5586	taken	reader-81			
-signed-shortcut-lost|0x9d4c63565d5618310271bf3f3c01b2954c1d1639	3	5588	taken	reader-81			
+signed-shortcut-lost|0x19d5491d91d0f823db5cf3a8fd3d15735562c3a6	3	5572	settled	reader-81	kept	2026-12-11T13:42:48Z	Kept as INFORMATIONAL PQ-19. Refuter agreed and noted the chain also ties the gauge to Curve (its factory registers it; its manager is the admin of Curve DAO's veCRV and GaugeController). Action reworded to tell holders.
+signed-shortcut-lost|0x1a1afc1c1010af336d3b884cbf63fa2b23a02b4f	3	5573	settled	reader-81	removed	2026-12-11T13:43:02Z	Not in use: ZoraToken implementation never set up (admin, owner, supply and domain separator zero; no setter for admin). Its code runs through proxies RAC 0xc22b30e4… and TOY 0x58f92359…; RAC gets the family's row. Two refuters agree.
+signed-shortcut-lost|0x1e2fd842190e59f36c94bab98f0a9faec6ebb6b7	3	5574	settled	reader-81	kept	2026-12-11T13:43:48Z	Kept as INFORMATIONAL PQ-19, candidate on unverified code. Refuter agreed; I added a name() check for 'Ethereum Pro'.
+signed-shortcut-lost|0x384f6e0c98de722e4163e81f286335b96aa8b178	3	5575	settled	reader-81	kept	2026-12-11T13:48:32Z	
+signed-shortcut-lost|0x51172f8df06db83f6ce31a5497ea5520914e83b6	3	5576	settled	reader-81	kept	2026-12-11T13:55:56Z	Kept as INFORMATIONAL PQ-19, candidate. Refuter agreed; afterwards the action was reworded to tell holders.
+signed-shortcut-lost|0x59c2d40a9b08fa99eb52b9e9b6d0f2deed6ce431	3	5577	settled	reader-81	removed	2026-12-11T13:54:51Z	Not in use: Totality implementation never set up (admin, init flag and domain separator zero; admin can never be set). Its code runs through proxy 0xa7c6715f79e7cbc781b15a2ec411f78a5a13789c, which gets its own row. Two refuters agree.
+signed-shortcut-lost|0x66330b6df1ad41ba5c71fc04209747c4e1ab1e7d	3	5578	settled	reader-81	kept	2026-12-11T13:49:41Z	Kept as INFORMATIONAL PQ-19. Refuter agreed; afterwards I added a name() check and reworded the action to tell holders.
+signed-shortcut-lost|0x79b86bd100bf0ebe7732d88921adeaa63a700eea	3	5580	settled	reader-81	kept	2026-12-11T13:55:32Z	Kept as INFORMATIONAL PQ-19, candidate. Refuter objected to the action (addressed holders) and the title (could read as losing granted allowances); both reworded. delegateBySig is closed for good (votesEnabled is a pure false), so it stays off the card.
+signed-shortcut-lost|0x7bbe8ce7d095189d147e2f02db8c2b39b819576c	3	5581	settled	reader-81	kept	2026-12-11T14:02:34Z	Kept as INFORMATIONAL PQ-19, candidate. Refuter agreed; afterwards I added name() and symbol() checks.
+signed-shortcut-lost|0x7d884930ed7b880aa8ef08236b6561455fa9743c	3	5582	settled	reader-81	kept	2026-12-11T14:02:35Z	
+signed-shortcut-lost|0x8336f590e52a0e56819f7f5582d781cd3708aab3	3	5583	settled	reader-81	removed	2026-12-11T14:01:37Z	Not in use: never-initialized Treats implementation (initialized false, cap and supply 0). Its code runs through proxy 0xb4e1bba882e1058dc9088c69f26f832394cabc77, which gets its own row. Two refuters agree.
+signed-shortcut-lost|0x88d6a1826130a34af47e4778221c29765e982840	3	5584	settled	reader-81	kept	2026-12-11T14:06:35Z	Kept as INFORMATIONAL PQ-19, candidate. Refuter agreed; afterwards I added name() and symbol() checks.
+signed-shortcut-lost|0x8ad830b307b8b9ada1d9e18142fdbc7ab595565e	3	5585	settled	reader-81	kept	2026-12-11T14:06:42Z	Kept as INFORMATIONAL PQ-19, candidate. Refuter agreed; afterwards I added name() and symbol() checks.
+signed-shortcut-lost|0x8ddcef56944094df8ef8836a6f8168a75a133192	3	5586	settled	reader-81	kept	2026-12-11T14:08:52Z	
+signed-shortcut-lost|0x9d4c63565d5618310271bf3f3c01b2954c1d1639	3	5588	settled	reader-81	kept	2026-12-11T14:08:57Z	Kept as INFORMATIONAL PQ-19, candidate with an open question. Refuter agreed it is dormant, not retired for good: Charlie's timelock could set this governor as pending admin and anyone could call __acceptAdmin. Afterwards I removed a date from What happens and the unbacked word 'last'.
 signed-shortcut-lost|0xa0d98faf19b970ca97bb36f9bae2aa68040bd3ef	3	5589	settled	reader-81	removed	2026-12-11T11:08:30Z	Removed by the locked recipe: xUSDOFTUpgradeable at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists and no owner is set at this address. Nothing is held here. Its code runs at 0xbdf784409e698632d20833c663474c34eb7c4fb1 with that account's own state, which is a row of its own. Not used on its own, so not affected here. All 7 checks hold. No agent read this contract.
