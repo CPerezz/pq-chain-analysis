@@ -1,5 +1,5 @@
 ---
-id: contract-b7637d6b-signed-shortcut-lost
+id: xerc20-b7637d6b-signed-shortcut-lost
 format: 2
 title: Holders of this XAUt wrapper whose accounts take real code lose permit
 status: candidate
@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb7637d6b27778cc6113595c47b315a00127808dd'
-  code: bytecode
+  name: XERC20
+  code: verified
   code_url: https://etherscan.io/address/0xb7637d6b27778cc6113595c47b315a00127808dd#code
   copies: 3
   family: 31699225af3dcf9f5e840246065957d4
@@ -150,6 +151,14 @@ checks:
   for:
   - evidence-1
   - what
+- id: name-src
+  source: '0xb7637d6b27778cc6113595c47b315a00127808dd'
+  file: solidity/contracts/XERC20.sol
+  line: 9
+  has: contract XERC20
+  says: the verified source names the contract XERC20
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,12 +180,6 @@ reviews:
     style), no ERC-1271; direct approve works; the path is open (no pause; permit fails only at the signature check).
     Supply is 0 at the block, but any XAUt holder can deposit through the lockbox to create supply. PQ-19, INFORMATIONAL
     (re-rated from LOW), candidate (bytecode). Refuter agrees.'
-- who: "reader-68"
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA and requires the holder (ERC20Permit: invalid signature for another key), no 1271 selector, and approve from the holder returns true at 26438999"
-  claims: "c71d6e1a989593126560209b324903f28df1812120016c91667b9f1f585e453d"
 related: []
 ---
 
