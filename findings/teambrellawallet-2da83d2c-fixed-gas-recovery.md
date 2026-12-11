@@ -471,6 +471,16 @@ checks:
   says: a plain ETH transfer to the wallet on 2018-11-11, the second of its two deposits
   for:
   - whose
+- id: dfly
+  call: '0x70a6d0d1561ba98711e935a76b1c167c612978a2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2da83d2cd165a654efd6fc980a03347d8090b18d'
+  is: '97515790'
+  says: the wallet holds 0.09751579 DFLY (9 decimals)
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -491,12 +501,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: call(3000, 1, ...) at line 50 is a literal below the 3,200-gas warm cost; every signed payout and cosigner change passes through it, and no upgrade, owner change or pause reaches the constant."
   claims: "26d1b8666886f0ca4c0581f67c42c00285d1f160fd6d128137b7206bc1a1f226"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: call(3000, 1, ...) at line 50 is a literal below the 3,200-gas warm cost; every signed payout and cosigner change passes through it, and no upgrade, owner change or pause reaches the constant."
+  claims: "c3de2ad216efcf23978d07fc530125309f884b953595a287878ce93f11e6e5bf"
 related: []
 ---
 
 ## What happens
 
-Payouts and cosigner changes need cosigner signatures recovered with a fixed 3,000 gas, so under EIP-8151 they revert. Both stay open, though unused for years. Its 0.584 ETH can still leave by a disband (three cosigners approve, the owner sends) or by rescue, once the rescuer's owner enables it.
+Payouts and cosigner changes need cosigner signatures recovered with a fixed 3,000 gas, so under EIP-8151 they revert. Its 0.584 ETH can still leave by a disband (three cosigners approve, the owner sends) or by rescue, once the rescuer's owner enables it; its 0.0975 DFLY cannot leave at all.
 
 ## Evidence
 
@@ -508,20 +524,22 @@ Payouts and cosigner changes need cosigner signatures recovered with a fixed 3,0
 
 ### Mechanism
 
-safer_ecrecover (lines 31-55) calls the precompile with call(3000, 1, ...) at line 50; ecverify (line 89) requires the call to succeed and the address to match the stored cosigner or owner. transfer (222), transfer2 (239-240), changeAllCosigners (177) and changeAllCosigners2 (193-194) all require these checks; with 8 cosigners stored, three must sign (105-106). Under EIP-8151 a recovery costs up to 6,100 gas, so every call fails and these functions revert for any signature. State at the block: owner 0xb973...8bd1 (no code, 6 transactions), eight cosigners all without code, operation counter 6, no pause or window in the code, so the signed path is live. Exits without a signature: disbandTo (266-279) lets the owner send the whole balance once more than two cosigners have called approveDisband (252-264), which checks only the caller; none has approved yet (slot 4 is 0). rescue (281-289) lets the owner send the balance once the rescuer (slot 5, 0x127c...efa2) approves; it answers false for the owner now, but its owner-only setter 0xa5a45785 is open to its owner 0x0049...c8f8, a live account with no code (73 transactions). The wallet holds 0.584 ETH. The last signed operation is transfer (0x91f34dbd) with opNum 5, sent by the owner at block 6,930,890 on 2018-12-22; it set the counter to the 6 read at the block, so no signed operation ran after it.
+safer_ecrecover (lines 31-55) calls the precompile with call(3000, 1, ...) at line 50; ecverify (line 89) requires the call to succeed and the address to match the stored cosigner or owner. transfer (222), transfer2 (239-240), changeAllCosigners (177) and changeAllCosigners2 (193-194) all require these checks; with 8 cosigners stored, three must sign (105-106). Under EIP-8151 a recovery costs up to 6,100 gas, so every call fails and these functions revert for any signature. State at the block: owner 0xb973...8bd1 (no code, 6 transactions), eight cosigners all without code, operation counter 6, no pause or window in the code, so the signed path is live. Exits without a signature: disbandTo (266-279) lets the owner send the whole balance once more than two cosigners have called approveDisband (252-264), which checks only the caller; none has approved yet (slot 4 is 0). rescue (281-289) lets the owner send the balance once the rescuer (slot 5, 0x127c...efa2) approves; it answers false for the owner now, but its owner-only setter 0xa5a45785 is open to its owner 0x0049...c8f8, a live account with no code (73 transactions). The wallet holds 0.584 ETH. The last signed operation is transfer (0x91f34dbd, opNum 5) at block 6,930,890; it set the counter to 6, so none ran after it.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 182 addresses run this code.
 - Ruled out: an update path for the gas: the EIP-1967 slot is empty, the code has no upgradeTo and no pause, and the 3,000 is a literal in the runtime; assignOwner (158-165) only sets the owner and cosigners, and changeAllCosigners only replaces cosigners, so neither reaches the constant.
-- Ruled out: funds locked: approveDisband and disbandTo check callers, not signatures, and the owner and all eight cosigners are accounts with no code.
+- Ruled out: funds locked: approveDisband and disbandTo check callers, not signatures, and all nine accounts have no code.
 - Ruled out: an ERC-1271 path for signers with code: ecverify compares the recovered address only (line 89).
-- Ruled out: rescue as a fix for the gas: it only moves the balance out; the signed functions stay dead.
-- Ruled out: a different code: this address runs the same runtime (code hash 0x2d7ef7cc...) as the filed card on 0x4fe25c67; its state here (owner, cosigners, balance, counter) is read at this address.
-- Whose: the 0.584 ETH came in two plain transfers, 0x612a… on 2018-11-09 (0.4026 ETH from the wallet's owner 0xb973…, whose six transactions all call this wallet) and 0xc028… on 2018-11-11 (0.2111 ETH from 0xAeDe87F2…, an active account); five signed payouts then went to member and cosigner accounts. Part is the owner's and part another account's, so `whose` is mixed.
+- Ruled out: rescue as a fix: it only moves the ETH out; the signed functions stay dead.
+- Ruled out: a different code: this address runs the same runtime (code hash 0x2d7ef7cc...) as the card on 0x4fe25c67; its state is read here.
+- Whose: the ETH came in two plain transfers, 0.4026 ETH from the owner 0xb973… on 2018-11-09 and 0.2111 ETH from 0xAeDe87F2… on 2018-11-11; payouts went to members and cosigners. Part is the owner's, part another account's, so `whose` is mixed.
+- DFLY: it also holds 0.09751579 DFLY (0x70a6d0d1…78a2), unpriced. No function moves ERC-20 tokens (realtransfer, disbandTo and rescue send ETH), so it has no way out.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (DeepSeek); the fixed 3,000 gas holds, and the two ETH sources settle `whose` as mixed.
+- 2026-12-11: corrected after lane reader-66's finding (#1764): it also holds 0.09751579 DFLY, which no function moves.
