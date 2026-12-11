@@ -156,7 +156,7 @@ Kraken's KBTC is a wrapped BTC whose mint accepts calls only from MINTER_ROLE. T
 
 - [mint](https://etherscan.io/address/0x35b436cea882b5a171a1d063f9f3e8b0a7499220#code) is `external onlyRole(MINTER_ROLE)`, and the owner holds that role.
 - [This transaction](https://etherscan.io/tx/0x028be557839cbe3408fae21c916cbf1740ce13f3834668abd62f09777d1ed2b2) called the token directly and minted 13.4574245 kBTC.
-- [KBTC](https://etherscan.io/token/0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98) has 7,128.71821504 tokens outstanding, about $334M at the block's BTC price.
+- [KBTC](https://etherscan.io/token/0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98) has 7,128.71821504 tokens outstanding, an upper bound of about $334M at the block's BTC price, not funds held.
 
 ## Reviewer notes
 

@@ -148,7 +148,7 @@ wTAO is a wrapped TAO token. Its mint, bridgedTo, accepts calls only from BRIDGE
 
 - [bridgedTo](https://etherscan.io/address/0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44#code) requires BRIDGE_ROLE, and setBridge is onlyOwner.
 - [This transaction](https://etherscan.io/tx/0x0e1368bebd56db6d0a281f9446ed746cb7ddedd13b19e4783a2281709020dc9e) called the token directly and minted 12.933806 wTAO.
-- [wTAO](https://etherscan.io/token/0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44) has 115,842.186501523 tokens outstanding, about $17.2M at the block's TAO price.
+- [wTAO](https://etherscan.io/token/0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44) has 115,842.186501523 tokens outstanding, a market cap of about $17.2M at the block's TAO price, not funds held.
 
 ## Reviewer notes
 
