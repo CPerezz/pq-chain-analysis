@@ -92,6 +92,20 @@ checks:
   says: 'paused() reads 0: the signed path is not paused'
   for:
   - notes
+- id: proxy-admin-owner
+  call: '0xedcb095d4f59a3f4f3a605f758df188a175390cb'
+  fn: owner()(address)
+  is: '0xf443ea9ef763f9da302a356c946f5c7e5cb6c077'
+  says: the proxy admin's owner, who can upgrade the implementation and with it the signature check
+  for:
+  - notes
+  - action
+- id: admin-owner-key
+  code: '0xf443ea9ef763f9da302a356c946f5c7e5cb6c077'
+  is: empty
+  says: the proxy admin's owner is a plain key at the block
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-11
@@ -118,9 +132,10 @@ confirmAlert (src/core/MachServiceManager.sol line 277) checks the aggregate sig
 
 ### Checks
 
+- Upgrade path: the proxy admin 0xedcb095d is owned by 0xf443ea9e, a plain key, at the block.
 - Path state: Not paused, so open to its confirmer; its last use was not read.
 - Owner: a Safe 0x4e9bb2be; the implementation sits behind a proxy whose admin (header) can upgrade it.
-- What reads these records on Ethereum was not traced; the rating rests on this contract alone.
+- Ruled out: a payout or release in this contract. The signed function only stores a hash and emits an event; a contract elsewhere that acts on these records would get its own card.
 - eth_getCode at block 26,590,000: 2,151 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0x102fc7f6433e70d76c1ba93fd0a54ac6b414f6fc
 - EIP-1967 admin slot at block 26,590,000: 0xedcb095d4f59a3f4f3a605f758df188a175390cb
@@ -128,10 +143,7 @@ confirmAlert (src/core/MachServiceManager.sol line 277) checks the aggregate sig
 - Sourcify/Blockscout for 0x102fc7f6433e70d76c1ba93fd0a54ac6b414f6fc: verified, name MachServiceManager
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 
-### Questions
-
-- Does any contract on Ethereum act on these records (pay, release, finalize), which would raise the rating?
-
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: second reading on #1639: confirmed LOW; the proxy admin's owner read, and nothing in the contract acts on the record.

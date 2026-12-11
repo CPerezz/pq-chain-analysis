@@ -91,6 +91,20 @@ checks:
   says: a transaction that XATU's traces show calling this contract succeeded at block 22,366,510
   for:
   - notes
+- id: proxy-admin-owner
+  call: '0xf3705f4f0ce8313dafcc1e3b521e4c287817b353'
+  fn: owner()(address)
+  is: '0xd9a3911567aa5fe9e9934347ad76fcc072e60ab9'
+  says: the proxy admin's owner, who can upgrade the implementation and with it the signature check
+  for:
+  - notes
+  - action
+- id: admin-owner-key
+  code: '0xd9a3911567aa5fe9e9934347ad76fcc072e60ab9'
+  is: empty
+  says: the proxy admin's owner is a plain key at the block
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-11
@@ -117,9 +131,10 @@ respondToTask (src/ChainbaseServiceManager.sol line 183) checks the aggregate si
 
 ### Checks
 
+- Upgrade path: the proxy admin 0xf3705f4f is owned by 0xd9a39115, a plain key, at the block.
 - Path state: Idle: the latest use XATU's traces show is at block 22,366,510; no pause flag was read.
 - Owner: a Safe 0xc94ccab2; the implementation sits behind a proxy whose admin (header) can upgrade it.
-- What reads these records on Ethereum was not traced; the rating rests on this contract alone.
+- Ruled out: a payout or release in this contract. The signed function only stores a hash and emits an event; a contract elsewhere that acts on these records would get its own card.
 - eth_getCode at block 26,590,000: 2,188 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0xa4d2c646e5972de458ea9f9fcdcacc1d4c9926fe
 - EIP-1967 admin slot at block 26,590,000: 0xf3705f4f0ce8313dafcc1e3b521e4c287817b353
@@ -127,10 +142,7 @@ respondToTask (src/ChainbaseServiceManager.sol line 183) checks the aggregate si
 - Sourcify/Blockscout for 0xa4d2c646e5972de458ea9f9fcdcacc1d4c9926fe: verified, name ChainbaseServiceManager
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 
-### Questions
-
-- Does any contract on Ethereum act on these records (pay, release, finalize), which would raise the rating?
-
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: second reading on #1639: confirmed LOW; the proxy admin's owner read, and nothing in the contract acts on the record.

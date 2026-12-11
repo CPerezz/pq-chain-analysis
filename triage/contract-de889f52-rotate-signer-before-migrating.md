@@ -98,7 +98,8 @@ The dispatch decodes to a phased game: GENESIS, OPENING, SEALING, FIGHTING phase
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
+- 2026-12-11: second reading from bytecode and reads at block 26,590,000; question narrowed (task #1554).
 
 ### Questions
 
-- Which functions consume the recovered signature and which storage value each compares against, and who sets brains and engines when setup ends.
+- Which stored value the one 65-byte recover (pc 0x4e42, reached from pc 0x471d) is compared with, and who can set it once setup ends; brains() and game() read zero, so no role is set at the block.
