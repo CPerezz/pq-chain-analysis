@@ -1,7 +1,7 @@
 ---
 id: wormhole-f92cd566-guardian-signatures
 format: 2
-title: Wormhole's first Solana bridge pays out locked tokens on 13 guardian signatures
+title: Wormhole Solana bridge pays out locked tokens on 13 guardian signatures
 status: candidate
 severity: HIGH
 justification: Thirteen forged guardian keys pay out locked tokens; with no owner or upgrade, only 13 guardians acting can fix it.
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have the guardians release the remaining locked tokens to their owners, and tell users to stop locking tokens here.
+action: Have 13 guardians sign transfers that pay the locked tokens out to their owners, and tell users to stop locking tokens here.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -85,6 +85,7 @@ checks:
   - what
   - evidence-2
   - justification
+  - action
 - id: lock
   source: '0xf92cd566ea4864356c5491c177a430c222d7e678'
   file: /home/hhofstadt/Dev/certus/wormhole/ethereum/contracts/Wormhole.sol
@@ -94,6 +95,7 @@ checks:
   for:
   - whose
   - evidence-2
+  - action
 - id: noowner
   source: '0xf92cd566ea4864356c5491c177a430c222d7e678'
   file: /home/hhofstadt/Dev/certus/wormhole/ethereum/contracts/Wormhole.sol
@@ -103,6 +105,7 @@ checks:
   for:
   - evidence-3
   - justification
+  - action
 - id: idx
   call: '0xf92cd566ea4864356c5491c177a430c222d7e678'
   fn: guardian_set_index()(uint32)
@@ -186,6 +189,23 @@ checks:
   for:
   - what
   - evidence-2
+- id: solana
+  source: '0xf92cd566ea4864356c5491c177a430c222d7e678'
+  file: /home/hhofstadt/Dev/certus/wormhole/ethereum/contracts/Wormhole.sol
+  line: 303
+  has: please use lockETH to transfer ETH to Solana
+  says: the bridge's own message names Solana as where locked ETH goes
+  for:
+  - what
+- id: expiry
+  source: '0xf92cd566ea4864356c5491c177a430c222d7e678'
+  file: /home/hhofstadt/Dev/certus/wormhole/ethereum/contracts/Wormhole.sol
+  line: 128
+  has: guardian_set.expiration_time == 0 || guardian_set.expiration_time > block.timestamp
+  says: a set with expiration time 0 never expires
+  for:
+  - what
+  - notes
 - id: wa1
   call: '0xf92cd566ea4864356c5491c177a430c222d7e678'
   fn: isWrappedAsset(address)(bool)
@@ -206,7 +226,7 @@ related: []
 
 ## What happens
 
-This first Wormhole bridge between Ethereum and Solana holds tokens users locked and pays them out, or mints wrapped tokens, when 13 of its 19 guardians sign a message with ECDSA. A quantum attacker who derives 13 guardian keys can sign payouts of everything it holds to any address.
+This Wormhole bridge to Solana holds tokens users locked and pays them out, or mints wrapped tokens, when 13 of its 19 guardians sign a message with ECDSA. A quantum attacker who derives 13 guardian keys can sign payouts of everything it holds to any address. Nothing can change that check.
 
 ## Evidence
 
@@ -218,7 +238,9 @@ This first Wormhole bridge between Ethereum and Solana holds tokens users locked
 
 ### Mechanism
 
-submitVAA (Wormhole.sol 89-105) calls parseAndVerifyVAA (109-147): the named set must not have expired; 13 signatures are needed for the 19 keys of set 1 (line 130); each, in ascending index order, must ecrecover to the guardian at its index (142). Action 0x10 mints a wrapped asset for a foreign token or pays an Ethereum token out to the target address (208); action 0x01 installs a new set signed by the current set, of ECDSA addresses again. The contract inherits only ReentrancyGuard and the EIP-1967 slot is empty: nothing can change the verification. The guardians' public keys are recoverable from the signatures they published in redeemed messages, even though their accounts never sent a transaction. The bridge is in use: lockAssets succeeded in block 26,335,260 and submitVAA in block 26,259,430. Rated HIGH (exposure rubric, step 3): no upgrade or owner; the only fix is 13 of 19 independent guardians signing the locked tokens out, so no fix can be counted on.
+submitVAA (Wormhole.sol 89-105) calls parseAndVerifyVAA (109-147): the named set must not have expired (128); 13 signatures are needed for the 19 keys of set 1 (130); each, in ascending index order, must ecrecover to the guardian at its index (142). Action 0x10 mints a wrapped asset for a foreign token or pays an Ethereum token out to the target address (208); action 0x01 installs a new set signed by the current set, of ECDSA addresses again. The path is live: set 1 is current and has no expiration time, and no function pauses submitVAA. The contract inherits only ReentrancyGuard and the EIP-1967 slot is empty: nothing can change the verification. The guardians' public keys are recoverable from the signatures in redeemed messages. lockAssets succeeded in block 26,335,260 and submitVAA in block 26,259,430.
+
+Rated HIGH (exposure rubric, steps 2 and 3). The current core bridge and the NTT managers are MEDIUM because an act changes their check: a guardian-signed upgrade of the core bridge, an owner's upgrade or added verifier in a manager. This bridge has no owner and no upgrade, and a new guardian set is ECDSA again, so no act changes its check. The only fix is to empty it: 13 of 19 independent guardians sign the locked tokens out, or every holder redeems, which takes the same signatures. That is many independent parties, so no fix can be counted on. Not CRITICAL: the guardian keys are presumed live, and their quorum can still pay everything out.
 
 ### Checks
 
@@ -230,7 +252,9 @@ submitVAA (Wormhole.sol 89-105) calls parseAndVerifyVAA (109-147): the named set
 - value at block 26,600,000: 0.00 ETH + 15 priced tokens = $356,072
 - Checks taken over from the migration notice on the same address, re-read at block 26,600,000.
 - Project left empty: no check names the team.
+- The current core bridge (0x98f3c9e6e3face36baad05fe09d375ef1464288b) is another contract, with its own card.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked by a second reader of another model family (task #1700) against the verified source and at block 26,600,000. HIGH kept by steps 2 and 3 of the exposure rubric: no owner and no upgrade, and the only fix needs 13 guardians. "First" dropped from the title and text (no check backs it); the live state added.

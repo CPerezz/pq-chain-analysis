@@ -3,8 +3,8 @@ id: snpbridgereleasevault-02e60f97-validator-seals
 format: 2
 title: SNP release vault pays deposits on headers sealed by 3 of 4 fixed ECDSA keys
 status: candidate
-severity: HIGH
-justification: Three forged validator keys seal a header proving fake deposits; the keys are fixed in code, with no upgrade or admin.
+severity: MEDIUM
+justification: Three forged validator keys claim all its SNPAD; the keys are fixed, so the fix is a new vault its company deploys.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -24,13 +24,13 @@ contract:
   admin:
 value:
   usd: 0
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Tell depositors to claim their SNPAD now, and deploy a vault that checks post-quantum seals for new deposits.
+action: Deploy a vault pair that checks post-quantum seals; pay the open deposits out and withdraw the surplus from this one.
 evidence_level: source
 checks:
 - id: seal
@@ -142,6 +142,8 @@ checks:
   has: 'uint256 reserve = balance > owed ? balance - owed : 0;'
   says: the company may only take SNPAD above what is owed to depositors
   for:
+  - whose
+  - action
   - notes
 - id: rescue
   source: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
@@ -162,6 +164,102 @@ checks:
   - what
   - evidence-2
   - justification
+- id: prefund
+  source: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
+  file: contracts/eth/SNPBridgeReleaseVault.sol
+  lines:
+  - 13
+  - 14
+  has: from a reserve the company
+  says: the vault pays deposits from a reserve the company prefunds
+  for:
+  - what
+  - whose
+- id: anycaller
+  source: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
+  file: contracts/eth/SNPBridgeReleaseVault.sol
+  lines:
+  - 445
+  - 446
+  has: Any caller.
+  says: anyone may send a depositor's claim, which pays the depositor in full
+  for:
+  - justification
+  - action
+  - notes
+- id: anycaller3
+  source: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
+  file: contracts/eth/SNPBridgeReleaseVault.sol
+  lines:
+  - 463
+  - 464
+  has: Any caller.
+  says: claimClassic too is open to any caller and pays the depositor
+  for:
+  - notes
+- id: companyonly
+  source: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
+  file: contracts/eth/SNPBridgeReleaseVault.sol
+  lines:
+  - 551
+  - 553
+  has: if (msg.sender != company && (msg.sender != operator || operator == address(0))) {
+  says: only the company or its operator withdraws the reserve, and it goes to the company
+  for:
+  - justification
+  - action
+  - notes
+- id: redeploy
+  source: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
+  file: contracts/eth/BridgeProofVerifier.sol
+  line: 15
+  has: The validator set is fixed at deploy time; a validator change means a redeploy.
+  says: the code itself says a validator change means a new deployment
+  for:
+  - justification
+  - action
+  - notes
+- id: stop
+  source: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
+  file: contracts/eth/SNPBridgeReleaseVault.sol
+  lines:
+  - 1061
+  - 1063
+  has: if (block.timestamp < conflictUntil) revert ConflictStop(conflictUntil);
+  says: claims stop only while a conflict stop runs
+  for:
+  - notes
+- id: company
+  call: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
+  fn: company()(address)
+  is: '0x47c07b022033d7b76c33757c4bbdb55e4c96b33c'
+  says: the company is 0x47c07b022033d7b76c33757c4bbdb55e4c96b33c
+  for:
+  - justification
+  - action
+  - notes
+- id: companykey
+  code: '0x47c07b022033d7b76c33757c4bbdb55e4c96b33c'
+  is: delegation
+  target: '0x63c0c19a282a1b52b07dd5a65b58948a07dae32b'
+  says: the company is a key-held account with an EIP-7702 delegation, not a contract that cannot call
+  for:
+  - justification
+  - notes
+- id: companynonce
+  nonce: '0x47c07b022033d7b76c33757c4bbdb55e4c96b33c'
+  is: 13
+  says: the company's account has sent 13 transactions
+  for:
+  - notes
+- id: nostop
+  call: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
+  fn: conflictUntil()(uint64)
+  is: '0'
+  says: no conflict stop has ever been set, so claims are open
+  for:
+  - what
+  - notes
 - id: bal
   call: '0x772358ef6ed3e18bde1263f7d229601c5fa81875'
   fn: balanceOf(address)(uint256)
@@ -212,7 +310,7 @@ related: []
 
 ## What happens
 
-This vault holds SNPAD and pays a deposit made on the SNP chain once the deposit is proven against an SNP block header sealed by 3 of its 4 validators with ECDSA. A quantum attacker with three validator keys can seal a header proving deposits of its own and claim all the vault holds.
+A company prefunds this vault with SNPAD, and it pays each deposit made on the SNP chain once an SNP block header sealed by 3 of its 4 fixed validators with ECDSA proves it. A quantum attacker with three validator keys can seal a header proving deposits of its own and claim all the vault holds.
 
 ## Evidence
 
@@ -224,7 +322,13 @@ This vault holds SNPAD and pays a deposit made on the SNP chain once the deposit
 
 ### Mechanism
 
-_verifyHeader (BridgeProofVerifier.sol 130-136) calls _checkSeals: at least QUORUM (3) seals, each recovered with ecrecover (221) and mapped by _validatorBit to one of the immutables V0-V3, else revert. claim (SNPBridgeReleaseVault.sol 447-453) proves the SNP vault's depositRoot from the sealed header's state root (_provenRoot, 969-975), checks the deposit leaf and pays d.depositor; claimClassic proves the deposit's status slot the same way; claimBatch does either. A forged header carries any state root, so it proves deposits that never happened. withdrawReserve also rests on a sealed header (proven totalDeposited) but pays only the company. The validators are immutables, there is no owner over them and no upgrade, and rescue refuses SNPAD. The validators' public keys are recoverable from seals published in claims. Rated HIGH (exposure rubric, step 3): nothing can change the check; the only defence is every depositor claiming first, which needs many independent parties.
+_verifyHeader (BridgeProofVerifier.sol 130-136) calls _checkSeals: at least QUORUM (3) seals, each recovered with ecrecover (221) and mapped by _validatorBit to one of the immutables V0-V3, else revert. claim (SNPBridgeReleaseVault.sol 447-453) proves the SNP vault's depositRoot from the sealed header's state root (_provenRoot, 969-975), checks the deposit leaf and pays d.depositor; claimClassic proves the deposit's status slot the same way; claimBatch does either. A forged header carries any state root, so it proves deposits that never happened. The validators are immutables, there is no owner over them and no upgrade, and rescue refuses SNPAD. The validators' public keys are recoverable from seals published in claims.
+
+The company prefunds the vault (13-14). withdrawReserve (550-563), for the company or its operator, also rests on a sealed header and pays the company only what exceeds the amount owed to depositors (557-559). How much of it is owed is recorded on the SNP chain and cannot be read on Ethereum.
+
+The path is live: conflictUntil is 0, so no conflict stop runs, and the vault holds SNPAD to pay with.
+
+Rated MEDIUM (exposure rubric, steps 2 and 3). Nothing can change the check, but one party can empty the vault and replace it: claim, claimCached and claimClassic pay the depositor whoever calls (445-446, 455, 463-464), so the company can pay every open deposit out, withdraw the rest and deploy a new pair; the code says a validator change means a redeploy (BridgeProofVerifier.sol 15). The company is a key-held account that has sent transactions, so it is presumed able to act. A new deployment by one company is a fix that can be counted on. Filed as HIGH on the view that only every depositor claiming protects the vault; depositors need not act.
 
 ### Checks
 
@@ -240,3 +344,4 @@ _verifyHeader (BridgeProofVerifier.sol 130-136) calls _checkSeals: at least QUOR
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for task #1700 by a reader of another model family, from the verified source, at block 26,600,000. Re-rated HIGH to MEDIUM by step 2 of the exposure rubric (the first reader, on task #1577, had accepted HIGH): any caller can pay a deposit to its depositor and the company can withdraw the surplus, so the company alone can empty the vault and deploy a new one. `whose` set to mixed (a company-funded reserve that pays depositors); action rewritten for the company.
