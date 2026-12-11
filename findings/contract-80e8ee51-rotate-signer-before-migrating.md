@@ -204,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: the proxy runs code that recovers a signer with ecrecover and requires signers[recovered] at slot 0x11, the owner EOA sets it, and the named key reads 0 at the block."
   claims: "89f10e2482ed05a5d5d4d086304af6094a22942d4db12722547397d02f41f70f"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the proxy's code recovers a signer and requires the slot-0x11 set, the owner EOA writes it, and the named key reads 1 at its add and 0 at the block."
+  claims: "89f10e2482ed05a5d5d4d086304af6094a22942d4db12722547397d02f41f70f"
 related: []
 ---
 

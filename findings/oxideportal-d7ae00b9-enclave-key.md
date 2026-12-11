@@ -1,10 +1,10 @@
 ---
 id: oxideportal-d7ae00b9-enclave-key
 format: 2
-title: Frozen Oxide portal pays withdrawals and refunds on one enclave's ECDSA key
+title: Frozen Oxide portal pays out on an enclave's ECDSA key beside a BN254 proof
 status: confirmed
 severity: MEDIUM
-justification: One forged enclave key pays out the users' sUSDS; nothing can change the check, but the enclave can refund every user.
+justification: A forged enclave key and a forged BN254 refund proof pay out users' sUSDS; neither check can change, so users must exit.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have the enclave sign refunds of every frozen deposit and note to its owner, so the portal holds nothing.
+action: Have the enclave co-sign every depositor's refund now, so the frozen portal holds nothing a forged key and proof can take.
 evidence_level: source
 checks:
 - id: rec
@@ -245,6 +245,132 @@ checks:
   for:
   - upgradeable
   - evidence-3
+- id: outbox
+  source: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
+  file: src/core/OxidePortal.sol
+  line: 256
+  has: OUTBOX.consume(message, Epoch.wrap(_args.epochNumber), _args.numCheckpointsInEpoch, _args.leafIndex, _args.path);
+  says: a withdrawal also consumes a rollup message from a proven epoch, so the enclave signature alone does not pay it
+  for:
+  - what
+  - evidence-2
+- id: proven
+  source: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
+  file: src/core/OxidePortal.sol
+  line: 251
+  has: require(_args.checkpointNumber <= ROLLUP.getProvenCheckpointNumber(), Errors.OxidePortal__UnprovenCheckpoint());
+  says: a withdrawal's checkpoint must be proven on the rollup
+  for:
+  - notes
+- id: rp1
+  source: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
+  file: src/core/OxidePortal.sol
+  line: 366
+  has: FROZEN_NOTES_REFUND_VERIFIER.verify(_args.proof, publicInputs),
+  says: refundFrozenNotes also needs a proof its verifier accepts
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: rp2
+  source: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
+  file: src/core/OxidePortal.sol
+  line: 412
+  has: FROZEN_DEPOSIT_REFUND_VERIFIER.verify(_args.proof, publicInputs),
+  says: refundFrozenDeposit also needs a proof its verifier accepts
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: rp3
+  source: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
+  file: src/core/OxidePortal.sol
+  line: 456
+  has: UNPROCESSED_DEPOSIT_REFUND_VERIFIER.verify(_args.proof, publicInputs),
+  says: refundUnprocessedDeposit also needs a proof its verifier accepts
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: vimm
+  source: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
+  file: src/core/OxidePortal.sol
+  lines:
+  - 40
+  - 42
+  has: IVerifier public immutable UNPROCESSED_DEPOSIT_REFUND_VERIFIER;
+  says: the three refund verifiers are immutables of the portal
+  for:
+  - evidence-3
+  - justification
+- id: v1
+  call: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
+  fn: FROZEN_NOTES_REFUND_VERIFIER()(address)
+  is: '0xd24a49321878ab82e46992ab853a11903882abf2'
+  says: the frozen-notes refund verifier
+  for:
+  - what
+  - evidence-2
+- id: v2
+  call: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
+  fn: FROZEN_DEPOSIT_REFUND_VERIFIER()(address)
+  is: '0x2e0c30821b9fccf1cdb47f4e3a3a993593344522'
+  says: the frozen-deposit refund verifier
+  for:
+  - what
+  - evidence-2
+- id: v3
+  call: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
+  fn: UNPROCESSED_DEPOSIT_REFUND_VERIFIER()(address)
+  is: '0x8accba3958cef8e30b255c70a4c16cd2d14fb787'
+  says: the unprocessed-deposit refund verifier
+  for:
+  - what
+  - evidence-2
+- id: bn1
+  bytecode: '0xd24a49321878ab82e46992ab853a11903882abf2'
+  has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
+  says: the frozen-notes refund verifier embeds the BN254 base field modulus, so its proof is a BN254 SNARK
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: bn2
+  bytecode: '0x2e0c30821b9fccf1cdb47f4e3a3a993593344522'
+  has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
+  says: the frozen-deposit refund verifier embeds the BN254 base field modulus
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: bn3
+  bytecode: '0x8accba3958cef8e30b255c70a4c16cd2d14fb787'
+  has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
+  says: the unprocessed-deposit refund verifier embeds the BN254 base field modulus
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: rollup
+  call: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
+  fn: ROLLUP()(address)
+  is: '0x91ff8bbd8ebb07893010d50a48a1609e5ebd8e34'
+  says: the portal reads proven checkpoints from this rollup
+  for:
+  - notes
+- id: epoch-verifier
+  call: '0x91ff8bbd8ebb07893010d50a48a1609e5ebd8e34'
+  fn: getEpochProofVerifier()(address)
+  is: '0x098f47c00f4df22a8030746eb11378236c24b4bc'
+  says: the rollup checks its epoch proofs with this verifier
+  for:
+  - notes
+- id: epoch-bn254
+  bytecode: '0x098f47c00f4df22a8030746eb11378236c24b4bc'
+  has: 30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001
+  says: the epoch proof verifier embeds the BN254 scalar field modulus
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -257,24 +383,32 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks rec, wd, rf1-rf3, digest, k1-k2 settle that ECDSA enclave signatures gate payouts; owner zero-address and absent upgrade selectors settle that the check cannot change"
   claims: "8d10bc68af79cf22be855b2a19d251bcb1439c83b838c2f461a6d116883209a5"
+- who: "skylenet:T-01a26434-a006-72e5-a497-9f8b01cb5e7d, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: outbox (256) and rp1-rp3 (366, 412, 456) show each payout needs a second factor; bn1-bn3 and epoch-bn254 show it is BN254; owner zero, no upgrade and vimm show neither check changes"
+  claims: "2cc67e780a7085a92b4f393b9589819eb590a15689fceb76fe0be245d83886be"
 related: []
 ---
 
 ## What happens
 
-This portal holds users' sUSDS and pays withdrawals and refunds when a registered enclave key signs them with ECDSA; one signature from any of its three keys suffices. A quantum attacker who derives one enclave key can sign payouts of everything the portal holds.
+This frozen portal holds users' sUSDS. Each refund needs an ECDSA signature from a registered enclave key and a BN254 proof, and a withdrawal the key and a proven rollup message. One forged key pays nothing alone, but a quantum attacker who also forges a refund proof can take what the portal holds.
 
 ## Evidence
 
 - [_validateWithdrawalTeeSignature](https://etherscan.io/address/0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f#code) recovers the signature with ECDSA and accepts any registered enclave key.
-- [withdraw and the three refunds](https://etherscan.io/address/0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f#code) pay out on that signature; the portal holds 901.95 sUSDS users deposited.
-- The [owner](https://etherscan.io/address/0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f#readContract) is the zero address and the portal has no upgrade, so the check cannot change.
+- [Each refund](https://etherscan.io/address/0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f#code) also needs a proof from a [BN254 verifier](https://etherscan.io/address/0x2e0c30821b9fccf1cdb47f4e3a3a993593344522#code), and withdraw a proven rollup message; it holds 901.95 sUSDS users deposited.
+- The [owner](https://etherscan.io/address/0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f#readContract) is the zero address, the portal has no upgrade, and its refund verifiers are fixed, so neither check can change.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw (OxidePortal.sol 232-269) and claimProverTips call _validateWithdrawalTeeSignature (624-635): sha256 of the request, OpenZeppelin ECDSA.recover, and _assertTeeActive (595-597) requires a stored binding. refundFrozenNotes (362), refundFrozenDeposit (408) and refundUnprocessedDeposit (460) recover the same way with their own domains. The digest names no signer, so any of the three registered keys can sign any payout. The portal is frozen: deposits are refused, withdrawals run up to the freeze checkpoint and the refund paths are open, so the signed paths are live. Keys enter through registerTee (any caller, with an AWS Nitro attestation of an approved image), which stores the key; approveTeePcr0 is onlyOwner and the owner is the zero address. Rated MEDIUM (exposure rubric, step 3): the check cannot change, but the enclave operator can sign every user's refund, after which nothing is held.
+The enclave key is one of two factors on every payout. withdraw (232-269) requires a proven checkpoint (251), a registered enclave's ECDSA signature through _validateWithdrawalTeeSignature (624-635; the digest names no signer, so any of three keys), then OUTBOX.consume of the L2-to-L1 message for a proven epoch (256). refundFrozenNotes, refundFrozenDeposit and refundUnprocessedDeposit recover an enclave signature (362, 408, 460) and each also requires its refund verifier to accept a proof (366, 412, 456). The three refund verifiers are immutables (40-42) and each embeds the BN254 base field modulus, so a quantum computer forges their proofs with any amount, executor and fresh nullifier; with one derived enclave key that drains the portal through the refunds, which are open while it is frozen, one transaction cap at a time. The rollup's epoch verifier (ROLLUP 0x91ff8bbd, getEpochProofVerifier 0x098f47c0) is BN254 too; the refunds alone settle the rating, so that path was not followed further. registerTee admits keys of an approved image; approveTeePcr0 is onlyOwner, and the owner is zero.
+
+Rating (exposure rubric): step 1, a CRQC holder who forges an enclave key and a refund proof takes the users' sUSDS; step 2, nothing can change either check (owner zero, no upgrade, verifiers immutable), so the fix is the users leaving: each refund needs the enclave operator's co-signature and the depositor's own proof; step 3, MEDIUM, a fix where several parties act. Not LOW: the second factor falls to the same attacker. Not CRITICAL: the users can all still exit.
 
 ### Checks
 
@@ -286,6 +420,7 @@ withdraw (OxidePortal.sol 232-269) and claimProverTips call _validateWithdrawalT
 - Sourcify/Blockscout for 0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f: verified, name OxidePortal
 - value at block 26,600,000: 0.00 ETH + 1 priced token = $1,009
 - Checks taken over from the migration notice on the same address, re-read at block 26,600,000.
+- Refund verifiers 0xd24a4932, 0x2e0c3082 and 0x8accba39 read at block 26,600,000; each also embeds the BN254 scalar field modulus.
 - The enclave attestation is itself a pre-quantum certificate chain; it only admits keys and is not rated here.
 - Project left empty: no check names the team.
 
@@ -293,3 +428,4 @@ withdraw (OxidePortal.sol 232-269) and claimProverTips call _validateWithdrawalT
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked at block 26,600,000 and moved to findings.
+- 2026-12-11: corrected (task #1803, after #1694): one enclave key alone pays nothing; withdraw also consumes the rollup outbox and each refund needs a BN254 proof. MEDIUM kept, decided again at step 2: every depositor refunds with the enclave's co-signature, not the enclave alone (the old reason).

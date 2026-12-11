@@ -580,12 +580,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (CMCWithdraw.sol 52-99) and disputeChannel (CMCAdjudicator.sol 85-118, 351-358) need both ECDSA sigs, no ERC-1271; exit needs a dispute; node: no dispute, 6,000 DAI, live"
   claims: "c0b8344dc59ee248b26c927a744de9173acc9fcd3a914c5ac6e85e47e0e62243"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both stored participants' ECDSA signatures; no dispute stored, 6,000 DAI held, nothing exitable; the fixed clone has no upgrade path"
+  claims: "54045b073d5ed896ebd7633ae846186e50679d8e0d5a378e8984ae92faf88338"
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: both-signature withdraw and dispute hold; dispute slots zero, DAI defundNonce 0, nothing exitable, 6,000 DAI held; no owner or sweep selectors"
-  claims: "c74cf447b4a9303ed2ae8bf979080ecb84542ac9e9cf3c827dfc7e07356e4a04"
+  note: "tools/verify_card.py, another model, from --prepare: Both-signature ECDSA checks on withdraw and dispute, exit only for registered amounts, slot 3 zero and defund nonce 0; 6,000 DAI read; the card says the path is live"
+  claims: "3c1e3db0a4b87488ac52d9a1fde91656057df5590098bebdda77edaaf24b0af6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); exit needs a stored dispute; slot 3 zero, keys codeless: path live"
+  claims: "a0ff8c38abc4b48977efd375e3ac0a96a77b0963bb62f4ce5c8dc3d951336191"
 related: []
 ---
 
@@ -613,16 +625,16 @@ The address is a 45-byte clone delegating to ChannelMastercopy 0xd105…0476. al
 - Ruled out: an unused implementation: this is a clone with its own state and funds; the mastercopy refuses direct calls (ONLY_VIA_PROXY).
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (GAS, STATICCALL); no fixed amount.
 - Ruled out: whose money: the split of the 6,000 DAI is set by the latest state signed off chain, which the chain does not show; whose is left empty.
-- Ruled out: use: the latest transactions to this channel (a lead from the explorer list) are from 2021, block 12,333,061; alice's nonce is 6,244 at block 16,000,000 and at the block, bob's is 0.
 - Ruled out: other copies: 1,647 addresses run this code; each is its own channel with its own participants and state, not read here.
 - Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### Questions
 
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
+- A reader of another model family checks it again: rule #1764's checks came after #1797 confirmed it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; candidate until another family checks it again.

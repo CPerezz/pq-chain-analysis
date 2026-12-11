@@ -292,6 +292,20 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000000"
   says: "Fluid's team multisig 0x4f6f977a is not a Liquidity auth"
   for: [notes]
+- id: held-tbtc
+  call: "0x18084fba666a33d37592fa2633fd49a74dd93a88"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd312bf768de0c9e3709ff707ab4847b197a49160"]
+  is: 0
+  says: "The vault holds 0 tBTC at the block"
+  for: [notes]
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd312bf768de0c9e3709ff707ab4847b197a49160"]
+  is: 0
+  says: "The vault holds 0 USDC at the block"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
@@ -304,6 +318,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: oracle read per borrow and liquidation (main.sol 422, 637); OCR ecrecover f+1; limits zero but payback and withdraw open (us-word, ub-word mode 0), so liquidations read it; no team auth"
   claims: "658e0898b2c4cc30ef0e49af141e19af1b25ad10fb60e75d7e5c643859442169"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Oracle read per borrow/liquidation (main.sol 422, 455), BTC/USD OCR ecrecover (OCR2Aggregator 677), no team auth, path state read from user words (ub-word, us-word)."
+  claims: "711515c7899d6156aba38cd7a1a1a8d5f54bd7be9d554ad522c2673187df6ca8"
 related: []
 ---
 
@@ -325,7 +345,7 @@ The vault's operate path reads the oracle stored in vaultVariables2 (main.sol li
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 11 USDC there against a borrow limit of about 0 that expands with use (read from the Liquidity layer's user borrow slot, not a check).
+- Value basis held: at block 26,600,000 the vault itself holds 0 tBTC and 0 USDC (checks held-tbtc, held-usdc; no ETH read beyond the scaffold's, and other tokens were not listed beyond dust); deposits and loans sit in the Liquidity layer 0x52aa8994. The verified source has no owner-gated sweep or rescue function for the vault's own balance. At the block the vault owed about 11 USDC there against a borrow limit of about 0 that expands with use (read from the Liquidity layer's user borrow slot, not a check).
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
 - Path live for existing debt: new borrowing is refused (limits encode zero), but payback and withdrawal are open (checks ub-word, us-word), so a liquidation and a collateral withdrawal against existing debt still read the oracle. Limits are raised by auths or governance (adminModule 851); the team multisig is not an auth.

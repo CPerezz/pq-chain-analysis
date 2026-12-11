@@ -549,12 +549,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need ECDSA.recover of both stored participants (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); exit needs a defund; no dispute stored, 12,099 USDT held"
   claims: "86a0fdc69d37335c2a166715e780c5c7ae2b363c58d04daeb34b3e168f9cb15f"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel both check the stored participants' ECDSA signatures; nothing exitable, no dispute stored, 12,099 USDT held at the block; the 45-byte clone cannot be upgraded"
+  claims: "281c6d966eb34364f510e5dd4ad9da1f6447583ac9bcfde4a3303fbc3f2581f6"
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: withdraw/disputeChannel require both ECDSA sigs with no ERC-1271 (CMCAdjudicator.sol:351-358); node: no dispute stored, 12,099 USDT held (32,059 in, 19,960 out), path live"
-  claims: "f7641127b20dc919e68aeb9e1bd6751e09f06819bd6c7013fab558e89bc883f7"
+  note: "tools/verify_card.py, another model, from --prepare: Both-signature withdraw and dispute (CMCWithdraw.sol 92-99, CMCAdjudicator.sol 351-358), live with no dispute and 12,099 USDT; every received token read, no admin exit."
+  claims: "b66d4d63802deda2a5581241122cedc6896e8ab210aa1b971bce617b88f8ec34"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel require ECDSA.recover of both stored participants (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute stored, 12,099 USDT held, live path"
+  claims: "9495cedf687e885f232ca3c5c53db3cfa3123028e868bac20a6be8c0f3d6b0a3"
 related: []
 ---
 
@@ -576,7 +588,6 @@ The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
 - Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount(USDT) is 0 for both participants and the dispute slots are zero; the source has no owner, admin or rescue function.
 - Ruled out: a lapsed dispute that makes migration add nothing: no channel state was ever stored (getChannelDispute and slots 3-8 all zero), so neither party can already take the balance back alone.
 - Ruled out: an unused address: this clone has its own participants and USDT; its last withdraw with both signatures (tx 0x9a1275c4..., block 12,234,326) succeeded. The other clones of the mastercopy are other channels, not read here.
@@ -586,10 +597,11 @@ The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. 
 
 ### Questions
 
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
+- A reader of another model family checks it again: rule #1764's checks came after #1797 confirmed it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; candidate until another family checks it again.

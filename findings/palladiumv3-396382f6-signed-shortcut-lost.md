@@ -159,7 +159,34 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-396382f6, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-69, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PalladiumV3 0x396382f6, verified source read at the block: permit (ERC20Permit, lines 4909-4932)
+    recovers the signer with ECDSA and reverts unless it is the holder named in the call, then sets that holder''s
+    allowance; neither ERC-1271 selector is in the runtime code, and approve (lines 433-435) sets the caller''s
+    own allowance with no signature. The token is in use (totalSupply 52,643,000), not paused, and permit has no
+    pause check, so the path is live. PQ-19 migration notice, INFORMATIONAL rather than the study''s LOW: a holder
+    loses only the signed route by moving its own account to real code, and approve keeps working. The refuter signed
+    a real permit and called approve at the block, agreed and raised no objection. The family''s second address
+    is 0x54bF7547A67A6F80C8Cfe001B47C2EDA18bFB0E0 (same verified source; name test_renounce, symbol tstrnc, one
+    holder that is its creator, no calls or transfers, 0 ETH at the block), a test deployment, so no copy card;
+    its copies list file is missing from studies/eip-8151-impact/results/copies/ and the card''s Reviewer notes
+    say so. Reopened once only to add that note; no claim changed. Card checked with tools/verify_card.py.'
+- who: "reader-69"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ecrecover and requires the holder named in the call while approve sets the caller's own allowance, and neither ERC-1271 selector is in the code; permit is live and accepted at the block."
+  claims: "7cc21eec804bc512c1cad0f56dd15c01f9859082f8eb1381d0d457cf64bdf511"
 related: []
 ---
 
@@ -186,7 +213,7 @@ permit (ERC20Permit, lines 4909-4932) builds an EIP-712 digest, recovers the sig
 - Ruled out: another signed function left out of this card: ecrecover appears once in the source, inside ECDSA.recover, and ECDSA.recover is called only by permit (line 4926).
 - Ruled out: a fixed gas amount given to the recovery: the call is Solidity's built-in ecrecover (line 1096), which forwards all gas, not an assembly staticcall with a gas argument.
 - Ruled out: a transaction that fails on its own gas limit: the dossier lists no replay of this code, so none is cited.
-- Ruled out: another address running this code: the row counts two copies, and this card's reads are this address's own.
+- Ruled out: another address running this code: the row counts two copies, and this card's reads are this address's own; the family's copies list is missing from studies/eip-8151-impact/results/copies/ (family 7bc428a7729482008aeb31ccb82ca253), and the lead publishes it.
 
 ### History
 

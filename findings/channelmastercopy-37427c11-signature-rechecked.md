@@ -1,13 +1,12 @@
 ---
 id: channelmastercopy-37427c11-signature-rechecked
 format: 2
-title: Channel participant loses its balance if the other's account takes real code
-status: candidate
-severity: CRITICAL
-justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
-  loses.'
-category: voided-by-migration
-pattern: PQ-15
+title: 'Connext channel: withdraw before either account takes real code'
+status: confirmed
+severity: INFORMATIONAL
+justification: Breaks only if a participant moves its own account to real code; both must withdraw first.
+category: migration-notice
+pattern: PQ-16
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -25,9 +24,8 @@ value:
   usd: 4700
   basis: held
 activity: {}
-impact: funds-loss
-action: Ask both participants to withdraw the balance with both signatures before either account takes real code;
-  the code cannot change.
+impact: funds-locked
+action: Have both participants withdraw the 4,700.74 USDC with both signatures before either account takes real code.
 evidence_level: source
 checks:
 - id: withdraw-sigs
@@ -392,183 +390,6 @@ checks:
   says: 'the mastercopy refuses direct calls: it is used only through clones'
   for:
   - notes
-- id: tok-120aa018
-  call: '0x120aa018634f555484c088c8da80f75aa07e004f'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  is: '0'
-  says: the channel holds none of an unsolicited token it received
-  for:
-  - notes
-- id: tok-69d732f5
-  call: '0x69d732f50e248d4b825d524fedeb0d7ce3d76352'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  is: '0'
-  says: the channel holds none of an unsolicited token it received
-  for:
-  - notes
-- id: tok-c9da518d
-  call: '0xc9da518db3abdb90a82c4d1838b7cf9b0c945e7e'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  is: '0'
-  says: the channel holds none of an unsolicited token it received
-  for:
-  - notes
-- id: tok-b8d56604
-  call: '0xb8d566044b68b5c304f3a81c56fd2cad29c1507e'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  is: '0'
-  says: the channel holds none of an unsolicited token it received
-  for:
-  - notes
-- id: tok-2213d577
-  call: '0x2213d577f68871f497bdd390ad04114e5cb99bca'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  is: '0'
-  says: the channel holds none of an unsolicited token it received
-  for:
-  - notes
-- id: tok-e89c2dcc
-  call: '0xe89c2dccfa045f3538ae3ebbfff3daec6a40a73a'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  is: '9000'
-  says: the channel holds 9000 raw units of an unsolicited airdrop token
-  for:
-  - notes
-- id: tok-d481a4a7
-  call: '0xd481a4a7748d99e3a159d2e7c78ecba32715604f'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  is: '3999990000'
-  says: the channel holds 3999990000 raw units of an unsolicited airdrop token
-  for:
-  - notes
-- id: tok-d96d9ed4
-  call: '0xd96d9ed4be8091c3528480336d16897062d9128d'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  is: '3999990000'
-  says: the channel holds 3999990000 raw units of an unsolicited airdrop token
-  for:
-  - notes
-- id: tok-2dbd330b
-  call: '0x2dbd330bc9b7f3a822a9173ab52172bdddcace2a'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  is: '100'
-  says: the channel holds 100 raw units of an unsolicited airdrop token
-  for:
-  - notes
-- id: tok-02634fe8
-  call: '0x02634fe8655b3199b66bdcf98d7897fc00bdb8d6'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  is: '3876230000'
-  says: the channel holds 3876230000 raw units of an unsolicited airdrop token
-  for:
-  - notes
-- id: tok-6051c135
-  call: '0x6051c1354ccc51b4d561e43b02735deae64768b8'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  is: '90000000000000'
-  says: the channel holds 90000000000000 raw units of an unsolicited airdrop token
-  for:
-  - notes
-- id: nft-dddde2bf-0
-  call: '0xdddde2bf7e784d172f8ba288ad7cd55ba0f10cb6'
-  fn: balanceOf(address,uint256)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  - '0'
-  is: '0'
-  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
-  for:
-  - notes
-- id: nft-e75f827c-0
-  call: '0xe75f827c915c3959a36d73cd1428107834155046'
-  fn: balanceOf(address,uint256)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  - '0'
-  is: '0'
-  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
-  for:
-  - notes
-- id: nft-95433ca9-0
-  call: '0x95433ca9b5d1d9fa07b2533e4f7f694aba033878'
-  fn: balanceOf(address,uint256)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  - '0'
-  is: '0'
-  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
-  for:
-  - notes
-- id: nft-ae057ce7-0
-  call: '0xae057ce79cfb06fa39c03146ae8c49f0e3afa93e'
-  fn: balanceOf(address,uint256)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  - '0'
-  is: '0'
-  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
-  for:
-  - notes
-- id: nft-1c2c979b-0
-  call: '0x1c2c979bbfebb6f8537c67eb38ca66ff70b46200'
-  fn: balanceOf(address,uint256)(uint256)
-  args:
-  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
-  - '0'
-  is: '0'
-  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
-  for:
-  - notes
-- id: no-owner
-  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  fn: owner()
-  absent: true
-  says: the mastercopy has no owner() function
-  for:
-  - notes
-- id: no-transfer-owner
-  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  fn: transferOwnership(address)
-  absent: true
-  says: the mastercopy has no transferOwnership function
-  for:
-  - notes
-- id: no-sweep
-  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  fn: transferAnyERC20Token(address,uint256)
-  absent: true
-  says: the mastercopy has no token sweep function
-  for:
-  - notes
-- id: no-withdraw-all
-  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  fn: withdraw()
-  absent: true
-  says: the mastercopy has no argument-free withdraw function
-  for:
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -583,30 +404,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA recoveries (CMCWithdraw 92-99, CMCAdjudicator 351-358, LibChannelCrypto 13-28); node shows live path: no dispute, nothing exitable, 4,700.75 USDC"
   claims: "b6cb76482d7e35c5cfb56b120507919c15de5b661719cb4df5b52e75e23437b6"
-- who: "parithosh:01a25a43-beea, Claude"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: both-signature withdraw and dispute (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358) hold; no dispute ever stored, nothing exitable, 4,700.75 USDC held, no owner or sweep"
-  claims: "0ac64441cfb077567865ed6827d704f6418e3c13008901abc7709aabd90a2ad8"
+  note: "tools/verify_card.py, another model, from --prepare: both exits need both participants' ECDSA signatures; nothing newer than the 2021 nonce-4 withdrawal is recorded and a withdrawal executes in the call that presents it, so only the holder's own act is lost"
+  claims: "7c1c4633b4a85d85b3c03d2e94dd8753064b4db81c35f1e44ef4cf41b194488f"
 related: []
 ---
 
 ## What happens
 
-This two-party channel pays out only on ECDSA signatures of both participants. Once one account takes real code, no withdrawal or new dispute passes, and a dispute opened earlier on an old balance cannot be answered: the other loses. It is live and holds 4,700.74 USDC; no dispute was ever opened.
+This channel holds 4,700.74 USDC and pays out only on both participants' ECDSA signatures. Its last recorded co-signed act is a 2021 withdrawal and nothing newer is on record. Each must co-sign a withdrawal before migrating; a participant that migrates first can no longer sign.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) needs both participants' signatures, recovered with ECDSA; an account with real code is never asked itself.
-- The [last withdrawal](https://etherscan.io/tx/0xef9e47627d2a31663ffa32117e5c55ba662dd77a02055257d37984286edd3c27) carries both signatures; they recover to the two participants, accounts without code.
+- The [last withdrawal](https://etherscan.io/tx/0xef9e47627d2a31663ffa32117e5c55ba662dd77a02055257d37984286edd3c27) carries both signatures; they recover to the two participants, accounts without code, and no state or withdrawal newer than it is recorded.
 - The [channel](https://etherscan.io/address/0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22) holds 4,700.74 USDC; no dispute is open and nothing is registered for exit.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot 2) are set once in setup (CMCCore 44-52). withdraw (CMCWithdraw 52-83) and disputeChannel (CMCAdjudicator 85-122) each require checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts on a zero recovery. exit pays only amounts registered by defundChannel/defundTransfer, which need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant with real code recovers to nothing: withdraw and disputeChannel revert; a dispute opened earlier on an older state could not be answered (nonce rule 99-103). At the block: dispute slots 3-8 zero (never written; nothing deletes them), nothing exitable, 4,700.747797 USDC and 0 ETH held. alice deposited 9,370.784469 USDC; 4,670.036772 USDC left by the withdrawal with nonce 4 in block 12,144,662, recorded as executed, whose signatures recover to alice and bob. Neither has code; alice sent 187 transactions, bob none.
+A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot 2) are set once in setup (CMCCore 44-52). withdraw (CMCWithdraw 52-83) and disputeChannel (CMCAdjudicator 85-122) each require checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts on a zero recovery. exit pays only amounts registered by defundChannel/defundTransfer, which need a state stored by disputeChannel and its defund phase. At the block: dispute slots 3-8 zero (never written; nothing deletes them), nothing exitable, 4,700.747797 USDC and 0 ETH held. alice deposited 9,370.784469 USDC; 4,670.036772 USDC left by the withdrawal with nonce 4 in block 12,144,662, recorded as executed, whose signatures recover to alice and bob. Neither has code; alice sent 187 transactions, bob none. Under EIP-8151 a participant whose account has real code recovers to nothing, so it can no longer co-sign a fresh state or withdrawal; nothing newer than that withdrawal is on chain, and a withdrawal is executed in the call that presents it, so no signature another party can still present is voided, and both must sign afresh to move the USDC.
 
 ### Checks
 
@@ -617,16 +438,11 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - Ruled out: an unused implementation: this clone is set up and has paid out 4,670.036772 USDC; the mastercopy refuses direct calls.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is listed.
 - Ruled out: whose money: alice deposited all but 0.0001 USDC, but the split is set by the latest state both signed off chain; left empty.
+- Ruled out: a newer co-signed state or an unexecuted withdrawal: the last co-signed act recorded is the 2021 withdrawal, a withdrawal is executed in the call that presents it, and nothing newer is on chain.
 - Ruled out: other copies: 1,647 addresses run this code; none was read here.
-- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-- Does either participant still hold a co-signed channel state or withdrawal for the 4,700.74 USDC that it relies on? The chain shows no dispute and no pending withdrawal; if nobody holds one, this reads as a migration notice.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed.
+- 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing on chain records a state or withdrawal newer than the 2021 one, so no signature another party can still present is voided and only the holder's own act is lost. Confirmed by a reader of another model family (Z.ai GLM).

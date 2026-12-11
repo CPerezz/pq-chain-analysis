@@ -292,6 +292,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintAirshipWL is the only signed path and compares ECDSA.recover with the stored txSigner (lines 120, 147-151); the signer has no code, the admin role is a live EOA that can call setTxSigner, and the card states that the sale is off and all 2,500 are minted."
   claims: "d9f59f3bf5ab2d42e47175af4964fd6b6c75b3cf43906b861d29320c25363ba7"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: whitelist mints recover with ECDSA against the stored txSigner (0x5d12\u2026, no code, nonce 0), setTxSigner is ADMIN_ROLE-only and that admin is a live EOA, the selector 0x1626ba7e is absent, and the sale is off with all 2,500 minted, the dormant state the card states."
+  claims: "d9f59f3bf5ab2d42e47175af4964fd6b6c75b3cf43906b861d29320c25363ba7"
 related: []
 ---
 

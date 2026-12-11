@@ -79,7 +79,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignatures (MultiSig.sol:81-99) needs a quorum of ECDSA signers; quorumChangeAdmin (DVN.sol:129) grants ADMIN_ROLE on quorum signatures alone; no pause or flag closes it."
+  claims: "22192ef6a78d973ab9ea2567786be9cd321b1527a5a8469b6ea37a40860df8a3"
 related: []
 ---
 
@@ -103,7 +109,7 @@ MultiSig.verifySignatures (lines 81-99) requires signatures.length == quorum*65,
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Contract is not upgradeable
-- Ruled out: Contract holds no funds itself
+- Ruled out: Contract holds no funds itself (0 ETH, dust-only token balance checked at block)
 
 ### History
 

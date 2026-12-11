@@ -314,6 +314,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: the whitelist mints compare each ECDSA recovery with the stored designatedSigner, the owner can replace it, and the closed windows and cap are owner-settable."
   claims: "c85c6eff53aae6bedd16e4895d0d87cb41db5efc340eab420ad97091e18db0ef"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the whitelist mints recover with ECDSA against the stored signer the owner can replace, and the closed windows and full cap are owner-settable."
+  claims: "c85c6eff53aae6bedd16e4895d0d87cb41db5efc340eab420ad97091e18db0ef"
 related: []
 ---
 

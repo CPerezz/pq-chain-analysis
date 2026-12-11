@@ -89,6 +89,16 @@ checks:
   for:
   - evidence-3
   - justification
+- id: held-prdx
+  call: '0xa4bf9cee4ca4a870b922da7c76848c3eb222d942'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x7dfb4c9d74c1f95d6270aecb3f8e114c75e4a667'
+  is: 524870881297214651000000
+  says: The bridge holds 524,870 PRDX at the block
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
@@ -100,7 +110,7 @@ related: []
 
 ## What happens
 
-Users lock the Paradox token here to bridge it, and the bridge releases it to the sender named in a claim that one stored signer signs with ECDSA. A quantum attacker who derives the signer key can sign claims that release all the locked tokens to itself.
+Users lock the Paradox token here, and the bridge releases it to the sender named in a claim signed by one stored ECDSA key. It holds 524,870 PRDX at the block. A quantum attacker who derives the signer key can release all of it.
 
 ## Evidence
 
@@ -112,7 +122,7 @@ Users lock the Paradox token here to bridge it, and the bridge releases it to th
 
 ### Mechanism
 
-claim (ParadoxBridgeETH.sol 113-146, when the bridge is open) rejects a signature the caller used before and calls verify (189-208): the message hash of sender, chains, amount and nonce, recovered with ECDSA, must equal bridgeSigner (206). It then transfers the token to _sender (143). deposit (63-80) locks users' tokens. updateBridgeSigner (148) is onlyOwner; the contract inherits only Ownable. It holds no priced tokens at the block. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new bridge.
+claim (ParadoxBridgeETH.sol 113-146, when the bridge is open) rejects a signature the caller used before and calls verify (189-208): the message hash of sender, chains, amount and nonce, recovered with ECDSA, must equal bridgeSigner (206). It then transfers the token to _sender (143). deposit (63-80) locks users' tokens and sends a fee to the fee wallet (77). The bridge holds 524,870 PRDX at the block (check held-prdx). Every compiled function was read: the only code that moves tokens out is claim (signed, by the stored signer) and the deposit fee; the owner has no sweep or withdraw and no ETH is held. updateBridgeSigner (148) is onlyOwner; the contract inherits only Ownable. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new bridge that the owner replaces the signer toward or users move to.
 
 ### Checks
 
@@ -121,7 +131,7 @@ claim (ParadoxBridgeETH.sol 113-146, when the bridge is open) rejects a signatur
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0x03db7c6aa9e0bdbfb85355097369c8fe2c8810dc
 - Sourcify/Blockscout for 0x7dfb4c9d74c1f95d6270aecb3f8e114c75e4a667: verified, name ParadoxBridgeETH
-- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0 (PRDX is unpriced; its balance is in the check held-prdx)
 - Project left empty: no check names the team.
 
 ### History

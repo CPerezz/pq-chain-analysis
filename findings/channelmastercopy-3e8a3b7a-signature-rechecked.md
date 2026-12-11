@@ -282,6 +282,16 @@ checks:
   says: the channel holds 0.0001 USDtb
   for:
   - notes
+- id: dai
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  is: '50474459411817134328'
+  says: the channel also holds 50.47 DAI
+  for:
+  - evidence-3
+  - what
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -579,12 +589,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel require ECDSA recovery of both stored participants (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute stored, keys codeless: path live"
   claims: "b98f5f8fbd200d702bf033d45e622c4022aef7b956cd7cae31470d80f906f03a"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel both need the two stored participants' ECDSA signatures; no dispute stored, nothing exitable, 6,222.38 USDT, 3,444.30 MANA and 50.47 DAI held at the block; fixed clone"
+  claims: "dda48506f2a675ff5091942a99e535db1bb5e6688f7cc3a968de88c8499a4545"
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: both-signature withdraw and dispute hold; no dispute ever stored, no exitable USDT/MANA, holds 6,222.38 USDT, 3,444.30 MANA, 50.47 DAI as checked; no owner or sweep"
-  claims: "7d3a4b46ea29265a4ecaf5d4a911b154386bb5e088531eafb905a6efdba4d63c"
+  note: "tools/verify_card.py, another model, from --prepare: Both-signature ECDSA checks on withdraw and dispute, no dispute stored, no owner or sweep selector; USDT, MANA, DAI and USDtb balances all read at the block"
+  claims: "73232ebb6175978e1f5946f878f3ba5718cc2c55bee556e4975954d5318fe17b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures with no ERC-1271 (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); fixed clone, no dispute, both keys codeless: path live"
+  claims: "1557fb74fb35c47dc667b20c7cfd7aa828ae8571998f902aa8c072e24a4df251"
 related: []
 ---
 
@@ -612,15 +634,15 @@ The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105b6b4…
 - Ruled out: an unused implementation: this is a clone with its own participants and balances; the mastercopy reverts ONLY_VIA_PROXY.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is listed.
 - Ruled out: whose money: alice deposited 185.94 USDT and 787.62 MANA through depositAlice; the rest came by plain transfer, counted as bob's. The split is set by the latest state signed off chain, so whose is left empty.
-- Ruled out: use: the last call was alice's successful withdraw in block 13,010,559; alice's nonce is 6,244, bob's is 0 (bob has never sent a transaction and is presumed live).
 - Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### Questions
 
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
+- A reader of another model family checks it again: rule #1764's checks came after #1797 confirmed it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; it also holds 50.47 DAI, now named.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM); the 50.47 DAI added to the named holdings.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; it also holds 50.47 DAI, now named; candidate until another family checks it again.

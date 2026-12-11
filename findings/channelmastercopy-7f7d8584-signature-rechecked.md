@@ -660,12 +660,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both stored participants' ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute stored, path live"
   claims: "e0f6381d133d5b1b59564e2c53f510b547e861bf73f980a9a54e908cc301c6c6"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both stored participants' ECDSA signatures; no dispute ever stored, 4,885.07 DAI and 7,305.09 MANA held; fixed 45-byte clone, no owner or rescue function"
+  claims: "887e217d0661c4c6b7634602ca67c450b79830594ff87d4e5c58fee0f23a6b83"
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: withdraw/disputeChannel require both ECDSA sigs (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); last withdraw recovers both parties; node: no dispute, 4,885 DAI and 7,305 MANA held, live"
-  claims: "7535822be5ab56efd7bb4bc78ed47c038551f848c266bd2874c91f7734422313"
+  note: "tools/verify_card.py, another model, from --prepare: Both-signature withdraw and dispute (CMCWithdraw.sol 92-99, CMCAdjudicator.sol 351-358), live with no dispute, DAI and MANA held; every received token read, no admin exit."
+  claims: "eb88ded771797947291942d85136e24ad4779dde006f8f604dc45f5d23a72ae7"
 related: []
 ---
 
@@ -698,12 +704,14 @@ A 45-byte clone of ChannelMastercopy 0xd105...0476, no upgrade. alice (slot 1) a
 - Ruled out: value: MANA has no on-chain price in the list; the other 1,646 clones are not read.
 - Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
+
 ### Questions
 
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-
+- A reader of another model family checks it again: rule #1764's balanceOf and admin-exit checks were added after its confirmation (#1797), which changes its claims.
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
 - 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed.
+- 2026-12-11: status back to candidate until a reader of another model family checks it again (its claims gained rule #1764's checks after #1797 confirmed it).

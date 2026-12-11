@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: role 0's member signs the swap authorisation, the code falls back to that account's ERC-1271 only, and resetMember lets the member replace itself."
   claims: "92b4b6f646f90e4026f37ba876d362b46e37581727686573ed525d325e26e589"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: role 0's no-code member signs the swap authorisation with an ERC-1271 fallback only, resetMember lets it replace itself, and the swap nonce is zero."
+  claims: "92b4b6f646f90e4026f37ba876d362b46e37581727686573ed525d325e26e589"
 related: []
 ---
 

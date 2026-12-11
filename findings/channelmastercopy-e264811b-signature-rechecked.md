@@ -518,12 +518,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (CMCWithdraw.sol 92-99) and disputeChannel (CMCAdjudicator.sol 351-358) require ECDSA recovery of both stored participants; getChannelDispute all zero shows the path dormant but open"
   claims: "5757389e0952216611ca6dec1d8973a0c054ab9fddcfe923b38739122c135614"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both exits need the stored participants' ECDSA signatures; no dispute stored, 6,500 USDT held; the latest call was a withdraw whose signatures recover to both; fixed clone"
+  claims: "36054c692eaefa9278774ef5f7466296c7cb88b66dab3d61b2522d87b0677791"
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: withdraw/disputeChannel need both ECDSA sigs (CMCAdjudicator.sol:351-358); last withdraw recovers both parties; node: no dispute, 6,500 USDT held, 19,900 out; path stated open"
-  claims: "3ac9d3a2a0aeda0e6ac99e19121db7185c1123a04e6e08f5b99ef6824c135cd9"
+  note: "tools/verify_card.py, another model, from --prepare: Both-signature withdraw and dispute (CMCWithdraw.sol 92-99, CMCAdjudicator.sol 351-358), no dispute open, 6,500 USDT held; every received token read, no admin exit."
+  claims: "4a68757b66306ef78dfd770755ef573301a16b86c769a9d1fb4d847f892c4bf1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel require ECDSA.recover of both stored participants (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute stored, 6,500 USDT held, last withdrawal sigs recover"
+  claims: "48a64453b7386c3915685d3753213133d1f18711d1bfc9d649a18dd205ad1bba"
 related: []
 ---
 
@@ -551,15 +563,15 @@ The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105…0476. alic
 - Ruled out: an unused implementation: this clone has its own participants and state; the mastercopy refuses direct calls. Other clones (the code runs at 1,647 addresses, e.g. 0x617a…8775 with the same alice) were not read here.
 - Ruled out: a failure with nobody migrating: the mastercopy's recovery forwards all gas (gas-all); no replay is listed for this code.
 - Ruled out: whose money: getTotalDepositsAlice(USDT) is 0, but the split is set by the latest state signed off chain and who holds the keys is not shown on chain; whose is left empty.
-- Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0 (it only signs).
 - Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### Questions
 
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
+- A reader of another model family checks it again: rule #1764's checks came after #1797 confirmed it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; candidate until another family checks it again.
