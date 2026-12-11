@@ -2,7 +2,7 @@
 id: stratonativerepresentationbridge-991513a7-attestation-key
 format: 2
 title: Representation bridge mints tokens on a Safe's call and an ECDSA attestation
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged attester key, with three of the executor Safe's owner keys, mints unbacked tokens; an upgrade fixes it.
 category: quantum-exposure
@@ -379,7 +379,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2637f-c709-71e5-91c0-11c8f64aabde, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintRepresentationWithAttestation (170-177) needs the executor Safe and one ECDSA signer (threshold 1, count 1); five routes read active, nothing paused, so live; the upgrader Safe can change it"
+  claims: "843e373d3f2a3c0783d8dc641f721dcf089453482239b4d7262393d140731a56"
 related: []
 ---
 

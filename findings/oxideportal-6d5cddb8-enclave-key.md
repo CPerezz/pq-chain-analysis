@@ -2,7 +2,7 @@
 id: oxideportal-6d5cddb8-enclave-key
 format: 2
 title: Oxide DAI portal checks one enclave's ECDSA key beside a rollup proof
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged enclave key and a forged BN254 rollup proof pay out the escrow; nothing can change either check.
 category: quantum-exposure
@@ -246,7 +246,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2637f-c709-71e5-91c0-11c8f64aabde, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw needs an ECDSA enclave signature (794-795) and OUTBOX.consume of a proven epoch (326); the rollup's verifier holds the BN254 modulus; owner is zero; initialized and not frozen, so live"
+  claims: "515e286ac2ae558f5f0bc650bd95507d9f70b168cd8a5703fb83671a7753cd0f"
 related: []
 ---
 
