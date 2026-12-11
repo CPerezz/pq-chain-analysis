@@ -2,7 +2,7 @@
 id: oxideportal-d7ae00b9-enclave-key
 format: 2
 title: Frozen Oxide portal pays withdrawals and refunds on one enclave's ECDSA key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged enclave key pays out the users' sUSDS; nothing can change the check, but the enclave can refund every user.
 category: quantum-exposure
@@ -79,6 +79,7 @@ checks:
   for:
   - what
   - evidence-2
+  - action
 - id: rf2
   source: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
   file: src/core/OxidePortal.sol
@@ -88,6 +89,7 @@ checks:
   for:
   - what
   - evidence-2
+  - action
 - id: rf3
   source: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
   file: src/core/OxidePortal.sol
@@ -97,6 +99,7 @@ checks:
   for:
   - what
   - evidence-2
+  - action
 - id: tips
   source: '0xd7ae00b91ba0b8e0240b22cd75fe447d177c260f'
   file: src/core/OxidePortal.sol
@@ -247,7 +250,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks rec, wd, rf1-rf3, digest, k1-k2 settle that ECDSA enclave signatures gate payouts; owner zero-address and absent upgrade selectors settle that the check cannot change"
+  claims: "8d10bc68af79cf22be855b2a19d251bcb1439c83b838c2f461a6d116883209a5"
 related: []
 ---
 
@@ -283,3 +292,4 @@ withdraw (OxidePortal.sol 232-269) and claimProverTips call _validateWithdrawalT
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings.

@@ -2,7 +2,7 @@
 id: tapbridge-f3dd84c3-canister-key
 format: 2
 title: TapBridge mints bridged tokens on one ECDSA key fixed at deployment
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged key mints unbacked bridged tokens; the key cannot be replaced, so a new bridge that users move to is the fix.
 category: quantum-exposure
@@ -94,6 +94,7 @@ checks:
   for:
   - evidence-2
   - whose
+  - action
 - id: noupgrade
   source: '0xf3dd84c3b47c16d2258e9fec6296885974f1a448'
   file: bridge-final/TapBridge.sol
@@ -103,12 +104,19 @@ checks:
   for:
   - evidence-3
   - justification
+  - action
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn recovers ECDSA and requires the stored canister (TapBridge.sol:55-56); canister written only in the constructor (28), no setter or upgrade; tx 0x21e3d411 minted via the path"
+  claims: "872a4c28eec3e17471d414b8ef6023ce808efa607c836bbc3a48a4590183fdb0"
 related: []
 ---
 
@@ -142,3 +150,4 @@ bridgeIn (TapBridge.sol 37-75, any caller, with a fee unless the caller holds th
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings.

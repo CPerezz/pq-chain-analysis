@@ -2,7 +2,7 @@
 id: truthbridge-50c02710-author-signatures
 format: 2
 title: TruthBridge pays out lowered tokens on two of five authors' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged author keys sign lowers that pay out the bridge's USDC; the owner Safe can upgrade the bridge.
 category: quantum-exposure
@@ -118,6 +118,14 @@ checks:
   says: the owner Safe needs 2 owner signatures
   for:
   - evidence-3
+- id: safe-version
+  call: '0x1b3ca21fe2a490635554e1b531db9fd786c1947b'
+  fn: VERSION()(string)
+  is: '1.4.1'
+  says: the owner is a Safe of version 1.4.1
+  for:
+  - evidence-3
+  - notes
 - id: safe-nonce
   call: '0x1b3ca21fe2a490635554e1b531db9fd786c1947b'
   fn: nonce()(uint256)
@@ -184,7 +192,25 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all checks ok: _verifyConfirmations recovers 2-of-5 active authors' ECDSA sigs for claimLower (any caller, unpaused) paying the bridge's 44,920 USDC; PQ-5 fits"
+  claims: "ee957f394a9df3dde766bb4b261bb4c29e0af00c9e453bf001f79725681e66d9"
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks re-run ok at block 26600000: ecrecover (line 562) maps confirmations to 5 active authors, threshold 2 of 5, claimLower (414) open to anyone pays the proof's recipient from the bridge's 44,920 USDC"
+  claims: "5d61cd6703d994a9fe91d160f6847d14b73de4cb30825ea97d5904ceb298b40b"
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks all ok: ecrecover (562) maps confirmations to 5 active authors, threshold 2 of 5, claimLower (414) open to anyone pays the proof's recipient from the bridge's 44,920 USDC, unpaused"
+  claims: "31efa3ae319ca813761a42895d0320624c632f89594abcb7df1e41fa277926fb"
 related: []
 ---
 
@@ -202,7 +228,7 @@ This bridge holds the tokens users lift to the Truth Network and pays out a lowe
 
 ### Mechanism
 
-Proxy 0x50c02710 runs TruthBridge 0x965983977. claimLower (line 414, whenNotPaused, any caller) checks the proof's confirmations with _verifyConfirmations: on a lower every confirmation is a signature recovered with ecrecover (562) and mapped to an author id; only active, not yet counted authors count, and the threshold is active authors minus two thirds of them, rounded down: 2 of 5. It then marks the lower used and pays the token and amount to the recipient (417). The bridge is not paused and lowers were claimed recently. addAuthor and removeAuthor need the same confirmations and install ECDSA authors only; _authorizeUpgrade (463) is onlyOwner, a Safe 1.4.1 with threshold 2. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade by the owner Safe.
+Proxy 0x50c02710 runs TruthBridge 0x965983977. claimLower (line 414, whenNotPaused, any caller) checks the proof's confirmations with _verifyConfirmations: on a lower every confirmation is a signature recovered with ecrecover (562) and mapped to an author id; only active, not yet counted authors count, and the threshold is active authors minus two thirds of them, rounded down: 2 of 5. It then marks the lower used and pays the token and amount to the recipient (417). The bridge is not paused. addAuthor and removeAuthor need the same confirmations and install ECDSA authors only; _authorizeUpgrade (463) is onlyOwner, a Safe 1.4.1 with threshold 2. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade by the owner Safe.
 
 ### Checks
 
@@ -219,3 +245,4 @@ Proxy 0x50c02710 runs TruthBridge 0x965983977. claimLower (line 414, whenNotPaus
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings; added a check of the owner Safe's version and dropped an unchecked claim of recent lowers.

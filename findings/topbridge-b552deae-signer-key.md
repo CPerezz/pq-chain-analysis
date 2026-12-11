@@ -2,7 +2,7 @@
 id: topbridge-b552deae-signer-key
 format: 2
 title: TopBridge pays out the tokens it holds on one signer's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged signer key pays out the bridge's tokens; the owner can withdraw them, and only a new contract fixes it.
 category: quantum-exposure
@@ -105,7 +105,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by the checks: line 237 ecrecover against isSigner, line 214 pays the named user from held tokens, isSigner true at the block, owner sendToken at 189."
+  claims: "1603b3b2de591bed263f8bab573750c9313f0e65299046c848cc0046f9527eda"
 related: []
 ---
 
@@ -139,3 +145,4 @@ payWithPermit (topbridge.sol 220-250) hashes contract, user, tokens, amount, cha
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings.

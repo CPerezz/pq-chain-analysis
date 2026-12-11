@@ -2,9 +2,9 @@
 id: seelebridge-cad5a42d-validator-signatures
 format: 2
 title: Seele bridge pays out deposited USDT on its validators' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: Validator keys holding over half the power pay out users' USDT; the bridge's owner can upgrade it or replace the set.
+justification: Validator keys with power above the threshold pay out users' USDT; the bridge's owner can upgrade it or replace the set.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -52,6 +52,16 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
+- id: powerthreshold
+  call: '0xcad5a42d74f66d96650fdf1a1b1d738dedb7d876'
+  fn: state_powerThreshold()(uint256)
+  is: 50
+  says: the stored power threshold the signers' power must exceed
+  for:
+  - what
+  - justification
+  - notes
 - id: rotate
   source: '0xa626ca81567c741242d159d22617f5546cafbd4b'
   file: SeeleBridge.sol
@@ -85,6 +95,31 @@ checks:
   for:
   - evidence-3
   - justification
+- id: adminslot
+  storage: '0xcad5a42d74f66d96650fdf1a1b1d738dedb7d876'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x00000000000000000000000032462e97ea079312d715db9f045aae0ff357db97'
+  says: the EIP-1967 admin of the proxy, which can upgrade it, is 0x32462e97
+  for:
+  - evidence-3
+  - justification
+  - action
+  - notes
+- id: adminowner
+  call: '0x32462e97ea079312d715db9f045aae0ff357db97'
+  fn: owner()(address)
+  is: '0x86601ae7c5275a025c2c8c15940eb8d967975130'
+  says: the proxy admin is owned by the bridge's owner
+  for:
+  - evidence-3
+  - justification
+  - action
+- id: ownernonce
+  nonce: '0x86601ae7c5275a025c2c8c15940eb8d967975130'
+  min: 464
+  says: the owner has sent 464 transactions, so it is a live account
+  for:
+  - evidence-3
 - id: deposit
   source: '0xa626ca81567c741242d159d22617f5546cafbd4b'
   file: SeeleBridge.sol
@@ -163,7 +198,19 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: node re-reads at block 26600000 settle every claim: verifySig ecrecover (1669), quorum (1744), submitBatch pays after checkValidatorSignatures, 71152 USDT held, not paused"
+  claims: "8ee716918f2929642ff14fe06db26dbdda58efa37f5cf02ca54a3b3592083ad9"
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim settled: verifySig ecrecover at 1669, quorum over stored threshold 50, submitBatch pays after checkValidatorSignatures, 71152 USDT held, not paused, owner can reinit and withdraw"
+  claims: "f33bc8973a299d18b0732cadbe64382222ed6239839fabe1c0cc7a9f3b4dfab1"
 related: []
 ---
 
@@ -197,3 +244,4 @@ Proxy 0xcad5a42d runs SeeleBridge 0xa626ca81. checkValidatorSignatures (lines 17
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings; added the proxy admin, its owner and the owner's nonce; the justification now names the stored power threshold, read, instead of half the power.

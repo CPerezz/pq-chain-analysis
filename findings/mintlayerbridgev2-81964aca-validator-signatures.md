@@ -2,7 +2,7 @@
 id: mintlayerbridgev2-81964aca-validator-signatures
 format: 2
 title: Mintlayer bridge releases and mints tokens on two validators' ECDSA keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged validator keys release escrow or mint bridge tokens; no upgrade, so the owner must sweep and redeploy.
 category: quantum-exposure
@@ -144,7 +144,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is settled: _verifyQuorum recovers each sig with ECDSA against stored validators (227-228) needing threshold 2 of 3 (node), withdraw mints/releases (200/202), no upgrade (51)"
+  claims: "170908f50a757463e4097965894b047b29310e457ec1f328a4dadcefaccae6f9"
 related: []
 ---
 
@@ -177,3 +183,4 @@ withdraw (MintlayerBridgeV2.sol 187-205, any caller) checks deadline, nonce and 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings.

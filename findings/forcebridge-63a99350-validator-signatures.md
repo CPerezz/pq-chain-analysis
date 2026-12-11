@@ -2,7 +2,7 @@
 id: forcebridge-63a99350-validator-signatures
 format: 2
 title: Force Bridge unlocks locked tokens on three of four validators' ECDSA keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged validator keys unlock the bridge's tokens; there is no upgrade, so the validators must sign the funds out.
 category: quantum-exposure
@@ -75,6 +75,7 @@ checks:
   - what
   - evidence-2
   - justification
+  - action
 - id: rotate
   source: '0x63a993502e74828ddba5710327afc6dc78d661b2'
   file: contracts/ForceBridge.sol
@@ -158,7 +159,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatorsApprove recovers 3-of-4 stored validators with ecrecover (ForceBridge.sol:237) and unlock pays records' recipients; threshold 3 and 4 validators read at block; no owner or upgrade."
+  claims: "337abcf14d66dc83341897da506af7ad4ba7ba6e692a9b014bf4b517979766d1"
 related: []
 ---
 
@@ -192,3 +199,4 @@ unlock (lines 261-296) checks the unlock nonce, builds an EIP-712 hash of the re
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings.

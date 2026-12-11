@@ -2,7 +2,7 @@
 id: multibridge-26206bfd-validator-signatures
 format: 2
 title: MultiBridge pays USDC withdrawals on its three validators' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged validator keys withdraw the bridge's USDC; a timelock run by a Safe can upgrade it to another scheme.
 category: quantum-exposure
@@ -148,6 +148,24 @@ checks:
   says: the proposer Safe needs two signatures
   for:
   - evidence-3
+- id: safe-owners
+  storage: '0x25fa2a4a722d1a8cb941eefda5a0fdab9a011f20'
+  slot: '0x3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000003'
+  says: the proposer Safe has three owners (ownerCount, slot 3)
+  for:
+  - evidence-3
+  - notes
+- id: admin-role
+  call: '0x26206bfdee32128739f08aa12f57505a3a4ccaaf'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0x902c48ee25529ac2c67f45b1dfdf5e322798fca2'
+  is: true
+  says: the timelock also holds the admin role that replaces the validator set
+  for:
+  - notes
 - id: paused
   call: '0x26206bfdee32128739f08aa12f57505a3a4ccaaf'
   fn: paused()(bool)
@@ -188,7 +206,19 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks settle it: _executeWithdrawal recovers ECDSA (MultiBridge.sol:595), needs 3 of 3 validators (601,613, getRequiredSignatures()=3), holds 155.49 USDC, not paused"
+  claims: "788cd671a82ca08b7a4c12e55179812a3457685cba82707d419691dddbd3e745"
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks settle it: _executeWithdrawal recovers ECDSA (MultiBridge.sol:595), needs 3 of 3 validators (601,613, getRequiredSignatures()=3), holds 155.49 USDC, not paused"
+  claims: "3a5c3744777a53415c37678990e1634208141b294a9d7f477352a6bd0547cc43"
 related: []
 ---
 
@@ -200,13 +230,13 @@ This bridge holds the USDC users deposit and pays a withdrawal when two thirds o
 
 - [_executeWithdrawal](https://etherscan.io/address/0x26206bfdee32128739f08aa12f57505a3a4ccaaf#readProxyContract) recovers each signature with ECDSA and needs all three active validators.
 - A [signed withdrawal](https://etherscan.io/address/0x26206bfdee32128739f08aa12f57505a3a4ccaaf) succeeded in block 26,405,550; the bridge holds users' deposited USDC.
-- [_authorizeUpgrade](https://etherscan.io/address/0x26206bfdee32128739f08aa12f57505a3a4ccaaf#readProxyContract) needs the upgrader role, held by a one-day timelock run by a 2-of-5 Safe.
+- [_authorizeUpgrade](https://etherscan.io/address/0x26206bfdee32128739f08aa12f57505a3a4ccaaf#readProxyContract) needs the upgrader role, held by a one-day timelock run by a 2-of-3 Safe.
 
 ## Reviewer notes
 
 ### Mechanism
 
-bridgeWithdrawal and bridgeWithdrawalV2 call _executeWithdrawal (MultiBridge.sol 565-635): every signature is recovered with OpenZeppelin ECDSA.recover (595), must equal the claimed signer, be an active validator (601) and not repeat, and count against ceil(0.667 x validators) (613), three of three today; then the token is paid out. The bridge is not paused. updateValidatorSet (426-457) is DEFAULT_ADMIN_ROLE only, and _authorizeUpgrade (148) needs UPGRADER_ROLE; the timelock holds both (min delay 86,400 s), and a 2-of-5 Safe proposes. Rated MEDIUM (exposure rubric, step 3): the fix is a contract upgrade through the timelock.
+bridgeWithdrawal and bridgeWithdrawalV2 call _executeWithdrawal (MultiBridge.sol 565-635): every signature is recovered with OpenZeppelin ECDSA.recover (595), must equal the claimed signer, be an active validator (601) and not repeat, and count against ceil(0.667 x validators) (613), three of three today; then the token is paid out. The bridge is not paused. updateValidatorSet (426-457) is DEFAULT_ADMIN_ROLE only, and _authorizeUpgrade (148) needs UPGRADER_ROLE; the timelock holds both (min delay 86,400 s), and a 2-of-3 Safe proposes. Rated MEDIUM (exposure rubric, step 3): the fix is a contract upgrade through the timelock.
 
 ### Checks
 
@@ -223,3 +253,4 @@ bridgeWithdrawal and bridgeWithdrawalV2 call _executeWithdrawal (MultiBridge.sol
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings; the proposer Safe has three owners, not five, with its owner count and the timelock's admin role read.
