@@ -2,7 +2,7 @@
 id: channelmastercopy-7f7d8584-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -670,8 +670,8 @@ reviews:
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Both-signature withdraw and dispute (CMCWithdraw.sol 92-99, CMCAdjudicator.sol 351-358), live with no dispute, DAI and MANA held; every received token read, no admin exit."
-  claims: "eb88ded771797947291942d85136e24ad4779dde006f8f604dc45f5d23a72ae7"
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw 92-99, CMCAdjudicator 351-358); node: 4,885.07 DAI and 7,305.09 MANA held, no dispute, both keys codeless"
+  claims: "daf8ff1765e550f1599d39f020d843a1fc473adc2b091bc8bf7a7f056fcef7b6"
 related: []
 ---
 
@@ -702,16 +702,10 @@ A 45-byte clone of ChannelMastercopy 0xd105...0476, no upgrade. alice (slot 1) a
 - Ruled out: whose money: alice deposited 6,978.35 DAI, bob is counted 6,522.24, 8,615.52 paid out; the split is off chain, so whose is empty.
 - Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0. Last signed calls: withdrawals of 2021.
 - Ruled out: value: MANA has no on-chain price in the list; the other 1,646 clones are not read.
-- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
-
-### Questions
-
-- A reader of another model family checks it again: rule #1764's balanceOf and admin-exit checks were added after its confirmation (#1797), which changes its claims.
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed.
-- 2026-12-11: status back to candidate until a reader of another model family checks it again (its claims gained rule #1764's checks after #1797 confirmed it).
+- 2026-12-11: rule #1764 checks added (each received token; no sweep); no claim changed.

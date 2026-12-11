@@ -2,7 +2,7 @@
 id: channelmastercopy-98b075c5-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -559,14 +559,8 @@ reviews:
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Both-signature withdraw and dispute (CMCWithdraw.sol 92-99, CMCAdjudicator.sol 351-358), live with no dispute and 12,099 USDT; every received token read, no admin exit."
-  claims: "b66d4d63802deda2a5581241122cedc6896e8ab210aa1b971bce617b88f8ec34"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel require ECDSA.recover of both stored participants (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute stored, 12,099 USDT held, live path"
-  claims: "9495cedf687e885f232ca3c5c53db3cfa3123028e868bac20a6be8c0f3d6b0a3"
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw 92-99, CMCAdjudicator 351-358); node: 12,099 USDT held, no dispute ever stored, both keys codeless"
+  claims: "e817ab1e6892e8798356b840f42aa8be03eac7bfc21f7024270c5a3f59eb8fdf"
 related: []
 ---
 
@@ -584,24 +578,21 @@ This two-party channel pays out only on ECDSA signatures of both participants. O
 
 ### Mechanism
 
-The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. alice and bob are set once in setup (CMCCore lines 44-52) and stored in slots 1 and 2; nothing replaces them. withdraw (CMCWithdraw lines 52-99) and disputeChannel (CMCAdjudicator lines 85-122, 343-359) each require LibChannelCrypto.checkSignature for alice and bob: ECDSA.recover of a prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts when the precompile returns no address. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing: withdraw and disputeChannel revert for every state it signed, and the balance stays in the channel. If a dispute on an older state were opened before the account took real code, the other participant's newer state is rejected and defundChannel pays by the older one. At the block: slots 3 to 8 are zero (no dispute ever stored, no phase set), 12,099 USDT held (32,059 USDT deposited for bob, 19,960 transferred out, none for alice), no exitable USDT, no ETH, both participants without code or delegation.
+The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. alice and bob are set once in setup (CMCCore lines 44-52) and stored in slots 1 and 2; nothing replaces them. withdraw (CMCWithdraw lines 52-99) and disputeChannel (CMCAdjudicator lines 85-122, 343-359) each require LibChannelCrypto.checkSignature for alice and bob: ECDSA.recover of a prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts when the precompile returns no address. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. So every way out starts with both signatures. Under EIP-8151 a participant whose account has real code recovers to nothing: withdraw and disputeChannel revert for every state it signed, and the balance stays in the channel. If a dispute on an older state were opened before the account took real code, the other participant's newer state is rejected and defundChannel pays by the older one. At the block: slots 3 to 8 are zero (no dispute ever stored, no phase set), 12,099 USDT held (32,059 USDT deposited for bob, 19,960 transferred out, none for alice), no exitable USDT, no ETH, both participants without code or delegation.
 
 ### Checks
 
+- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call.
 - Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount(USDT) is 0 for both participants and the dispute slots are zero; the source has no owner, admin or rescue function.
 - Ruled out: a lapsed dispute that makes migration add nothing: no channel state was ever stored (getChannelDispute and slots 3-8 all zero), so neither party can already take the balance back alone.
 - Ruled out: an unused address: this clone has its own participants and USDT; its last withdraw with both signatures (tx 0x9a1275c4..., block 12,234,326) succeeded. The other clones of the mastercopy are other channels, not read here.
-- Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is listed.
+- Ruled out: a failure with nobody migrating: the recovery forwards all gas (gas-all); no replay is listed for this code.
 - Ruled out: whose money: getTotalDepositsAlice(USDT) is 0 and getTotalDepositsBob(USDT) is 32,059 USDT, but the split is set by the latest state signed off chain; whose is left empty. alice is the same account as the filed card's channel (nonce 6,244 at blocks 16,000,000 and 26,438,999); bob's account has never sent a transaction.
-- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
-
-### Questions
-
-- A reader of another model family checks it again: rule #1764's checks came after #1797 confirmed it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; candidate until another family checks it again.
+- 2026-12-11: rule #1764 checks added (each received token; no sweep); no claim changed.

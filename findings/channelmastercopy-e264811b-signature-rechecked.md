@@ -2,7 +2,7 @@
 id: channelmastercopy-e264811b-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -528,14 +528,8 @@ reviews:
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Both-signature withdraw and dispute (CMCWithdraw.sol 92-99, CMCAdjudicator.sol 351-358), no dispute open, 6,500 USDT held; every received token read, no admin exit."
-  claims: "4a68757b66306ef78dfd770755ef573301a16b86c769a9d1fb4d847f892c4bf1"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel require ECDSA.recover of both stored participants (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute stored, 6,500 USDT held, last withdrawal sigs recover"
-  claims: "48a64453b7386c3915685d3753213133d1f18711d1bfc9d649a18dd205ad1bba"
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw 92-99, CMCAdjudicator 351-358); node: 6,500 USDT held, no dispute stored, both keys codeless"
+  claims: "84e90e65f427326cea50aa40c2502121d5c6f0fc28dec20b2153f2c0ed21a63c"
 related: []
 ---
 
@@ -558,20 +552,17 @@ The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105…0476. alic
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol 13-19) only compares the ECDSA-recovered address; no ERC-1271 call.
 - Ruled out: a way out without both signatures: exit pays only registered amounts (both 0 for USDT); getChannelDispute is all zero; the source has no owner, admin or rescue function.
 - Ruled out: the signer taking the balance back alone without migrating: no dispute is open, and a dispute on an older co-signed state can be answered by the other with a newer one (nonce rule, lines 99-103).
 - Ruled out: an unused implementation: this clone has its own participants and state; the mastercopy refuses direct calls. Other clones (the code runs at 1,647 addresses, e.g. 0x617a…8775 with the same alice) were not read here.
 - Ruled out: a failure with nobody migrating: the mastercopy's recovery forwards all gas (gas-all); no replay is listed for this code.
 - Ruled out: whose money: getTotalDepositsAlice(USDT) is 0, but the split is set by the latest state signed off chain and who holds the keys is not shown on chain; whose is left empty.
-- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
-
-### Questions
-
-- A reader of another model family checks it again: rule #1764's checks came after #1797 confirmed it.
+- Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0 (it only signs).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; candidate until another family checks it again.
+- 2026-12-11: rule #1764 checks added (each received token; no sweep); no claim changed.

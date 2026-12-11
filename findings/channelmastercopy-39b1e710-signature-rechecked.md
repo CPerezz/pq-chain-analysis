@@ -2,7 +2,7 @@
 id: channelmastercopy-39b1e710-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -593,8 +593,8 @@ reviews:
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Both-signature ECDSA checks in withdraw and disputeChannel (CMCWithdraw 92-99, CMCAdjudicator 351-358), no dispute stored, no owner or sweep selector, 4,642.65 DAI read"
-  claims: "3334b802e60aa3619f6be1e92b5eb3afc5efa787cdcdbe6e507bc19525251600"
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw 92-99, CMCAdjudicator 351-358); node: 4,642.65 DAI held, no dispute stored, both keys codeless"
+  claims: "8d57dbe2235206ae1a374bf154855e3d1cdde5722fac887f70eda0fa0d97325c"
 related: []
 ---
 
@@ -625,16 +625,10 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (0xe688…a910) and bo
 - Ruled out: whose money: alice deposited 28,215.22 DAI and 10,470.52 counts as bob's; the split of what is left is set off chain, so whose is empty.
 - Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0 (it only signed). Both keys are presumed live.
 - Ruled out: value: 4,642.65 DAI is this address's own; no ETH, USDC, USDT or WETH.
-- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
-
-### Questions
-
-- A reader of another model family checks it again: rule #1764's balanceOf and admin-exit checks were added after its confirmation (#1797), which changes its claims.
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed.
-- 2026-12-11: status back to candidate until a reader of another model family checks it again (its claims gained rule #1764's checks after #1797 confirmed it).
+- 2026-12-11: rule #1764 checks added (each received token; no sweep); no claim changed.

@@ -622,6 +622,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both-signature checks with no ERC-1271 (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358), nonce rule at 99-118, fixed clone; no dispute stored and both keys codeless: path live"
   claims: "aad63da2569ecc3d854d322302d249d2543ef9ee6d6c448e5c2c339d9ca53434"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw 92-99, CMCAdjudicator 351-358); node: 5,684.10 DAI and 41.375 MANA held, no dispute, both keys codeless"
+  claims: "3bda139c7a2216bcfab279c8daef288d7c977ba39caf86a051d01f8144c63191"
 related: []
 ---
 
@@ -654,7 +660,7 @@ The address is a 45-byte clone that delegates to the mastercopy 0xd105…0476. a
 
 ### Questions
 
-- A reader of another model family checks it again: rule #1764's checks came after #1797 confirmed it.
+- A reader of another model family checks it again: rule #1764's checks came after #1797 and #1846 confirmed it.
 
 ### History
 
