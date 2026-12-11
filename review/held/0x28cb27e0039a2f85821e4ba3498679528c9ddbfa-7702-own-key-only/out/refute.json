@@ -1,0 +1,60 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Votes in this NFT-holder DAO count only with the caller's own ECDSA signature; a member whose account moves to real code can no longer vote.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless a member migrates; it is dormant, no proposal open since October 2024.",
+  "whose_money": "Only $7 of the operator's own ETH is held; members' funds are not at stake, only their vote.",
+  "what_can_the_team_do": "Warn members that an account with real code cannot vote here, while an EIP-7702 delegation still can."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "LuckyElephantDAO.sol 730-755: submitSignedVote (onlyNFTHolder) is the only function that adds yay/nay votes (lines 749, 751), after require(recoveredSigner == msg.sender); isNFTHolder iterates nftCollections, whose only entry is Lucky Elephant Club", "checks": ["sig-eq-caller", "votes-only-here", "merkle-view"]},
+  {"part": "what-2", "holds": true, "why": "recoverSigner is plain ecrecover (line 771) with no ERC-1271 or code-size branch; under EIP-8151 recovery to an account with real code fails, a 7702 delegation still recovers", "checks": ["no-1271", "plain-ecrecover"]},
+  {"part": "what-3", "holds": true, "why": "numProposals is 9; proposal 8 (the last, deadlines are creation + 5 minutes) has deadline 1728006047 = 2024-10-04, before the block's time 1794969479", "checks": ["numprop", "last-deadline"]},
+  {"part": "evidence-1", "holds": true, "why": "line 739 hashes proposalIndex, voteType, numVotes and msg.sender; line 745 requires the recovered signer to be msg.sender", "checks": ["msghash", "sig-eq-caller"]},
+  {"part": "title", "holds": true, "why": "voting is the members' right lost; no member funds are held", "checks": ["sig-eq-caller"]},
+  {"part": "justification", "holds": true, "why": "same as what-1/what-2", "checks": ["sig-eq-caller", "plain-ecrecover"]},
+  {"part": "severity", "holds": true, "why": "breaks only if a member moves its own account to code: a migration notice, INFORMATIONAL", "checks": ["plain-ecrecover"]},
+  {"part": "pattern", "holds": true, "why": "recovered address compared with the caller, and it gates the caller's right to vote with no direct vote function: PQ-16 (the old PQ-20 was wrong: the code is not the account's own logic)", "checks": ["sig-eq-caller", "merkle-view"]},
+  {"part": "action", "holds": true, "why": "contract is not upgradeable (no EIP-1967 slot); the owner cannot change the vote check, so warning members is what the team can do", "checks": ["no-proxy", "no-1271"]},
+  {"part": "whose", "holds": true, "why": "ETH comes in from proposal fees (line 672) or receive(); only the owner can send it, and only to the immutable communityWallet (lines 818-819): the operator's own", "checks": ["balance", "withdraw-only-owner", "community-wallet"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the runtime code and no code-size branch in the source; recoverSigner is bare ecrecover", "checks": ["no-1271", "plain-ecrecover"]},
+  "unused-implementation": {"result": "tried-holds", "note": "the address is no proxy and has its own state: nine proposals created at it", "checks": ["no-proxy", "numprop"]},
+  "key-state": {"result": "tried-holds", "note": "the key is the caller itself (msg.sender), not a stored key that could be unset", "checks": ["sig-eq-caller"]},
+  "setter": {"result": "does-not-apply", "note": "the action names no function; it only asks the team to warn members"},
+  "path-closed": {"result": "tried-holds", "note": "dormant but open: not paused and the proposal fee is 0, so any member can open a new proposal and vote; the card states the dormancy", "checks": ["not-paused", "fee-zero"]},
+  "direct-path": {"result": "tried-holds", "note": "verifyMerkleVote is a view and counts nothing; yay/nay votes are added only in submitSignedVote", "checks": ["merkle-view", "votes-only-here"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the signature is checked in the same call that counts the vote; nobody else holds it"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 rated finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source is this address's own code (6,513 bytes), no proxy, and its signature check is the one the card describes", "checks": ["code-here", "sig-eq-caller"]},
+  "value-whose": {"result": "tried-holds", "note": "0.004 ETH held at this address only (one copy); withdrawable only by the owner to the community wallet", "checks": ["balance", "withdraw-only-owner"]},
+  "children": {"result": "does-not-apply", "note": "the contract deploys nothing and the signature is checked here; the only external calls are NFT balanceOf reads"},
+  "gas": {"result": "does-not-apply", "note": "a notice, not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "Solidity's ecrecover forwards all gas, no fixed gas amount; an EOA or 7702-delegated voter still recovers under EIP-8151", "checks": ["plain-ecrecover"]},
+  "recoveries-seen": {"result": "does-not-apply", "note": "a finding, not a removal"},
+  "unnamed-call": {"result": "does-not-apply", "note": "a finding, not a removal"},
+  "other-contract": {"result": "does-not-apply", "note": "a finding, not a removal"},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty and copies_at_block.tsv.gz has no row for this address: nothing else runs this code"},
+  "disproof-read": {"result": "does-not-apply", "note": "a finding, not a removal"},
+  "reopened": {"result": "does-not-apply", "note": "a finding, not a removal"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "plain-ecrecover", "source": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "file": "LuckyElephantDAO.sol", "line": 771, "has": "return ecrecover(ethSignedMessageHash, v, r, s);", "says": "recoverSigner is a bare ecrecover"},
+  {"id": "sig-eq-caller", "source": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "file": "LuckyElephantDAO.sol", "line": 745, "has": "require(recoveredSigner == msg.sender, \"Invalid signature\");", "says": "the recovered signer must be the caller"},
+  {"id": "msghash", "source": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "file": "LuckyElephantDAO.sol", "line": 739, "has": "keccak256(abi.encodePacked(proposalIndex, voteType, numVotes, msg.sender))", "says": "the signed vote includes the caller"},
+  {"id": "votes-only-here", "source": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "file": "LuckyElephantDAO.sol", "lines": [747, 752], "has": "proposal.yayVotes += numVotes;", "says": "votes are added after the signature check"},
+  {"id": "merkle-view", "source": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "file": "LuckyElephantDAO.sol", "lines": [697, 702], "has": ") public view returns (bool) {", "says": "the Merkle vote path is a view and counts nothing"},
+  {"id": "numprop", "call": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "fn": "numProposals()(uint256)", "is": 9, "says": "nine proposals were created at this address"},
+  {"id": "last-deadline", "call": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "fn": "proposals(uint256)(string,uint256,uint256,uint256,bool,bool,uint8,address,bytes32)", "args": [8], "is": ["My proposal is for us to build the metaverse on ethereum with project called XYZ.\n\nHere is there contract address:\n0x42de23cc51A8425C248C9801395DD47BD1996152 ", 1728006047, 0, 0, false, false, 0, "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "0x0000000000000000000000000000000000000000000000000000000000000000"], "says": "the last proposal closed on 2024-10-04"},
+  {"id": "not-paused", "call": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "fn": "paused()(bool)", "is": false, "says": "the contract is not paused"},
+  {"id": "fee-zero", "call": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "fn": "proposalFee()(uint256)", "is": 0, "says": "opening a proposal costs nothing"},
+  {"id": "no-proxy", "storage": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "the EIP-1967 implementation slot is empty"},
+  {"id": "code-here", "code": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "is": "contract", "bytes": 6513, "says": "the address runs its own 6,513-byte code"},
+  {"id": "balance", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x28cb27e0039a2f85821e4ba3498679528c9ddbfa"], "is": 4000000000000000, "says": "the contract holds 0.004 ETH"},
+  {"id": "withdraw-only-owner", "source": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "file": "LuckyElephantDAO.sol", "lines": [818, 819], "has": "function withdrawFunds() external onlyOwner {", "says": "only the owner withdraws, to the community wallet"},
+  {"id": "community-wallet", "call": "0x28cb27e0039a2f85821e4ba3498679528c9ddbfa", "fn": "communityWallet()(address)", "is": "0x889411c388e83fe69de4f7193b766406697fe7db", "says": "the community wallet the ETH goes to"}
+ ]
+}
