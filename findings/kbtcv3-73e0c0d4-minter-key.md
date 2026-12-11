@@ -2,7 +2,7 @@
 id: kbtcv3-73e0c0d4-minter-key
 format: 2
 title: Kraken's KBTC mints from one EOA key a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One EOA owns KBTC, holds MINTER_ROLE and the ProxyAdmin, and minted in the window; the fix needs a new verifier.
 category: quantum-exposure
@@ -139,12 +139,66 @@ checks:
   min: 1
   says: KBTC minted to 0x55af1e49cc799491a3e16a4faddbe742b66fd562 in that block
   for: [evidence-2, what]
+- id: paused
+  call: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
+  fn: paused()(bool)
+  is: false
+  says: the token was not paused at the block
+  for: [notes]
+- id: sweep
+  source: '0x35b436cea882b5a171a1d063f9f3e8b0a7499220'
+  file: src/token/KBTCV3.sol
+  lines: [214, 222]
+  has: ') external onlyOwner {'
+  says: the owner's withdrawERC20 sweeps any ERC-20 balance the token holds to any address
+  for: [notes]
+- id: eth-balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98']
+  is: '0'
+  says: the proxy holds no ETH
+  for: [notes]
+- id: self-balance
+  call: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
+  fn: balanceOf(address)(uint256)
+  args: ['0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98']
+  is: '728655'
+  says: the proxy holds 0.00728655 of its own KBTC, sent to it
+  for: [notes]
+- id: r1-balance
+  call: '0x2b591e99afe9f32eaa6214f7b7629768c40eeb39'
+  fn: balanceOf(address)(uint256)
+  args: ['0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98']
+  is: '100000000'
+  says: the proxy holds 100,000,000 of an unpriced token sent to it
+  for: [notes]
+- id: r3-balance
+  call: '0xa49dc04d118bdf4a3471f593c1bba0c99b2187ea'
+  fn: balanceOf(address)(uint256)
+  args: ['0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98']
+  is: '1029590000000000000000'
+  says: the proxy holds 1.02959e21 of an unpriced token airdropped to it
+  for: [notes]
+- id: r4-balance
+  call: '0xaea46a60368a7bd060eec7df8cba43b7ef41ad85'
+  fn: balanceOf(address)(uint256)
+  args: ['0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98']
+  is: '1100100000000000'
+  says: the proxy holds 1.1001e15 of a second unpriced token airdropped to it
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim re-ran clean on the node at the block: one EOA holds the minter role, default admin and ProxyAdmin, minted in the window, token not paused"
+  claims: "9dad3eb7de6fbbee01989502183240eedab9769aee72c9d1aeae26f8846de67e"
 related: []
 ---
 
@@ -168,9 +222,10 @@ KBTC is a TransparentUpgradeableProxy at 0x73e0c0d4 whose implementation slot ho
 
 - Header facts read at block 26,590,000: proxy 0x73e0c0d4, implementation 0x35b436ce, EIP-1967 admin 0x836263ae, upgradeable yes, name KBTCV3.
 - Ruled out: a contract owner or minter. owner() and the ProxyAdmin owner both answer 0x05846731, and eth_getCode there is empty at the block.
-- Ruled out: a closed mint. mint has no pause or finish flag; the only guard is MINTER_ROLE, and the role holder minted in the window.
-- The value is the token's whole supply at the block's BTC/USD price (7,128.71821504 kBTC, $46,864.95 per BTC); the contract holds no ETH or priced tokens itself.
+- Ruled out: a closed mint. mint's guards are MINTER_ROLE, whenNotPaused and notBlacklisted (KBTCV3 _update, lines 190-208), all of them controlled by the owner through the roles it holds; the token was not paused at the block, and the role holder minted in the window.
+- The value is the token's whole supply at the block's BTC/USD price (7,128.71821504 kBTC, $46,864.95 per BTC), not funds held. The proxy holds 0 ETH and none of tools/tokens.json's priced tokens; of the four tokens it ever received (the ERC-20 transfer list with to_address = the proxy, checked 2026-12-11), it still holds 0.00728655 of its own KBTC and dust of three unpriced tokens, all of it sweepable by the owner's withdrawERC20.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the role and owner calls, and the mint transaction.
+- 2026-12-11: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): corrected the mint-guard sentence (pause and blacklist exist and are owner-controlled), and backed the holdings claim with the received-token balances and the owner's withdrawERC20 sweep.

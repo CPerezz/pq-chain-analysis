@@ -2,7 +2,7 @@
 id: contract-0d1e2708-rotate-signer-before-migrating
 format: 2
 title: Account's signed calls stop if its owner key takes code without ERC-1271
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to code that does not answer ERC-1271; its direct calls keep working.
 category: migration-notice
@@ -260,7 +260,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a263b9-afa0-74db-b38b-7e89187341e5, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both helpers try ecrecover against the owner slot, then ERC-1271 for an owner with code; the signed owner change passes all earlier guards at the block and has no direct twin."
+  claims: "4271f3fdfb25743e6205b6f70ffdac46268f7eb431c6d3cc94d696ede15cff35"
 related: []
 ---
 

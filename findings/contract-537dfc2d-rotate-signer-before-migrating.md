@@ -2,7 +2,7 @@
 id: contract-537dfc2d-rotate-signer-before-migrating
 format: 2
 title: Settlement contract's withdrawals stop if an administrator key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an administrator moves its account to real code; the credential manager can store new keys first.
 category: migration-notice
@@ -217,7 +217,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a263b9-afa0-74db-b38b-7e89187341e5, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw recovers with a bare ecrecover against the two administrator keys (quorum 2) and passes every earlier guard at the block; the credential manager's snapshot call succeeds."
+  claims: "4091a4bba1c6b40821f96bd31915da21fa3040d4becde731dad5454de0013db7"
 related: []
 ---
 

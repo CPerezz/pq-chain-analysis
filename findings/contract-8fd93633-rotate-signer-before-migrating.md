@@ -2,7 +2,7 @@
 id: contract-8fd93633-rotate-signer-before-migrating
 format: 2
 title: Contract's co-signed calls stop if a stored signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a signer's account takes real code; the admin can replace either signer key first.
 category: migration-notice
@@ -303,7 +303,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a263b9-afa0-74db-b38b-7e89187341e5, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two recoveries against slots ...7003 and ...7005, no ERC-1271 form in contract or module; the admin's rotateEngine and 0x8a0dac4a calls succeed at the block; path live, not paused."
+  claims: "28d70a4f8eab07d6d207629955664bfe3e42e35273d7ac80cb59878d82407c8e"
 related: []
 ---
 
