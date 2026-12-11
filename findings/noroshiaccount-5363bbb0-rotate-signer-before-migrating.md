@@ -2,7 +2,7 @@
 id: noroshiaccount-5363bbb0-rotate-signer-before-migrating
 format: 2
 title: NoroshiAccount's signatures stop if its NFT holder moves to code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The holder's ECDSA signatures stop counting for an account with code, but the holder still acts through execute.
 category: migration-notice
@@ -66,7 +66,7 @@ checks:
   line: 336
   has: "function execute(address to, uint256 value, bytes calldata data, uint8 operation) external payable"
   says: the holder acts directly through execute with no signature, so nothing the holder does is locked
-  for: [notes]
+  for: [notes, action]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L7
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -80,7 +80,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a262bb-b3d0-77d0-994e-34ffee468924, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _signedBy tries ecrecover == holder then ERC-1271 (line 180); execute (336) lets the holder act directly: PQ-19; unbound at the block, bind public"
+  claims: "e7130721c47af714b6c932c22a97e982e41e037beec8dc42a57dff52327bd400"
 related: []
 ---
 

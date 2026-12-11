@@ -2,7 +2,7 @@
 id: donationvault-26489a3e-rotate-signer-before-migrating
 format: 2
 title: DonationVault stops binding payout wallets if its signer moves to code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the signer's account moves to code, and the owner can rotate the signer at once.
 category: migration-notice
@@ -57,14 +57,14 @@ checks:
   line: 398
   has: "function setSigner(address newSigner) external onlyOwner"
   says: the owner replaces the signer at once, voiding bindings that are not due yet
-  for: [action, justification]
+  for: [action, justification, evidence-2]
 - id: redeem
   source: "0x26489a3e789670045d9cdf397b38d3b9f29fddf7"
   file: src/DonationVault.sol
   line: 323
   has: "function redeem(bytes32 key, uint256[] calldata itemIds)"
   says: a bound wallet redeems without any signature, so payouts outlive a migrated signer
-  for: [what, notes]
+  for: [what, notes, evidence-2]
 - id: held
   call: "0x26489a3e789670045d9cdf397b38d3b9f29fddf7"
   fn: totalDcty()(uint256)
@@ -91,7 +91,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a262bb-b3d0-77d0-994e-34ffee468924, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bindWallet requires tryRecover == signer (DonationVault.sol:232-233); owner only cancels bindings (264) or re-keys (398); signer is a plain key"
+  claims: "1bc0118456fdaab9c0ca7eb5345d3721cc86a0897ef9324b24b14ef84a2b6677"
 related: []
 ---
 

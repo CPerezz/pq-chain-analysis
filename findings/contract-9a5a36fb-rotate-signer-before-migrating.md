@@ -2,7 +2,7 @@
 id: contract-9a5a36fb-rotate-signer-before-migrating
 format: 2
 title: Batch sender's signed sends stop if its signer's account moves to code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the signer's account takes real code, and the same key owns and can rotate the signer.
 category: migration-notice
@@ -48,13 +48,13 @@ checks:
   code: "0x271d6947ca39cc7f05f8273eb8f34850deb59986"
   is: delegation
   says: the signer's account is an EIP-7702 delegation, which still recovers under EIP-8151
-  for: [what, justification]
+  for: [what, justification, evidence-2]
 - id: owner
   call: "0x9a5a36fb5ec1e21bdd6223cc9aa2de9e5feb1639"
   fn: owner()(address)
   is: "0x271d6947ca39cc7f05f8273eb8f34850deb59986"
   says: the signer is also the owner, so both the signed path and the rotation die with one migration
-  for: [notes]
+  for: [notes, evidence-2]
 - id: set-signer
   selector: "0x9a5a36fb5ec1e21bdd6223cc9aa2de9e5feb1639"
   fn: setSigner(address)
@@ -78,7 +78,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a262bb-b3d0-77d0-994e-34ffee468924, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: same batch-sender code as 4a1af4fb: recover vs signer, permit(CALLER, this) funding; signer and owner one EIP-7702 key; no direct send function"
+  claims: "c4d343bae35876f1076722617114de1988b3563c8ce185e4ae0ab2964929c437"
 related: []
 ---
 
