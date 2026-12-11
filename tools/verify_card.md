@@ -36,7 +36,9 @@ one class:
   definitions in rules.md (the pattern's In words and description, or the category rule) excludes the card: quote
   that sentence in the reason and name the pattern that fits. Detection notes are search hints, never grounds; a
   pattern that fits less well than another but is not excluded is a note.
-- unproven: nothing in the files or on the node backs a claim the card relies on.
+- unproven: nothing in the files or on the node backs a claim the card relies on. A card that says the contract
+  holds nothing, or that a signed path is its only exit, is unproven unless its checks read the balance of every
+  ERC-20 it received and its owner or admin functions that move tokens (`value.usd` counts only priced tokens).
 - not-affected: another path does the same act for the same party (ERC-1271, a direct call from the key's own account,
   an owner function when the signature checked is that owner's own, a timed exit that pays once its timer runs without
   a new signature, including a timer started before the migration), the signed path is closed for good (no function
