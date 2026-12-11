@@ -1,0 +1,42 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "MetaMask SBT minting stops if its signer key moves to real code",
+ "justification": {"text": "Mints stop if the signer key's account takes real code; the owner can replace that key first.", "checks": ["ecdsa", "rotate", "owner", "owner-live"]},
+ "whose": null,
+ "action": {"text": "Replace the signer with setVerificationSigner before moving the signing key's account to real code.", "checks": ["rotate", "owner", "owner-live", "backend"]},
+ "what": [
+  {"text": "This soulbound token mints one token per wallet to a caller who brings an EIP-712 signature from one stored signer key; minting is open and free.", "checks": ["ecdsa", "signer", "open", "price"]},
+  {"text": "If that key's account takes real code, every mint fails; an EIP-7702 delegation keeps working.", "checks": ["ecdsa", "no1271", "no1271oz"]}
+ ],
+ "evidence": [
+  {"text": "[mint](https://etherscan.io/address/0x9965e202f25a59d3f39a6100e03edf89fe8c33bd#code) recovers the signature with ECDSA and reverts unless it equals the stored verificationSigner.", "checks": ["ecdsa"]},
+  {"text": "[setVerificationSigner](https://etherscan.io/address/0x9965e202f25a59d3f39a6100e03edf89fe8c33bd#code) lets the owner replace the signer key.", "checks": ["rotate", "owner"]}
+ ],
+ "mechanism": "mint (MetaMaskSBT.sol lines 79-93) requires mintOpen, one mint per address and msg.value equal to mintPrice, hashes MintAuthorization(minter = msg.sender) under EIP-712, and reverts InvalidSignature unless ECDSA.recover of the signature equals verificationSigner (line 86). Under EIP-8151 a signer whose account has real code recovers nothing, so OpenZeppelin's recover reverts and no mint succeeds. setVerificationSigner (lines 99-103, onlyOwner) replaces the key with any non-zero address. At the block the signer is an EOA with no code and nonce 0 (an off-chain backend key, per the NatSpec), the owner is an EOA with nonce 324, mintOpen is true, mintPrice is 0 and totalSupply is 1. The contract holds no ETH.",
+ "ruled_out": [
+  "an ERC-1271 path for a signer with code: neither 1626ba7e nor the OpenZeppelin 5.6 shifted form 0b135d3f is in the runtime code, and mint has only the ECDSA branch (line 86).",
+  "a closed path: mintOpen is true at the block and the owner (an EOA that has sent 324 transactions) can reopen it anyway via setMintOpen.",
+  "a direct mint without a signature: the only minting call is in mint (line 90); the owner has burn but no mint function.",
+  "the minter's own account taking code does not matter: the minter is msg.sender and is never recovered.",
+  "the one other address running this code is a separate row and is not described here."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x9965e202f25a59d3f39a6100e03edf89fe8c33bd", "file": "MetaMaskSBT.sol", "line": 86, "has": "if (ECDSA.recover(digest, signature) != verificationSigner) revert InvalidSignature();", "says": "mint accepts only a signature that recovers to the stored signer"},
+  {"id": "rotate", "source": "0x9965e202f25a59d3f39a6100e03edf89fe8c33bd", "file": "MetaMaskSBT.sol", "lines": [99, 101], "has": "verificationSigner = newSigner;", "says": "the owner can replace the signer key"},
+  {"id": "backend", "source": "0x9965e202f25a59d3f39a6100e03edf89fe8c33bd", "file": "MetaMaskSBT.sol", "line": 23, "has": "the backend's signing key", "says": "the signer is the team's backend signing key"},
+  {"id": "signer", "call": "0x9965e202f25a59d3f39a6100e03edf89fe8c33bd", "fn": "verificationSigner()(address)", "is": "0x44d1cca704b92b695768510d12f54bb407961299", "says": "the stored signer at the block"},
+  {"id": "signer-eoa", "code": "0x44d1cca704b92b695768510d12f54bb407961299", "is": "empty", "says": "the signer has no code at the block"},
+  {"id": "owner", "call": "0x9965e202f25a59d3f39a6100e03edf89fe8c33bd", "fn": "owner()(address)", "is": "0xa13f7b45d505a541d72e9a82da304b84c119d5fb", "says": "the owner at the block"},
+  {"id": "owner-live", "nonce": "0xa13f7b45d505a541d72e9a82da304b84c119d5fb", "min": 324, "says": "the owner is a live account that has sent transactions"},
+  {"id": "open", "call": "0x9965e202f25a59d3f39a6100e03edf89fe8c33bd", "fn": "mintOpen()(bool)", "is": true, "says": "minting is open at the block"},
+  {"id": "price", "call": "0x9965e202f25a59d3f39a6100e03edf89fe8c33bd", "fn": "mintPrice()(uint256)", "is": 0, "says": "minting is free at the block"},
+  {"id": "no1271", "bytecode": "0x9965e202f25a59d3f39a6100e03edf89fe8c33bd", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 call in the code"},
+  {"id": "no1271oz", "bytecode": "0x9965e202f25a59d3f39a6100e03edf89fe8c33bd", "has": "0b135d3f", "absent": true, "says": "no shifted ERC-1271 selector in the code"}
+ ]
+}
