@@ -1,0 +1,9 @@
+{
+ "verdict": "not-affected",
+ "disproof": {"text": "The contract has no stored signing key. Its one signature check, for adding a linked address, recovers with ecrecover only for an address with no code and asks any address with code through ERC-1271, so an account that moves to real code is not refused by EIP-8151.", "checks": ["call", "src1271", "srcecr"]},
+ "checks": [
+  {"id": "call", "source": "0xae21fef5e74b7ec887704023ec13f412983eb304", "file": "project/contracts/FLSNaming.sol", "line": 265, "has": "SignatureCheckerLib.isValidSignatureNowCalldata(addr, digest, signature)", "says": "the only signature check validates the new address's own signature through the library"},
+  {"id": "srcecr", "source": "0xae21fef5e74b7ec887704023ec13f412983eb304", "file": "npm/solady@0.1.26/src/utils/SignatureCheckerLib.sol", "line": 90, "has": "if iszero(extcodesize(signer)) {", "says": "ecrecover is used only when the signer has no code"},
+  {"id": "src1271", "source": "0xae21fef5e74b7ec887704023ec13f412983eb304", "file": "npm/solady@0.1.26/src/utils/SignatureCheckerLib.sol", "line": 110, "has": "let f := shl(224, 0x1626ba7e)", "says": "otherwise the signer is asked through ERC-1271"}
+ ]
+}

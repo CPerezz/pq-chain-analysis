@@ -56,6 +56,12 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000003"
   says: three signers are registered at the block, in generation 1
   for: [what, evidence-2]
+- id: post-tx
+  tx: "0x42026637a8ec2054398ba9971545842438e73e3474576349775db6c0d24ec2ae"
+  to: "0x2c3a8b4318914be0330cf3a2671f867e28ecf210"
+  ok: true
+  says: a post (selector 0x1eabfd7c) succeeded at block 26,557,747
+  for: [notes]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L473
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -93,6 +99,7 @@ The contract is the posting side of a message bridge: payloads fill bounded slot
 - eth_getCode at block 26,590,000: 7,263 bytes on the posting contract and 4,162 bytes on the verifier; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source for either
 - GENERATION() reads 1; slotCount() and the slot list read their defaults
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- Posting runs: 0x1eabfd7c succeeded 12 times up to block 26,557,748, the last at 26,557,747.
 
 ### History
 
@@ -101,4 +108,5 @@ The contract is the posting side of a message bridge: payloads fill bounded slot
 
 ### Questions
 
-- The addresses of the three registered signers (no direct getter in the dispatch), and which bridge this posts into.
+- The addresses of the three registered signers and whether the verifier ties the post selector 0x1eabfd7c to their signatures (its calldata carries no 65-byte signature, so the signatures reach the verifier another way).
+- 2026-12-11: read by parithosh:01a257b2-46d3 (task #1614): question narrowed; it stays a candidate.

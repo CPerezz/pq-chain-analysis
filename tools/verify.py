@@ -198,6 +198,8 @@ def tx_outcome(tx: dict, receipt: dict, c: dict) -> tuple[str, str]:
 
 def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
     """(ok | FAIL | skip, what was found) for one entry of `checks`."""
+    if (bad := build.check_shape(c)) is not None:
+        return FAIL, f"the check is malformed: {bad}"
     kind = next(k for k in build.CHECK_KINDS if k in c)
     target, at = c[kind], hex(c.get("at") or block)
     if kind in ("code", "bytecode", "selector"):
@@ -214,7 +216,7 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
         return (OK if there != truth(c.get("absent")) else FAIL), f"{'present' if there else 'absent'} in {len(code):,} bytes"
     if kind == "selector":
         name, ins, _ = split_fn(c["fn"])
-        there = bytes.fromhex(nf.sel(name + ins)) in nf.opcode_scan(code)[0] or (nf.sel(name + ins) == nf.ERC1271 and nf.has_erc1271(code.hex()))
+        there = bytes.fromhex(nf.sel(name + ins)) in nf.opcode_scan(code)[0] or (nf.sel(name + ins) == nf.ERC1271 and nf.ERC1271_SHIFTED in code.hex())
         return (OK if there != truth(c.get("absent")) else FAIL), f"0x{nf.sel(name + ins)} {'present' if there else 'absent'}"
     if kind == "storage":
         got = int.from_bytes(nf.storage(target, str(c["slot"]) if not isinstance(c["slot"], int) else hex(c["slot"]), at), "big")
@@ -231,8 +233,8 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
             in_t = parse(ins).components if ins != "()" else []  # eth_abi refuses an empty tuple
             data = nf.sel(name + ins) + encode([t.to_type_str() for t in in_t], [to_py(t, v) for t, v in zip(in_t, c.get("args") or [])]).hex()
         tx = {"to": target, "data": "0x" + data, **({"from": hexaddr(c["from"])} if c.get("from") else {})}
-        try:
-            raw = bytes.fromhex(nf.rpc("eth_call", [tx, at])[2:])
+        try:  # `override`: eth_call's third parameter, so the call runs against replaced code or storage (a hypothetical)
+            raw = bytes.fromhex(nf.rpc("eth_call", [tx, at] + ([c["override"]] if c.get("override") else []))[2:])
         except RuntimeError as e:
             msg = str(e)
             if c.get("reverts_with") is not None:  # the reason as text, or the revert data as hex (a prefix of it)
@@ -465,7 +467,12 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
     valuer = None
     if ctx.get("value"):
         valuer = ctx.setdefault("valuers", {}).get(block) or ctx["valuers"].setdefault(block, nf.Value(hex(block), nf.block_time(block)[1]))
-    f, _ = nf.read_facts(c["address"], block, names=ctx.get("names", True), valuer=valuer if (c.get("copies") or 1) == 1 else None)
+    names, outage = ctx.get("names", True), None
+    try:
+        f, _ = nf.read_facts(c["address"], block, names=names, valuer=valuer if (c.get("copies") or 1) == 1 else None)
+    except nf.VerificationOutage as e:  # name and code could not be read: the other facts still can (#1861)
+        outage = e
+        f, _ = nf.read_facts(c["address"], block, names=False, valuer=valuer if (c.get("copies") or 1) == 1 else None)
     if not f["code_bytes"]:
         return [("code at the block", FAIL, "the address has no code")]
     out = [("code at the block", OK, f"{f['code_bytes']:,} bytes")]
@@ -483,17 +490,22 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
     same("proxy_of", c.get("proxy_of"), f["proxy_of"])
     same("upgradeable", c.get("upgradeable"), f["upgradeable"])
     same("admin", c.get("admin"), f["admin"])
-    if ctx.get("names", True):
+    if names and outage:  # a site did not answer: not a FAIL on the facts, a read the gate tries again
+        out += [(f"contract.{w}", FAIL, f"could not run: {outage}") for w in ("name", "code")]
+    elif names:
         same("name", c.get("name"), f["name"])
         # the code that runs: at a proxy_of the tool does not read (a custom slot, #661) but the card backs with a check,
         # the implementation's, as review.submit writes it; else the tool's (its proxy slots, delegation or own code)
         stated = str(c.get("proxy_of") or "").lower()
         at = stated if stated and stated != (f["proxy_of"] or "").lower() and any(
             "proxy_of" in (k.get("for") or []) for k in head.get("checks") or []) else ""
-        verified = nf.verification(at)[0] if at else bool(f["verified"])
-        claimed = c.get("code") == "verified"
-        out.append(("contract.code", OK if claimed == verified else FAIL,
-                    f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify or Blockscout{f' at {at}' if at else ''}"))
+        try:
+            verified = nf.verification(at)[0] if at else bool(f["verified"])
+            claimed = c.get("code") == "verified"
+            out.append(("contract.code", OK if claimed == verified else FAIL,
+                        f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify or Blockscout{f' at {at}' if at else ''}"))
+        except nf.VerificationOutage as e:
+            out.append(("contract.code", FAIL, f"could not run: {e}"))
     usd = (head.get("value") or {}).get("usd")
     if ctx.get("value") and usd is not None and (head.get("value") or {}).get("basis") == "held":
         if (c.get("copies") or 1) > 1:
@@ -507,14 +519,17 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
 
 
 def verify_file(path: Path, ctx: dict) -> list[tuple[str, str, str]]:
-    head, body = build.split(path, build.Problems())
-    if head is None or head.get("format") != 2:
+    head, body = build.split(path, p := build.Problems())
+    if head is None:
+        return [("format", FAIL, p[0].split(": ", 1)[1] if p else "no YAML header")]
+    if head.get("format") != 2:
         return [("format", FAIL, "not a format 2 finding")]
     if not isinstance(head.get("block"), int) or not isinstance((head.get("contract") or {}).get("address"), str):
         return [("header", FAIL, "needs block and contract.address")]
     out = [] if ctx.get("no_facts") or ctx.get("no_node") else check_facts(head, ctx)
     for c in head.get("checks") or []:
-        if ctx.get("no_node") and next((k for k in build.CHECK_KINDS if k in c), None) not in ("source", "ref"):
+        if (ctx.get("no_node") and build.check_shape(c) is None  # a malformed check fails without a node too (run_check)
+                and next(k for k in build.CHECK_KINDS if k in c) not in ("source", "ref")):
             out.append((f"check {c.get('id')} ({c.get('says')})", SKIP, "not run: no node (the gate re-runs it)"))
             continue
         try:
@@ -609,9 +624,42 @@ def selftest() -> int:
                 got = run_check(c, 1, {})[0]
                 if got != want:
                     wrong.append(f"{c}: {got}, expected {want}")
+        # the plain selector bytes outside a PUSH4 operand (PUSH32 data, across a byte boundary) are no selector (#1668)
+        for stray in ("7f1626ba7e" + "00" * 28, "61a1626ba7e000"):
+            nf.rpc = lambda method, params, stray=stray: "0x" + stray
+            c = {"selector": usdc, "fn": "isValidSignature(bytes32,bytes)(bytes4)", "absent": True}
+            got = run_check(c, 1, {})[0]
+            if got != OK:
+                wrong.append(f"stray bytes {stray[:14]}: selector absent is {got}, expected {OK}")
+        # bytecode checks on code that has 0x6080 and lacks the ERC-1271 selector: a malformed check fails (#1648)
+        nf.rpc = lambda method, params: "0x6080604052"
+        for more, want in [({"has": "1626ba7e", "absent": True}, OK), ({"has": "6080", "absent": True}, FAIL),
+                           ({"has": "6080"}, OK), ({"has": "6080", "absent": "0x1626ba7e"}, FAIL), ({"has": "1626ba7e", "absent": "true"}, OK),
+                           ({"has": "6080", "absent": ["0x1626ba7e"]}, FAIL), ({"has": "6080", "absnt": True}, FAIL)]:
+            got = run_check({"id": "x", "bytecode": tok, **more, "says": "the code has no ERC-1271 selector", "for": ["what"]}, 1, {})[0]
+            if got != want:
+                wrong.append(f"bytecode check {more}: {got}, expected {want}")
+        # a call check's `override` reaches the node as eth_call's third parameter, and without one the call has two (#1730)
+        seen: list = []
+
+        def rpc_seen(method, params):
+            seen.append((method, params))
+            return word(2)
+        nf.rpc = rpc_seen
+        stub = {"0x" + "55" * 20: {"code": "0x6000"}}
+        for more, n in (({"override": stub}, 3), ({}, 2)):
+            seen.clear()
+            got = run_check({"id": "x", "call": vault, "fn": "rate()(uint256)", "is": 2, "says": "the rate", "for": ["what"], **more}, 1, {})[0]
+            if got != OK or [m for m, _ in seen] != ["eth_call"] or len(seen[0][1]) != n or (n == 3 and seen[0][1][2] != stub):
+                wrong.append(f"call check {more}: {got}, request {seen}, expected {n} parameters ending in the override")
+        got = run_check({"id": "x", "call": vault, "fn": "rate()(uint256)", "is": 2, "says": "the rate", "for": ["what"],
+                         "override": {"0x" + "55" * 20: {"code": "6000"}}}, 1, {})[0]
+        if got != FAIL:  # malformed (the code is not 0x hex): fails before any request
+            wrong.append(f"a malformed override: {got}, expected {FAIL}")
     finally:
         nf.rpc = old
     wrong += selftest_sources()
+    wrong += selftest_verification()
     print("\n".join(wrong) if wrong else "verify selftest passed")
     return 1 if wrong else 0
 
@@ -659,6 +707,54 @@ def selftest_sources() -> list[str]:
             wrong.append(f"selftest: a contract that is not verified: {got}, expected FAIL, no verified source")
     finally:
         nf.http_get, time.sleep = old, old_sleep
+    return wrong
+
+
+def selftest_verification() -> list[str]:
+    """The name and code facts with Sourcify and Blockscout stubbed (#1861): both sites timing out once and then
+    answering reads the code as verified, both answering that it is not verified fails a card that claims it, and
+    sites that keep failing make the facts a read that could not run, not a FAIL on them."""
+    flaky, plain, down = "0x" + "b1" * 20, "0x" + "b2" * 20, "0x" + "b3" * 20
+    asked: list[str] = []
+
+    def http_get(url):
+        asked.append(url)
+        if flaky in url:  # the 2026-12-11 flake: a timeout at each site, then the answer
+            if sum(flaky in u and url.split("/")[2] in u for u in asked) == 1:
+                raise TimeoutError("timed out")
+            return (404, {"match": None}) if "sourcify" in url else (200, {"is_verified": True, "name": "RubiToken"})
+        if down in url:
+            return (429, None) if "sourcify" in url else (503, None)
+        return (404, {"match": None}) if "sourcify" in url else (200, {"creation_status": "success"})
+
+    def read_facts(address, block, names=True, valuer=None):
+        ok, name = nf.verification(address) if names else (False, "")
+        return {"code_bytes": 100, "proxy_of": None, "upgradeable": "no", "admin": "", "verified": ok, "name": name}, []
+
+    def facts(address: str) -> list[tuple[str, str, str]]:
+        head = {"block": 1, "contract": {"address": address, "name": "RubiToken", "upgradeable": "no", "admin": "",
+                                         "code": "verified"}, "checks": []}
+        try:
+            return [r for r in check_facts(head, {"names": True}) if r[0] in ("contract.name", "contract.code")]
+        except Exception as e:  # noqa: BLE001 - a selftest reports, it does not crash
+            return [("raised", FAIL, f"{type(e).__name__}: {e}")]
+
+    old = nf.http_get, nf.read_facts, time.sleep
+    nf.http_get, nf.read_facts, time.sleep = http_get, read_facts, lambda _: None
+    wrong = []
+    try:
+        got = facts(flaky)
+        if [s for _, s, _ in got] != [OK, OK]:
+            wrong.append(f"selftest: both sites time out once, then answer verified: {got}, expected name and code ok")
+        got = facts(plain)
+        if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", FAIL)] or any(
+                x.startswith("could not run") for _, _, x in got):
+            wrong.append(f"selftest: both sites answer not verified: {got}, expected name and code FAIL on the facts")
+        got = facts(down)
+        if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
+            wrong.append(f"selftest: both sites keep failing: {got}, expected name and code that could not run")
+    finally:
+        nf.http_get, nf.read_facts, time.sleep = old
     return wrong
 
 

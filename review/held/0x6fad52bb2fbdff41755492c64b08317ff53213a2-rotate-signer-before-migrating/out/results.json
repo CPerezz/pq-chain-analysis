@@ -1,0 +1,68 @@
+[
+ {
+  "id": "kms",
+  "says": "the order signature is checked against the stored kmsSigner",
+  "status": "ok",
+  "found": "contracts/yield/SignedNavYieldMinter.sol lines 218-218: if (!SignatureChecker.isValidSignatureNow(kmsSigner, orderHash, orderSig)) {"
+ },
+ {
+  "id": "att",
+  "says": "the statement signature is checked against the stored accountableSigner",
+  "status": "ok",
+  "found": "contracts/yield/SignedNavYieldMinter.sol lines 493-493: if (!SignatureChecker.isValidSignatureNow(accountableSigner, attHash, attSig)) {"
+ },
+ {
+  "id": "sigchk",
+  "says": "a signature counts on an ECDSA match, or else if the signer's account answers ERC-1271",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol lines 24-29: function isValidSignatureNow(address signer, bytes32 hash, bytes memory signature) internal view returns (bool) { (addre"
+ },
+ {
+  "id": "setk",
+  "says": "setKmsSigner replaces the order signer and needs the admin role",
+  "status": "ok",
+  "found": "contracts/yield/SignedNavYieldMinter.sol lines 364-364: function setKmsSigner(address newSigner) external onlyRole(DEFAULT_ADMIN_ROLE) {"
+ },
+ {
+  "id": "seta",
+  "says": "setAccountableSigner replaces the statement signer and needs the admin role",
+  "status": "ok",
+  "found": "contracts/yield/SignedNavYieldMinter.sol lines 356-356: function setAccountableSigner(address newSigner) external onlyRole(DEFAULT_ADMIN_ROLE) {"
+ },
+ {
+  "id": "admin",
+  "says": "the admin address holds the admin role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "kmscode",
+  "says": "the order signer account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "attcode",
+  "says": "the statement signer account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "kmsget",
+  "says": "the stored order signer is the address with no code below",
+  "status": "ok",
+  "found": "0xfe2f9302c030155f61dfb6e1ecd578957c68f8fa"
+ },
+ {
+  "id": "attget",
+  "says": "the stored statement signer is the address with no code below",
+  "status": "ok",
+  "found": "0x837f1950e7b5826c5be5b0925dbaee1b77431b0b"
+ }
+]

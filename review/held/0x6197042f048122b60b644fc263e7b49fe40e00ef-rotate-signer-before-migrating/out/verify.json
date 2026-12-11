@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "mintPresaleTicket requires recoveredSigner == comic.ticketSigner (AmericanApeComics.sol:386), owner-only setter at 176, presale off and comic 6 signer zero, no ERC-1271 path.",
+ "notes": [
+  "1",
+  ")"
+ ],
+ "claims": "6396e724145cd63bc981e37597b66ffd2650b50574f0748e9cba8c810277b3f2",
+ "model": "another model, from --prepare",
+ "at": "2026-12-11T20:26:54Z"
+}

@@ -76,6 +76,24 @@ checks:
   for:
   - evidence-1
   - what
+- id: x-exec
+  source: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  file: contracts/uln/dvn/DVN.sol
+  line: 210
+  has: param.target.call(param.callData)
+  says: An ADMIN_ROLE caller can make the DVN call any target with any data.
+  for:
+  - justification
+  - notes
+- id: x-fee
+  source: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  file: contracts/uln/dvn/DVN.sol
+  line: 227
+  has: function withdrawFeeFromUlnV2(address _lib, address payable _to, uint256 _amount) external onlyRole(ADMIN_ROLE)
+  says: Only collected fees leave through withdrawFeeFromUlnV2, admin-gated.
+  for:
+  - justification
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -89,7 +107,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DVN.execute (DVN.sol:176-215) requires MultiSig.verifySignatures (MultiSig.sol:93-112), which ecrecovers each of quorum signatures and requires committee membership; setSigner is onlySelf (line 104)."
+  claims: "c8ac1802158fa51d692dcd8b609ab917b21c8e86e297c3b9305b242f172da3bf"
 related: []
 ---
 
@@ -113,7 +137,8 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Not upgradeable per registry record
-- Ruled out: DVN itself holds about $0; funds sit in OApps
+- Holdings: no ETH at the block (eth_getBalance 0); the explorer lists no tokens now; no token balance was read. The DVN is not a pool of user deposits: it verifies messages, and OApp funds sit in OApps.
+- Exits: execute (line 176, ADMIN_ROLE) can call any target with any data (line 210), so an admin could move anything the DVN held; withdrawFeeFromUlnV2 (line 227, ADMIN_ROLE) moves only collected fees. Neither releases OApp funds. The fix is a new DVN the OApps point their configs at.
 
 ### History
 

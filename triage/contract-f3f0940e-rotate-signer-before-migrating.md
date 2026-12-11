@@ -125,10 +125,8 @@ signer and owner live in OpenZeppelin-style namespaced storage slots (immutable 
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #536, rows 401 to 500).
+- 2026-12-11: second reading from source and bytecode (task #1637).
 
 ### Questions
 
-- Can the owner or the sale signer ever be set? The setter paths read unset slots, and nine of the code's selectors
-  are not in any signature database; if one of them initializes the account, the signed path could open, and then the
-  signer's holder must rotate before migrating.
-- What do the signed functions (the five calls into the recover helper) move? The code is unverified.
+- Which address in use runs this code (#1565)? Its owner, pending owner and sale signer are zero, and no known function sets the owner, so at this address the signed path cannot open unless an unnamed selector does.

@@ -113,9 +113,8 @@ stops recovering on the secp256k1 path; the P-256 path is untouched by the preco
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #536, rows 401 to 500).
+- 2026-12-11: second reading from source and bytecode (task #1637).
 
 ### Questions
 
-- Which paths are live at the block: the P-256 (passkey) path, the ECDSA path against slot 1's key, or both, and what
-  each one authorises? The hand-written code was not resolved that far.
-- What writes slot 1 and slot 2? No setter was identified in the dispatch.
+- The 65-byte check (pc 0x91a-0x9b6) tries ecrecover first and falls back to ERC-1271 when the signer has code (pc 0x935-0x9a5): which stored key it compares with (slot 1, slot 2 or another), and what the entry for selector 0x51554f54 authorises? The hand-written code was not resolved that far.
