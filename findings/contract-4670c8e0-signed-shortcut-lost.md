@@ -126,7 +126,27 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-4670c8e0, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-73, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: BOND governance token (unverified, OpenZeppelin v5 pattern): permit and delegateBySig check ECDSA
+    only, so a holder whose account takes real code loses them; direct approve and delegate still work, also while
+    paused (tested with a state override). PQ-19, INFORMATIONAL, a candidate on bytecode evidence. Kept; the refuter
+    agreed.'
+- who: "reader-73"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig revert with the recovered signer at the block; direct approve and delegate succeed, token not paused, no ERC-1271 bytes"
+  claims: "60ca64c4dd73630531150c56ae545c22958fa3ac51e5c4c211b40bb2c193a069"
 related: []
 ---
 
