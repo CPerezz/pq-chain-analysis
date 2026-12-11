@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit requires sig.recover (bare ecrecover, Toll.sol:83-86) == owner (:231-232); approve sets the same allowance directly (:149-152); only deadline and nonce guard permit, so it is live",
+ "notes": [
+  "The screening contract is asked only in _move (Toll.sol:294-297), not by permit or approve.",
+  "No pause, owner or mint function exists in the source; supply issued once in the constructor (:291)."
+ ],
+ "claims": "0a5edfa0482b3ac6e6ee43036aeddeeeacf9d7b647950197d533fb816dd885ae",
+ "model": "another model, from --prepare",
+ "at": "2026-12-11T06:29:19Z"
+}
