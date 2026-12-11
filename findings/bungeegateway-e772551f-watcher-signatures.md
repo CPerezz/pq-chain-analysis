@@ -2,7 +2,7 @@
 id: bungeegateway-e772551f-watcher-signatures
 format: 2
 title: BungeeGateway settles deposits on forgeable Socket attestation keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged transmitter and watcher key settle a packet early; the fix is a new switchboard and new keys.
 category: quantum-exposure
@@ -196,6 +196,72 @@ checks:
   is: "0xdaee4d2156de6fe6f7d50ca047136d758f96a6f0"
   says: the gateway's owner can change the switchboard router
   for: [action, justification]
+- id: implset
+  call: "0xe772551f88e2c14aecc880df6b7cbd574561bf82"
+  fn: getImpl(uint8)(address)
+  args: [1]
+  is: "0x407be335f94c30ee2876c4cf86ce08a46f518cf3"
+  says: the settlement implementation (impl id 1) is set, so the credit path is live
+  for: [what, notes]
+- id: settleexists
+  source: "0x407be335f94c30ee2876c4cf86ce08a46f518cf3"
+  file: src/core/SingleOutputRequestImpl.sol
+  line: 213
+  has: "if (eReq.sender == address(0)) return (false, InvalidRequest.selector);"
+  says: a settlement must carry a request that was extracted on this chain
+  for: [what, notes]
+- id: settlesw
+  source: "0x407be335f94c30ee2876c4cf86ce08a46f518cf3"
+  file: src/core/SingleOutputRequestImpl.sol
+  line: 215
+  has: "if (eReq.switchboardId != switchboardId) return (false, InvalidSwitchboard.selector);"
+  says: the packet's switchboard must match the request's
+  for: [what, notes]
+- id: settleamt
+  source: "0x407be335f94c30ee2876c4cf86ce08a46f518cf3"
+  file: src/core/SingleOutputRequestImpl.sol
+  line: 219
+  has: "if (eReq.promisedAmount > fulfilledAmount) return (false, PromisedAmountNotMet.selector);"
+  says: the claimed fulfilment must cover the transmitter's promised amount
+  for: [what, notes]
+- id: rescue
+  source: "0xe772551f88e2c14aecc880df6b7cbd574561bf82"
+  file: src/core/BungeeGatewayBase.sol
+  line: 330
+  has: "function rescue(address token, address to, uint256 amount) external onlyRole(RESCUE_ROLE)"
+  says: the gateway's admin outflow is the rescue, gated to RESCUE_ROLE
+  for: [whose, notes]
+- id: rescuerole
+  call: "0xe772551f88e2c14aecc880df6b7cbd574561bf82"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0xc4c453d647953c0fd35db5a34ee76e60fb4abc3a8fb891a25936b70b38f29253", "0xdaee4d2156de6fe6f7d50ca047136d758f96a6f0"]
+  is: true
+  says: the gateway's owner holds RESCUE_ROLE and can sweep any token or ETH
+  for: [whose, notes]
+- id: grantrole
+  source: "0xe772551f88e2c14aecc880df6b7cbd574561bf82"
+  file: src/utils/AccessControl.sol
+  line: 63
+  has: "function grantRole(bytes32 role_, address grantee_) external virtual onlyOwner {"
+  says: the owner grants the roles that change the router, the plugs and the watcher
+  for: [action, notes]
+- id: ownercode
+  code: "0xdaee4d2156de6fe6f7d50ca047136d758f96a6f0"
+  is: empty
+  says: the gateway's owner is a plain account
+  for: [notes]
+- id: ownernonce
+  nonce: "0xdaee4d2156de6fe6f7d50ca047136d758f96a6f0"
+  min: 1
+  says: the owner has signed transactions
+  for: [notes]
+- id: hex
+  call: "0x2b591e99afe9f32eaa6214f7b7629768c40eeb39"
+  fn: balanceOf(address)(uint256)
+  args: ["0xe772551f88e2c14aecc880df6b7cbd574561bf82"]
+  is: 100000000
+  says: the gateway's only token holding at the block is 1 HEX, unpriced
+  for: [notes]
 - id: project
   source: "0xe772551f88e2c14aecc880df6b7cbd574561bf82"
   file: src/core/BungeeGateway.sol
@@ -208,7 +274,19 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the settlement path is live (implset) and settles on one ECDSA watcher attestation plus one transmitter signature (watchers, attest, propose); the switchboard verifier is immutable (immutable)"
+  claims: "4678de0e611de839cde66418614aac970a889bdf0886aa29f7fd3799020bbb55"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the settlement path is live (implset) and settles on one ECDSA watcher attestation plus one transmitter signature (watchers, attest, propose); the switchboard verifier is immutable (immutable)"
+  claims: "08d5ab0e383fb8f9430b48cd223c5f0db6e14fbeb9df887fbd7b5c25286d1cf4"
 related: []
 ---
 
@@ -226,14 +304,19 @@ BungeeGateway credits a solver from a settlement packet once Socket has proposed
 
 ### Mechanism
 
-`inboundMsgFromSwitchboard` (BungeeGateway.sol line 73) delegatecalls the implementation's `receiveMsg`; the implementation's `_receiveMsg` (SingleOutputRequestImpl.sol line 120) credits `beneficiarySettlements` (line 223), and `withdrawBeneficiarySettlement` releases the deposit through the router (BungeeGatewayBase.sol line 225). The message is delivered by the `SwitchboardRouter` (line 82), which only the switchboard plug can call (line 84). The plug's switchboard is the FastSwitchboard at 0xd5a8…, whose `attest` (line 92) recovers the watcher's ECDSA signature (line 108) and marks the root valid once `attestations >= totalWatchers` (lines 128-129); `allowPacket` returns true on that root (line 205), with the 7,200-second timeout only as a fallback (line 209). `totalWatchers` is 1 for the source chains, so one watcher key attests a packet. The packet root itself is proposed on the Socket only with a transmitter's ECDSA signature (SocketDst line 120, TransmitManager line 82). A forged transmitter and watcher key therefore settle a fake packet early, and the attacker's beneficiary withdraws the deposit.
+`inboundMsgFromSwitchboard` (BungeeGateway.sol line 73) delegatecalls the implementation's `receiveMsg`; the implementation's `_receiveMsg` (SingleOutputRequestImpl.sol line 120) credits `beneficiarySettlements` (line 223), and `withdrawBeneficiarySettlement` releases the deposit through the router (BungeeGatewayBase.sol line 225). The message is delivered by the `SwitchboardRouter` (line 82), which only the switchboard plug can call (line 84). The plug's switchboard is the FastSwitchboard at 0xd5a8…, whose `attest` (line 92) recovers the watcher's ECDSA signature (line 108) and marks the root valid once `attestations >= totalWatchers` (lines 128-129); `allowPacket` returns true on that root (line 205), with the 7,200-second timeout only as a fallback (line 209). `totalWatchers` is 1 for the source chains, so one watcher key attests a packet. The packet root itself is proposed on the Socket only with a transmitter's ECDSA signature (SocketDst line 120, TransmitManager line 82). A forged transmitter and watcher key therefore settles a fake packet early, and the attacker's beneficiary withdraws the deposit.
+
+The gateway's own admin outflow is `rescue` (BungeeGatewayBase.sol line 330), gated to RESCUE_ROLE, which the owner 0xdaee4d21 (a plain account with signed transactions) holds; the owner also grants every role (AccessControl.sol line 63), including the switchboard's watcher role, and sets the router and plugs. The deposits sit with the routers that the Permit2 transfer named at extraction (line 167), not in the gateway.
 
 ### Checks
 
 - Read at block 26,590,000: the gateway is not a proxy, owner 0xdaee…, value 0 ETH + 0 priced tokens (the deposits are held by the routers it calls); router 0x6026…, plug 0x9ed0…, switchboard 0xd5a8…, its verifier 0xf1ab…, `totalWatchers` 1 for chains 10, 56, 137, 42161 and 8453, timeout 7,200 s.
+- Settlement guards: the request must exist on this chain (`settleexists`), its switchboard must match (`settlesw`) and the fulfilment must cover the promise (`settleamt`); impl id 1 is set (`implset`).
+- Admin outflow: `rescue` is gated to RESCUE_ROLE (`rescue`), which the owner holds (`rescuerole`); the owner is a plain account with signed transactions (`ownercode`, `ownernonce`) and grants every role (`grantrole`).
 - The switchboard's `signatureVerifier__` is immutable (SwitchboardBase line 15); the fix is a new switchboard (the router's plug and the gateway's router are settable by Socket's governance).
 - Value counts only ETH and priced tokens; the user deposits in the routers are not counted here.
 
 ### History
 
 - 2026-12-11: filed from the discover task #1883 after a recheck of Socket's attestation path.
+- 2026-12-11: confirmed for #1925 by parithosh:T-01a25b38-d1bd-7413-be3c-64a7cbdef0e9 (Zhipu GLM): read the settlement guards, the rescue outflow and RESCUE_ROLE holder, the owner's account and nonce, and the holdings at the block; status set to confirmed.
