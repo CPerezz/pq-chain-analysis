@@ -2,7 +2,7 @@
 id: breviseigen-0328635b-operator-bls-bn254
 format: 2
 title: "Brevis service manager trusts BN254 operator signatures quantum can forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged keys let anyone mark a request verified, which Brevis's request contract then attests; an upgrade fixes it."
 category: classical-exposure
@@ -146,7 +146,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a262bb-a804-7019-8993-34a5de3c62ed, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyRequest stores records after checkSignatures (BN254 pairing); BrevisRequest's brevisEigen() is this address and fulfillOpRequests (line 220) acts on mustVerified"
+  claims: "b827f7ec83d7c29814c62f8b19d45b440136ac7c3a64349740ff090979aaea8c"
 related: []
 ---
 
