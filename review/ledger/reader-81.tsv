@@ -357,3 +357,58 @@ at	key	who	step	outcome	detail
 2026-12-11T12:44:50Z	rotate-signer-before-migrating|0x4b22b62161ee54f12f57985bbf6367a50daf5dba	reader-81	file	kept	findings/healthydicks-4b22b621-rotate-signer-before-migrating.md
 2026-12-11T12:46:00Z	rotate-signer-before-migrating|0x46e431c9329604abd68cbc254be4f1afd710dcb9	r-46e431c9	refuter	agree	
 2026-12-11T12:46:11Z	rotate-signer-before-migrating|0x5a0a47db207dd27c3a95676084b1b7dea8dc9b61	a-5a0a47db	author	finding	confirmed INFORMATIONAL PQ-19 as permissioncontrol-5a0a47db-signed-shortcut-lost
+2026-12-11T12:48:17Z	rotate-signer-before-migrating|0x5a0a47db207dd27c3a95676084b1b7dea8dc9b61	r-5a0a47db	refuter	agree	
+2026-12-11T12:49:10Z	rotate-signer-before-migrating|0x46e431c9329604abd68cbc254be4f1afd710dcb9	r-46e431c9-2	refuter	agree	
+2026-12-11T12:50:32Z	rotate-signer-before-migrating|0x4d7250b9ddc0e4b795333010841de128e2c780d1	a-4d7250b9	author	finding	candidate INFORMATIONAL PQ-17 as contract-4d7250b9-rotate-signer-before-migrating
+2026-12-11T12:51:30Z	rotate-signer-before-migrating|0x614d5475fe81ef4b6dd8093b5c73efeee03167e0	a-614d5475	author	finding	confirmed INFORMATIONAL PQ-17 as feralfileexhibitionv4-4-614d5475-rotate-signer-before-migrating
+2026-12-11T12:52:33Z	rotate-signer-before-migrating|0x5a215aa9883cefe5fa74085ba66288388b83700c	a-5a215aa9	author	finding	candidate INFORMATIONAL PQ-17 as contract-5a215aa9-rotate-signer-before-migrating
+2026-12-11T12:53:25Z	rotate-signer-before-migrating|0x614d5475fe81ef4b6dd8093b5c73efeee03167e0	r-614d5475	refuter	agree	
+2026-12-11T12:53:50Z	rotate-signer-before-migrating|0x4d7250b9ddc0e4b795333010841de128e2c780d1	r-4d7250b9	refuter	disagree	what-2/title: claims via signature stop, but the owner or a minter can still mint the same token directly with mintTo (msg.sender check, works with code); the card should say minting stays open by mintTo and NFT claims need a new minter key
+2026-12-11T12:55:28Z	rotate-signer-before-migrating|0x5a215aa9883cefe5fa74085ba66288388b83700c	r-5a215aa9	refuter	agree	
+2026-12-11T12:55:56Z	rotate-signer-before-migrating|0x4d7250b9ddc0e4b795333010841de128e2c780d1	a-4d7250b9	author	finding	candidate INFORMATIONAL PQ-19 as contract-4d7250b9-signed-shortcut-lost
+2026-12-11T12:59:00Z	rotate-signer-before-migrating|0x4d7250b9ddc0e4b795333010841de128e2c780d1	r-4d7250b9	refuter	agree	
+2026-12-11T13:00:48Z	rotate-signer-before-migrating|0x5a0a47db207dd27c3a95676084b1b7dea8dc9b61	reader-81	reader	moved	Moved to PQ-19: the signer is each DAO's owner, who can set the same permissions directly with addPermission or modifyPermission. Refuter agrees.
+2026-12-11T13:00:49Z	rotate-signer-before-migrating|0x46e431c9329604abd68cbc254be4f1afd710dcb9	reader-81	reader	removed	Not affected: the only ecrecover is a Schnorr check whose result is compared with the signature's one-time nonce address, not a key holder's account, and it forwards all remaining gas. Two refuters agree.
+2026-12-11T13:00:50Z	rotate-signer-before-migrating|0x614d5475fe81ef4b6dd8093b5c73efeee03167e0	reader-81	reader	kept	
+2026-12-11T13:00:51Z	rotate-signer-before-migrating|0x5a215aa9883cefe5fa74085ba66288388b83700c	reader-81	reader	kept	
+2026-12-11T13:00:52Z	rotate-signer-before-migrating|0x4d7250b9ddc0e4b795333010841de128e2c780d1	reader-81	reader	moved	Moved to PQ-19 after the refuter showed mintTo lets the owner or a minter mint directly; the reworked card was refuted again and agreed.
+2026-12-11T13:02:50Z	rotate-signer-before-migrating|0x666cbd4227ed0558e5397b6ee1bd66697eead350	a-666cbd42	author	not-affected	not-affected
+2026-12-11T13:03:21Z	rotate-signer-before-migrating|0x802789e9305b181d4f2ae453a82f8d06b5832ea7	a-802789e9	author	finding	confirmed INFORMATIONAL PQ-19 as catinbun-802789e9-signed-shortcut-lost
+2026-12-11T13:03:41Z	rotate-signer-before-migrating|0x7930a8e41574544034b00ef81a547e98101baf03	a-7930a8e4	author	not-affected	not-affected
+2026-12-11T13:04:00Z	rotate-signer-before-migrating|0x666cbd4227ed0558e5397b6ee1bd66697eead350	r-666cbd42	refuter	agree	
+2026-12-11T13:04:47Z	rotate-signer-before-migrating|0x723368d7e3bfcbd9143b205550bdfaf918bcda86	a-723368d7	author	finding	confirmed INFORMATIONAL PQ-17 as apex-723368d7-rotate-signer-before-migrating
+2026-12-11T13:05:42Z	rotate-signer-before-migrating|0x802789e9305b181d4f2ae453a82f8d06b5832ea7	r-802789e9	refuter	agree	
+2026-12-11T13:06:21Z	rotate-signer-before-migrating|0x723368d7e3bfcbd9143b205550bdfaf918bcda86	r-723368d7	refuter	agree	
+2026-12-11T13:06:26Z	rotate-signer-before-migrating|0x7930a8e41574544034b00ef81a547e98101baf03	r-7930a8e4	refuter	agree	
+2026-12-11T13:06:30Z	rotate-signer-before-migrating|0x666cbd4227ed0558e5397b6ee1bd66697eead350	r-666cbd42-2	refuter	agree	
+2026-12-11T13:06:52Z	rotate-signer-before-migrating|0x723368d7e3bfcbd9143b205550bdfaf918bcda86	reader-81	reader	kept	
+2026-12-11T13:06:53Z	rotate-signer-before-migrating|0x802789e9305b181d4f2ae453a82f8d06b5832ea7	reader-81	reader	moved	Moved to PQ-19: the owner can switch trading and swaps on directly with enableTrading and updateSwapEnabled. Refuter agrees.
+2026-12-11T13:06:54Z	rotate-signer-before-migrating|0x666cbd4227ed0558e5397b6ee1bd66697eead350	reader-81	reader	removed	Not affected: presaleMint, the only signed path, is closed for good; 1,234 of the constructor-set cap of 1,234 are minted, no burn, no upgrade; even the owner's airdrop reverts at the cap. Two refuters agree.
+2026-12-11T13:07:19Z	rotate-signer-before-migrating|0x77d8b2ee061f472aecfdc2c39dfb4131b83ab28d	a-77d8b2ee	author	finding	candidate INFORMATIONAL PQ-17 as contract-77d8b2ee-rotate-signer-before-migrating
+2026-12-11T13:08:44Z	rotate-signer-before-migrating|0x964099b09212e732f1f73d0aa4a8162c4dfd0ca4	a-964099b0	author	finding	confirmed INFORMATIONAL PQ-17 as bfparty-964099b0-rotate-signer-before-migrating
+2026-12-11T13:08:49Z	rotate-signer-before-migrating|0x84b25f6d50000d5e64ef15a98bf0a9affa7b922c	a-84b25f6d	author	finding	confirmed INFORMATIONAL PQ-17 as mintwrapperfactory-84b25f6d-rotate-signer-before-migrating
+2026-12-11T13:09:11Z	rotate-signer-before-migrating|0x7930a8e41574544034b00ef81a547e98101baf03	r-7930a8e4-2	refuter	agree	
+2026-12-11T13:09:26Z	rotate-signer-before-migrating|0x7930a8e41574544034b00ef81a547e98101baf03	reader-81	reader	removed	Not affected: the only recovery sits behind a CHAINID gate (56 or 97) and reverts on mainnet with 'Unsupported chain'; no proxy, no delegatecall, nothing can reopen it. Two refuters agree.
+2026-12-11T13:09:32Z	rotate-signer-before-migrating|0x77d8b2ee061f472aecfdc2c39dfb4131b83ab28d	r-77d8b2ee	refuter	disagree	facts: the card shows 'Code: verified', but the dossier facts say verified: false and there is no verified source; contract.code should be 'bytecode'.
+2026-12-11T13:10:35Z	rotate-signer-before-migrating|0x9cb9ae7480ee98a41373100d4304194043f02c9d	a-9cb9ae74	author	finding	confirmed INFORMATIONAL PQ-17 as idrpcontroller-9cb9ae74-rotate-signer-before-migrating
+2026-12-11T13:10:39Z	rotate-signer-before-migrating|0x84b25f6d50000d5e64ef15a98bf0a9affa7b922c	r-84b25f6d	refuter	agree	
+2026-12-11T13:11:08Z	rotate-signer-before-migrating|0x84b25f6d50000d5e64ef15a98bf0a9affa7b922c	reader-81	reader	kept	
+2026-12-11T13:11:08Z	rotate-signer-before-migrating|0x964099b09212e732f1f73d0aa4a8162c4dfd0ca4	r-964099b0	refuter	disagree	what-2: 'Minting is open' omits that signed minting is dormant (all recorded recoveries by the old signer, last July 2022, none by the current signer); the card should state the dormancy and that the owner could restart it
+2026-12-11T13:11:41Z	rotate-signer-before-migrating|0x964099b09212e732f1f73d0aa4a8162c4dfd0ca4	reader-81	reader	kept	Kept. The refuter asked to call signed minting dormant because the last recovery was in July 2022; no flag, window or cap closes the signed mints (975 of 8,888, no sale flag), and activity never decides a card, so 'open' stands.
+2026-12-11T13:12:58Z	rotate-signer-before-migrating|0x77d8b2ee061f472aecfdc2c39dfb4131b83ab28d	a-77d8b2ee	author	finding	confirmed INFORMATIONAL PQ-17 as contract-77d8b2ee-rotate-signer-before-migrating
+2026-12-11T13:14:30Z	rotate-signer-before-migrating|0x9cb9ae7480ee98a41373100d4304194043f02c9d	r-9cb9ae74	refuter	agree	
+2026-12-11T13:14:31Z	rotate-signer-before-migrating|0x46e431c9329604abd68cbc254be4f1afd710dcb9	reader-81	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-11T13:14:31Z	rotate-signer-before-migrating|0x4d7250b9ddc0e4b795333010841de128e2c780d1	reader-81	file	moved	findings/contract-4d7250b9-signed-shortcut-lost.md
+2026-12-11T13:14:31Z	rotate-signer-before-migrating|0x5a0a47db207dd27c3a95676084b1b7dea8dc9b61	reader-81	file	moved	findings/permissioncontrol-5a0a47db-signed-shortcut-lost.md
+2026-12-11T13:14:31Z	rotate-signer-before-migrating|0x5a215aa9883cefe5fa74085ba66288388b83700c	reader-81	file	kept	findings/contract-5a215aa9-rotate-signer-before-migrating.md
+2026-12-11T13:14:31Z	rotate-signer-before-migrating|0x614d5475fe81ef4b6dd8093b5c73efeee03167e0	reader-81	file	kept	findings/feralfileexhibitionv4-4-614d5475-rotate-signer-before-migrating.md
+2026-12-11T13:14:31Z	rotate-signer-before-migrating|0x666cbd4227ed0558e5397b6ee1bd66697eead350	reader-81	file	removed	findings/metawatchesanalogsummer-666cbd42-rotate-signer-before-migrating.md
+2026-12-11T13:14:31Z	rotate-signer-before-migrating|0x723368d7e3bfcbd9143b205550bdfaf918bcda86	reader-81	file	kept	findings/apex-723368d7-rotate-signer-before-migrating.md
+2026-12-11T13:14:31Z	rotate-signer-before-migrating|0x7930a8e41574544034b00ef81a547e98101baf03	reader-81	file	removed	findings/7930a8e4-rotate-signer-before-migrating.md
+2026-12-11T13:14:31Z	rotate-signer-before-migrating|0x802789e9305b181d4f2ae453a82f8d06b5832ea7	reader-81	file	moved	findings/catinbun-802789e9-signed-shortcut-lost.md
+2026-12-11T13:14:31Z	rotate-signer-before-migrating|0x84b25f6d50000d5e64ef15a98bf0a9affa7b922c	reader-81	file	kept	findings/mintwrapperfactory-84b25f6d-rotate-signer-before-migrating.md
+2026-12-11T13:14:31Z	rotate-signer-before-migrating|0x964099b09212e732f1f73d0aa4a8162c4dfd0ca4	reader-81	file	kept	findings/bfparty-964099b0-rotate-signer-before-migrating.md
+2026-12-11T13:14:38Z	rotate-signer-before-migrating|0xa69425b46985f3bb483b1db89a392d5c0ad4535f	a-a69425b4	author	finding	confirmed INFORMATIONAL PQ-17 as hawthornfactory-a69425b4-rotate-signer-before-migrating
+2026-12-11T13:16:12Z	rotate-signer-before-migrating|0x9cb9ae7480ee98a41373100d4304194043f02c9d	reader-81	reader	kept	
+2026-12-11T13:16:18Z	rotate-signer-before-migrating|0x77d8b2ee061f472aecfdc2c39dfb4131b83ab28d	r-77d8b2ee	refuter	disagree	what-2: a code signer's signature does not just stop counting: OZ recover reverts on a zero recovery (ECDSA.sol 190-192, 276-277; Gateway 585), so including it reverts the whole call; the card should say its signature must be left out or the call fails; what-1: withdrawal, liquidation, terminal and lapse claims need no signature (Gateway 350-490); say refresh claims and liquidation settlements, plus vault-script registration and mint-and-burn
+2026-12-11T13:16:28Z	rotate-signer-before-migrating|0x9cb9ae7480ee98a41373100d4304194043f02c9d	reader-81	file	kept	findings/idrpcontroller-9cb9ae74-rotate-signer-before-migrating.md

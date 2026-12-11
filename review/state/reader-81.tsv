@@ -52,22 +52,22 @@ rotate-signer-before-migrating|0x2920a08c9aa522f82a691fa9a347986341e223a3	3	5536
 rotate-signer-before-migrating|0x2a6ba34b90aa8a98c5a13bd1ca234ee125abec3b	3	5537	settled	reader-81	kept	2026-12-11T12:37:58Z	
 rotate-signer-before-migrating|0x317a827344e6892b5c43c330bda7d515bcd42932	3	5538	settled	reader-81	moved	2026-12-11T12:43:19Z	Moved to PQ-21: registerKey needs the key's own ECDSA signature, while owner, agent and signer messages already go through ERC-1271. Same as the card on the previous policy contract 0x9f81. Refuter agrees.
 rotate-signer-before-migrating|0x3633c0c4cc78f0ab25f763e62120d2cb5bd29069	3	5539	settled	reader-81	removed	2026-12-11T12:44:04Z	Not in use: implementation behind the HalfHiding proxy 0x54e20b3c0b7c48de0dd0a483380572e45741f9b4, never initialized here (owner and root zero, no supply); the proxy gets its own row. Two refuters agree.
-rotate-signer-before-migrating|0x46e431c9329604abd68cbc254be4f1afd710dcb9	3	5540	refuted	reader-81			
+rotate-signer-before-migrating|0x46e431c9329604abd68cbc254be4f1afd710dcb9	3	5540	settled	reader-81	removed	2026-12-11T13:00:49Z	Not affected: the only ecrecover is a Schnorr check whose result is compared with the signature's one-time nonce address, not a key holder's account, and it forwards all remaining gas. Two refuters agree.
 rotate-signer-before-migrating|0x4b22b62161ee54f12f57985bbf6367a50daf5dba	3	5541	settled	reader-81	kept	2026-12-11T12:44:18Z	
-rotate-signer-before-migrating|0x4d7250b9ddc0e4b795333010841de128e2c780d1	3	5542	taken	reader-81			
-rotate-signer-before-migrating|0x5a0a47db207dd27c3a95676084b1b7dea8dc9b61	3	5543	authored	reader-81			
-rotate-signer-before-migrating|0x5a215aa9883cefe5fa74085ba66288388b83700c	3	5544	taken	reader-81			
-rotate-signer-before-migrating|0x614d5475fe81ef4b6dd8093b5c73efeee03167e0	3	5545	taken	reader-81			
-rotate-signer-before-migrating|0x666cbd4227ed0558e5397b6ee1bd66697eead350	3	5546	taken	reader-81			
-rotate-signer-before-migrating|0x723368d7e3bfcbd9143b205550bdfaf918bcda86	3	5547	taken	reader-81			
-rotate-signer-before-migrating|0x77d8b2ee061f472aecfdc2c39dfb4131b83ab28d	3	5548	taken	reader-81			
-rotate-signer-before-migrating|0x7930a8e41574544034b00ef81a547e98101baf03	3	5549	taken	reader-81			
-rotate-signer-before-migrating|0x802789e9305b181d4f2ae453a82f8d06b5832ea7	3	5550	taken	reader-81			
-rotate-signer-before-migrating|0x84b25f6d50000d5e64ef15a98bf0a9affa7b922c	3	5551	taken	reader-81			
-rotate-signer-before-migrating|0x964099b09212e732f1f73d0aa4a8162c4dfd0ca4	3	5552	taken	reader-81			
-rotate-signer-before-migrating|0x9cb9ae7480ee98a41373100d4304194043f02c9d	3	5553	taken	reader-81			
+rotate-signer-before-migrating|0x4d7250b9ddc0e4b795333010841de128e2c780d1	3	5542	settled	reader-81	moved	2026-12-11T13:00:52Z	Moved to PQ-19 after the refuter showed mintTo lets the owner or a minter mint directly; the reworked card was refuted again and agreed.
+rotate-signer-before-migrating|0x5a0a47db207dd27c3a95676084b1b7dea8dc9b61	3	5543	settled	reader-81	moved	2026-12-11T13:00:48Z	Moved to PQ-19: the signer is each DAO's owner, who can set the same permissions directly with addPermission or modifyPermission. Refuter agrees.
+rotate-signer-before-migrating|0x5a215aa9883cefe5fa74085ba66288388b83700c	3	5544	settled	reader-81	kept	2026-12-11T13:00:51Z	
+rotate-signer-before-migrating|0x614d5475fe81ef4b6dd8093b5c73efeee03167e0	3	5545	settled	reader-81	kept	2026-12-11T13:00:50Z	
+rotate-signer-before-migrating|0x666cbd4227ed0558e5397b6ee1bd66697eead350	3	5546	settled	reader-81	removed	2026-12-11T13:06:54Z	Not affected: presaleMint, the only signed path, is closed for good; 1,234 of the constructor-set cap of 1,234 are minted, no burn, no upgrade; even the owner's airdrop reverts at the cap. Two refuters agree.
+rotate-signer-before-migrating|0x723368d7e3bfcbd9143b205550bdfaf918bcda86	3	5547	settled	reader-81	kept	2026-12-11T13:06:52Z	
+rotate-signer-before-migrating|0x77d8b2ee061f472aecfdc2c39dfb4131b83ab28d	3	5548	refuted	reader-81			
+rotate-signer-before-migrating|0x7930a8e41574544034b00ef81a547e98101baf03	3	5549	settled	reader-81	removed	2026-12-11T13:09:26Z	Not affected: the only recovery sits behind a CHAINID gate (56 or 97) and reverts on mainnet with 'Unsupported chain'; no proxy, no delegatecall, nothing can reopen it. Two refuters agree.
+rotate-signer-before-migrating|0x802789e9305b181d4f2ae453a82f8d06b5832ea7	3	5550	settled	reader-81	moved	2026-12-11T13:06:53Z	Moved to PQ-19: the owner can switch trading and swaps on directly with enableTrading and updateSwapEnabled. Refuter agrees.
+rotate-signer-before-migrating|0x84b25f6d50000d5e64ef15a98bf0a9affa7b922c	3	5551	settled	reader-81	kept	2026-12-11T13:11:08Z	
+rotate-signer-before-migrating|0x964099b09212e732f1f73d0aa4a8162c4dfd0ca4	3	5552	settled	reader-81	kept	2026-12-11T13:11:41Z	Kept. The refuter asked to call signed minting dormant because the last recovery was in July 2022; no flag, window or cap closes the signed mints (975 of 8,888, no sale flag), and activity never decides a card, so 'open' stands.
+rotate-signer-before-migrating|0x9cb9ae7480ee98a41373100d4304194043f02c9d	3	5553	settled	reader-81	kept	2026-12-11T13:16:12Z	
 rotate-signer-before-migrating|0xa2580a7c34d4ccc3b22acb2fd1e7018b929db201	3	5554	taken	reader-81			
-rotate-signer-before-migrating|0xa69425b46985f3bb483b1db89a392d5c0ad4535f	3	5555	taken	reader-81			
+rotate-signer-before-migrating|0xa69425b46985f3bb483b1db89a392d5c0ad4535f	3	5555	authored	reader-81			
 rotate-signer-before-migrating|0xb6750050f56fbc1aea3a1bbf85855e3c730c16b9	3	5556	taken	reader-81			
 rotate-signer-before-migrating|0xb6f60256e54e0be8eb4754b8f4d46c62207445f0	3	5557	taken	reader-81			
 rotate-signer-before-migrating|0xc39e0302eef1cd9ec05fd9eb27188a6eec1d26fd	3	5558	taken	reader-81			
