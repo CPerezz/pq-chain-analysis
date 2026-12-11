@@ -124,14 +124,20 @@ rotate-signer-before-migrating|0xcf3dd769701f90cbea3e88bcbce2400e217e4772	1	4920
 sender-gas-limits|0x988414f24040429e0c0a595fc62ce5eabcdf767f	1	49202	settled	reader-58	kept	2026-12-11T11:20:52Z	ManagedValidator used by the Anchoring contract 0xeb6915f7: it checks nine of twelve validators' block signatures, each with up to two recoveries and all remaining gas; anchoring is live at the block. A real anchorBlock call (0x2bc53321) used 194,540 of its 236,701 gas, less room than up to 18 recoveries add under EIP-8151. PQ-18 LOW, a candidate: the row's dossier lists no replay, and the card asks for the runs and whether the card should sit on the Anchoring contract the transaction calls, which has no row. Fix: the senders re-estimate their gas limit. No correction by the reader. Refuter agreed.
 sender-gas-limits|0x58d384e2b43779b85c70b4c15a36b7051384149e	1	49203	settled	reader-58	kept	2026-12-11T11:20:53Z	ManagedValidator used by the ChromiaTokenBridge proxy 0xb1632e7d: it recovers each block signature with all remaining gas; the bridge is not paused at the block. A real withdrawal request (0x1ab9e287, 11 signatures) used 398,586 of its 410,093 gas, 11,507 to spare. PQ-18 LOW, a candidate: the row's dossier lists no replay, and the card asks for the runs and whether the bridge the transaction calls should have a row. Fix: senders re-estimate their gas limit. Correction by the reader: the refuter showed that each signature of that request is recovered twice (prefixed hash, then plain hash), so the card's figure of 3,100 per untouched signer understated the cost; the card now says up to 3,100 per recovery, and the notes give 11 to 22 recoveries. The refuter held every other part.
 rotate-signer-before-migrating|0x7861fd61a011bd99531a3e45ad62df1bff95bc8f	2	49204	settled	reader-58	removed	2026-12-11T11:43:46Z	Pass-sale clone of the unverified template 0xcae31f0f (read from bytecode): its one signed function, the pass mint, runs only inside the sale window, which ended long before the block; the window and the pass signer can no longer be changed (the configuration is frozen, the initializer is spent, the clone cannot be upgraded) and the sale's clock source cannot be put more than three days behind block time. The signed path is closed for good, so no key holder can lose anything here by migrating. Two refuters agreed. The old note's claim that the owner can still set a new pass signer is false since the sale started. Later clones of the factories 0xe00caa29 and 0x9d8888ba could not be listed without a log scan and are a lead for the task.
-sender-gas-limits|0x35e8955b764a35ea7704e13472c921b82a11f0ef	1	49205	taken	reader-58			
-signed-shortcut-lost|0x3c89cd1884e7bef73ca3ef08d2ef6ec338fd8e49	2	49206	taken	reader-58			
-signed-shortcut-lost|0xddc6625feca10438857dd8660c021cd1088806fb	2	49207	taken	reader-58			
-rotate-signer-before-migrating|0xffa3393be1e4b442fff6cd0df0794b0031e9cf65	2	49208	taken	reader-58			
-sender-gas-limits|0x203e67c384dbf42ad0556effeba30cb2bda488f9	1	49209	taken	reader-58			
-rotate-signer-before-migrating|0xc379e535caff250a01caa6c3724ed1359fe5c29b	2	49210	taken	reader-58			
+sender-gas-limits|0x35e8955b764a35ea7704e13472c921b82a11f0ef	1	49205	authored	reader-58			
+signed-shortcut-lost|0x3c89cd1884e7bef73ca3ef08d2ef6ec338fd8e49	2	49206	authored	reader-58			
+signed-shortcut-lost|0xddc6625feca10438857dd8660c021cd1088806fb	2	49207	authored	reader-58			
+rotate-signer-before-migrating|0xffa3393be1e4b442fff6cd0df0794b0031e9cf65	2	49208	authored	reader-58			
+sender-gas-limits|0x203e67c384dbf42ad0556effeba30cb2bda488f9	1	49209	authored	reader-58			
+rotate-signer-before-migrating|0xc379e535caff250a01caa6c3724ed1359fe5c29b	2	49210	authored	reader-58			
 signed-shortcut-lost|0xfcb34c47f850f452c15ea1b84d51231c38a61783	2	49211	taken	reader-58			
 rotate-signer-before-migrating|0x4de566ac60e83015156cfd5c180f4bcad320a56d	2	49212	taken	reader-58			
 sender-gas-limits|0xffb8bdd3a9728295a0ea64dfc0f0fc481e708d93	1	49213	taken	reader-58			
 rotate-signer-before-migrating|0xffb8bdd3a9728295a0ea64dfc0f0fc481e708d93	2	49214	taken	reader-58			
 fixed-signer|0x9e37dbf40fe5fe9320e45fe6b95b000aa05459a9	4	49215	taken	reader-58			
+rotate-signer-before-migrating|0x0bb40592a119b09141ae783f63215c5d6012f461	1	49258	taken	reader-58			
+rotate-signer-before-migrating|0x2a6070558151d47410ce9e72f8a3483946e5cf35	1	49259	taken	reader-58			
+rotate-signer-before-migrating|0x988414f24040429e0c0a595fc62ce5eabcdf767f	1	49260	taken	reader-58			
+rotate-signer-before-migrating|0x58d384e2b43779b85c70b4c15a36b7051384149e	1	49261	taken	reader-58			
+signed-shortcut-lost|0x14da6d30c10ce505a325ed18c8adcb2b2c44627e	1	49262	taken	reader-58			
+rotate-signer-before-migrating|0x203e67c384dbf42ad0556effeba30cb2bda488f9	1	49263	taken	reader-58			
