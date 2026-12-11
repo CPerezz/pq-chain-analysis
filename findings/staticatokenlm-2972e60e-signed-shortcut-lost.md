@@ -414,7 +414,31 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-2972e60e, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-62, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: StaticATokenLM (dTRINITY''s static aToken wrapper), verified through Blockscout''s bytecode DB (Sourcify
+    has no match), created by the StaticATokenFactory in tx 0xd27357dd…, not a proxy (EIP-1967 slot empty). permit,
+    metaDeposit and metaWithdraw recover the holder''s ECDSA signature and never ask the account (neither ERC-1271
+    selector is present), while direct approve, deposit, withdraw and redeem stay open. PQ-19, INFORMATIONAL, liveness:
+    the signed ways are lost, the direct ones stay. The wrapper has no outstanding supply, but it is not retired:
+    the pool''s WETH reserve is active, maxDeposit is non-zero and a permit passes at the block, so the row is kept
+    rather than removed. The family''s deposits sit in the later dUSD wrapper 0x576Dd487…, which needs its own row.
+    The refuter agreed.'
+- who: "reader-62"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Permit, metaDeposit and metaWithdraw recover with ecrecover and compare to the holder (a permit passes, another owner reverts), no ERC-1271 selector is present, and direct approve, deposit, withdraw and redeem work at the block."
+  claims: "cb152929b091e9deca4157f4c4bee16fc29d9c9e84aa2a4ce9bfd4601c901e3d"
 related: []
 ---
 
