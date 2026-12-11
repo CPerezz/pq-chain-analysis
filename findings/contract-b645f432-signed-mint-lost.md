@@ -173,7 +173,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWithSignature recovers the signer via ecrecover and needs MINTER_ROLE (TokenERC20.sol:173-176); mintTo (167-168) mints on the role alone, which PQ-19 step 3 covers."
   claims: "fd80e6fa35d06f48f0625181b88d0d37dbd17c047d66a34eb0178f88d32af161"
-related: []
+related: [contract-b645f432-signed-shortcut-lost]
 ---
 
 ## What happens

@@ -110,7 +110,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit-ok/permit-wrong/permit-1271/approve checks pass: permit is live, ignores ERC-1271 owners, direct approve works (PQ-19 fits); name and supply are read by calls."
   claims: "60fa2b276b99a7128db4fa2e3d3bed05371a74697026d9ae947eaca533bb9b5a"
-related: []
+related: [contract-b645f432-signed-mint-lost]
 ---
 
 ## What happens
