@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit selector, ERC2612InvalidSigner and ECDSA errors present with no ERC-1271 selector; approve-direct shows a holder's direct approve succeeds at the block while the pool is paused"
   claims: "5961fe265cf3107a9b255cec4af90b9f1ad82a899538ca0dd522f0634fc16147"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode and chain reads settle it: EIP-2612 permit with no ERC-1271 fallback, a direct approve works at the block, and the dust supply sits at the zero address."
+  claims: "5961fe265cf3107a9b255cec4af90b9f1ad82a899538ca0dd522f0634fc16147"
 related: []
 ---
 

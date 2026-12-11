@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sig-ok/sig-wrong show runWithContextAndSignature needs the recovered signer to equal the sender, no 1271 selector; direct shows runWithContext runs the same vault call for any caller"
   claims: "dca8811a1b8472baf660b4355fdc7a242bf8e1a0f18bcac74b4be16e5054d844"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks pass and back every part of the card; PQ-19 migration-notice shape is right; no duplicate section hits; path state stated (signed path lost, direct path works)."
+  claims: "dca8811a1b8472baf660b4355fdc7a242bf8e1a0f18bcac74b4be16e5054d844"
 related: []
 ---
 
