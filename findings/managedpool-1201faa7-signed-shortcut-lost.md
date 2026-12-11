@@ -228,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit (ERC20Permit 38-54) recovers with ecrecover and compares with the named owner (EOASignaturesValidator 91), no 1271 selector; approve (ERC20 148-151) stays; pool dormant at supply 0, recovery mode on"
   claims: "0465ce122dbf71a7bf344294ef233951dd0de9b70dc04a6d52074ec3052baef2"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: permit recovers with ecrecover, requires equality with the owner, its _approve has no pause or recovery gate, and supply 0 with recovery mode states the dormant pool."
+  claims: "0465ce122dbf71a7bf344294ef233951dd0de9b70dc04a6d52074ec3052baef2"
 related: []
 ---
 

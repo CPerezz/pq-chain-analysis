@@ -1,0 +1,421 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The token's permit accepts only an ECDSA signature whose recovered address equals the holder, so a holder whose account takes real code can no longer use permit after EIP-8151, while approve still works.",
+  "how_bad": "INFORMATIONAL: only the signed, gasless route is lost, and only if the holder itself moves its account to real code; nothing is locked and no funds are at risk.",
+  "whose_money": "The holders' own token balances and allowances; the contract itself holds $0 in ETH and priced tokens.",
+  "what_can_the_team_do": "Tell holders that permit stops once their account takes real code and that a direct approve call keeps working."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "PalladiumV3.sol 4909-4932: permit takes (owner, spender, value, deadline, v, r, s), builds the EIP-712 digest and sets the allowance after ECDSA.recover; 433-435: approve sets the caller's own allowance with no signature. Both selectors are in the deployed code.",
+   "checks": [
+    "permit-fn",
+    "permit-body",
+    "recover",
+    "approve-fn",
+    "approve-body"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The recovered address must equal the holder (4926-4929) and the only recovery is ECDSA's ecrecover (1096); the source has no ERC-1271 or SignatureChecker and the bytecode has neither selector nor OZ 5.6's shifted form. EIP-8151 at its pinned commit returns the recovered address only when its raw code is empty or a 7702 delegation indicator, so a holder with real code loses permit and a delegated account keeps it.",
+   "checks": [
+    "recover",
+    "signer-match",
+    "ecdsa",
+    "no-1271",
+    "no-1271-legacy",
+    "no-1271-shifted",
+    "eip-8151"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "paused() is false at block 26,438,999, totalSupply is 52,643,000e18, and the permit body (4909-4932) has no pause check and calls _approve directly; the owner is 0x0, so pause() cannot even be called. A real EOA permit call succeeds at the block.",
+   "checks": [
+    "paused",
+    "supply",
+    "permit-body",
+    "permit-live"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "permit recovers with ECDSA.recover (4926) and reverts unless signer == owner (4927-4929); it never calls the holder's account: the source has no isValidSignature/ERC-1271 and the bytecode has neither selector.",
+   "checks": [
+    "permit-body",
+    "recover",
+    "signer-match",
+    "no-1271",
+    "no-1271-legacy",
+    "no-1271-shifted"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "approve at 433-435 is the base ERC20 body (PalladiumV3 does not override approve) and sets _msgSender()'s allowance without a signature; a call from an EOA returns true at the pinned block.",
+   "checks": [
+    "approve-fn",
+    "approve-body",
+    "approve-call"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "It names the holders and the lost path only: permit stops once the holder's own account takes real code; 61 characters, with no amount, address or pattern code.",
+   "checks": [
+    "permit-fn",
+    "signer-match"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "The loss is only the signed route, and only by the holder's own move to real code; approve stays open, so nothing is locked and the migration-notice rating fits.",
+   "checks": [
+    "signer-match",
+    "approve-body",
+    "permit-live"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "AGENTS.md: a consequence that needs a key holder to move its own account to code is a migration notice, INFORMATIONAL whatever it would lock; nothing here fails with nobody migrating.",
+   "checks": [
+    "permit-live",
+    "ecdsa"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "patterns.md step 3: a key holder loses something only by moving its own account to real code, and the same act stays open by a direct call (approve beside permit): PQ-19.",
+   "checks": [
+    "permit-body",
+    "approve-body"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "Backed by permit's ECDSA recovery and by approve's direct body: tell holders that permit stops once their account takes real code and that a direct approve call keeps working.",
+   "checks": [
+    "permit-body",
+    "approve-body",
+    "approve-fn"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "What is at stake is the holders' own allowances and balances; the address itself holds 0 ETH and none of its own token, so no operator money is involved.",
+   "checks": [
+    "eth-balance",
+    "balanceOf-self"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The header facts are the tool's reads at the block: name PalladiumV3 (name()), no proxy (EIP-1967 implementation and admin slots zero), upgradeable no, code verified at this address.",
+   "checks": [
+    "name",
+    "eip1967-impl",
+    "eip1967-admin",
+    "code"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 path exists: the source has no isValidSignature or SignatureChecker, permit calls ECDSA.recover directly, and the deployed bytecode lacks 1626ba7e, 20c13b0b and OZ 5.6's shifted 0b135d3f form.",
+   "checks": [
+    "no-1271",
+    "no-1271-legacy",
+    "no-1271-shifted",
+    "recover"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The address is the token itself, not an implementation: it has the 52,643,000 PLLDv3 supply, 68 calls in 90 days, and zero EIP-1967 implementation and admin slots, so no proxy or clone runs its code.",
+   "checks": [
+    "supply",
+    "eip1967-impl"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The card names no stored key: the recovered address is compared with the holder passed in the call (signer != owner), so the key it speaks of is exactly the one the code checks.",
+   "checks": [
+    "signer-match",
+    "permit-body"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The card names no function that replaces a key, upgrades or exits: permit and approve are permissionless, and the owner is 0x0, so no setter exists or is needed.",
+   "checks": []
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The signed path is open at the block: a real EOA permit signature sets an allowance (eth_call returns empty), paused() is false, permit has no pause check, and the owner is zero so pause() cannot be called at all.",
+   "checks": [
+    "permit-live",
+    "paused",
+    "permit-body"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "The direct path the card claims exists: approve is the base ERC20 body (not overridden), takes no signature, and an eth_call from an EOA returns true at the pinned block.",
+   "checks": [
+    "approve-call",
+    "approve-body",
+    "approve-fn"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked in the same call that uses it: permit verifies and writes the allowance in one transaction; no voucher, channel state or stored signature is re-checked later on chain.",
+   "checks": []
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "The card is already a notice (PQ-19, INFORMATIONAL), not a rated PQ-15 signature finding, so there is nothing to take back or downgrade.",
+   "checks": []
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The code at the address is the PalladiumV3 source: name PalladiumV3, symbol PLLDv3, buildVersion 3, totalSupply equal to the constructor's 52,643,000e18 mint, and the permit selector is in the 6,552-byte runtime.",
+   "checks": [
+    "name",
+    "symbol",
+    "build-version",
+    "supply",
+    "permit-fn",
+    "code"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card's $0 is this address's own: its ETH balance is 0 (Multicall3) and its own-token balance is 0; the amount is not counted across the 2 copies.",
+   "checks": [
+    "eth-balance",
+    "balanceOf-self"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The contract deploys nothing and calls no contract for the recovery: the ECDSA library and permit are compiled into this address's own 6,552 bytes.",
+   "checks": [
+    "code"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding: permit is a normal transaction using the sender's gas, the source fixes no gas amount, and the dossier's ec_gas_const is null.",
+   "checks": []
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing fails with nobody migrating: the only recovery is permit's user signature with no gas cap, EIP-8151 changes only recoveries whose recovered account has code, and the dossier's family lists no replays.",
+   "checks": [
+    "permit-live",
+    "ecdsa",
+    "eip-8151"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "permit-fn",
+   "selector": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the deployed code has the permit function"
+  },
+  {
+   "id": "approve-fn",
+   "selector": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "approve(address,uint256)",
+   "says": "the deployed code has a direct approve function"
+  },
+  {
+   "id": "permit-body",
+   "source": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "file": "PalladiumV3.sol",
+   "lines": [
+    4909,
+    4932
+   ],
+   "has": "function permit( address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s ) public virtual { if (block.timestamp > deadline) { revert ERC2612ExpiredSignature(deadline); } bytes32 structHash = keccak256(abi.encode(PERMIT_TYPEHASH, owner, spender, value, _useNonce(owner), deadline)); bytes32 hash = _hashTypedDataV4(structHash); address signer = ECDSA.recover(hash, v, r, s); if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); } _approve(owner, spender, value); }",
+   "says": "permit's whole body: deadline, digest, ECDSA recovery, signer check, approval"
+  },
+  {
+   "id": "recover",
+   "source": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "file": "PalladiumV3.sol",
+   "line": 4926,
+   "has": "address signer = ECDSA.recover(hash, v, r, s);",
+   "says": "permit recovers the signer with ECDSA"
+  },
+  {
+   "id": "signer-match",
+   "source": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "file": "PalladiumV3.sol",
+   "lines": [
+    4927,
+    4929
+   ],
+   "has": "if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); }",
+   "says": "the recovered address must be the holder named in the call"
+  },
+  {
+   "id": "ecdsa",
+   "source": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "file": "PalladiumV3.sol",
+   "line": 1096,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "ECDSA.recover's tryRecover calls the ecrecover precompile"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the deployed code holds no ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the deployed code holds no legacy isValidSignature selector"
+  },
+  {
+   "id": "no-1271-shifted",
+   "bytecode": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "has": "0b135d3f",
+   "absent": true,
+   "says": "the code holds no OZ 5.6 SignatureChecker form of the ERC-1271 selector"
+  },
+  {
+   "id": "approve-body",
+   "source": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "file": "PalladiumV3.sol",
+   "lines": [
+    433,
+    435
+   ],
+   "has": "function approve(address spender, uint256 value) public virtual returns (bool) { address owner = _msgSender(); _approve(owner, spender, value);",
+   "says": "approve sets the caller's own allowance with no signature"
+  },
+  {
+   "id": "permit-live",
+   "call": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "data": "0xd505accf0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000001b9c9a0f8856cc79c496241a218796c3710939260ba260c022243d5c6a3fe4498974b09ea93428a710e7ccb519dfcb160ca8eb06571a657af5738f4512adadaeb9",
+   "says": "a real EOA permit signature sets an allowance at the pinned block: the call succeeds",
+   "is": "0x"
+  },
+  {
+   "id": "approve-call",
+   "call": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "data": "0x095ea7b3000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "a direct approve call from an EOA returns true at the pinned block",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf"
+  },
+  {
+   "id": "paused",
+   "call": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the token is not paused at the pinned block"
+  },
+  {
+   "id": "supply",
+   "call": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "totalSupply()(uint256)",
+   "is": 52643000000000000000000000,
+   "says": "the token has a supply at this address: it is in use here"
+  },
+  {
+   "id": "symbol",
+   "call": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "symbol()(string)",
+   "is": "PLLDv3",
+   "says": "the token's symbol is PLLDv3"
+  },
+  {
+   "id": "name",
+   "call": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "name()(string)",
+   "says": "the token's on-chain name is PalladiumV3",
+   "is": "PalladiumV3"
+  },
+  {
+   "id": "build-version",
+   "call": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "buildVersion()(uint8)",
+   "says": "the deployed buildVersion is 3",
+   "is": 3
+  },
+  {
+   "id": "code",
+   "code": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "bytes": 6552,
+   "says": "the address holds 6,552 bytes of contract code",
+   "is": "contract"
+  },
+  {
+   "id": "eip1967-impl",
+   "storage": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "says": "the EIP-1967 implementation slot is zero: no proxy",
+   "is": 0
+  },
+  {
+   "id": "eip1967-admin",
+   "storage": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+   "says": "the EIP-1967 admin slot is zero: no proxy admin",
+   "is": 0
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7"
+   ],
+   "says": "the address holds 0 ETH at the pinned block",
+   "is": 0
+  },
+  {
+   "id": "balanceOf-self",
+   "call": "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x396382f6048ceb0407e5b8f0b6fefeebd244c6f7"
+   ],
+   "says": "the address holds none of its own token",
+   "is": 0
+  },
+  {
+   "id": "eip-8151",
+   "ref": "https://raw.githubusercontent.com/ethereum/EIPs/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "EIP-8151 returns the recovered address only for empty code or a 7702 delegation indicator"
+  }
+ ]
+}

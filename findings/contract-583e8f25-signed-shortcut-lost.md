@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode: 0xd505accf is permit, its only STATICCALL is to 0x01 with GAS, the result must equal the owner argument; fresh signature accepted and wrong-owner/expired refused at the block; approve returns true"
   claims: "fd49e055463d9727aa25ded576fee3030538beac8346a65d00ab3c57cea8f033"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every shown claim is settled by checks re-run at the block: permit (0xd505accf) recovers with an all-gas STATICCALL to the ecrecover precompile and requires the recovered address to equal the owner argument (permit-owner reverts 'MorphoVault: invalid signature'), the deadline is the only window (permit-deadline), a fresh signature is accepted so the path is live (permit-live), and the direct approve returns true (approve-direct), which is what the card says remains."
+  claims: "fd49e055463d9727aa25ded576fee3030538beac8346a65d00ab3c57cea8f033"
 related: []
 ---
 
