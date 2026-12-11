@@ -4,7 +4,7 @@ format: 2
 title: Contract's co-signed calls stop if a stored signer key takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the pinned signer cannot be swapped out, so the stop is permanent.
+justification: Breaks only if a signer's account takes real code; the admin can replace either signer key first.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: 'Keep the pinned signer''s account free of contract code: the setter refuses it and the one-shot configuration cannot run again.'
+action: Replace a signer key (rotateEngine for the first, call 0x8a0dac4a for the second) before its account takes real code.
 evidence_level: trace
 checks:
 - id: modules
@@ -76,14 +76,14 @@ checks:
   bytecode: '0x8fd93633233b7d1a7ee95b1db931960779337054'
   has: 1626ba7e
   absent: true
-  says: the contract never names isValidSignature
+  says: the contract never names isValidSignature in its plain form
   for:
   - what
 - id: no-1271-module
   bytecode: '0x0133e97c97fa96dcae1cf24461bf440e4d1e9a45'
   has: 1626ba7e
   absent: true
-  says: the signing module never names isValidSignature, so the check is ECDSA only
+  says: the signing module never names isValidSignature in its plain form
   for:
   - what
   - evidence-1
@@ -103,11 +103,9 @@ checks:
   data: '0x5e6d7110000000000000000000000000108070a4c32ac94f31205b23bc5c70239782461c0000000000000000000000000000000000000000000000000000000000000001'
   from: '0xf7a915b700114a36b4260ff5395db09d30b8b70b'
   is: 0x
-  says: the admin can call the signer setter 0x5e6d7110
+  says: the admin can call 0x5e6d7110, which toggles an address in the signer set of the second co-signed call
   for:
-  - justification
-  - action
-  - evidence-2
+  - notes
 - id: set-other
   call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
   data: '0x5e6d7110000000000000000000000000108070a4c32ac94f31205b23bc5c70239782461c0000000000000000000000000000000000000000000000000000000000000001'
@@ -115,8 +113,7 @@ checks:
   reverts_with: '0xe2517d3f'
   says: anyone without the role is refused
   for:
-  - action
-  - evidence-2
+  - notes
 - id: co-sign-log
   logs: '0x8fd93633233b7d1a7ee95b1db931960779337054'
   topic: '0x97a030b82e42c147dc6a653e582559de2045218537577a6e4255e094463669ea'
@@ -132,7 +129,7 @@ checks:
   storage: '0x8fd93633233b7d1a7ee95b1db931960779337054'
   slot: '0x2dd208e12cf7497f9cd891edc67712ac58ad12a18d4d425a8397af83dd6a7005'
   is: '0x000000000000000000000001aec25aa2fc1159317ea7a75f28a731823e3a64fc'
-  says: the fixed slot the signer setter guards on holds the pinned signer 0xaec25aa2 with a flag byte above it
+  says: the second signer's slot holds 0xaec25aa2 with a flag byte above it
   for:
   - what
   - notes
@@ -141,50 +138,156 @@ checks:
   data: '0x5e6d7110000000000000000000000000aec25aa2fc1159317ea7a75f28a731823e3a64fc0000000000000000000000000000000000000000000000000000000000000000'
   from: '0xf7a915b700114a36b4260ff5395db09d30b8b70b'
   reverts_with: '0x77576900'
-  says: the admin's setter refuses to disable the pinned signer with SameSigner
+  says: 0x5e6d7110 refuses the second signer's address with SameSigner
   for:
-  - what
-  - justification
-  - action
-  - evidence-3
+  - notes
 - id: pinned-enable
   call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
   data: '0x5e6d7110000000000000000000000000aec25aa2fc1159317ea7a75f28a731823e3a64fc0000000000000000000000000000000000000000000000000000000000000001'
   from: '0xf7a915b700114a36b4260ff5395db09d30b8b70b'
   reverts_with: '0x77576900'
-  says: the admin's setter refuses to enable the pinned signer with SameSigner
+  says: 0x5e6d7110 refuses it the other way too
   for:
-  - what
-  - justification
-  - action
+  - notes
 - id: swap-other
   call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
   data: '0x5e6d7110000000000000000000000000108070a4c32ac94f31205b23bc5c70239782461c0000000000000000000000000000000000000000000000000000000000000000'
   from: '0xf7a915b700114a36b4260ff5395db09d30b8b70b'
   is: 0x
-  says: the admin can disable the other signer, so the swap path is open for it alone
+  says: the admin can drop 0x108070a4 from that signer set
   for:
-  - what
-  - action
+  - notes
 - id: config-call
   tx: '0x3c26d67819247ff8b283871a059598c45240cccf39676535b17efd38f57c6f55'
   to: '0x8fd93633233b7d1a7ee95b1db931960779337054'
   ok: true
   says: the one-shot configuration ran at setup and its calldata names 0xaec25aa2 as its fourth address
   for:
-  - evidence-3
   - notes
 - id: config-spent
   call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
   data: '0x1a047d3f0000000000000000000000002f0f844c566df08b3042ba99e8b69449b11d2cbe000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3000000000000000000000000e35141b2881c6a56c0e988a1e8b68abcc69fa5a5000000000000000000000000aec25aa2fc1159317ea7a75f28a731823e3a64fc0000000000000000000000000000000000000000000000000000000000015180000000000000000000000000000000000000000000000000000000000000c4e00000000000000000000000000000000000000000000000000000000000000258'
   from: '0xf7a915b700114a36b4260ff5395db09d30b8b70b'
   reverts_with: '0x11b61b6a'
-  says: replaying the original configuration at the block reverts AlreadyConfigured, so nobody can rewrite the pinned signer
+  says: replaying the original configuration at the block reverts AlreadyConfigured
+  for:
+  - notes
+- id: no-1271-shift
+  bytecode: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  has: 0b135d3f
+  absent: true
+  says: nor does the contract build the ERC-1271 selector by a shift
+  for:
+  - what
+- id: no-1271-module-shift
+  bytecode: '0x0133e97c97fa96dcae1cf24461bf440e4d1e9a45'
+  has: 0b135d3f
+  absent: true
+  says: nor does the signing module, so its two recoveries are ECDSA only
+  for:
+  - what
+  - evidence-1
+- id: engine-slot
+  storage: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  slot: '0x2dd208e12cf7497f9cd891edc67712ac58ad12a18d4d425a8397af83dd6a7003'
+  is: '0x000001010000000000000047108070a4c32ac94f31205b23bc5c70239782461c'
+  says: the first signer's slot holds 0x108070a4 with an epoch counter above it
+  for:
+  - what
+  - notes
+- id: rotate-admin
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  data: '0x28252043000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0xf7a915b700114a36b4260ff5395db09d30b8b70b'
+  is: 0x
+  says: the admin's rotateEngine call with a new address succeeds at the block
   for:
   - what
   - justification
   - action
-  - evidence-3
+  - evidence-2
+- id: rotate-other
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  data: '0x28252043000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0xe2517d3f'
+  says: rotateEngine from anyone without the admin role is refused
+  for:
+  - evidence-2
+- id: second-admin
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  data: '0x8a0dac4a000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0xf7a915b700114a36b4260ff5395db09d30b8b70b'
+  is: 0x
+  says: the admin's call 0x8a0dac4a with a new address succeeds at the block
+  for:
+  - what
+  - justification
+  - action
+  - evidence-2
+- id: second-other
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  data: '0x8a0dac4a000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0xe2517d3f'
+  says: 0x8a0dac4a from anyone without the admin role is refused
+  for:
+  - evidence-2
+- id: second-write
+  bytecode: '0x5e207ea095df941b6f256e730c20819e13859280'
+  has: 61559c5f395f51905f5280546001600160a01b0319166001600160a01b03929092169182179055
+  says: the module body of 0x8a0dac4a stores the new address into the second signer's slot
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: role-holder
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x87b06b2de9d95f5176a73924c43c23f09636c30ba953fd8b3a868a60cb97fe6d'
+  - '0xb5694816eefb0911cf60150282698b219b56b367'
+  is: true
+  says: the sender of the traced co-signed call holds role 0x87b06b2d, which gates the co-signed and the batch entries
+  for:
+  - what
+  - notes
+- id: not-paused
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  fn: paused()(bool)
+  is: false
+  says: the contract is not paused at the block
+  for:
+  - what
+- id: batch-other
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  data: '0x0f0a343300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0xe2517d3f'
+  says: batch entry 0x0f0a3433 refuses a caller without role 0x87b06b2d
+  for:
+  - notes
+- id: batch-holder
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  data: '0x0f0a343300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xb5694816eefb0911cf60150282698b219b56b367'
+  reverts_with: '0x86bdc25c'
+  says: a role holder passes that gate; its empty batch is refused further in, by the settlement module
+  for:
+  - notes
+- id: batch-helper
+  bytecode: '0x0133e97c97fa96dcae1cf24461bf440e4d1e9a45'
+  has: 91610a72610a6c836109a289886116dd565b8861294e565b
+  says: module entry 0x18cce055 passes each record to the helper at 0x294e
+  for:
+  - notes
+- id: cosign-helper
+  bytecode: '0x0133e97c97fa96dcae1cf24461bf440e4d1e9a45'
+  has: ee816100e96127eb565b61294e56
+  says: the co-signed entry 0xf744c22f jumps into the same helper at 0x294e
+  for:
+  - notes
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/cb450684de17c6136eb42531c929481fa893d39e/review/sweeps/post-snapshot-proxy-rows.tsv#L6610
   says: the post-snapshot bytecode sweep found this contract comparing an ecrecover result with a stored address
@@ -206,32 +309,31 @@ related: []
 
 ## What happens
 
-This contract runs calls co-signed by two stored signer keys, each recovered with ECDSA and no ERC-1271 path. The path is live: both signer accounts hold no code. If a signer's account takes real code, those calls stop; the admin can swap one signer out, but the pinned one cannot be replaced.
+This contract runs calls co-signed by two stored signer keys, each recovered with ECDSA and no ERC-1271 path. The path is live: both signer accounts hold no code. If a signer's account takes real code, those calls stop until the admin replaces that key; it can replace either.
 
 ## Evidence
 
 - A [signed call](https://etherscan.io/tx/0x6632b984975e56513d7e48716125139b610b934184feab0b323959f006df180d) recovered signers 0x108070a4 and 0xaec25aa2, both accounts without code.
-- The [contract](https://etherscan.io/address/0x8fd93633233b7d1a7ee95b1db931960779337054#code) lets only its admin 0xf7a915b7 call the signer setter; others are refused.
-- The [initial configuration](https://etherscan.io/tx/0x3c26d67819247ff8b283871a059598c45240cccf39676535b17efd38f57c6f55) set the pinned signer; replayed it reverts AlreadyConfigured and the setter refuses it both ways.
+- Only the admin 0xf7a915b7 can replace the signers on the [contract](https://etherscan.io/address/0x8fd93633233b7d1a7ee95b1db931960779337054#code): its two replacing calls succeed and others are refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The contract's code names unverified modules it delegates to by function (0x0133e97c, 0xd1ee1148, 0x5033b62d, 0xf2999450, 0x5e207ea0, 0xe5ffddd0). In the traced call 0xbddcbc1e (755 calls in the 151,000 blocks before the block) the module 0x0133e97c recovered 0x108070a4 and 0xaec25aa2; call 0xdcf230c9 (70 calls, module 0x5e207ea0) recovered the same two. The traced call moves no value: it emits one event about the subject address (five data words, among them the block timestamp) and writes three storage words, two computed slots and the fixed slot 0x8397...701a, which the signer-set module reads back in a 64-bit time comparison. Setup call 0x5e6d7110 enabled 0x108070a4; the one-shot configuration 0x1a047d3f named 0xaec25aa2 as its fourth address and wrote it, through module 0xe5ffddd0, into the fixed slot 0x2dd2...7005 with a flag byte above the address. The signer setter delegates to module 0xd1ee1148, whose add and remove entry compares the argument with that slot's address and reverts SameSigner (0x77576900) when they are equal, both ways; other addresses pass a count check and toggle. Replaying the configuration at the block reverts AlreadyConfigured (0x11b61b6a) even for the current default admin 0xf7a915b7; the setup sender 0xb6934ff0 renounced the role. Under EIP-8151 a signer whose account has real code is not recovered; an EIP-7702 delegation still recovers.
+The contract delegates by function to fixed unverified modules. Call 0xbddcbc1e (755 calls in the 151,000 blocks before the block) takes a caller with role 0x87b06b2d, checks the pause flag and delegates to 0xf744c22f in module 0x0133e97c. Its helper at 0x294e checks that the subject is registered and the epoch equals the one in slot ...7003, recovers two signatures and compares them with the addresses in slot ...7003 (0x108070a4) and slot ...7005 (0xaec25aa2); it then records a timestamped entry and emits one event. The traced call moved no value. Call 0xdcf230c9 (70 calls, module 0x5e207ea0) recovered the same two keys.
+
+Both keys can be replaced, by the default admin 0xf7a915b7. rotateEngine (0x28252043, module 0xd1ee1148) writes a new address and the next epoch into slot ...7003. Call 0x8a0dac4a (module 0x5e207ea0) writes its argument into slot ...7005 and refuses only the backup address stored in slot ...701e. Call 0xa851880a, for role 0x427da25f, moves that backup into slot ...7005. Setter 0x5e6d7110 only toggles the signer set of the second call and refuses 0xaec25aa2; configuration 0x1a047d3f is one-shot.
+
+Batch entries 0x17e094a3 and 0x0f0a3433 take the same role, run the settlement modules and pass each listed record to 0x18cce055 in module 0x0133e97c, which calls the same helper: a record needs both signatures there too. Under EIP-8151 a signer whose account has real code is not recovered; an EIP-7702 delegation still recovers.
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 22,251 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,590,000: no answer
-- Sourcify/Blockscout for 0x8fd93633233b7d1a7ee95b1db931960779337054: not verified
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- callTracer of 0x6632b984 and 0x4b8b70ef read on an archive node (not re-run by a check).
-- prestateTracer diffMode of 0x6632b984: no ETH or token balance change; one event and three storage writes.
-- Disassembly of the contract and its eight modules for the pinned slot constant 0x2dd2...7005: six load sites and the configuration module's two write sites; nothing else stores to it.
-- Roles at setup: default admin 0xf7a915b7 (a contract, not a Safe); the deployer renounced its roles. The contract holds nothing priced.
+- Not a proxy; owner() and admin() give no answer; not verified on Sourcify or Blockscout.
+- Traces of 0x6632b984 and 0x4b8b70ef read by the first reader (not re-run): no balance change, one event, three storage writes.
+- Runtime code of the contract and its six modules read at the block: neither form of the ERC-1271 selector is in any.
+- Local EVM run with the slots as read: 0x18cce055 with the traced attestation as its record makes two ecrecover calls and loads slot ...7005; a changed byte in either signature reverts. 0x8a0dac4a from the admin stores the new address into slot ...7005.
+- hasRole at the block: role 0x87b06b2d is held by 0xbce0e4fb, 0x2cccb6c7, 0xf6fcee9c and 0xb5694816, not by the admin or the deployer; role 0x427da25f by 0x69196bf0.
+- The settlement modules also use ecrecover and slot ...7003; their value flows were not walked.
 
 ### History
 
@@ -239,7 +341,4 @@ The contract's code names unverified modules it delegates to by function (0x0133
 - 2026-12-09: judged from bytecode and two traced calls (task #558, rows 168, 194, 196 and 197).
 - 2026-12-10: answered #1146's questions: pinned signer refused both ways, configuration one-shot, co-signed call moves no value.
 - 2026-12-11: second reading for #1640: a second writer of the co-signed record found; stays a candidate.
-
-### Questions
-
-- Module 0x0133e97c writes the record slot 0x2dd2...701a also from 0x18cce055, which the contract's 0x17e094a3 and 0x0f0a3433 call. Do they need the co-signature, and who may call them?
+- 2026-12-11: reading for #1733: the batch entries need the same role and both signatures; the admin's 0x8a0dac4a replaces the second signer. Justification and action corrected.
