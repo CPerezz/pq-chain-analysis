@@ -1,0 +1,62 @@
+[
+ {
+  "id": "recover",
+  "says": "the ticket is recovered with ECDSA and must equal the comic's stored ticket signer",
+  "status": "ok",
+  "found": "contracts/basyc/AmericanApeComics.sol lines 380-386: bytes32 claimDigest = _hashTypedDataV4( keccak256( abi.encode(TICKET_TYPE_HASH, msg.sender, comicMintId, _maxQty) ) ); a"
+ },
+ {
+  "id": "setter",
+  "says": "setComicTicketSigner is owner-only",
+  "status": "ok",
+  "found": "contracts/basyc/AmericanApeComics.sol lines 176-179: function setComicTicketSigner(uint256 _comicId, address _ticketSigner) external onlyOwner {"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0xb0fe0fcf9f4cf9e283da6e1f2382f9eb421d8b14"
+ },
+ {
+  "id": "presale",
+  "says": "presale is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "signer6",
+  "says": "the ticket mint requires a set signer",
+  "status": "ok",
+  "found": "contracts/basyc/AmericanApeComics.sol lines 376-379: require( mintIsActivePresale && comic.ticketSigner != address(0), \"Presale mint via ticket is not active\" );"
+ },
+ {
+  "id": "signer0",
+  "says": "comic 0 stores this signer",
+  "status": "ok",
+  "found": "36000000000000000, 20000000000000000, 5, 1500, 0, 0, 0x0000000000000000000000000000000000000000000000000000000000000000, 0x59288a5b6d26c2b1ce8c751dcd19effdd97241cc, 0x6ebf2409455ad558db6cc6cca4b50dcfd"
+ },
+ {
+  "id": "signer0code",
+  "says": "that signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer0nonce",
+  "says": "that signer has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "mintid",
+  "says": "the comic currently minting is 6",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "signer6set",
+  "says": "comic 6 has no ticket signer",
+  "status": "ok",
+  "found": "30000000000000000, 30000000000000000, 20, 5750, 1, 5000, 0x0000000000000000000000000000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, 0x00000000000000000000000000000"
+ }
+]

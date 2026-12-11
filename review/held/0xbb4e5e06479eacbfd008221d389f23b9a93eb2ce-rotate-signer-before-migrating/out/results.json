@@ -1,0 +1,116 @@
+[
+ {
+  "id": "rectransfer",
+  "says": "transferAuthorised compares the recovered address with the stored authorisation address",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721A_2_3_0.sol lines 368-368: ECDSA.recover(message, _signature) != addresses.authorisationAddress"
+ },
+ {
+  "id": "recbuy",
+  "says": "buyAuthorised makes the same comparison",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721A_2_3_0.sol lines 251-251: ECDSA.recover(message, _signature) != addresses.authorisationAddress"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the library recovers with the ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "setter",
+  "says": "setAddresses stores a new set of addresses and is restricted to the contract manager",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721A_2_3_0.sol lines 171-173: function setAddresses( Addresses calldata _addresses ) external override onlyContractManager {"
+ },
+ {
+  "id": "mgrguard",
+  "says": "onlyContractManager lets only the stored contract manager call",
+  "status": "ok",
+  "found": "src/contracts/Ownable_1_0_0.sol lines 99-102: modifier onlyContractManager() { require( _msgSender() == _contractManager, 'Ownable: caller is not the contract manager"
+ },
+ {
+  "id": "manager",
+  "says": "the contract manager at the block",
+  "status": "ok",
+  "found": "0x007c76f38da709b75a8a9a7373ce40981d91cd38"
+ },
+ {
+  "id": "signer",
+  "says": "the third stored address, the authorisation address, is 0x0eb8f441c42512bbd4b7cbcfc7c493955da6ecf2",
+  "status": "ok",
+  "found": "0x7b58d24ed811b1cba23887855982f283fade1493, 0x7b58d24ed811b1cba23887855982f283fade1493, 0x0eb8f441c42512bbd4b7cbcfc7c493955da6ecf2, 0x0000000000000000000000000000000000000000, 0x62d516276381042016b38b"
+ },
+ {
+  "id": "signercode",
+  "says": "the authorisation address has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signernonce",
+  "says": "the authorisation address has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "cap",
+  "says": "a purchase reverts when the minted count plus the amount exceeds the cap",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721A_2_3_0.sol lines 279-280: if (_totalMinted() + _amount > tokenConfig.maxSupply)"
+ },
+ {
+  "id": "minted",
+  "says": "500 tokens are minted",
+  "status": "ok",
+  "found": "500"
+ },
+ {
+  "id": "tokencfg",
+  "says": "the cap is 500",
+  "status": "ok",
+  "found": "1500000000000000000, 500, 3"
+ },
+ {
+  "id": "expiry",
+  "says": "transferAuthorised refuses an expired signature",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721A_2_3_0.sol lines 352-352: if (block.timestamp >= _expires) revert SignatureExpired();"
+ },
+ {
+  "id": "noncontract",
+  "says": "transferAuthorised carries the nonContract modifier",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721A_2_3_0.sol lines 351-351: ) external override nonContract {"
+ },
+ {
+  "id": "nonmod",
+  "says": "nonContract requires the caller to be the transaction origin",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721A_2_3_0.sol lines 392-395: modifier nonContract() { if (tx.origin != msg.sender) revert ContractCallBlocked(); _; }"
+ },
+ {
+  "id": "bypass",
+  "says": "a transfer by transferAuthorised skips the public-transfer switch",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721A_2_3_0.sol lines 397-402: modifier transferAllowed(address from, address to) { bool isMinting = from == address(0); bool isBurning = to == address"
+ },
+ {
+  "id": "settoken",
+  "says": "setTokenConfig, which sets the cap, is restricted to the contract manager",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721A_2_3_0.sol lines 159-163: function setTokenConfig( uint256 _price, uint256 _maxSupply, uint256 _maxPerTransaction ) external override onlyContract"
+ },
+ {
+  "id": "buyon",
+  "says": "purchases need allowBuy",
+  "status": "ok",
+  "found": "src/contracts/HyperMintERC721A_2_3_0.sol lines 386-386: if (!generalConfig.allowBuy) revert BuyDisabled();"
+ },
+ {
+  "id": "gencfg",
+  "says": "allowBuy and allowPublicTransfer are on and no sale close date is set",
+  "status": "ok",
+  "found": "Vanta Club, VANTA, https://api.hypermint.com/metadata/1748046e-a7e7-4988-8896-30395cf9b664, https://api.hypermint.com/metadata/1748046e-a7e7-4988-8896-30395cf9b664/, True, True, 1708707600, 0, 500, 50"
+ }
+]

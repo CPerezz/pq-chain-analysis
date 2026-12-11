@@ -1,0 +1,182 @@
+{
+ "cold_read": {
+  "what_is_wrong": "pay() accepts a quote only if ecrecover gives the stored quoteSigner; if that signer account takes real code, EIP-8151 makes recovery return nothing and quotes stop working",
+  "how_bad": "INFORMATIONAL notice, liveness only, fixable by owner calling setQuoteSigner first",
+  "whose_money": "operator's; the address holds nothing",
+  "what_can_the_team_do": "owner rotates the quote signer with setQuoteSigner before the signer migrates"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "check refuse/accept: wrong-key quote reverts, quote by stored key passes the signature check",
+   "checks": []
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "signer d1c4... has empty code and nonce 0 at the block (dossier signers)",
+   "checks": []
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "owner 0x469d... is an EOA, setQuoteSigner is owner-only; no 1271 path in the code",
+   "checks": [
+    "no-1271",
+    "ocode"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "link is the contract's Etherscan page; claim matches author's refuse/accept calls",
+   "checks": []
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "plain, about this contract",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "setter owner-only, owner is live EOA",
+   "checks": []
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "INFORMATIONAL, breaks only if signer migrates; no break by itself",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 rotate-signer notice fits",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setQuoteSigner exists (selector 56ce180a) and owner can call it",
+   "checks": [
+    "has-setter"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "operator; holds $0, merchant receives payments",
+   "checks": []
+  },
+  {
+   "part": "facts",
+   "holds": false,
+   "why": "card header says Code: verified, but the dossier's facts read verified=false and name empty; the card should say bytecode",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "isValidSignature selector 1626ba7e absent from code",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy; scan.implementation_of empty; 2 recoveries seen in window"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "quoteSigner slot 5 is d1c4..., empty code, nonce 0, as checked by the author",
+   "checks": [
+    "signer-empty"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setQuoteSigner selector present; owner is a live EOA (code empty, not zero)",
+   "checks": [
+    "has-setter",
+    "ocode"
+   ]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "recoveries seen at blocks 26387606-26391664, 8 txs in 90 days, no pause function"
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "functions are pay, orderPaid, setters, owner/ownable getters; no unsigned payment path in the selector list"
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "pay verifies the quote at call time; no stored signature checked later"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated signature finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "dossier facts code hash is this address's own code; not a proxy",
+   "checks": [
+    "signer-empty"
+   ]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "dossier eth 0, tokens_held 0, no copies"
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "delegatecalls 0 in scan.codes"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "ec_gas_const null; not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "scan: ec_gas_const null, delegatecalls 0, ecrecover via staticcall with forwarded gas; no fixed gas",
+   "checks": [
+    "signer-empty"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "header: card says Code: verified with an Etherscan link, but the dossier facts read verified=false (no name); contract.code should be bytecode"
+ ],
+ "checks": [
+  {
+   "id": "no-1271",
+   "bytecode": "0x85fbc426381c95cbbc3909bb9f866b454dd9262f",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 selector is not in the code"
+  },
+  {
+   "id": "has-setter",
+   "selector": "0x85fbc426381c95cbbc3909bb9f866b454dd9262f",
+   "fn": "setQuoteSigner(address)",
+   "says": "the setter exists"
+  },
+  {
+   "id": "ocode",
+   "code": "0x469d827f979833c993f68d80ad8fe8d7bb29273e",
+   "is": "empty",
+   "says": "owner is an EOA"
+  },
+  {
+   "id": "signer-empty",
+   "code": "0xd1c46c402b2e0ba07cc33057ae8115ed14dbd7f2",
+   "is": "empty",
+   "says": "signer has no code"
+  }
+ ]
+}

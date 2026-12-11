@@ -1,0 +1,44 @@
+[
+ {
+  "id": "att",
+  "says": "the stored attestor",
+  "status": "ok",
+  "found": "0xd2473cda71dfcd7a584252cbaf177f3da9ef6b4a"
+ },
+ {
+  "id": "attcode",
+  "says": "the attestor has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "sigok",
+  "says": "a signed call from block 26,314,808 passes against the stored attestor",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "sel",
+  "says": "the contract's code holds the ERC-1271 isValidSignature selector as a PUSH32 value, used in asking an attestor that has code",
+  "status": "ok",
+  "found": "present in 11,700 bytes"
+ },
+ {
+  "id": "stubok",
+  "says": "the same signed call passes when the stored attestor is a contract that answers the ERC-1271 magic value",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "stubno",
+  "says": "the same call reverts when the stored attestor is a contract that does not answer it",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x60dc988d'})"
+ },
+ {
+  "id": "sigbad",
+  "says": "the same call reverts when the stored attestor is another address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x60dc988d'})"
+ }
+]

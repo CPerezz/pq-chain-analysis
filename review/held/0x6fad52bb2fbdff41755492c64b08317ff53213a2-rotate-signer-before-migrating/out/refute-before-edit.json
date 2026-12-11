@@ -1,0 +1,174 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Mint orders and NAV statements need signatures from two stored keys; if a key's account gets real code that can't answer ERC-1271, minting stops",
+  "how_bad": "Notice only, INFORMATIONAL",
+  "whose_money": "Contract holds nothing; operator's minting liveness",
+  "what_can_the_team_do": "Admin rotates the signer with setKmsSigner/setAccountableSigner"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "lines 218 and 493 use kmsSigner and accountableSigner; stored values are the two accounts the card's checks use",
+   "checks": [
+    "kms-is",
+    "att-is"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "OZ 4.9 SignatureChecker: tryRecover==signer OR ERC-1271 staticcall; no other signature path in the contract",
+   "checks": []
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "both signers empty code; setters admin-only; admin role holder is a live contract, not paused",
+   "checks": [
+    "admin-code"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "line 218 is the order check",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setters exist, replace the key, admin-only",
+   "checks": []
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only if a holder migrates; nothing fails under the change alone (no fixed gas, staticcall forwards gas)",
+   "checks": []
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "matches the code read: two stored signers checked via SignatureChecker, admin-rotatable; PQ-17 notice",
+   "checks": [
+    "kms-is"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "matches the code read: two stored signers checked via SignatureChecker, admin-rotatable; PQ-17 notice",
+   "checks": [
+    "kms-is"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "matches the code read: two stored signers checked via SignatureChecker, admin-rotatable; PQ-17 notice",
+   "checks": [
+    "kms-is"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "matches the code read: two stored signers checked via SignatureChecker, admin-rotatable; PQ-17 notice",
+   "checks": [
+    "kms-is"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "ERC-1271 fallback is the card's own point; a signer with code that cannot answer fails",
+   "checks": [
+    "kms-is"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy, 8 txs in 90d"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "stored keys equal the signers seen recovering; both empty code",
+   "checks": [
+    "kms-is",
+    "att-is"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setters onlyRole(DEFAULT_ADMIN_ROLE); admin is a contract",
+   "checks": [
+    "admin-code"
+   ]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "not paused, calls in window"
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "mint requires both signatures"
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "signatures consumed in the same call"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "notice, not PQ-15"
+  },
+  "wrong-code": {
+   "result": "does-not-apply",
+   "note": "not a proxy, verified source at this address"
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "contract holds nothing"
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no delegatecalls in scan"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "no gas constant; ec_gas_const null"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "scan ec_gas_const null, delegatecalls 0, signers have no code so recovery unaffected",
+   "checks": [
+    "kms-is"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "kms-is",
+   "call": "0x6fad52bb2fbdff41755492c64b08317ff53213a2",
+   "fn": "kmsSigner()(address)",
+   "is": "0xFE2f9302c030155f61dFB6e1ecd578957c68F8FA",
+   "says": "stored order signer"
+  },
+  {
+   "id": "att-is",
+   "call": "0x6fad52bb2fbdff41755492c64b08317ff53213a2",
+   "fn": "accountableSigner()(address)",
+   "is": "0x837f1950E7B5826c5be5b0925dbAee1B77431b0b",
+   "says": "stored statement signer"
+  },
+  {
+   "id": "admin-code",
+   "code": "0x2af4fe2fa6fed42a2f2c4ee317cd56496cfe1cc6",
+   "is": "contract",
+   "says": "admin holder is a contract"
+  }
+ ]
+}

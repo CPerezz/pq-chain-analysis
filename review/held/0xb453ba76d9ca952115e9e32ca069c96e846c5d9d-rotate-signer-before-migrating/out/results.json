@@ -1,0 +1,68 @@
+[
+ {
+  "id": "recover",
+  "says": "the signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "FoxConnect.sol lines 248-248: address signer = ECDSA.recover(hash, _v, _r, _s);"
+ },
+ {
+  "id": "compare",
+  "says": "the recovered address must equal the stored signer",
+  "status": "ok",
+  "found": "FoxConnect.sol lines 250-250: require(signer == signerAddress, \"Invalid multi send request data signature\");"
+ },
+ {
+  "id": "setter",
+  "says": "the signer is replaced by an owner-only function",
+  "status": "ok",
+  "found": "FoxConnect.sol lines 336-336: function setSignerAddress(address _signerAddress) public onlyOwner {"
+ },
+ {
+  "id": "setter-owner",
+  "says": "a call from the owner account succeeds",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "setter-other",
+  "says": "a call from another address reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa700000000000000000000000000000000000000000000000000000000000000b2'})"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer",
+  "status": "ok",
+  "found": "0x11084c82563abcbbfa14f739b0cca72cd5d356cb"
+ },
+ {
+  "id": "ops-gate",
+  "says": "the batch function needs a listed operator as caller",
+  "status": "ok",
+  "found": "FoxConnect.sol lines 208-208: multiSendOperatorMap[msg.sender],"
+ },
+ {
+  "id": "ops-empty",
+  "says": "no batch operator is listed",
+  "status": "ok",
+  "found": "()"
+ },
+ {
+  "id": "add-op-owner",
+  "says": "the owner can add an operator",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ }
+]

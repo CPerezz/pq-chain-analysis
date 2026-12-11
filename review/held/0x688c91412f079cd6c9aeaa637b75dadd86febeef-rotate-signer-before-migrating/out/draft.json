@@ -1,0 +1,39 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "CouncilStone mint signer must rotate its key before moving to real code",
+ "justification": {"text": "The free mint works until the signer's account takes real code; the owner can replace the signer first.", "checks": ["recover", "setter", "owner", "signer-slot"]},
+ "whose": null,
+ "action": {"text": "Call setSignerAddress with a new key before the signer's account moves to real code.", "checks": ["setter", "owner", "other-reverts"]},
+ "what": [
+  {"text": "The free mint is open and 305 of 340 stones are minted.", "checks": ["active", "supply", "cap"]},
+  {"text": "It mints to a caller who brings a signature from the stored signer key, checked with ECDSA.", "checks": ["mint", "recover", "signer-slot"]},
+  {"text": "The signer has no code and has sent no transaction.", "checks": ["signer-code", "signer-nonce"]},
+  {"text": "If its account takes real code, its signature stops counting; an EIP-7702 delegation still counts.", "checks": ["recover"]}
+ ],
+ "evidence": [
+  {"text": "[The free mint](https://etherscan.io/address/0x688c91412f079cd6c9aeaa637b75dadd86febeef#code) requires the mint to be on, supply under the cap and a signature from the stored signer.", "checks": ["mint", "recover"]},
+  {"text": "[The signer setter](https://etherscan.io/address/0x688c91412f079cd6c9aeaa637b75dadd86febeef#code) is owner-only; the owner is an account with no code.", "checks": ["setter", "owner", "owner-code", "other-reverts"]}
+ ],
+ "mechanism": "mint: free mint requires the on flag, supply under the cap and an unclaimed caller, then compares the stored signer with the recovered address. recover: the compare. setter: replaces the signer. owner: owner at the block; other-reverts: a non-owner cannot call the setter.",
+ "ruled_out": ["an ERC-1271 path for a signer with real code: recover shows a direct compare with the recovered address only."],
+ "questions": [],
+ "checks": [
+  {"id": "mint", "source": "0x688c91412f079cd6c9aeaa637b75dadd86febeef", "file": "contracts/CouncilStone.sol", "lines": [88, 102], "has": "function freeMint(bytes calldata signature) external nonReentrant {", "says": "freeMint requires the mint switch, room under the cap, an unclaimed caller and a valid signature"},
+  {"id": "recover", "source": "0x688c91412f079cd6c9aeaa637b75dadd86febeef", "file": "contracts/CouncilStone.sol", "lines": [128, 130], "has": "signerAddress ==", "says": "the stored signer is compared with the address recovered by ECDSA from the signature"},
+  {"id": "setter", "source": "0x688c91412f079cd6c9aeaa637b75dadd86febeef", "file": "contracts/CouncilStone.sol", "lines": [77, 83], "has": "function setSignerAddress(address _newAddress) external onlyOwner {", "says": "the owner can replace the stored signer"},
+  {"id": "active", "call": "0x688c91412f079cd6c9aeaa637b75dadd86febeef", "fn": "freeMintActivated()(bool)", "is": "true", "says": "the free mint switch is on"},
+  {"id": "supply", "call": "0x688c91412f079cd6c9aeaa637b75dadd86febeef", "fn": "totalSupply()(uint256)", "is": "305", "says": "305 stones are minted"},
+  {"id": "cap", "call": "0x688c91412f079cd6c9aeaa637b75dadd86febeef", "fn": "MAX_SUPPLY()(uint256)", "is": "340", "says": "the cap is 340"},
+  {"id": "signer-slot", "storage": "0x688c91412f079cd6c9aeaa637b75dadd86febeef", "slot": "0xc", "is": "0x000000000000000000000000dc90586e77086e3a236ad5145df7b4bd7f628067", "says": "the stored signer is 0xdc90586e77086e3a236ad5145df7b4bd7f628067"},
+  {"id": "signer-code", "code": "0xdc90586e77086e3a236ad5145df7b4bd7f628067", "is": "empty", "says": "the signer account has no code"},
+  {"id": "signer-nonce", "nonce": "0xdc90586e77086e3a236ad5145df7b4bd7f628067", "is": 0, "says": "the signer has sent no transaction"},
+  {"id": "owner", "call": "0x688c91412f079cd6c9aeaa637b75dadd86febeef", "fn": "owner()(address)", "is": "0x15fabE24bdAeCeDf75Bd5c0a47bcD84D37d7c6CB", "says": "the owner is 0x15fabE24bdAeCeDf75Bd5c0a47bcD84D37d7c6CB"},
+  {"id": "owner-code", "code": "0x15fabe24bdaecedf75bd5c0a47bcd84d37d7c6cb", "is": "empty", "says": "the owner account has no code"},
+  {"id": "other-reverts", "call": "0x688c91412f079cd6c9aeaa637b75dadd86febeef", "fn": "setSignerAddress(address)", "args": ["0xDC90586e77086E3A236ad5145df7B4bd7F628067"], "from": "0x0000000000000000000000000000000000000001", "reverts_with": "Ownable: caller is not the owner", "says": "a non-owner cannot call the setter"}
+ ]
+}

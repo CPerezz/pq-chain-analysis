@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "all claims hold: check()/isAttester recover+registry gate (recover, isatt) match source; owner-run 48h-delayed rotate/remove and the last-attester-cannot-be-removed-first rule are confirmed in ParamsRegistry.sol's proposeAttester/executeAttester (TIMELOCK, LastAttester revert); propose/propose-other confirm the onlyOwner gate (revert selector 0x118cdaa7 = OwnableUnauthorizedAccount); no ERC-1271 or direct path exists; EIP-7702-keeps-working is the pattern's own stated rule, not contract-specific.",
+ "notes": [
+  "P",
+  "a"
+ ],
+ "claims": "5fed54680ac0fa7acf3d2d5907e34ea2334e1b1a423f8db0527ac0cd809eae3a",
+ "model": "another model, from --prepare",
+ "at": "2026-12-11T20:26:55Z"
+}
