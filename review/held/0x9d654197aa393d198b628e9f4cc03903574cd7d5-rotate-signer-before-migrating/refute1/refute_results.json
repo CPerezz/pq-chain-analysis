@@ -1,0 +1,56 @@
+[
+ {
+  "id": "branch",
+  "says": "the owner's code size is read and a zero size falls through to a 64-byte signature check",
+  "status": "ok",
+  "found": "present in 17,345 bytes"
+ },
+ {
+  "id": "erc1271",
+  "says": "the code-size branch builds the ERC-1271 selector 0x1626ba7e for the call to the owner",
+  "status": "ok",
+  "found": "present in 17,345 bytes"
+ },
+ {
+  "id": "ecrecover",
+  "says": "ecrecover is called on 0x01 with an 0x80-byte input and all gas, so no fixed gas limit stands here",
+  "status": "ok",
+  "found": "present in 17,345 bytes"
+ },
+ {
+  "id": "p256",
+  "says": "the P-256 group order is in the code: passkey owners are checked on P-256",
+  "status": "ok",
+  "found": "present in 17,345 bytes"
+ },
+ {
+  "id": "sig-entry",
+  "says": "the account's ERC-1271 entry point 0x1626ba7e is this contract's own function",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "updatekeys",
+  "says": "a function replaces an account's stored passkey owners",
+  "status": "ok",
+  "found": "0xdbd80038 present"
+ },
+ {
+  "id": "entry",
+  "says": "the sample account's first stored owner entry is a P-256 key's x, so it is a passkey entry, not an address",
+  "status": "ok",
+  "found": "0x397636b58aff1a271a5e316d091912bf233166536ac3b0c6e9895a41f89eb625"
+ },
+ {
+  "id": "keys",
+  "says": "the sample account's stored owner is one passkey key",
+  "status": "ok",
+  "found": "((25990697911581146124513407659537360142758399377271668140867412532520881665573, 39128528249367896200775740562860251538426753453288667567794555916408728787778),)"
+ },
+ {
+  "id": "acct",
+  "says": "the account whose owner is stored here is a contract",
+  "status": "ok",
+  "found": "contract, 61 bytes"
+ }
+]

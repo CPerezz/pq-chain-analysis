@@ -1,0 +1,81 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "An owner that moves its account to real code is not refused here: the plugin reads the stored owner's code size and asks an owner that has code through ERC-1271, and an owner with no code is checked with ecrecover, where the change cannot alter the answer. Passkey owners are checked on P-256, which the change does not touch. The keys are stored here and a function replaces them, but the change takes no signature away from either kind of key.",
+  "checks": [
+   "name",
+   "author",
+   "guard",
+   "erc1271",
+   "ecrecover",
+   "p256",
+   "keys",
+   "account",
+   "update",
+   "updatekeys"
+  ]
+ },
+ "questions": [],
+ "results": [
+  {
+   "id": "name",
+   "says": "the contract names itself the Webauthn Owner Plugin",
+   "status": "ok",
+   "found": "Webauthn Owner Plugin"
+  },
+  {
+   "id": "author",
+   "says": "the contract names its author Exactly",
+   "status": "ok",
+   "found": "Exactly"
+  },
+  {
+   "id": "guard",
+   "says": "the stored owner's code size is read, and a jump is taken when it is not zero; the fall-through checks a 64-byte signature",
+   "status": "ok",
+   "found": "present in 17,345 bytes"
+  },
+  {
+   "id": "erc1271",
+   "says": "the branch the code-size test jumps to builds the ERC-1271 selector 0x1626ba7e",
+   "status": "ok",
+   "found": "present in 17,345 bytes"
+  },
+  {
+   "id": "ecrecover",
+   "says": "ecrecover is called on 0x01 with an 0x80-byte input and all gas",
+   "status": "ok",
+   "found": "present in 17,345 bytes"
+  },
+  {
+   "id": "p256",
+   "says": "the P-256 group order constant: passkey owners are checked on the P-256 curve",
+   "status": "ok",
+   "found": "present in 17,345 bytes"
+  },
+  {
+   "id": "keys",
+   "says": "this account's stored owner is one passkey key, its y not zero",
+   "status": "ok",
+   "found": "((25990697911581146124513407659537360142758399377271668140867412532520881665573, 39128528249367896200775740562860251538426753453288667567794555916408728787778),)"
+  },
+  {
+   "id": "account",
+   "says": "the account whose passkey owner is stored here is a contract",
+   "status": "ok",
+   "found": "contract, 61 bytes"
+  },
+  {
+   "id": "update",
+   "says": "the function that adds and removes an account's owners is in the code",
+   "status": "ok",
+   "found": "0x39562247 present"
+  },
+  {
+   "id": "updatekeys",
+   "says": "the function that adds and removes an account's passkey owners is in the code",
+   "status": "ok",
+   "found": "0xdbd80038 present"
+  }
+ ]
+}

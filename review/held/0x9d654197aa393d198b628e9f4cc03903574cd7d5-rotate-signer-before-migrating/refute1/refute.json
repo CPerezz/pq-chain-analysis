@@ -1,0 +1,105 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Nothing, on the removal's reading: the row said a stored ECDSA signer here must be rotated before its account takes code, and the removal says the plugin asks a code-bearing owner through ERC-1271 and recovers a code-less one, so the change takes no signature away.",
+  "how_bad": "Not bad at all if the removal holds: no owner loses a signature, and nothing is locked or forged by the change.",
+  "whose_money": "No funds of anyone's are at stake in the row itself: the plugin holds nothing and only answers whether an account's owner signed.",
+  "what_can_the_team_do": "Nothing is needed if the removal is right; if it were wrong, the plugin's team would have to deploy again or each owner would have to rotate before migrating."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "The code has one ecrecover, at 0x2171, and its result is compared with the same stack slot that EXTCODESIZE tests at 0x210f and that the ERC-1271 staticcall at 0x21bb targets. Executing the isValidSignature path from the dispatcher (0x218) shows that slot is the first word of the stored owner entry read from storage at keccak(account,0)+1+2*index: a code-bearing owner is asked through ERC-1271 before and after the change, and a code-less one is recovered, so the change cannot alter this contract's answer. Passkeys are checked on P-256, which the change does not touch.",
+   "checks": ["branch", "erc1271", "ecrecover", "p256", "sig-entry", "entry"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier has no recovery to put against the removal: scan.recovered is empty, scan.window is null, there are no replays, and its three latest traced transactions each record no recovery by this address."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "scan.codes lists one recovery call with n_ec 1, n_ec_swept 0, ec_like_unknown 0, target_unknown 0, delegatecalls 0 and complete true: the scanner named the call and found no unnamed call or delegate call to hide another path."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "This contract does the recovery itself. Its only external calls on the validation path are the ecrecover precompile and, for an owner with code, that owner's ERC-1271, so no other contract checks the signature on its behalf."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty and no proxy in the study's table points here; the address is called directly (370 transactions in the 90 days to the block) and holds the per-account owners itself, so it is in use on its own."
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "The bytecode checks run at the pinned block 26,438,999 on the code the dossier records (hash 0x9399d5662afecfdd2f28446d3ebfcc57d039ba3b838353ae08f5d3191dc24fba), and the calls read at that block return what the author states, so the read that decides the disproof says what the author says at the pinned block.",
+   "checks": ["branch", "erc1271", "ecrecover"]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "The author calls nothing closed or unset: the removal rests on the code-size branch, which anyone can re-read, not on a state that someone could open again."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "branch",
+   "bytecode": "0x9d654197aa393d198b628e9f4cc03903574cd7d5",
+   "has": "604051853b61218a57826040811461212a57",
+   "says": "the owner's code size is read and a zero size falls through to a 64-byte signature check"
+  },
+  {
+   "id": "erc1271",
+   "bytecode": "0x9d654197aa393d198b628e9f4cc03903574cd7d5",
+   "has": "5b631626ba7e60e01b",
+   "says": "the code-size branch builds the ERC-1271 selector 0x1626ba7e for the call to the owner"
+  },
+  {
+   "id": "ecrecover",
+   "bytecode": "0x9d654197aa393d198b628e9f4cc03903574cd7d5",
+   "has": "6020600160805f60015afa",
+   "says": "ecrecover is called on 0x01 with an 0x80-byte input and all gas, so no fixed gas limit stands here"
+  },
+  {
+   "id": "p256",
+   "bytecode": "0x9d654197aa393d198b628e9f4cc03903574cd7d5",
+   "has": "ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551",
+   "says": "the P-256 group order is in the code: passkey owners are checked on P-256"
+  },
+  {
+   "id": "sig-entry",
+   "selector": "0x9d654197aa393d198b628e9f4cc03903574cd7d5",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "says": "the account's ERC-1271 entry point 0x1626ba7e is this contract's own function"
+  },
+  {
+   "id": "updatekeys",
+   "selector": "0x9d654197aa393d198b628e9f4cc03903574cd7d5",
+   "fn": "updateOwnersPublicKeys((uint256,uint256)[],(uint256,uint256)[])",
+   "says": "a function replaces an account's stored passkey owners"
+  },
+  {
+   "id": "entry",
+   "storage": "0x9d654197aa393d198b628e9f4cc03903574cd7d5",
+   "slot": "0xd608e80a3fde4af4101cfce91b8fc94e4a4254538355e2532c0dcd06208ff027",
+   "is": "0x397636b58aff1a271a5e316d091912bf233166536ac3b0c6e9895a41f89eb625",
+   "says": "the sample account's first stored owner entry is a P-256 key's x, so it is a passkey entry, not an address"
+  },
+  {
+   "id": "keys",
+   "call": "0x9d654197aa393d198b628e9f4cc03903574cd7d5",
+   "fn": "ownersPublicKeysOf(address)((uint256,uint256)[])",
+   "args": ["0xe678165c3943179f8811ff45b2cbdf948589af87"],
+   "is": [[25990697911581146124513407659537360142758399377271668140867412532520881665573, 39128528249367896200775740562860251538426753453288667567794555916408728787778]],
+   "says": "the sample account's stored owner is one passkey key"
+  },
+  {
+   "id": "acct",
+   "code": "0xe678165c3943179f8811ff45b2cbdf948589af87",
+   "is": "contract",
+   "bytes": 61,
+   "says": "the account whose owner is stored here is a contract"
+  }
+ ]
+}

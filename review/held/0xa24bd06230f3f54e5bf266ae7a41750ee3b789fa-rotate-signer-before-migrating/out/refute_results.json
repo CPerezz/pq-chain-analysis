@@ -1,0 +1,182 @@
+[
+ {
+  "id": "recover",
+  "says": "each signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 232-232: address signer = ECDSA.recover("
+ },
+ {
+  "id": "compare",
+  "says": "each recovered address is compared with the account's stored admin, cosigner and session keys",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 325-337: for (uint256 i = 0; i < signers.length; i++) { address signer = signers[i]; if (signer == validatorStorage[_smartAccount"
+ },
+ {
+  "id": "needs",
+  "says": "a normal operation needs the cosigner and a session key",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 364-364: return signedByCoSigner && signedBySessionKey;"
+ },
+ {
+  "id": "special",
+  "says": "the admin-only and cosigner-only calls are decided by the stored keys",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 343-359: if (selector == this.rotateCosignerWithAdmin.selector) { return signedByUserAdmin; } else if (selector == this.rotateCos"
+ },
+ {
+  "id": "install",
+  "says": "each installing account sets its own admin, cosigner and session keys",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 124-135: if (_signerRoles[i] == SignerRole.UserAdmin) { validatorStorage[msg.sender].userAdmin = _signers[i]; userAdminSet = true"
+ },
+ {
+  "id": "eip",
+  "says": "the spec returns nothing for a recovered account with real code and still recovers a 7702 delegation",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "zero",
+  "says": "a recovery that yields no address becomes an error",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 142-147: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "revert",
+  "says": "the library reverts on that error",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 167-167: revert ECDSAInvalidSignature();"
+ },
+ {
+  "id": "replay-code",
+  "says": "the real operation of this account fails once real code is placed at its key",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-delegated",
+  "says": "with a 7702 delegation at the key the same operation still succeeds",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ },
+ {
+  "id": "replay-eip",
+  "says": "under EIP-8151 alone, with nobody migrating, the operation still succeeds",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "initialized",
+  "says": "the account has this validator installed at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "admin",
+  "says": "the account's stored admin at the block",
+  "status": "ok",
+  "found": "0x1001c7495039614e42e889b9bca9ad857d1fb30d"
+ },
+ {
+  "id": "cosigner",
+  "says": "the account's stored cosigner at the block",
+  "status": "ok",
+  "found": "0x1001c7495039614e42e889b9bca9ad857d1fb30d"
+ },
+ {
+  "id": "sessionkeys",
+  "says": "the account's stored session keys at the block are that one key",
+  "status": "ok",
+  "found": "('0x1001c7495039614e42e889b9bca9ad857d1fb30d',)"
+ },
+ {
+  "id": "keycode",
+  "says": "the stored key is a plain address, not a contract",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "rotateadmin",
+  "says": "rotateAdmin writes a new admin",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 509-518: function rotateAdmin(address _newAdmin) external onlyInitialized { require(_newAdmin != address(0), \"Signer cannot be 0\""
+ },
+ {
+  "id": "rotate",
+  "says": "rotateCosignerWithCosigner writes a new cosigner",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 435-458: function rotateCosignerWithCosigner( address _newCosigner ) external onlyInitialized { require(_newCosigner != address(0"
+ },
+ {
+  "id": "addsession",
+  "says": "a session key is added by the admin",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 460-474: function addSessionKeyWithAdmin( address _sessionKey ) external onlyInitialized { require(_sessionKey != address(0), \"Si"
+ },
+ {
+  "id": "remsession",
+  "says": "a session key is removed by the cosigner with a session key",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 476-507: function removeSessionKeyWithSessionKeyAndCosigner( address _sessionKey ) external onlyInitialized { require(_sessionKey"
+ },
+ {
+  "id": "perm",
+  "says": "the rotate and session-key calls are allowed by the admin or the cosigner",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 340-360: if (target == address(this) && callData.length >= 4) { bytes4 selector = bytes4(callData[0:4]); if (selector == this.rot"
+ },
+ {
+  "id": "guard",
+  "says": "the setters require the caller to be an initialized account",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 99-103: modifier onlyInitialized() { if (!validatorStorage[msg.sender]._isInitialized) revert NotInitialized(msg.sender); _;"
+ },
+ {
+  "id": "no1271",
+  "says": "the validator answers every ERC-1271 request as invalid",
+  "status": "ok",
+  "found": "0xffffffff"
+ },
+ {
+  "id": "no-direct",
+  "says": "a caller that is not an initialized account cannot rotate another account's key",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf91bd6f1000000)"
+ },
+ {
+  "id": "rage",
+  "says": "the rage-quit flag blocks only a re-install",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 111-115: if (validatorStorage[msg.sender]._isInitialized) revert AlreadyInitialized(msg.sender); if (validatorStorage[msg.sender]"
+ },
+ {
+  "id": "code",
+  "says": "the address holds the validator's runtime code",
+  "status": "ok",
+  "found": "contract, 7,522 bytes"
+ },
+ {
+  "id": "name",
+  "says": "the verified source at this address declares this contract",
+  "status": "ok",
+  "found": "contracts/validator/RoleBasedECDSAValidator.sol lines 45-45: contract RoleBasedECDSAValidator is EIP712, IValidator {"
+ },
+ {
+  "id": "impl-slot",
+  "says": "no EIP-1967 implementation slot: it is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "admin-slot",
+  "says": "no EIP-1967 admin slot",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "balance",
+  "says": "the validator holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
