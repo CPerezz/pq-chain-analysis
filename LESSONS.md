@@ -30,7 +30,8 @@ and disclosure").
 - Scope: one card of lane reader-72 (#1645), and 8 files on main a grep for `absent: [^t]` found, 4 of them with a
   non-boolean `absent` (#1648, #1649).
 - Yield: those checks backed nothing. `verify.py` read `absent` only when it was `true`, and passed on
-  `has` alone, found by a CPerezz session. @skylenet's #1660 (open) makes `build.py` and `verify.py` refuse a non-boolean
+  `has` alone, found by a CPerezz session. @skylenet's #1660 (open) makes `build.py` and `verify.py` refuse a
+  non-boolean
   `absent` and unknown check fields.
 - Retry of: no
 - Killed by: a value the tool silently ignored.
