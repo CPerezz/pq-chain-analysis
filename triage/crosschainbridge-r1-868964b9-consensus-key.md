@@ -113,7 +113,7 @@ The bridge takes users' deposits and pays withdrawals on its stored consensus ke
 
 ### Mechanism
 
-deposit (contracts/upgrades/CrossChainBridge_R1.sol 142, 146) pulls users' ETH or tokens into the bridge. withdraw (327-420) recovers the withdrawal signature with ECDSA (351) and requires the stored consensus key, then pays ETH (373), mints the bridged token (394) or transfers tokens (418) to the signed recipient. Today no chain is allowed, so every withdrawal reverts; the owner allows one with allowChain. changeConsensus (522) installs another ECDSA key. At block 26,600,000 the bridge holds about $0 and has seen no calls in 90 days. The code is immutable: no proxy, no upgrade selector. The pool's only exit is consensus-signed withdrawals, so the fix is a new deployment the consensus key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the consensus key's holder acting.
+deposit (contracts/upgrades/CrossChainBridge_R1.sol 142, 146) pulls users' ETH or tokens into the bridge. withdraw (327-420) recovers the withdrawal signature with ECDSA (351) and requires the stored consensus key, then pays ETH (373), mints the bridged token (394) or transfers tokens (418) to the signed recipient. The owner allows a chain with addAllowedContract (499) and can pause or unpause. changeConsensus (522) installs another ECDSA key. At block 26,600,000 the bridge holds 0 ETH and no priced token; the explorer lists no other token, and activity was not read. The code is immutable: no proxy, no upgrade selector. No owner or admin function in the verified source moves deposited funds out (the owner can only allow chains, pause, set the consensus key, router and token factories), so the exit is consensus-signed withdrawals and the fix is a new deployment the consensus key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the consensus key's holder acting.
 
 ### Checks
 
@@ -124,7 +124,7 @@ deposit (contracts/upgrades/CrossChainBridge_R1.sol 142, 146) pulls users' ETH o
 - Sourcify/Blockscout for 0x868964b90589d1695c08cd54dcd44092929662f9: verified, name CrossChainBridge_R1
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Withdrawals admit only proofs from a contract the owner has allowed; tokens deposited once one is allowed are exposed the same way.
-- changeConsensus and allowChain install other ECDSA keys or open the path; neither ends the exposure.
+- changeConsensus and addAllowedContract install other ECDSA keys or open the path; neither ends the exposure.
 - Project left empty: no check names the team.
 
 ### History

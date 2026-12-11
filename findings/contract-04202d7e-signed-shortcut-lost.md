@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the signed path recovers with ecrecover and accepts the stored owner or the fixed key 0xa72df45a, while the direct function 0x8550c6ad admits the owner and runs the same call; the replay shows the signed call working today and reverting with code at the signer."
   claims: "d5089dac398fe320c9f9ebee633a28e0ce350c81138fc60a493a4916d554a99e"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: the proxy runs implementation 0xa113d868, whose signed path recovers with ecrecover and compares the answer with the stored owner or the fixed key 0xa72df45a, while the direct 0x8550c6ad lets the owner or that key run the same call (a live owner call through it returned USDC's 6 decimals) and refuses any other caller; both keys are live and codeless, and nothing locks."
+  claims: "d5089dac398fe320c9f9ebee633a28e0ce350c81138fc60a493a4916d554a99e"
 related: []
 ---
 

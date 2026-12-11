@@ -138,6 +138,25 @@ checks:
   for:
   - what
   - evidence-2
+- id: held-lblock
+  call: '0x2b867efd2de4ad2b583ca0cb3df9c4040ef4d329'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8'
+  is: 106864860960000000
+  says: The bridge holds 106,864,860.96 LBLOCK (9 decimals) at the block
+  for:
+  - what
+  - notes
+- id: claim-exit
+  source: '0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8'
+  file: BridgeEth.sol
+  line: 1399
+  has: ERC20Interface.safeTransfer(msg.sender,amount);
+  says: The only token transfer out of the bridge pays a user's claimable credit; no admin withdraw or rescue function is in the source
+  for:
+  - justification
+  - notes
 - id: totallocked
   call: '0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8'
   fn: totalLocked()(uint256)
@@ -163,7 +182,7 @@ related: []
 
 ## What happens
 
-The bridge is paused and holds nothing. Once unpaused, anyone can deposit tokens. Unlock, callable only by the owner, credits a user against five ECDSA signatures from the stored signer list and mints tokens beyond what is locked. Forging the five listed keys defeats the signature check.
+The bridge is paused and holds 106,864,860.96 LBLOCK, its own token, but no ETH. Unlock, callable only by the owner, credits a user against five ECDSA signatures from the stored signer list and mints tokens beyond what is locked. Forging the five listed keys defeats the signature check.
 
 ## Evidence
 
@@ -175,7 +194,7 @@ The bridge is paused and holds nothing. Once unpaused, anyone can deposit tokens
 
 ### Mechanism
 
-unlock (BridgeEth.sol 1360-1382) requires msg.sender == owner (1366) and signaturesValid (1406-1426): every signature recovered with ECDSAUpgradeable.tryRecover (1418) must be an address with signerKey true (1422), until minSignsRequired, five, are counted. It credits userClaimable[user] and, beyond totalLocked, mints tokens to the bridge (1376); claimTokens (1387-1401) pays the credit from the balance. lock (1320-1345) pulls depositors' tokens in. The bridge is paused at block 26,600,000 (paused() true) and holds $0. unPause (1256), changeSignerStatus (1236) and changeOwner (1226) are onlyAdmin (admin 0xb63c2e05, without code). The code is immutable: no proxy, no upgrade selector. Rated MEDIUM (exposure rubric, step 3): the fix is a new deployment users move to.
+unlock (BridgeEth.sol 1360-1382) requires msg.sender == owner (1366) and signaturesValid (1406-1426): every signature recovered with ECDSAUpgradeable.tryRecover (1418) must be an address with signerKey true (1422), until minSignsRequired, five, are counted. It credits userClaimable[user] and, beyond totalLocked, mints tokens to the bridge (1376); claimTokens (1387-1401) pays the credit from the balance. lock (1320-1345) pulls depositors' tokens in. The bridge is paused at block 26,600,000 (paused() true) and holds 106,864,860.96 LBLOCK (its token) and no ETH. Exits: the only outgoing transfer is claimTokens (1399), paying userClaimable credited by unlock; lock sends tax to admin (1334), fees only. No withdraw, rescue or selfdestruct in the source. Fix: a new deployment. unPause (1256), changeSignerStatus (1236) and changeOwner (1226) are onlyAdmin (admin 0xb63c2e05, without code). The code is immutable: no proxy, no upgrade selector. Rated MEDIUM (exposure rubric, step 3): the fix is a new deployment users move to.
 
 ### Checks
 
@@ -184,8 +203,8 @@ unlock (BridgeEth.sol 1360-1382) requires msg.sender == owner (1366) and signatu
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0x003d2b17a8b616d0a0fa6fd9e304dd8b083cf159
 - Sourcify/Blockscout for 0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8: verified, name BridgeEth
-- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- paused() true and value $0 at block 26,600,000; deposits made after an unpause are exposed the same way.
+- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0 (scaffold); LBLOCK balance read separately, unpriced
+- paused() true at block 26,600,000; deposits made after an unpause are exposed the same way.
 - changeSignerStatus and changeOwner install other ECDSA keys; they do not end the exposure.
 - Project left empty: no check names the team.
 

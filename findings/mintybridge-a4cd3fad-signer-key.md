@@ -141,12 +141,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all checks ok: payWithPermit line 466 ecrecover-isSigner gates USDC payouts, slot 2 is USDC, balance 0 stated, no upgrade; PQ-17 card here is a different issue"
   claims: "875df0ea6a08952e35123a6a9a8c4cd54b2ca70017e3318fa8ed55c57b8f563a"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payWithPermit (MINTYBRIDGE.sol 449-479) pays USDC (462) on an ecrecover'd isSigner signature (466); no pause, owner sendToken (418) only; checks pass, PQ-17 card is a different issue."
+  claims: "beabdf87cf440447bd09470d045a902fbd67096ef2705ff9c90a5ab1fe0ef4c2"
 related: []
 ---
 
 ## What happens
 
-This bridge pays bridged transfers out of its USDC when a holder of its signer role signs the payout, naming user and amount, with ECDSA. A quantum attacker who derives a signer key can sign payouts of all its USDC to itself. It holds none today, so a forged payout takes nothing until USDC arrives.
+This bridge pays bridged transfers out of its USDC when a holder of its signer role signs the payout, naming user and amount, with ECDSA. A quantum attacker who derives a signer key can sign payouts of its USDC to itself. It holds no USDC today, so a forged payout takes nothing until USDC arrives.
 
 ## Evidence
 

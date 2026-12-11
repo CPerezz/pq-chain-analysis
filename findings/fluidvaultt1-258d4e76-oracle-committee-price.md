@@ -299,6 +299,29 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "Fluid's team multisig 0x4f6f977a is a Liquidity guardian"
   for: [notes]
+- id: held-susds
+  call: '0xa3931d71877c0e7a3148cb7eb4463524fec27fbd'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x258d4e760b08a6929ef23ab0dce5ce2837fe61a5'
+  is: 0
+  says: The vault holds 0 sUSDS at the block
+  for: [notes]
+- id: held-cbbtc
+  call: '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x258d4e760b08a6929ef23ab0dce5ce2837fe61a5'
+  is: 0
+  says: The vault holds 0 cbBTC at the block
+  for: [notes]
+- id: rescue-funds
+  source: '0x5ddf07980add152d518ae463269e1a97e93ee1a9'
+  file: contracts/protocols/vault/vaultT1/adminModule/main.sol
+  line: 257
+  has: 'function rescueFunds(address token_) external _verifyCaller {'
+  says: The only admin-module function that moves tokens sends them to the Liquidity layer
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
@@ -311,6 +334,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: oracle read per borrow and liquidation (main.sol 422, 637); OCR ecrecover f+1; both user words pause mode ALL, so the path is dormant and guardians can reopen it; no team auth on the oracle"
   claims: "61c03d6c6d6e64ab57f738e8cb3e0cefd763eb69fb17921727c9de5859a1bc02"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Oracle and ecrecover source checks pass; card states path dormant: ub-word and us-word pause mode 2 with source lines liq-borrow-pause/liq-pause-all; admin module has only rescueFunds moving tokens."
+  claims: "e64c3a9ec3fc7e84d6380fa08872dbea37589aa16d6ae82b981645b9a04f66c0"
 related: []
 ---
 
@@ -332,7 +361,7 @@ The vault's operate path reads the oracle stored in vaultVariables2 (main.sol li
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 0 sUSDS there against a borrow limit of about 19,661,095 that expands with use (read from the Liquidity layer's user borrow slot, not a check).
+- Value basis held: the vault holds no sUSDS, no cbBTC and (value.usd 0) no ETH or priced token itself at block 26,600,000 (checks held-susds, held-cbbtc); deposits and loans sit in the Liquidity layer 0x52aa8994, where the vault owed about 0 sUSDS against a borrow limit of about 19,661,095 that expands with use (user borrow slot, not a check). Exits: the vault's only token-moving admin function, rescueFunds, sends stray funds to the Liquidity layer (check rescue-funds), callable by the same auths as updateOracle.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
 - Path dormant: the Liquidity layer pauses both sides of this vault (checks ub-word, us-word), so a borrow, a payback, a withdrawal and a liquidation (payback then withdrawal, vault lines 1206, 1216) all revert; no path that reads the oracle moves tokens. Reopening: guardians or governance unpause it (adminModule 1290); the team multisig is a guardian.

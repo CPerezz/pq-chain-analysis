@@ -130,6 +130,26 @@ checks:
   - evidence-3
   - justification
   - notes
+- id: held-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413'
+  is: 326000000
+  says: The bridge holds 326 USDC at the block
+  for:
+  - what
+  - notes
+- id: held-tap
+  call: '0x5e7f6e008c6d9d7ad4c7eb75bd4ce62864cc7454'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413'
+  is: 14968000000000000000000
+  says: The bridge holds 14,968 TAP at the block
+  for:
+  - what
+  - notes
 - id: fees
   call: '0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413'
   fn: bridgeBalance(address)(uint256)
@@ -168,12 +188,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridgeIn pays only when the voucher recovers to the immutable CANISTER; vouchers are single-use; only fees leave otherwise; no proxy or upgrade"
   claims: "c16dc799700dcc1beb5fccba8db222aff8541204c5a571648ca8dae2e6c81baa"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn (EthBridge.sol:1696-1723) pays from the pool only if ECDSA.recover equals immutable CANISTER (1715); only feeWithdraw (admin, booked fees) and own-deposit withdraw also move funds."
+  claims: "66f252564a4b19dc664a80e64f1716cccb78b433122af6171c808b50543f99a4"
 related: []
 ---
 
 ## What happens
 
-The bridge pools users' bridged tokens. bridgeIn pays a voucher only when its ECDSA signature recovers to CANISTER, the canister key fixed at deployment, so a forged key pays the pool — 5,842 USDT at the block, partly booked fees — to any account. No other function sends pooled tokens out.
+bridgeIn pays a voucher only when its ECDSA signature recovers to CANISTER, the key fixed at deployment, so a forged key pays the pool (5,842 USDT, 326 USDC) to any account. It also holds 14,968 TAP of users' discount deposits, which only each depositor can withdraw.
 
 ## Evidence
 
@@ -185,7 +211,7 @@ The bridge pools users' bridged tokens. bridgeIn pays a voucher only when its EC
 
 ### Mechanism
 
-bridgeIn (EthBridge.sol 1696-1726) hashes (account, value, token, nonce, chainid), refuses a used voucher, recovers the signature with ECDSA.recover (1714) and reverts unless it equals CANISTER (1715), an immutable address set at deployment (1667, 1686), then pays the account from the pool (1723). bridgeOut (1776-1794) pulls users' tokens in. feeWithdraw (1763-1770) moves only bridgeBalance, the booked fees, and withdrawDiscountToken (1730-1741) only a caller's own discount deposit, so no other function sends pooled tokens out. At block 26,600,000 the bridge holds 5,842.64 USDT, of which 2,375.34 are booked fees and the rest users' bridged tokens. The canister key has signed vouchers on chain, so its public key is recoverable from them. The code is immutable: no proxy, no upgrade selector. The pool's only exit is CANISTER-signed vouchers, so the fix is a new deployment the canister signs the pool over to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the canister key's holder acting.
+bridgeIn (EthBridge.sol 1696-1726) hashes (account, value, token, nonce, chainid), refuses a used voucher, recovers the signature with ECDSA.recover (1714) and reverts unless it equals CANISTER (1715), an immutable address set at deployment (1667, 1686), then pays the account from the pool (1723). bridgeOut (1776-1794) pulls users' tokens in. feeWithdraw (1763-1770) moves only bridgeBalance, the booked fees, and withdrawDiscountToken (1730-1741) only a caller's own discount deposit, so no other function sends pooled tokens out. At block 26,600,000 the bridge holds 5,842.64 USDT, of which 2,375.34 are booked fees and the rest users' bridged tokens. The canister key has signed vouchers on chain, so its public key is recoverable from them. The code is immutable: no proxy, no upgrade selector. Every function that sends tokens out: bridgeIn (CANISTER-signed voucher, anyone submits), feeWithdraw (ADMIN_ROLE, only booked fees, to feeReceiver), withdrawDiscountToken (a depositor's own TAP after 180 days); no owner sweep or rescue exists. At the block the bridge also holds 326 USDC and 14,968 TAP (the discount token, users' deposits). The fix is a new deployment the canister signs the pool over to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the canister key's holder acting.
 
 ### Checks
 
