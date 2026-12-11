@@ -372,6 +372,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: the verifier recovers the policy signer with ecrecover and requires slot 0, the Safe can replace it, and the handler's mapping shows the path dormant and reopenable."
   claims: "5ee2682753587c16ec345f47c2d4b538db5243148442dab9d6239ce863f25155"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the verifier requires slot 0's signature (accept and one-byte-changed reject), the Safe can replace it and repoint the handler, and the real permit tx recovered the signer."
+  claims: "5ee2682753587c16ec345f47c2d4b538db5243148442dab9d6239ce863f25155"
 related: []
 ---
 
