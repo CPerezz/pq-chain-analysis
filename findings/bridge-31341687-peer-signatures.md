@@ -2,7 +2,7 @@
 id: bridge-31341687-peer-signatures
 format: 2
 title: HASHI bridge releases and mints tokens on its peers' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged peer keys take the funds and mint tokens; the fix is the peers signing shutDownAndMigrate to a new contract.
 category: quantum-exposure
@@ -153,7 +153,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkSignatures needs all three peers' ecrecover signatures; releases pay held tokens or ETH and mints; only peer-signed migration"
+  claims: "7ae917508ce370bed06572535ebd661038d7f5627c3a9e36285ac8963c914f97"
 related: []
 ---
 

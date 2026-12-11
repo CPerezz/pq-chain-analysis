@@ -2,7 +2,7 @@
 id: bridgevault-6c70c6a2-signer-quorum
 format: 2
 title: BridgeVault pays redeems on three of four signers' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging three signer keys redeems the locked tokens; the fix is three signers redeeming the funds into a new vault.
 category: quantum-exposure
@@ -40,6 +40,7 @@ checks:
   has: address recovered = ECDSA.recover(message, signatures[i]);
   says: redeem recovers each signature with ECDSA
   for:
+  - action
   - what
   - evidence-1
   - justification
@@ -152,6 +153,7 @@ checks:
   absent: true
   says: the code has no upgrade function
   for:
+  - action
   - evidence-3
   - justification
 sources:
@@ -159,7 +161,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem recovers k stored signers' ECDSA signatures, three of four, and pays the recipient; no upgrade, timelock owner sets signers"
+  claims: "64f2ada06cee313aed0ea6bb2484668b5df579abaa6f86ff1f49aba4705110b5"
 related: []
 ---
 
@@ -193,3 +201,4 @@ redeem (BridgeVault.sol 77-125) builds an eth-signed hash of amount, recipient, 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1543 against verified source; tied the action to its checks.

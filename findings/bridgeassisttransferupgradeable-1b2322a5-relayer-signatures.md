@@ -2,7 +2,7 @@
 id: bridgeassisttransferupgradeable-1b2322a5-relayer-signatures
 format: 2
 title: WETH bridge pays transfers on its three relayers' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the three relayer keys pays out the WETH; the fix is the relayers signing it out to a new bridge.
 category: quantum-exposure
@@ -40,6 +40,7 @@ checks:
   has: return ECDSAUpgradeable.recover(data, signature);
   says: each relayer signature is recovered with ECDSA, with no ERC-1271 path
   for:
+  - action
   - what
   - evidence-1
   - justification
@@ -147,6 +148,7 @@ checks:
   bytes: 45
   says: the address is a 45-byte minimal clone, which cannot be upgraded
   for:
+  - action
   - evidence-3
   - justification
 sources:
@@ -154,7 +156,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fulfill recovers each relayer ECDSA signature at its index, three needed, then pays WETH; the clone has no upgrade"
+  claims: "76a8e761d86d22a50e23ad98c5aa013cba722d466189aa57cbcdb2222b3538f9"
 related: []
 ---
 
@@ -189,3 +197,4 @@ The address is an EIP-1167 clone of BridgeAssistTransferUpgradeable. fulfill (li
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1543 against verified source; tied the action to its checks.

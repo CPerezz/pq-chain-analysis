@@ -2,7 +2,7 @@
 id: bridge-2d26d310-validator-signatures
 format: 2
 title: Bridge pays withdrawals signed by two thirds of its validators' ECDSA keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged validator keys pay out deposits; the fix is the validators signing the funds out to a new bridge.
 category: quantum-exposure
@@ -42,6 +42,7 @@ checks:
   has: address signerRecovered = ecrecover( digest, sig.v, bytes32(sig.r), bytes32(sig.s) );
   says: each signature is recovered with a plain ecrecover, no gas amount set in code
   for:
+  - action
   - what
   - evidence-1
   - justification
@@ -166,6 +167,7 @@ checks:
   absent: true
   says: the code has no upgrade function
   for:
+  - action
   - evidence-3
   - justification
 sources:
@@ -173,7 +175,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkValidatorSignatures recovers over two thirds of power with ecrecover; finalizers pay after 60 s; no owner or upgrade"
+  claims: "6019a6f620e067980520ff9fb203771d4dffe1004b5b10cffed7102e15f511b9"
 related: []
 ---
 
@@ -207,3 +215,4 @@ requestWithdrawal (Bridge.sol 351-411, through batchedRequestWithdrawals 413-433
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1543 against verified source; tied the action to its checks.
