@@ -648,3 +648,78 @@ at	key	who	step	outcome	detail
 2026-12-11T10:55:40Z	signed-shortcut-lost|0x9f6714c302ffe3c3bafaf2ccb44201ff64f6371c	reader-79	file	re-rated	findings/fusd-9f6714c3-signed-shortcut-lost.md
 2026-12-11T10:55:40Z	signed-shortcut-lost|0xbf39fc2f3b4563229e050db15e6aec18609119c7	reader-79	file	re-rated	findings/contract-bf39fc2f-signed-shortcut-lost.md
 2026-12-11T10:55:40Z	signed-shortcut-lost|0xdb13997f4d83ef343845d0baeb27d1173df8c224	reader-79	file	re-rated	findings/buckv2-db13997f-signed-shortcut-lost.md
+2026-12-11T12:37:40Z	rotate-signer-before-migrating|0x1941164ebe7f7828652b9562b9dd3f06a2d845f7	reader-79	take		
+2026-12-11T12:37:40Z	rotate-signer-before-migrating|0xe188f0081865ddd772cd86e90098817c10615825	reader-79	take		
+2026-12-11T12:37:40Z	signed-shortcut-lost|0x3ddcc9e3252fdc7a5ec50cd2417e9410d673561a	reader-79	take		
+2026-12-11T12:37:40Z	signed-shortcut-lost|0x585b8e4160607339ff425baf75b22506c1779fc2	reader-79	take		
+2026-12-11T12:37:40Z	signed-shortcut-lost|0x7ecd171b1d5dfbe7ac9f7a4b663bd1fdb9c196fd	reader-79	take		
+2026-12-11T12:37:40Z	signed-shortcut-lost|0xad6d3923a78393d1e47321e276da3627a51f8431	reader-79	take		
+2026-12-11T12:37:40Z	signed-shortcut-lost|0xb67010f2246814e5c39593ac23a925d9e9d7e5ad	reader-79	take		
+2026-12-11T12:37:40Z	signed-shortcut-lost|0xb9e1fd5a02d3a33b25a14d661414e6ed6954a721	reader-79	take		
+2026-12-11T12:37:40Z	signed-shortcut-lost|0xcdb9f8f9be143b7c72480185459ab9720462a786	reader-79	take		
+2026-12-11T12:37:40Z	signed-shortcut-lost|0xd8ed4fbedde3943d8430a334efd312e7be20b858	reader-79	take		
+2026-12-11T12:37:40Z	signed-shortcut-lost|0xe07f9d810a48ab5c3c914ba3ca53af14e4491e8a	reader-79	take		
+2026-12-11T12:37:40Z	signed-shortcut-lost|0xf2b5c482358dbaa495d442b57c163dbedbf7868e	reader-79	take		
+2026-12-11T12:40:05Z	signed-shortcut-lost|0x7ecd171b1d5dfbe7ac9f7a4b663bd1fdb9c196fd	a-7ecd171b	author	finding	confirmed INFORMATIONAL PQ-19 as sharetoken-7ecd171b-signed-shortcut-lost
+2026-12-11T12:40:05Z	signed-shortcut-lost|0xad6d3923a78393d1e47321e276da3627a51f8431	a-ad6d3923	author	finding	confirmed INFORMATIONAL PQ-19 as stakedre-ad6d3923-signed-shortcut-lost
+2026-12-11T12:40:06Z	signed-shortcut-lost|0xb67010f2246814e5c39593ac23a925d9e9d7e5ad	a-b67010f2	author	finding	confirmed INFORMATIONAL PQ-19 as wrappedvara-b67010f2-signed-shortcut-lost
+2026-12-11T12:40:07Z	signed-shortcut-lost|0xb9e1fd5a02d3a33b25a14d661414e6ed6954a721	a-b9e1fd5a	author	finding	confirmed INFORMATIONAL PQ-19 as soontokenv2-b9e1fd5a-signed-shortcut-lost
+2026-12-11T12:40:09Z	signed-shortcut-lost|0xad6d3923a78393d1e47321e276da3627a51f8431	a-ad6d3923	author	finding	confirmed INFORMATIONAL PQ-19 as stakedre-ad6d3923-signed-shortcut-lost
+2026-12-11T12:40:12Z	rotate-signer-before-migrating|0x1941164ebe7f7828652b9562b9dd3f06a2d845f7	a-1941164e	author	finding	confirmed INFORMATIONAL PQ-17 as attestationserviceinstance-1941164e-rotate-signer-before-migrating
+2026-12-11T12:40:15Z	signed-shortcut-lost|0xf2b5c482358dbaa495d442b57c163dbedbf7868e	a-f2b5c482	author	finding	confirmed INFORMATIONAL PQ-19 as kibtoken-f2b5c482-signed-shortcut-lost
+2026-12-11T12:40:19Z	signed-shortcut-lost|0x3ddcc9e3252fdc7a5ec50cd2417e9410d673561a	a-3ddcc9e3	author	finding	candidate INFORMATIONAL PQ-19 as contract-3ddcc9e3-signed-shortcut-lost
+2026-12-11T12:40:26Z	signed-shortcut-lost|0xd8ed4fbedde3943d8430a334efd312e7be20b858	a-d8ed4fbe	author	not-affected	not-affected
+2026-12-11T12:40:27Z	signed-shortcut-lost|0xcdb9f8f9be143b7c72480185459ab9720462a786	a-cdb9f8f9	author	finding	confirmed INFORMATIONAL PQ-19 as lootdaoproxy-cdb9f8f9-signed-shortcut-lost
+2026-12-11T12:40:31Z	signed-shortcut-lost|0xe07f9d810a48ab5c3c914ba3ca53af14e4491e8a	a-e07f9d81	author	finding	confirmed INFORMATIONAL PQ-19 as gydtokenpaused-e07f9d81-signed-shortcut-lost
+2026-12-11T12:40:34Z	signed-shortcut-lost|0x585b8e4160607339ff425baf75b22506c1779fc2	a-585b8e41	author	finding	confirmed INFORMATIONAL PQ-19 as rebalancer-585b8e41-signed-shortcut-lost
+2026-12-11T12:41:45Z	rotate-signer-before-migrating|0xe188f0081865ddd772cd86e90098817c10615825	a-e188f008	author	finding	candidate INFORMATIONAL PQ-17 as contract-e188f008-rotate-signer-before-migrating
+2026-12-11T12:43:07Z	signed-shortcut-lost|0xcdb9f8f9be143b7c72480185459ab9720462a786	r-cdb9f8f9	refuter	agree	
+2026-12-11T12:43:08Z	signed-shortcut-lost|0xf2b5c482358dbaa495d442b57c163dbedbf7868e	r-f2b5c482	refuter	agree	
+2026-12-11T12:43:09Z	signed-shortcut-lost|0x585b8e4160607339ff425baf75b22506c1779fc2	r-585b8e41	refuter	agree	
+2026-12-11T12:43:10Z	signed-shortcut-lost|0xb67010f2246814e5c39593ac23a925d9e9d7e5ad	r-b67010f2	refuter	agree	
+2026-12-11T12:43:10Z	signed-shortcut-lost|0xd8ed4fbedde3943d8430a334efd312e7be20b858	r-d8ed4fbe	refuter	agree	
+2026-12-11T12:43:17Z	signed-shortcut-lost|0xb9e1fd5a02d3a33b25a14d661414e6ed6954a721	r-b9e1fd5a	refuter	agree	
+2026-12-11T12:43:18Z	rotate-signer-before-migrating|0xe188f0081865ddd772cd86e90098817c10615825	r-e188f008	refuter	unsure	path-closed, direct-path and breaks-by-itself could not be checked: unverified code, empty scan
+2026-12-11T12:43:18Z	signed-shortcut-lost|0x7ecd171b1d5dfbe7ac9f7a4b663bd1fdb9c196fd	r-7ecd171b	refuter	agree	
+2026-12-11T12:43:20Z	signed-shortcut-lost|0xad6d3923a78393d1e47321e276da3627a51f8431	r-ad6d3923	refuter	agree	
+2026-12-11T12:43:24Z	rotate-signer-before-migrating|0x1941164ebe7f7828652b9562b9dd3f06a2d845f7	r-1941164e	refuter	unsure	what-2/action: no registered attester and no live ATTESTATION_ADMIN_ROLE holder is shown; both could not be checked
+2026-12-11T12:43:27Z	signed-shortcut-lost|0xe07f9d810a48ab5c3c914ba3ca53af14e4491e8a	r-e07f9d81	refuter	agree	
+2026-12-11T12:43:31Z	signed-shortcut-lost|0x3ddcc9e3252fdc7a5ec50cd2417e9410d673561a	r-3ddcc9e3	refuter	agree	
+2026-12-11T12:43:39Z	rotate-signer-before-migrating|0xe188f0081865ddd772cd86e90098817c10615825	r-e188f008	refuter	unsure	path-closed and direct-path could not be checked: unverified code, empty scan
+2026-12-11T12:43:56Z	rotate-signer-before-migrating|0x1941164ebe7f7828652b9562b9dd3f06a2d845f7	reader-79	author	finding	candidate INFORMATIONAL PQ-17 as attestationserviceinstance-1941164e-rotate-signer-before-migrating
+2026-12-11T12:44:01Z	rotate-signer-before-migrating|0xe188f0081865ddd772cd86e90098817c10615825	r-e188f008	refuter	agree	
+2026-12-11T12:45:11Z	signed-shortcut-lost|0xd8ed4fbedde3943d8430a334efd312e7be20b858	r-d8ed4fbe	refuter	agree	
+2026-12-11T12:45:46Z	rotate-signer-before-migrating|0x1941164ebe7f7828652b9562b9dd3f06a2d845f7	r-1941164e	refuter	unsure	key-state: could not establish that any attester is registered or who holds the admin role; card says activity not established
+2026-12-11T12:47:16Z	rotate-signer-before-migrating|0x1941164ebe7f7828652b9562b9dd3f06a2d845f7	r-1941164e	refuter	agree	
+2026-12-11T12:48:40Z	signed-shortcut-lost|0x3ddcc9e3252fdc7a5ec50cd2417e9410d673561a	a-3ddcc9e3	author	finding	candidate INFORMATIONAL PQ-19 as contract-3ddcc9e3-signed-shortcut-lost
+2026-12-11T12:48:45Z	signed-shortcut-lost|0xf2b5c482358dbaa495d442b57c163dbedbf7868e	a-f2b5c482	author	finding	confirmed INFORMATIONAL PQ-19 as kibtoken-f2b5c482-signed-shortcut-lost
+2026-12-11T12:48:52Z	rotate-signer-before-migrating|0xe188f0081865ddd772cd86e90098817c10615825	a-e188f008	author	finding	candidate INFORMATIONAL PQ-17 as contract-e188f008-rotate-signer-before-migrating
+2026-12-11T12:48:52Z	signed-shortcut-lost|0xad6d3923a78393d1e47321e276da3627a51f8431	a-ad6d3923	author	finding	confirmed INFORMATIONAL PQ-19 as stakedre-ad6d3923-signed-shortcut-lost
+2026-12-11T12:48:52Z	signed-shortcut-lost|0xf2b5c482358dbaa495d442b57c163dbedbf7868e	a-f2b5c482	author	finding	confirmed INFORMATIONAL PQ-19 as kibtoken-f2b5c482-signed-shortcut-lost
+2026-12-11T12:53:03Z	signed-shortcut-lost|0x3ddcc9e3252fdc7a5ec50cd2417e9410d673561a	a-3ddcc9e3	author	finding	candidate INFORMATIONAL PQ-19 as contract-3ddcc9e3-signed-shortcut-lost
+2026-12-11T12:53:40Z	signed-shortcut-lost|0x3ddcc9e3252fdc7a5ec50cd2417e9410d673561a	a-3ddcc9e3	author	finding	candidate INFORMATIONAL PQ-19 as contract-3ddcc9e3-signed-shortcut-lost
+2026-12-11T12:53:44Z	rotate-signer-before-migrating|0xe188f0081865ddd772cd86e90098817c10615825	a-e188f008	author	finding	candidate INFORMATIONAL PQ-17 as contract-e188f008-rotate-signer-before-migrating
+2026-12-11T12:53:58Z	rotate-signer-before-migrating|0xe188f0081865ddd772cd86e90098817c10615825	a-e188f008	author	finding	candidate INFORMATIONAL PQ-17 as contract-e188f008-rotate-signer-before-migrating
+2026-12-11T12:56:18Z	rotate-signer-before-migrating|0xe188f0081865ddd772cd86e90098817c10615825	reader-79	reader	question	Not settled here; unverified code: what the signed function does and what guards let it run are not shown by any check, after four reviewer rounds.
+2026-12-11T12:56:40Z	signed-shortcut-lost|0x3ddcc9e3252fdc7a5ec50cd2417e9410d673561a	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL: unverified code (a candidate at bytecode level): a permit function, a staticcall to the ecrecover precompile and no ERC-1271 selector in the code; a direct approve works at the block.
+2026-12-11T12:56:40Z	signed-shortcut-lost|0x585b8e4160607339ff425baf75b22506c1779fc2	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL: permit recovers the signer with ECDSA only, no ERC-1271 branch; approve stays a direct call.
+2026-12-11T12:56:41Z	signed-shortcut-lost|0x7ecd171b1d5dfbe7ac9f7a4b663bd1fdb9c196fd	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL: permit recovers the signer with ECDSA only, no ERC-1271 branch; approve stays a direct call.
+2026-12-11T12:56:42Z	signed-shortcut-lost|0xad6d3923a78393d1e47321e276da3627a51f8431	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL: delegateBySig recovers the signer with ECDSA only; delegate stays a direct call; corrected after a reviewer asked for the staking-module read.
+2026-12-11T12:56:43Z	signed-shortcut-lost|0xb67010f2246814e5c39593ac23a925d9e9d7e5ad	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL: permit recovers the signer with ECDSA only, no ERC-1271 branch; approve stays a direct call.
+2026-12-11T12:56:44Z	signed-shortcut-lost|0xb9e1fd5a02d3a33b25a14d661414e6ed6954a721	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL: signed transfer authorisations check the signer with ECDSA only, no ERC-1271 branch; direct transfer stays open.
+2026-12-11T12:56:44Z	signed-shortcut-lost|0xcdb9f8f9be143b7c72480185459ab9720462a786	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL: castVoteBySig recovers the voter with ecrecover only; castVote stays a direct call; the proxy's implementation is stated with source and call checks.
+2026-12-11T12:56:45Z	signed-shortcut-lost|0xe07f9d810a48ab5c3c914ba3ca53af14e4491e8a	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL: permit recovers the signer with ECDSA only, no ERC-1271 branch; approve stays a direct call.
+2026-12-11T12:56:46Z	signed-shortcut-lost|0xf2b5c482358dbaa495d442b57c163dbedbf7868e	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL: permit recovers the signer with ECDSA only, no ERC-1271 branch; approve stays a direct call; corrected after a reviewer asked for the implementation-alone claim to be backed.
+2026-12-11T12:56:47Z	rotate-signer-before-migrating|0x1941164ebe7f7828652b9562b9dd3f06a2d845f7	reader-79	reader	re-rated	re-rated from LOW to INFORMATIONAL: attester signatures are checked with ecrecover against registered attesters; the admin role registers and removes attesters; the attester set and the role holders are not read (candidate).
+2026-12-11T12:56:48Z	signed-shortcut-lost|0xd8ed4fbedde3943d8430a334efd312e7be20b858	reader-79	reader	removed	not affected: every signed path of the implementation goes through isValidSignatureNow, which calls ecrecover only for a signer with no code and asks ERC-1271 for any signer with code; two refuters agreed.
+2026-12-11T12:57:49Z	rotate-signer-before-migrating|0x1941164ebe7f7828652b9562b9dd3f06a2d845f7	reader-79	file	re-rated	findings/attestationserviceinstance-1941164e-rotate-signer-before-migrating.md
+2026-12-11T12:57:49Z	signed-shortcut-lost|0x3ddcc9e3252fdc7a5ec50cd2417e9410d673561a	reader-79	file	re-rated	findings/contract-3ddcc9e3-signed-shortcut-lost.md
+2026-12-11T12:57:49Z	signed-shortcut-lost|0x585b8e4160607339ff425baf75b22506c1779fc2	reader-79	file	re-rated	findings/rebalancer-585b8e41-signed-shortcut-lost.md
+2026-12-11T12:57:49Z	signed-shortcut-lost|0x7ecd171b1d5dfbe7ac9f7a4b663bd1fdb9c196fd	reader-79	file	re-rated	findings/sharetoken-7ecd171b-signed-shortcut-lost.md
+2026-12-11T12:57:49Z	signed-shortcut-lost|0xad6d3923a78393d1e47321e276da3627a51f8431	reader-79	file	re-rated	findings/stakedre-ad6d3923-signed-shortcut-lost.md
+2026-12-11T12:57:49Z	signed-shortcut-lost|0xb67010f2246814e5c39593ac23a925d9e9d7e5ad	reader-79	file	re-rated	findings/wrappedvara-b67010f2-signed-shortcut-lost.md
+2026-12-11T12:57:49Z	signed-shortcut-lost|0xb9e1fd5a02d3a33b25a14d661414e6ed6954a721	reader-79	file	re-rated	findings/soontokenv2-b9e1fd5a-signed-shortcut-lost.md
+2026-12-11T12:57:49Z	signed-shortcut-lost|0xcdb9f8f9be143b7c72480185459ab9720462a786	reader-79	file	re-rated	findings/lootdaoproxy-cdb9f8f9-signed-shortcut-lost.md
+2026-12-11T12:57:49Z	signed-shortcut-lost|0xd8ed4fbedde3943d8430a334efd312e7be20b858	reader-79	file	removed	
+2026-12-11T12:57:49Z	signed-shortcut-lost|0xe07f9d810a48ab5c3c914ba3ca53af14e4491e8a	reader-79	file	re-rated	findings/gydtokenpaused-e07f9d81-signed-shortcut-lost.md
+2026-12-11T12:57:49Z	signed-shortcut-lost|0xf2b5c482358dbaa495d442b57c163dbedbf7868e	reader-79	file	re-rated	findings/kibtoken-f2b5c482-signed-shortcut-lost.md

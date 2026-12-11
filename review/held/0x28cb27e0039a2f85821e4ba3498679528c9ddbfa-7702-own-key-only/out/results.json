@@ -1,0 +1,110 @@
+[
+ {
+  "id": "msghash",
+  "says": "the signed vote message includes the caller's address",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 739-739: bytes32 messageHash = keccak256(abi.encodePacked(proposalIndex, voteType, numVotes, msg.sender));"
+ },
+ {
+  "id": "sigcheck",
+  "says": "the recovered signer must be the caller",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 742-745: address recoveredSigner = recoverSigner(messageHash, signature); // Ensure the recovered signer is the msg.sender (the v"
+ },
+ {
+  "id": "ecrecover",
+  "says": "recoverSigner uses ecrecover with no ERC-1271 alternative",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 771-771: return ecrecover(ethSignedMessageHash, v, r, s);"
+ },
+ {
+  "id": "only-votes",
+  "says": "votes are added only after the signature check in submitSignedVote",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 747-752: // Process the vote if (voteType == Vote.YAY) { proposal.yayVotes += numVotes; } else { proposal.nayVotes += numVotes; }"
+ },
+ {
+  "id": "member",
+  "says": "only holders of a listed NFT collection may call the member functions",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 643-643: require(isNFTHolder(msg.sender), \"NOT_A_DAO_MEMBER\");"
+ },
+ {
+  "id": "collection0",
+  "says": "the first listed collection is 0x42de23cc",
+  "status": "ok",
+  "found": "0x42de23cc51a8425c248c9801395dd47bd1996152"
+ },
+ {
+  "id": "collection1",
+  "says": "only one collection is listed",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "nft-name",
+  "says": "the listed collection is the Lucky Elephant Club NFT",
+  "status": "ok",
+  "found": "Lucky Elephant Club"
+ },
+ {
+  "id": "numprop",
+  "says": "nine proposals were created",
+  "status": "ok",
+  "found": "9"
+ },
+ {
+  "id": "last-prop",
+  "says": "the last proposal's deadline was 1728006047 (2024-10-04) and it received no votes",
+  "status": "ok",
+  "found": "My proposal is for us to build the metaverse on ethereum with project called XYZ.\n\nHere is there contract address:\n0x42de23cc51A8425C248C9801395DD47BD1996152 , 1728006047, 0, 0, False, False, 0, 0x28c"
+ },
+ {
+  "id": "duration",
+  "says": "a proposal is open for five minutes",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 676-676: proposal.deadline = block.timestamp + 5 minutes;"
+ },
+ {
+  "id": "not-paused",
+  "says": "the contract is not paused, so members can open proposals",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "fee",
+  "says": "opening a proposal costs nothing at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "withdraw",
+  "says": "the ETH held goes only to the community wallet, by the owner",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 818-819: function withdrawFunds() external onlyOwner { payable(communityWallet).transfer(address(this).balance);"
+ },
+ {
+  "id": "fee-paid",
+  "says": "the ETH held comes from proposal fees",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 672-672: require(msg.value >= proposalFee, \"INSUFFICIENT_PROPOSAL_FEE\");"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x32e3516dd27f67ba73d06aa4c07f8dab552f7599"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "283"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

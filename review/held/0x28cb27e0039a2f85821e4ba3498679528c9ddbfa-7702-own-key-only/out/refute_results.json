@@ -1,0 +1,92 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 6,513 bytes"
+ },
+ {
+  "id": "plain-ecrecover",
+  "says": "recoverSigner is a bare ecrecover",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 771-771: return ecrecover(ethSignedMessageHash, v, r, s);"
+ },
+ {
+  "id": "sig-eq-caller",
+  "says": "the recovered signer must be the caller",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 745-745: require(recoveredSigner == msg.sender, \"Invalid signature\");"
+ },
+ {
+  "id": "msghash",
+  "says": "the signed vote includes the caller",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 739-739: bytes32 messageHash = keccak256(abi.encodePacked(proposalIndex, voteType, numVotes, msg.sender));"
+ },
+ {
+  "id": "votes-only-here",
+  "says": "votes are added after the signature check",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 747-752: // Process the vote if (voteType == Vote.YAY) { proposal.yayVotes += numVotes; } else { proposal.nayVotes += numVotes; }"
+ },
+ {
+  "id": "merkle-view",
+  "says": "the Merkle vote path is a view and counts nothing",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 697-702: function verifyMerkleVote( uint256 proposalIndex, bytes32[] calldata proof, address voter, uint256 numVotes ) public vie"
+ },
+ {
+  "id": "numprop",
+  "says": "nine proposals were created at this address",
+  "status": "ok",
+  "found": "9"
+ },
+ {
+  "id": "last-deadline",
+  "says": "the last proposal closed on 2024-10-04",
+  "status": "ok",
+  "found": "My proposal is for us to build the metaverse on ethereum with project called XYZ.\n\nHere is there contract address:\n0x42de23cc51A8425C248C9801395DD47BD1996152 , 1728006047, 0, 0, False, False, 0, 0x28c"
+ },
+ {
+  "id": "not-paused",
+  "says": "the contract is not paused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "fee-zero",
+  "says": "opening a proposal costs nothing",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "code-here",
+  "says": "the address runs its own 6,513-byte code",
+  "status": "ok",
+  "found": "contract, 6,513 bytes"
+ },
+ {
+  "id": "balance",
+  "says": "the contract holds 0.004 ETH",
+  "status": "ok",
+  "found": "4000000000000000"
+ },
+ {
+  "id": "withdraw-only-owner",
+  "says": "only the owner withdraws, to the community wallet",
+  "status": "ok",
+  "found": "LuckyElephantDAO.sol lines 818-819: function withdrawFunds() external onlyOwner { payable(communityWallet).transfer(address(this).balance);"
+ },
+ {
+  "id": "community-wallet",
+  "says": "the community wallet the ETH goes to",
+  "status": "ok",
+  "found": "0x889411c388e83fe69de4f7193b766406697fe7db"
+ }
+]
