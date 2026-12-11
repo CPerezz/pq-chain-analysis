@@ -2,7 +2,7 @@
 id: wormhole-f92cd566-guardian-signatures
 format: 2
 title: Wormhole Solana bridge pays out locked tokens on 13 guardian signatures
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Thirteen forged guardian keys pay out locked tokens; with no owner or upgrade, only 13 guardians acting can fix it.
 category: quantum-exposure
@@ -220,7 +220,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2639a-307f-7309-abd8-a6f530e1b1f2, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 13 of 19 set-1 guardians, ecrecover only (Wormhole.sol 130, 142), pay any held token (208); only ReentrancyGuard, slot empty; set 1 current, no expiry: live"
+  claims: "681501ab742160f4cd90dda70b15f90d57099870133f8fa8d8e87aa6dadabf2f"
 related: []
 ---
 
