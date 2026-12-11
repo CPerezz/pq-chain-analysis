@@ -170,8 +170,8 @@ reviews:
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: ecrecover must match the sender (ecrecover, sig-origin); selector 0xcd0dd49a runs the same trade for a whitelisted sender unsigned"
-  claims: "57027c9ca68f8516be29d0434c7bd19077c705ea2e646d04afa6be70354f3ce2"
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover must match tx.origin; unsigned 0xcd0dd49a runs the same trade; step 6: live, whitelist check shows 0x506a whitelisted and active, no pause"
+  claims: "6a4827ab1942a1ce65266004006c0d1f0515e930d98ea2184d508937153198a4"
 related: []
 ---
 
@@ -198,6 +198,7 @@ Unverified bytecode, read from the disassembly. Selector 0xe8b5901f (code at 0x0
 - Ruled out: a fixed gas amount: the recovery call forwards all remaining gas (GAS STATICCALL at 0x13cc).
 - Ruled out: a rated issue: the signer is the transaction's own sender, so no other party holds and later relies on the signature.
 - Ruled out: 0x3024884228b8ac458dacb97e5c668e71b4ae6566, a contract named in the code, runs different code (other selectors) and is not a copy of this one.
+- Ruled out: a dormant or closed path: the signed entry's guards are the sender's whitelist entry and a deadline, with no pause; 0x506a...6666 is whitelisted and has sent transactions, so the path is live at the block.
 
 ### History
 

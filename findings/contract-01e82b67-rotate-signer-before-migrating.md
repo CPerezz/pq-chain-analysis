@@ -215,8 +215,8 @@ reviews:
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: gset and quorum show 3 of 4 guardian keys; the dossier's replays revert with code at a guardian and pass with a delegation; rotate needs the current set"
-  claims: "dc0c2fff721f702a2b5b49124cdd196c7307ab30f5db59fd8898c9f7e8dd86a8"
+  note: "tools/verify_card.py, another model, from --prepare: 3 of 4 guardian keys by ECDSA, rotate needs the current set; step 6: live, no pause, current set 0 of code-less keys, the dossier's plain replay passes"
+  claims: "53a8b5a3d3bdb35d3609c9c0cae930e3759935ae445f52c3f07928ebd334ceb5"
 related: []
 ---
 
@@ -243,6 +243,7 @@ The address is an ERC-1967 proxy to unverified Wormhole-style core code. parseAn
 - Ruled out: an admin that could replace the guardians without their signatures: the ERC-1967 admin slot is zero, and no owner function appears in the decompiled code.
 - Ruled out: the implementation 0x092d8e03 alone: its guardian set 0 is empty, so it is not used on its own; this proxy is the address in use (644 calls in 90 days).
 - Ruled out: a separate issue, not folded in here: replay 0x80173fc72a007c68437d5adb2a205fbee3f5b5e3374b501e80f2bed6fc41ada8 fails under EIP-8151 alone, a sender gas limit question for its own row.
+- Ruled out: a dormant or closed path: the message check has no pause or phase; its guards are the guardian signatures, the quorum of the current set 0 (four keys without code) and the message's own replay guard, and transfer 0x847fc84e went through and its replay passes under EIP-8151, so the path is live at the block.
 
 ### History
 
