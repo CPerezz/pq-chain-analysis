@@ -196,6 +196,40 @@ checks:
   has: '7f00000000000000000000000042166ee1e6bf0e65fe47a0cff1c330d07c1b740c'
   says: the escrow proxy has the same admin, so one key can upgrade the Court and the escrow
   for: [notes]
+- id: escrow-disputes
+  call: '0xbbe96e353fa7c678c38b3f8586fa4a3de0b32c0b'
+  fn: disputeCount()(uint256)
+  is: 0
+  says: the escrow has opened no dispute
+  for: [what, notes]
+- id: escrow-wired
+  call: '0xbbe96e353fa7c678c38b3f8586fa4a3de0b32c0b'
+  fn: wired()(bool)
+  is: true
+  says: the escrow is wired, so the accuse path is not closed by setup
+  for: [notes]
+- id: court-dine
+  bytecode: '0x6aa26377d3595532b9b05a006c96e7785027f1ef'
+  has: '7f000000000000000000000000e1ee4f0b0f9bea64883cc496df2da568c7f88e5c'
+  says: the Court's code embeds the token 0xe1ee4f0b
+  for: [notes]
+- id: escrow-dine
+  bytecode: '0x3ddd2e1f5f3e96b651bb16ec0b55c7ec440e4af1'
+  has: '7f000000000000000000000000e1ee4f0b0f9bea64883cc496df2da568c7f88e5c'
+  says: so does the escrow's code
+  for: [notes]
+- id: dine-symbol
+  call: '0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c'
+  fn: symbol()(string)
+  is: DINE
+  says: that token is DINE
+  for: [notes]
+- id: dine-supply
+  call: '0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c'
+  fn: totalSupply()(uint256)
+  is: 0
+  says: DINE has no supply at the block
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe, Claude"
   date: 2026-12-11
@@ -207,7 +241,7 @@ related: []
 
 ## What happens
 
-This court lets a buyer accuse two backers whose signed receipts for the same piece disagree. It recovers each signature with ecrecover alone and needs two different non-zero signers, so a backer whose account takes real code can no longer be accused. Its case counter reads 0.
+This court lets a buyer accuse two backers whose signed receipts for the same piece disagree. It recovers each signature with ecrecover alone and needs two different non-zero signers, so a backer whose account takes real code can no longer be accused. No case or dispute is open yet.
 
 ## Evidence
 
@@ -229,10 +263,11 @@ The proxy delegates to the unverified implementation 0x6aa26377 (EIP-1967 slot).
 
 ### Questions
 
-1. What an upheld case pays and whose money it holds or releases (the escrow's dispute and ruling code): it decides whose and impact.
+1. What an upheld case pays and whose it is, which decides `whose` and `impact`. The Court and the escrow embed one token, DINE (no supply at the block), and the Court pays parties in DINE; the escrow's library 0x5a95da2d moves tokens only by ERC-20 transfer and transferFrom on an address it is passed, which was not traced to DINE.
 2. Whether a receipt names its signer, so a Court upgrade alone can ask ERC-1271 of a backer with code, or the escrow's records need a change too (the action).
-3. Whether any buyer holds receipts: no log or transaction count was read, activity is left empty.
 
 ### History
 
 - 2026-12-11: judged from the runtime bytecode at block 26,590,000 (task #561); pattern by "Choosing between patterns" step 2: buyers hold the backers' signatures, which are checked later on chain.
+
+- 2026-12-11: read by skylenet:T-01a26390-8a69-7278-8f05-5758cc02d373 (task #1706): no case or dispute at the block (activity question answered); the payout question narrowed to DINE and the escrow library's token; stays a candidate.

@@ -190,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode compares ecrecover result with slot 0x0f and reverts InvalidAuthorization (check compare); onlyOwner setMintSigner writes it; not paused, live owner"
   claims: "571fab35a3e4ba139c707821eba88770fa3fa22d77ee1ca98d37252896f24d6d"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: compare and setter re-read: publicMint reverts unless ecrecover equals slot 0x0f, onlyOwner setMintSigner rewrites it, the owner is a live EOA; the cited mint recovered the signer, all checks matched"
+  claims: "571fab35a3e4ba139c707821eba88770fa3fa22d77ee1ca98d37252896f24d6d"
 related: []
 ---
 

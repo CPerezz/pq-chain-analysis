@@ -1,0 +1,80 @@
+[
+ {
+  "id": "permit-fn",
+  "says": "the code has the permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-fn",
+  "says": "the code has a direct approve function",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "permit-body",
+  "says": "permit's whole body: a deadline check, the digest, an ECDSA recovery, the signer check, the approval",
+  "status": "ok",
+  "found": "PalladiumV3.sol lines 4909-4932: function permit( address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s ) public"
+ },
+ {
+  "id": "recover",
+  "says": "permit recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "PalladiumV3.sol lines 4926-4926: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "signer-match",
+  "says": "the recovered address must be the holder named in the call, or permit reverts",
+  "status": "ok",
+  "found": "PalladiumV3.sol lines 4927-4929: if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); }"
+ },
+ {
+  "id": "recover-lib",
+  "says": "ECDSA.recover goes to tryRecover for these arguments",
+  "status": "ok",
+  "found": "PalladiumV3.sol lines 1108-1112: function recover(bytes32 hash, uint8 v, bytes32 r, bytes32 s) internal pure returns (address) { (address recovered, Reco"
+ },
+ {
+  "id": "ecdsa",
+  "says": "tryRecover calls the ecrecover precompile that EIP-8151 changes",
+  "status": "ok",
+  "found": "PalladiumV3.sol lines 1096-1096: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 6,552 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 6,552 bytes"
+ },
+ {
+  "id": "approve-body",
+  "says": "approve sets the caller's own allowance with no signature",
+  "status": "ok",
+  "found": "PalladiumV3.sol lines 433-435: function approve(address spender, uint256 value) public virtual returns (bool) { address owner = _msgSender(); _approve("
+ },
+ {
+  "id": "supply",
+  "says": "the token has a supply at this address, so it is in use here",
+  "status": "ok",
+  "found": "52643000000000000000000000"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is PLLDv3",
+  "status": "ok",
+  "found": "PLLDv3"
+ },
+ {
+  "id": "paused",
+  "says": "the token is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ }
+]

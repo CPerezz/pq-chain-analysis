@@ -228,7 +228,7 @@ The contract's code names unverified modules it delegates to by function (0x0133
 - owner() and admin() at block 26,590,000: no answer
 - Sourcify/Blockscout for 0x8fd93633233b7d1a7ee95b1db931960779337054: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- debug_traceTransaction (callTracer) of 0x6632b984 and 0x4b8b70ef read on an archive node; no check re-runs them.
+- callTracer of 0x6632b984 and 0x4b8b70ef read on an archive node (not re-run by a check).
 - prestateTracer diffMode of 0x6632b984: no ETH or token balance change; one event and three storage writes.
 - Disassembly of the contract and its eight modules for the pinned slot constant 0x2dd2...7005: six load sites and the configuration module's two write sites; nothing else stores to it.
 - Roles at setup: default admin 0xf7a915b7 (a contract, not a Safe); the deployer renounced its roles. The contract holds nothing priced.
@@ -237,4 +237,9 @@ The contract's code names unverified modules it delegates to by function (0x0133
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode and two traced calls (task #558, rows 168, 194, 196 and 197).
-- 2026-12-10: answered #1146's questions: the pinned signer is refused by the setter both ways (SameSigner), the configuration is one-shot (AlreadyConfigured on replay), and the co-signed call moves no value; it records a timestamped entry the signer-set module reads back.
+- 2026-12-10: answered #1146's questions: pinned signer refused both ways, configuration one-shot, co-signed call moves no value.
+- 2026-12-11: second reading for #1640: a second writer of the co-signed record found; stays a candidate.
+
+### Questions
+
+- Module 0x0133e97c writes the record slot 0x2dd2...701a also from 0x18cce055, which the contract's 0x17e094a3 and 0x0f0a3433 call. Do they need the co-signature, and who may call them?

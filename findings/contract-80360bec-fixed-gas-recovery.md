@@ -1,0 +1,196 @@
+---
+id: contract-80360bec-fixed-gas-recovery
+format: 2
+title: Wallet gives signature recovery a fixed 3,072 gas; transfers fail at EIP-8151
+status: candidate
+severity: CRITICAL
+justification: The precompile gets a fixed 3,072 gas and the code has no upgrade path, so no fix comes without a
+  new wallet.
+category: breaks-at-activation
+pattern: PQ-14
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  code: bytecode
+  code_url: https://etherscan.io/address/0x80360bec257b311f143a27e064c7fc6bd0404cd4#code
+  copies: 17653
+  family: 4e0bed60b029b2cb243e9ccaed797d6d
+  upgradeable: 'no'
+value:
+  usd: 0
+  basis: held
+activity: {}
+impact: funds-locked
+action: Stop sending funds to this wallet and use one that forwards enough gas to the recovery; this code has no
+  upgrade path.
+evidence_level: bytecode
+checks:
+- id: gas
+  bytecode: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  has: 60206000608060006001610c00fa15156100d057fe
+  says: STATICCALL to 0x01 with gas 0x0c00 (3,072); a failed call jumps to INVALID
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: dispatch
+  bytecode: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  has: 608060405260e060020a6000350463f063042d811461005c57639d55b53f811461006657637065cb4881146100705763173825d9811461007a57637fb372b0811461008457632f54bf6e811461008e5763c19d93fb811461009857005b
+  says: the dispatcher lists seven functions and stops otherwise
+  for:
+  - action
+  - justification
+  - what
+- id: accepts-eth
+  bytecode: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  has: 63c19d93fb811461009857005b
+  says: a call that matches no function, such as a plain ETH transfer, ends in STOP and succeeds
+  for:
+  - what
+- id: selfonly
+  bytecode: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  has: 6004356000815414153033141517156101aa57fe5b60018155005b6004356001815414153033141517156101c557fe5b60008155005b600435602435600081541415600383541415303314151717156101ea57fe
+  says: the three key-changing functions require msg.sender to be the wallet itself
+  for:
+  - action
+  - justification
+- id: first-key
+  bytecode: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  has: 8054158115171561025457fe
+  says: the first recovered address must be non-zero and have a non-zero stored value
+  for:
+  - what
+- id: second-key
+  bytecode: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  has: 6003815414158115171561028357fe
+  says: the second recovered address must have the stored value 3
+  for:
+  - what
+- id: nodelegate
+  code: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  is: contract
+  bytes: 1041
+  says: the wallet runs its own 1,041-byte code, not a delegation
+  for:
+  - justification
+- id: no-1967
+  storage: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - action
+  - justification
+- id: no-upgrade
+  selector: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - action
+  - justification
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  is: '0'
+  says: the wallet holds no ETH
+  for:
+  - what
+- id: tx
+  tx: '0xb6f6f61266a2f5b3567db08b1b2c21fcb9b305fb8a490893561bf81c45184d3c'
+  to: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  ok: true
+  says: a signed call of 0x9d55b53f at block 22,544,793 (adding key 0xd59bf10f) succeeded
+  for:
+  - what
+- id: rec1
+  call: '0x0000000000000000000000000000000000000001'
+  data: '0x2fad967c9dc667529a43e8b1a6044899e4227b823c491500bd3838e6390afe74000000000000000000000000000000000000000000000000000000000000001c31462eaf9d7214bd7bcd554d7bd2439f521523b4149cc3337970500c483fdebd507f6d4c75d0f135e9dc534264f12a6701a2820483c8fb06c50836f325606c0e'
+  is: '0x000000000000000000000000329f73ce15185e79b5be87bd1f89334784ee0185'
+  says: the first signature of that call, over the digest the code hashes, recovers 0x329f73ce
+  for:
+  - what
+- id: rec2
+  call: '0x0000000000000000000000000000000000000001'
+  data: '0x2fad967c9dc667529a43e8b1a6044899e4227b823c491500bd3838e6390afe74000000000000000000000000000000000000000000000000000000000000001c4b630de886ff7f424ee5594117e5742519ef4c6d3b56c93c542caebd4bb4d5803e82c337ac27a4607ad0e5f3162b156fd560c0355812304fc2698e7dfad5cb59'
+  is: '0x0000000000000000000000003876295c3fff77163067432e1a864f0fdcca7ad6'
+  says: the second signature of that call recovers 0x3876295c
+  for:
+  - what
+- id: slot1
+  storage: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  slot: '0x000000000000000000000000329f73ce15185e79b5be87bd1f89334784ee0185'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000003'
+  says: 0x329f73ce is a stored key with value 3
+  for:
+  - what
+- id: slot2
+  storage: '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  slot: '0x0000000000000000000000003876295c3fff77163067432e1a864f0fdcca7ad6'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000003'
+  says: 0x3876295c is a stored key with value 3
+  for:
+  - what
+- id: code1
+  code: '0x329f73ce15185e79b5be87bd1f89334784ee0185'
+  is: empty
+  says: key 0x329f73ce has no code
+  for:
+  - notes
+- id: code2
+  code: '0x3876295c3fff77163067432e1a864f0fdcca7ad6'
+  is: empty
+  says: key 0x3876295c has no code
+  for:
+  - notes
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: HIGH
+reviews:
+- who: "reader-66"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: STATICCALL(0x0c00, 0x01) then INVALID at 0xc5-0xcf on both payout paths, no upgrade path; keys 0x329f73ce/0x3876295c stored as 3, replay counters in slot 0 far from max: live"
+  claims: "29e98f17d8d747db216cff6440fa527a3af8cbfec76b76548ba758ac916f5ad9"
+related: []
+---
+
+## What happens
+
+This wallet pays out only when two stored keys sign, and gives the recovery precompile a fixed 3,072 gas per signature; two keys are set and nothing pauses it. Under EIP-8151 a recovery costs at least 3,200 gas, so every transfer fails; it holds no ETH now, but anything sent later stays locked.
+
+## Evidence
+
+- [Bytecode](https://etherscan.io/address/0x80360bec257b311f143a27e064c7fc6bd0404cd4#code): the precompile call has gas 0x0c00 (3,072), and a failed call hits an invalid opcode.
+
+## Reviewer notes
+
+### Mechanism
+
+Runtime of 1,041 bytes, unverified, the same code hash as the filed copy 0xfd1e02b4. The subroutine at 0xa2 writes (hash, v+27, r, s) to memory and runs STATICCALL(gas 0x0c00, 0x01), then ISZERO ISZERO JUMPI, else INVALID: a failed precompile call reverts the whole transaction. 0x9d55b53f (send ETH with data) and 0xf063042d (send tokens) both recover two signatures: the first recovered address must have a non-zero value at the storage slot equal to the address, the second must hold 3. Then a replay counter in slot 0 (wallet id in the top bits, ten 18-bit counters) must grow and the signed expiry must not have passed; both come from the signed message. The ETH payout CALL and the token transfer CALL forward all gas. The key-changing functions 0x7065cb48, 0x173825d9 and 0x7fb372b0 require msg.sender to be the wallet itself, so they run only through the same signed path. 0x2f54bf6e and 0xc19d93fb are views; any other call, including a plain ETH transfer, hits STOP and succeeds, so the wallet still accepts ETH. No DELEGATECALL, SELFDESTRUCT or proxy slot appears, so the 3,072 gas cannot change. Under EIP-8151 a recovery costs 3,200 (warm) or 6,100 (cold) gas, above 3,072, for every signer, so every payout and every key change reverts and nothing leaves. The digest is keccak256(0x19 0x00, the wallet address as a word, the first 100 calldata bytes, the call data).
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
+- Ruled out: an update path: the dispatcher lists seven functions and stops otherwise, key changes need the wallet itself as caller, the EIP-1967 slot is empty and the disassembly has no DELEGATECALL or SELFDESTRUCT.
+- Ruled out: another exit for funds: both payout functions go through the two recoveries; no owner-only or unsigned withdrawal exists.
+- Ruled out: a 2,300-gas exit: the ETH payout CALL forwards all gas.
+- Ruled out: the earlier board figure of $4,208: at block 26,438,999 the wallet holds 0 ETH and a zero balance of every priced token in the registry's token list.
+- Ruled out: other copies: 17,653 addresses run this code; this card covers this address only.
+- Ruled out: a migration notice: the failure needs nobody to migrate, since the fixed gas is below the new price for every signer. A copy's transfer (0x790e85fa…) fails under EIP-8151 in the study's replay record, but the dossier lists no replay for this row, so the card does not cite it.
+- Ruled out: a closed or dormant signed path: the last signed call (block 22,544,793) recovers 0x329f73ce and 0x3876295c, both stored with value 3 and without code at the block, so either can sign first and the second check needs value 3; the path has no pause, flag or window, only a replay counter and an expiry the signers set, so it is live.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.

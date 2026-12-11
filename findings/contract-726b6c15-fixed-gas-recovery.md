@@ -1,0 +1,208 @@
+---
+id: contract-726b6c15-fixed-gas-recovery
+format: 2
+title: Wallet gives signature recovery a fixed 3,072 gas; it cannot act after EIP-8151
+status: candidate
+severity: CRITICAL
+justification: The precompile gets a fixed 3,072 gas; no upgrade path exists, so no fix comes without a new wallet.
+category: breaks-at-activation
+pattern: PQ-14
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  code: bytecode
+  code_url: https://etherscan.io/address/0x726b6c15aff8e6e73b0f4188443568651d3dbcc3#code
+  copies: 17653
+  family: 4e0bed60b029b2cb243e9ccaed797d6d
+  upgradeable: 'no'
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity: {}
+impact: funds-locked
+action: Send nothing more to this wallet and move to a new wallet before EIP-8151 activates; this code has no upgrade
+  path.
+evidence_level: executed
+checks:
+- id: gas
+  bytecode: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  has: 60206000608060006001610c00fa15156100d057fe
+  says: STATICCALL to 0x01 with gas 0x0c00 (3,072); a failed call jumps to INVALID
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: dispatch
+  bytecode: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  has: 608060405260e060020a6000350463f063042d811461005c57639d55b53f811461006657637065cb4881146100705763173825d9811461007a57637fb372b0811461008457632f54bf6e811461008e5763c19d93fb811461009857005b
+  says: the dispatcher lists seven functions and otherwise stops, accepting ETH
+  for:
+  - justification
+  - what
+- id: selfonly
+  bytecode: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  has: 6004356000815414153033141517156101aa57fe5b60018155005b6004356001815414153033141517156101c557fe5b60008155005b600435602435600081541415600383541415303314151717156101ea57fe
+  says: the three key-changing functions require msg.sender to be the wallet itself
+  for:
+  - action
+  - justification
+- id: nodelegate
+  code: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  is: contract
+  bytes: 1041
+  says: the wallet runs its own 1,041-byte code, not a proxy
+  for:
+  - justification
+- id: k1
+  storage: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  slot: '0x000000000000000000000000e05d433d0957d10e58772e3ecbd4bdeb04ba2a43'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000003'
+  says: 0xe05d433d... is a stored key at level 3
+  for:
+  - action
+  - evidence-2
+  - what
+  - whose
+- id: k2
+  storage: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  slot: '0x0000000000000000000000003579db0ab0f1016189eae466e7e4e5264d46de29'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000003'
+  says: 0x3579db0a... is a stored key at level 3
+  for:
+  - action
+  - evidence-2
+  - what
+  - whose
+- id: k3
+  storage: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  slot: '0x000000000000000000000000d17938983d0326b0215115ec692ee4d08f6a5479'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 0xd1793898..., added by the last signed call, is a stored key at level 1
+  for:
+  - evidence-2
+  - whose
+- id: c1
+  code: '0xe05d433d0957d10e58772e3ecbd4bdeb04ba2a43'
+  is: empty
+  says: key 1 has no code
+  for:
+  - action
+- id: c2
+  code: '0x3579db0ab0f1016189eae466e7e4e5264d46de29'
+  is: empty
+  says: key 2 has no code
+  for:
+  - action
+- id: lasttx
+  tx: '0xf62bf58234948126cd763727d119b06b6344da78854c30ac55c65b0630134674'
+  to: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  ok: true
+  says: the wallet's last signed call (0x9d55b53f, a self-call adding a key) succeeded
+  for:
+  - evidence-2
+  - what
+- id: rec1
+  call: '0x0000000000000000000000000000000000000001'
+  data: '0x98efb6477e3516dfaebbfc251c9eb270e1e737cf940f0353da8dd84f871f8774000000000000000000000000000000000000000000000000000000000000001c77c409f80a792948548ab247d47239e11934c0f2048890489896aea796137a5960caf36073d374832138aa2029a67f12d6e13fe89b60606314c3bdb5d0e0c810'
+  is: '0x000000000000000000000000e05d433d0957d10e58772e3ecbd4bdeb04ba2a43'
+  says: the first signature of the last signed call recovers 0xe05d433d...
+  for:
+  - evidence-2
+  - what
+- id: rec2
+  call: '0x0000000000000000000000000000000000000001'
+  data: '0x98efb6477e3516dfaebbfc251c9eb270e1e737cf940f0353da8dd84f871f8774000000000000000000000000000000000000000000000000000000000000001cea02515b6eba9035e94285032977cffb9195d25e786c29438386666f3daa6f37119c22b1118a3f77314c21d6a6947dc7d45274e2bade637ef53fcbc8f3b28be7'
+  is: '0x0000000000000000000000003579db0ab0f1016189eae466e7e4e5264d46de29'
+  says: the second signature of the last signed call recovers 0x3579db0a...
+  for:
+  - evidence-2
+  - what
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  is: '0'
+  says: the wallet holds no ETH
+  for:
+  - what
+- id: copy-code
+  code: '0x94fde2d6ac81379872dc6c7a1a6b9226662dacd2'
+  is: contract
+  bytes: 1041
+  says: the replayed wallet runs 1,041 bytes of code too
+  for:
+  - evidence-3
+- id: copy-gas
+  bytecode: '0x94fde2d6ac81379872dc6c7a1a6b9226662dacd2'
+  has: 60206000608060006001610c00fa15156100d057fe
+  says: the copy has the same 3,072-gas precompile call
+  for:
+  - evidence-3
+- id: copy-tx
+  tx: '0x790e85fa6ccf1123973b8d1bf8accfcf1f45e8f083408125a240002a35a4a4ba'
+  to: '0x94fde2d6ac81379872dc6c7a1a6b9226662dacd2'
+  ok: true
+  says: the replayed transaction calls the copy directly and succeeded
+  for:
+  - evidence-3
+- id: replay
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/64447d1e475d990e158f5f1a64b108de30e360d5/studies/eip-8151-impact/results/replays.tsv#L399-L404
+  says: 'the study''s replay record: the copy''s transfer passes today and fails under EIP-8151 with no signer migrated'
+  for:
+  - evidence-3
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: HIGH
+reviews:
+- who: "reader-66"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: STATICCALL to 0x01 with gas 0x0c00 then INVALID is in the bytecode, keys k1/k2 set at 3 with no code (path live), and the copy's transfer replays ok today, false under eip8151"
+  claims: "17fee46717c594a347b2024294347c8152b0f3f3f7480b7e524c92bd6655a7f5"
+related: []
+---
+
+## What happens
+
+This wallet runs a call only when two stored keys sign, and gives the recovery precompile exactly 3,072 gas per signature. Its keys are set, so its signed path is live; it holds no ETH. Under EIP-8151 a recovery costs at least 3,200 gas, so every signed call fails and anything sent to it stays.
+
+## Evidence
+
+- [Bytecode](https://etherscan.io/address/0x726b6c15aff8e6e73b0f4188443568651d3dbcc3#code): the precompile call has gas 0x0c00 (3,072), and a failed call hits an invalid opcode.
+- [Its last signed call](https://etherscan.io/tx/0xf62bf58234948126cd763727d119b06b6344da78854c30ac55c65b0630134674) succeeded with signatures of two stored keys and added a third key.
+- [A transfer](https://etherscan.io/tx/0x790e85fa6ccf1123973b8d1bf8accfcf1f45e8f083408125a240002a35a4a4ba) by a copy of this code succeeds today and fails when replayed under EIP-8151.
+
+## Reviewer notes
+
+### Mechanism
+
+Runtime 1,041 bytes, unverified, same code hash as the filed card's wallet. The subroutine at 0xa2 runs STATICCALL(gas 0x0c00, address 0x01) and hits INVALID if the call fails. 0x9d55b53f hashes 0x1900, the wallet address, the first 0x64 bytes of calldata and the call data, recovers two signatures: the first recovered address needs a non-zero slot (slot = address), the second a slot equal to 3. It then checks slot 0 (a tag in the high bits, per-lane counters, an expiry from the signed word), updates slot 0 and CALLs the target with all gas, value and data. 0xf063042d does the same for a token transfer. Key changes (0x7065cb48, 0x173825d9, 0x7fb372b0) require msg.sender == the wallet, so they run only through a signed call. The fallback is STOP. No DELEGATECALL or SELFDESTRUCT. The last signed call (block 21,337,279) recovered 0xe05d433d... and 0x3579db0a..., both at 3 in storage, and added 0xd1793898... (now 1). No pause flag exists; the expiry and counter are chosen per signed call, so the path stays live until the fork.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
+- Ruled out: an update path: the dispatcher lists seven functions, key changes need the wallet itself as caller, and the runtime has no DELEGATECALL or SELFDESTRUCT.
+- Ruled out: a migration notice: the failure needs nobody to migrate; a copy's real transfer fails under EIP-8151 with no signer code.
+- Ruled out: an exit without the signed path: every function that moves value goes through the two recoveries; the three key holders are accounts without code at the block.
+- Ruled out: other copies: 17,653 addresses run this code; this card covers this address alone (no ETH at the block, last call at block 21,337,279, none in the 90 days to the block).
+
+### Questions
+
+- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
+- The board listed $1,996 for this address on 2026-11-20; at the block it holds no ETH and no priced token, and which asset, if any, that figure counted is not established.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.

@@ -60,6 +60,12 @@ checks:
   is: "0x0000000000000000000000000000000000000000"
   says: no signer rotation is pending at the block
   for: [what, justification]
+- id: sponsor-tx
+  tx: "0xc6cfbd006d2165cb3d6a4885af66efa12194dfb93048275a2768493892c1b7db"
+  to: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  ok: true
+  says: an EntryPoint v0.7 bundle at block 26,589,609 called this paymaster's validatePaymasterUserOp, which accepted the operation
+  for: [notes]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L497
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -97,6 +103,7 @@ The same paymaster design as 0x05b07f49, deployed live: the stored `signer` auth
 - eth_getCode at block 26,590,000: 16,924 bytes; no EIP-7702 designator on the account itself; not a proxy; Sourcify and Blockscout hold no verified source
 - guardian() reads the owner's delegated account; the EIP-712 domain typehash appears once
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- Sponsorship is live: EntryPoint v0.7 called validatePaymasterUserOp (0x52b7512c) in a bundle at block 26,589,609 and the call returned a zero aggregator, an accepted signature.
 
 ### History
 
@@ -105,4 +112,5 @@ The same paymaster design as 0x05b07f49, deployed live: the stored `signer` auth
 
 ### Questions
 
-- Which sponsored path consumes the signer's signature, and who operates that key.
+- Where in paymasterAndData the signer's signature sits, so that a re-run with another key's signature can show validatePaymasterUserOp rejecting it.
+- 2026-12-11: read by parithosh:01a257b2-46d3 (task #1614): question narrowed; it stays a candidate.

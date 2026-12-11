@@ -1,0 +1,47 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The staked RSR token's delegateBySig accepts only an ECDSA signature, so a holder whose account takes real code can no longer delegate votes by signature; delegate() still works.",
+  "how_bad": "INFORMATIONAL migration notice: only a convenience path for vote delegation is lost, nothing is locked.",
+  "whose_money": "The stakers' own staked RSR (users); the card shows $0 because RSR is not a priced token, and no funds move through delegation.",
+  "what_can_the_team_do": "Tell stakers whose accounts take real code to call delegate() directly."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "StRSRVotes.sol 162-164 delegate() delegates the caller; 166-183 delegateBySig recovers the signer with ECDSAUpgradeable.recover and delegates the signer's votes", "checks": ["direct-call", "ecdsa-recover"]},
+  {"part": "what-2", "holds": true, "why": "delegateBySig has no isContract or ERC-1271 branch (unlike permit via PermitLib), so under EIP-8151 recovery fails for a code account and the call reverts; its only guards are the signature's expiry and the per-signer delegation nonce, no pause/freeze modifier; the proxy has stakers at the block, so the path is live", "checks": ["ecdsa-recover", "only-guards", "no-modifier", "live-supply"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 175-182 recover the signer and call _delegate(signer, delegatee); line 163 _delegate(_msgSender(), delegatee)", "checks": ["ecdsa-recover", "delegates-signer", "direct-call"]},
+  {"part": "title", "holds": true, "why": "Holders of staked RSR (stakers) lose only delegateBySig when their account takes real code", "checks": ["ecdsa-recover"]},
+  {"part": "justification", "holds": true, "why": "Only delegation by signature stops; delegate() remains for the same act", "checks": ["direct-call"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if a holder moves its own account to real code and the same act stays open by a direct call: a migration notice, INFORMATIONAL", "checks": ["direct-call"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19: recovered address must be the named user (the delegator), a direct function does the same act; not PQ-15 since the signature is used in the same call", "checks": ["delegates-signer", "direct-call"]},
+  {"part": "action", "holds": true, "why": "delegate() is public with no guard and acts for msg.sender, so a code account can call it itself", "checks": ["direct-call"]},
+  {"part": "whose", "holds": true, "why": "stake() mints stakes to the caller against RSR pulled from the caller: users' funds", "checks": ["stake-own"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "delegateBySig calls ECDSAUpgradeable.recover directly; the isContract/ERC-1271 branch exists only in PermitLib used by permit(), not on the delegation path", "checks": ["ecdsa-recover", "delegates-signer"]},
+  "unused-implementation": {"result": "tried-holds", "note": "the address is the EIP-1967 proxy itself, initialized with its Main and holding stakes", "checks": ["init-main", "live-supply"]},
+  "key-state": {"result": "tried-holds", "note": "the key is each staker's own account; the recovered signer is the delegator whose votes move, checked only against its own nonce", "checks": ["delegates-signer"]},
+  "setter": {"result": "tried-holds", "note": "the card names delegate(), which is public, unguarded and delegates the caller's votes", "checks": ["direct-call"]},
+  "path-closed": {"result": "tried-holds", "note": "the only guards are expiry and the per-signer nonce (both per signature); no pause or freeze modifier; supply is non-zero at the block, so the path is live as the card says", "checks": ["only-guards", "no-modifier", "live-supply"]},
+  "direct-path": {"result": "tried-holds", "note": "delegate(address) performs _delegate(_msgSender(), delegatee), the same act", "checks": ["direct-call"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the delegation signature is checked and used in the same call; no party holds it to check later on chain"},
+  "taken-back": {"result": "does-not-apply", "note": "the card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the EIP-1967 implementation slot of this proxy points to 0xe433…b5fb, whose verified source the card cites", "checks": ["impl-slot"]},
+  "value-whose": {"result": "tried-holds", "note": "value $0 is this address's ETH and priced tokens (RSR is not in tools/tokens.json); stakes are stakers' own RSR", "checks": ["stake-own"]},
+  "children": {"result": "does-not-apply", "note": "the recovery is in this contract's own StRSRVotes code; it deploys nothing and delegates no signature check elsewhere"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; delegateBySig forwards no fixed gas amount"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "recovery for an EOA or EIP-7702 account is unchanged under EIP-8151 and no fixed gas is passed; the dossier lists no replays, so nothing fails with nobody migrating", "checks": ["ecdsa-recover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "ecdsa-recover", "source": "0xe433673648c94fec0706e5ac95d4f4097f58b5fb", "file": "contracts/p1/StRSRVotes.sol", "lines": [175, 180], "has": "address signer = ECDSAUpgradeable.recover(", "says": "delegateBySig recovers the signer with ECDSA directly, no ERC-1271 branch"},
+  {"id": "delegates-signer", "source": "0xe433673648c94fec0706e5ac95d4f4097f58b5fb", "file": "contracts/p1/StRSRVotes.sol", "lines": [181, 182], "has": "_delegate(signer, delegatee);", "says": "the recovered signer's votes are delegated, checked only against its own delegation nonce"},
+  {"id": "direct-call", "source": "0xe433673648c94fec0706e5ac95d4f4097f58b5fb", "file": "contracts/p1/StRSRVotes.sol", "lines": [162, 164], "has": "_delegate(_msgSender(), delegatee);", "says": "delegate() does the same delegation for the caller"},
+  {"id": "only-guards", "source": "0xe433673648c94fec0706e5ac95d4f4097f58b5fb", "file": "contracts/p1/StRSRVotes.sol", "line": 174, "has": "require(block.timestamp <= expiry, \"signature expired\");", "says": "the first guard is the signature's own expiry"},
+  {"id": "no-modifier", "source": "0xe433673648c94fec0706e5ac95d4f4097f58b5fb", "file": "contracts/p1/StRSRVotes.sol", "lines": [166, 173], "has": ") public {", "says": "delegateBySig carries no pause or freeze modifier"},
+  {"id": "live-supply", "call": "0x08cd1a59c44b79ebd0dbdaaacdf6043bf0ada122", "fn": "totalSupply()(uint256)", "is": "4316960700811459753168", "says": "the proxy has stakes at the block"},
+  {"id": "init-main", "call": "0x08cd1a59c44b79ebd0dbdaaacdf6043bf0ada122", "fn": "main()(address)", "is": "0x0c909cbeefd2eea9c78584b76de6800c426f795d", "says": "the proxy is initialized with its Main"},
+  {"id": "impl-slot", "storage": "0x08cd1a59c44b79ebd0dbdaaacdf6043bf0ada122", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000e433673648c94fec0706e5ac95d4f4097f58b5fb", "says": "the proxy runs the implementation whose source the card cites"},
+  {"id": "stake-own", "source": "0xe433673648c94fec0706e5ac95d4f4097f58b5fb", "file": "contracts/p1/StRSR.sol", "lines": [233, 237], "has": "safeTransferFrom(caller, address(this), rsrAmount)", "says": "stakes are the stakers' own RSR, credited to the caller"}
+ ]
+}

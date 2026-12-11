@@ -178,6 +178,65 @@ checks:
   count: 0
   says: nor in blocks 26,589,236 to 26,590,000
   for: [what, evidence-2, justification]
+- id: type-check
+  bytecode: "0x398e1603c4f2aa8c7745001be9898be45e8ee214"
+  has: "5b9195909390915f19011561334c57630aec9e7960e41b5f52600160045260245ffd"
+  says: the order decoder accepts an order that is not type 3 only if it is type 1, else it reverts with error 0xaec9e790(1)
+  for: [notes]
+- id: type-2
+  call: "0x0a189dd1b9e5fac0a12084bc2b32cc2496596a7c"
+  data: "0x61461954020001000100000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000beef"
+  reverts_with: "0xaec9e7900000000000000000000000000000000000000000000000000000000000000001"
+  says: a type-2 order is refused with that error
+  for: [notes]
+- id: caller-list
+  bytecode: "0x398e1603c4f2aa8c7745001be9898be45e8ee214"
+  has: "5b5060ff6143d9336001600160a01b03165f527f64aa2f2234aa5089699383930b91bd6ffcdd06328b8fae7bafded7ceb661035660205260405f2090565b54161561342456"
+  says: an unsigned order needs msg.sender's entry in the mapping at slot 0x64aa…0356 to be set
+  for: [what, notes]
+- id: unlisted-caller
+  call: "0x0a189dd1b9e5fac0a12084bc2b32cc2496596a7c"
+  data: "0x61461954010002010001000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000beef"
+  reverts_with: "0x8e4a23d6000000000000000000000000000000000000000000000000000000000000beef"
+  says: a type-1 order from a caller not on that list is refused with an unauthorized error naming the caller
+  for: [what, notes]
+- id: caller-setter
+  bytecode: "0x398e1603c4f2aa8c7745001be9898be45e8ee214"
+  has: "7fa49dcb99ff1593e316d0955614d970424bf97f34f406b6b75297ddb7e315b7db60206001600160a01b03610eb16126bd565b93610eba612de056"
+  says: the caller-list setter 0x9cae6eae calls the owner check and logs event 0xa49dcb99
+  for: [notes]
+- id: owner-not-caller
+  storage: "0x0a189dd1b9e5fac0a12084bc2b32cc2496596a7c"
+  slot: "0x4058c90e8cf13541e4d00858c1295045b53bf9bcc7e42477641a928a998b02e4"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the owner's entry in the caller list is empty
+  for: [notes]
+- id: no-caller-1
+  logs: "0x0a189dd1b9e5fac0a12084bc2b32cc2496596a7c"
+  topic: "0xa49dcb99ff1593e316d0955614d970424bf97f34f406b6b75297ddb7e315b7db"
+  from: 26585236
+  to: 26587235
+  count: 0
+  says: the caller-list setter logged nothing in blocks 26,585,236 to 26,587,235
+  for: [notes]
+- id: no-caller-2
+  logs: "0x0a189dd1b9e5fac0a12084bc2b32cc2496596a7c"
+  topic: "0xa49dcb99ff1593e316d0955614d970424bf97f34f406b6b75297ddb7e315b7db"
+  from: 26587236
+  to: 26589235
+  count: 0
+  says: the caller-list setter logged nothing in blocks 26,587,236 to 26,589,235
+  for: [notes]
+- id: no-caller-3
+  logs: "0x0a189dd1b9e5fac0a12084bc2b32cc2496596a7c"
+  topic: "0xa49dcb99ff1593e316d0955614d970424bf97f34f406b6b75297ddb7e315b7db"
+  from: 26589236
+  to: 26590000
+  count: 0
+  says: the caller-list setter logged nothing in blocks 26,589,236 to 26,590,000
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe, Claude"
   date: 2026-12-11
@@ -200,20 +259,21 @@ This proxy's signed entry points need a signed trailer on the calldata. The sign
 
 ### Mechanism
 
-The proxy (EIP-1967 slot, implementation 0x398e1603, UUPS) runs packed-calldata entry points. The upgrade function 0x4f1ef286 and the signer setter 0x33778b84 both call the owner check at pc 0x2de0, comparing msg.sender with slot 0x64aa…0348. The trailer check is the subroutine at pc 0x459a: 0xaaa8ade8 calls it right after its header checks (pc 0x0802-0x080e), and the order decoder at pc 0x3268 (0x61461954) calls it at pc 0x3343. It needs 200+ bytes of calldata ending in "TRSG" (0x54525347), a block-number deadline at length-100 (error 0xba190dd5 when past), r at length-68 and an EIP-2098 s/v word at length-36 (s at most half the curve order). The digest is an EIP-712-style hash over the calldata between selector and trailer, plus msg.sender; the deadline word was not traced into it. ecrecover (address 1, all gas) gives the signer. At pcs 0x46c7-0x4710 the signer must be non-zero and its entry's low byte in the mapping at slot 0x64aa…035b must be non-zero, else revert 0x0d44954f: this is the signer list, not a used-nonce check (the trailer check reads no nonce or used-signature slot). View 0xe5e1f877(address); setter 0x33778b84(address[], bool), owner only, logs 0x805c01bf… per address. A separate list at slot …0356 (setter 0x9cae6eae, read at pc 0x43a3) gates callers, not signers. After a valid trailer 0xaaa8ade8 continues at pc 0x080f: reads balances of this contract and the caller (balanceOf), delegatecalls a module from transient storage (selector 0x657c307b), compares balance changes with calldata amounts, logs an event (topic 0xfe95c383…). Read from the bytecode, not executed.
+The proxy (EIP-1967, implementation 0x398e1603, UUPS) runs packed-calldata entry points. The upgrade function 0x4f1ef286 and the signer setter 0x33778b84 call the owner check at pc 0x2de0 (msg.sender against slot 0x64aa…0348). The trailer check at pc 0x459a is called by 0xaaa8ade8 after its header checks and by the order decoder at pc 0x3268 (0x61461954) for type-3 orders. It needs 200+ bytes of calldata ending in "TRSG", a block-number deadline, r and an EIP-2098 s/v word. The digest covers the calldata between selector and trailer plus msg.sender. ecrecover (address 1, all gas) gives the signer, which must be non-zero with a set entry in the signer list at slot 0x64aa…035b, else revert 0x0d44954f. Setter 0x33778b84(address[], bool), owner only, logs 0x805c01bf… per address; view 0xe5e1f877. After a valid trailer 0xaaa8ade8 reads balances of this contract and the caller, delegatecalls a module from transient storage, compares balance changes with calldata amounts and logs an event.
 
 ### Checks
 
-- Header facts at block 26,590,000. The proxy was created in block 26,585,236 by the owner through the CREATE2 factory 0x4e59…956c, whose tx holds all its logs (Upgraded, OwnershipTransferred, Initialized, a config event, 31 adapter registrations); no log of any topic follows it to block 26,590,000 (read in three windows, no topic filter).
-- The setter's event has no log in that range (three checks of at most 2,000 blocks); the view answers false for the owner.
-- Ruled out: ERC-1271 (selector 0x1626ba7e and its shifted form absent); a fixed gas amount (ecrecover gets GAS); a signed shortcut for the caller (the signer is a listed operator key, not the caller).
-- Pattern: step 3 of "Choosing between patterns", a stored list the owner can replace, so the holder rotates before migrating; dormant while the list is empty.
+- Block 26,590,000. Created in block 26,585,236 by the owner through the CREATE2 factory 0x4e59…956c; that transaction holds all its logs (upgrade, owner, init, config, 31 adapter registrations); no log of any topic follows to the block (three windows).
+- Signer setter: no log since deployment; the owner is not listed. ERC-1271 absent in both forms; ecrecover gets all gas.
+- Order types (disassembly, calls at the block): type 3 needs the signed trailer; type 1 needs msg.sender on a caller list at slot 0x64aa…0356 (setter 0x9cae6eae, owner only, no log since deployment, owner not on it); other types revert. Flag combinations tried on a fork reached no other path.
+- Adapters: all 31 were disassembled; none has an SSTORE, DELEGATECALL, CALLCODE or SELFDESTRUCT opcode (some TSTORE), so none can write the signer list.
+- Pattern: step 3 of "Choosing between patterns", a stored list the owner can replace; dormant while the list is empty.
 
 ### History
 
 - 2026-12-11: judged from the runtime bytecode at block 26,590,000 (task #561, row 470). First read pcs 0x46c7-0x4704 as a used-nonce check; corrected: it is the signer list.
+- 2026-12-11: read by skylenet:T-01a26390-8a69-7278-8f05-5758cc02d373 (task #1706): order type 1 skips the trailer but needs a listed caller (none listed); no adapter writes storage; both questions answered; stays a candidate on whose.
 
 ### Questions
 
-- Do all signed entry points need a valid trailer, or do some order types at pc 0x3268 skip it? Only 0xaaa8ade8 was shown to always need it.
-- Can a registered adapter (31 logged at deployment, delegatecalled from storage) write the signer list? Not read; if so, a signer could be listed without the setter's event.
+- Whose money a signed order moves (`whose`): the entry compares this contract's and the caller's token balances around a delegatecalled module and can settle through 0x9008d19f; the proxy holds $0 and no order has run.

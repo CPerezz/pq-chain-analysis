@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ecdsa-recover",
+  "says": "delegateBySig recovers the signer with ECDSA directly, no ERC-1271 branch",
+  "status": "ok",
+  "found": "contracts/p1/StRSRVotes.sol lines 175-180: address signer = ECDSAUpgradeable.recover( _hashTypedDataV4(keccak256(abi.encode(_DELEGATE_TYPEHASH, delegatee, nonce, e"
+ },
+ {
+  "id": "delegates-signer",
+  "says": "the recovered signer's votes are delegated, checked only against its own delegation nonce",
+  "status": "ok",
+  "found": "contracts/p1/StRSRVotes.sol lines 181-182: require(nonce == _useDelegationNonce(signer), \"invalid nonce\"); _delegate(signer, delegatee);"
+ },
+ {
+  "id": "direct-call",
+  "says": "delegate() does the same delegation for the caller",
+  "status": "ok",
+  "found": "contracts/p1/StRSRVotes.sol lines 162-164: function delegate(address delegatee) public { _delegate(_msgSender(), delegatee); }"
+ },
+ {
+  "id": "only-guards",
+  "says": "the first guard is the signature's own expiry",
+  "status": "ok",
+  "found": "contracts/p1/StRSRVotes.sol lines 174-174: require(block.timestamp <= expiry, \"signature expired\");"
+ },
+ {
+  "id": "no-modifier",
+  "says": "delegateBySig carries no pause or freeze modifier",
+  "status": "ok",
+  "found": "contracts/p1/StRSRVotes.sol lines 166-173: function delegateBySig( address delegatee, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s ) public {"
+ },
+ {
+  "id": "live-supply",
+  "says": "the proxy has stakes at the block",
+  "status": "ok",
+  "found": "4316960700811459753168"
+ },
+ {
+  "id": "init-main",
+  "says": "the proxy is initialized with its Main",
+  "status": "ok",
+  "found": "0x0c909cbeefd2eea9c78584b76de6800c426f795d"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the proxy runs the implementation whose source the card cites",
+  "status": "ok",
+  "found": "0x000000000000000000000000e433673648c94fec0706e5ac95d4f4097f58b5fb"
+ },
+ {
+  "id": "stake-own",
+  "says": "stakes are the stakers' own RSR, credited to the caller",
+  "status": "ok",
+  "found": "contracts/p1/StRSR.sol lines 233-237: address caller = _msgSender(); mintStakes(caller, rsrAmount); // == Interactions == IERC20Upgradeable(address(rsr)).safe"
+ }
+]

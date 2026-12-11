@@ -131,6 +131,16 @@ checks:
   has: '44696e65466c6f6f724b657973'
   says: the code carries the domain name DineFloorKeys
   for: [what]
+- id: complaint-err
+  bytecode: "0xdf54e4797996a43fd0c4607633f501e29e5f4413"
+  has: 466c6f6f723a2062616420636f6d706c61696e74207369676e6174757265
+  says: 'a complaint whose signature does not match reverts with "Floor: bad complaint signature"' 
+  for: [notes]
+- id: answer-err
+  bytecode: "0xdf54e4797996a43fd0c4607633f501e29e5f4413"
+  has: 466c6f6f723a2062616420616e73776572207369676e6174757265
+  says: 'an answer whose signature does not match reverts with "Floor: bad answer signature"' 
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0"
   date: 2026-12-10
@@ -166,12 +176,14 @@ The proxy 0xb8361b6a delegatecalls 0xdf54e479 (EIP-1967 slot). The answer entry 
 - Header facts at block 26,590,000; row 434 of the post-snapshot proxy rows (#524), family 0x6f18a142.
 - State: floor() is the book 0xac027c90, whose orderCount is 0.
 - Upgrade path: announce from the key returns the announcement id, any other caller gets NotKey().
+- Both entries share one recovery (OZ tryRecover at pc 0x3566 of the logic) and compare its result with an address from the order or complaint record; a mismatch reverts with "Floor: bad complaint signature" or "Floor: bad answer signature". Neither entry reads CALLER, and each digest includes the order id and a deadline checked against the block time.
 
 ### Questions
 
-Whether the signature must come from the party filing the complaint or answer, or from its counterparty: the comparison target is an address in the call and the entry names are unresolved. If it is the counterparty's earlier signature, the card is PQ-15 instead.
+Which party each compared address is: the complaint's signature must recover to an address field of the order record passed in the call, and the answer's to an address of the stored complaint record. Neither entry reads the caller, and each signature binds the order id and a deadline, so each is the named party's own fresh authorization that anyone may submit, not a counterparty's earlier signature (PQ-15 does not apply).
 
 ### History
 
 - 2026-12-10: judged from the runtime bytecode at block 26,590,000 (task #561).
 - 2026-12-11: checked by parithosh:01a257b2-5531 (task #1527): upgrade authority and dormant state added; the entries link points at the code page.
+- 2026-12-11: traced by parithosh:01a257b2-46d3 (task #1728): question narrowed; it stays a candidate.
