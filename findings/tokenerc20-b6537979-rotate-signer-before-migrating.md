@@ -276,7 +276,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 44-byte clone fixes the verified TokenERC20 (code hash re-checked); its verify recovers with ecrecover and checks a minter role held by one codeless EOA that is also admin, and grantRole plus mintTo succeed at the block."
   claims: "0e7d88bcb5677e5d00b9a0a95bfacc9dd016525516326da9ebf485f04665829d"
-related: []
+related: [tokenerc20-b6537979-signed-shortcut-lost]
 ---
 
 ## What happens
