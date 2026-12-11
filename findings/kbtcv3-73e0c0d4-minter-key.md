@@ -3,8 +3,8 @@ id: kbtcv3-73e0c0d4-minter-key
 format: 2
 title: Kraken's KBTC mints from one EOA key a quantum attacker could forge
 status: confirmed
-severity: MEDIUM
-justification: One EOA owns KBTC, holds MINTER_ROLE and the ProxyAdmin, and minted in the window; the fix needs a new verifier.
+severity: LOW
+justification: One EOA owns KBTC, holds MINTER_ROLE and the ProxyAdmin, and minted in the window; one operator can move the mint.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim re-ran clean on the node at the block: one EOA holds the minter role, default admin and ProxyAdmin, minted in the window, token not paused"
   claims: "9dad3eb7de6fbbee01989502183240eedab9769aee72c9d1aeae26f8846de67e"
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26,590,000 and the LOW rating matches the rubric as re-rated: the owner EOA holds DEFAULT_ADMIN_ROLE and owns the ProxyAdmin, so one known operator can grant MINTER_ROLE to a PQ-controlled account or contract and revoke the EOA (step 3; the lead's ruling on #1838, precedent tectonicvalidator-78fdede8)."
+  claims: "5312d578439e421ee1fcd005f08455b37f5d819919d74fb492b2a3ba7c172366"
 related: []
 ---
 
@@ -229,3 +235,4 @@ KBTC is a TransparentUpgradeableProxy at 0x73e0c0d4 whose implementation slot ho
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the role and owner calls, and the mint transaction.
 - 2026-12-11: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): corrected the mint-guard sentence (pause and blacklist exist and are owner-controlled), and backed the holdings claim with the received-token balances and the owner's withdrawERC20 sweep.
+- 2026-12-11: MEDIUM, re-rated LOW by step 3 (#1838): one known operator can move the mint (precedent tectonicvalidator-78fdede8).
