@@ -1,12 +1,12 @@
 ---
 id: channelmastercopy-693b0d92-signature-rechecked
 format: 2
-title: Connext channel funds lock if a participant's account takes real code
+title: 'Connext channel: withdraw before either account takes real code'
 status: confirmed
-severity: HIGH
-justification: 'Fixed clone with no update path: a migration stops every new state, leaving the 39,930 USDC locked.'
-category: voided-by-migration
-pattern: PQ-15
+severity: INFORMATIONAL
+justification: Breaks only if a participant moves its own account to real code; both must withdraw first.
+category: migration-notice
+pattern: PQ-16
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -427,24 +427,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both exit paths need alice's and bob's ECDSA signatures; the stored nonce-1 state lapsed in 2021 with nothing defunded and nothing above it is recorded, so a migration only locks the 39,930 USDC."
   claims: "69d387c265b42de05a90347a2256cbef6e85e8d9b5429fe3f38ddf024d9011f4"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both exit paths need alice's and bob's ECDSA signatures; the stored nonce-1 state lapsed in 2021 with nothing defunded and nothing above it is recorded, so only the holder's own act is lost."
+  claims: "b9573bb1cedf691bdc5e797a5aa358695729940bd62c66a4b9d741448441312b"
 related: []
 ---
 
 ## What happens
 
-This channel holds 39,930 USDC and pays out only on both participants' ECDSA signatures. Its first state, nonce 1, was disputed in 2021 and lapsed unpaid; no later state is recorded. If either account takes real code no new state can be co-signed, and the USDC stays locked.
+This channel holds 39,930 USDC and pays out only on both participants' ECDSA signatures. Its first state, nonce 1, was disputed in 2021 and lapsed unpaid; no later state is recorded. Each must co-sign a withdrawal before migrating; a participant that migrates first can no longer sign.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) needs both participants' signatures, recovered with ECDSA; an account with real code is never asked itself.
 - [disputeChannel](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) checks both signatures on every state it stores, and takes only a state with a nonce above the stored one.
-- The [channel](https://etherscan.io/address/0x693b0d925d3bccd46b90e036ef6756a452292d26) holds 39,930 USDC and paid out none; its [dispute of April 2021](https://etherscan.io/tx/0x83d034811b2a7976659651f68e85c462909e8d5afaad523b1a584a228d497506), at nonce 1, lapsed with nothing defunded.
+- The [channel](https://etherscan.io/address/0x693b0d925d3bccd46b90e036ef6756a452292d26) holds 39,930 USDC and paid out none; its [dispute of April 2021](https://etherscan.io/tx/0x83d034811b2a7976659651f68e85c462909e8d5afaad523b1a584a228d497506), at nonce 1, lapsed with nothing defunded, and no later state is recorded.
 
 ## Reviewer notes
 
 ### Mechanism
 
-45-byte clone of ChannelMastercopy 0xd105…0476. alice (0xe3cf…4492) and bob (0x121e…a104) are set once in setup. withdraw (CMCWithdraw.sol 52-61, 92-99) and disputeChannel (CMCAdjudicator.sol 85-122, 343-359) require checkSignature for both: ECDSA.recover compared with the stored address, no ERC-1271 branch; ECDSA reverts on a zero recovery. exit pays only amounts registered by defundChannel or defundTransfer, which need the defund phase a dispute starts. At the block the stored dispute (nonce 1, opened by alice on 2021-04-09) ended its defund phase on 2021-04-13: USDC never defunded, nothing exitable, nothing transferred out. disputeChannel is open again for a co-signed state of nonce above 1, and withdraw for co-signed data: the signed path is live and every way out needs both signatures. Under EIP-8151 a participant whose account has real code recovers to nothing: withdraw and disputeChannel revert for all it signed, so no new state can be co-signed and the USDC stays locked. Nothing on chain records a state above nonce 1, so no older state can be disputed and paid by.
+45-byte clone of ChannelMastercopy 0xd105…0476. alice (0xe3cf…4492) and bob (0x121e…a104) are set once in setup. withdraw (CMCWithdraw.sol 52-61, 92-99) and disputeChannel (CMCAdjudicator.sol 85-122, 343-359) require checkSignature for both: ECDSA.recover compared with the stored address, no ERC-1271 branch; ECDSA reverts on a zero recovery. exit pays only amounts registered by defundChannel or defundTransfer, which need the defund phase a dispute starts. At the block the stored dispute (nonce 1, opened by alice on 2021-04-09) ended its defund phase on 2021-04-13: USDC never defunded, nothing exitable, nothing transferred out. disputeChannel is open again for a co-signed state of nonce above 1, and withdraw for co-signed data: the signed path is live and every way out needs both signatures. Under EIP-8151 a participant whose account has real code recovers to nothing, so it can no longer co-sign a fresh state or withdrawal; nothing on chain records one above nonce 1, so no signature another party can still present is voided, and both must withdraw first.
 
 ### Checks
 
@@ -453,7 +459,7 @@ This channel holds 39,930 USDC and pays out only on both participants' ECDSA sig
 - Ruled out: an exit without both signatures: exitable USDC is 0 for both, the defund phase is over, defundTransfer needs it too; no owner, admin, rescue or upgrade.
 - Ruled out: the lapsed 2021 dispute closing the path: disputeChannel needs only no defund phase and a nonce above 1 (lines 96-113).
 - Ruled out: taken-back: neither participant can take the other's balance alone today; a stale dispute is answered with a newer co-signed state.
-- Ruled out: a wrong verdict: nothing on chain records a co-signed state above nonce 1, so no dispute can be opened on a state older than the latest, and a migration can only stop new states from being co-signed.
+- Ruled out: a newer co-signed state or an unexecuted withdrawal: the last state recorded is the 2021 dispute at nonce 1 and nothing above it is on chain; a withdrawal is executed in the call that presents it.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (gas-all); no replay listed.
 - Ruled out: whose: alice deposited 39,930.342969 USDC, the code counts 0.0001 as bob's, but the split is set off chain and who holds the keys is not shown; left empty.
 - Ruled out: keys: both participants have no code or delegation; alice's nonce is 187, bob's 0 (presumed live).
@@ -463,4 +469,4 @@ This channel holds 39,930 USDC and pays out only on both participants' ECDSA sig
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-11: rated HIGH instead of CRITICAL: nothing on chain records a state above nonce 1, so a migration cannot pay a wrong verdict by an older state and only leaves the 39,930 USDC locked. Confirmed by a reader of another model family (DeepSeek).
+- 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: the only way the 39,930 USDC locks is a participant moving its own account to code, the same as refusing to sign, and nothing above nonce 1 is recorded. Confirmed by a reader of another model family (DeepSeek).
