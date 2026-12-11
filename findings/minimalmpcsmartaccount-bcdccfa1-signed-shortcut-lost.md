@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature compares the recovered address with the owner; execute and owner functions accept the owner directly"
   claims: "c29c523b3869b5b002c5e9851dc33aed6117de0dd78c5c8e89e29852c43cbd33"
+- who: "skylenet:T-01a2645f-2eb8-7158-bd60-437e93290338, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: UserOps and isValidSignature compare tryRecover with mpcPublicKey (839-848, 949-956); execute and onlyOwner accept the key directly (305, 1083); key changes only by recovery (626)"
+  claims: "c29c523b3869b5b002c5e9851dc33aed6117de0dd78c5c8e89e29852c43cbd33"
 related: []
 ---
 
