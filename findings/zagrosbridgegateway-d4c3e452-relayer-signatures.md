@@ -2,7 +2,7 @@
 id: zagrosbridgegateway-d4c3e452-relayer-signatures
 format: 2
 title: Paused Zagros gateway unlocks tokens on two relayers' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged relayer keys unlock locked tokens once unpaused; no upgrade, so a new gateway is the fix.
 category: quantum-exposure
@@ -94,6 +94,7 @@ checks:
   is: 'true'
   says: the gateway is paused at the block
   for:
+  - action
   - what
   - evidence-2
   - notes
@@ -122,20 +123,40 @@ checks:
   has: contract ZagrosBridgeGateway is ReentrancyGuard, Ownable, Pausable, EIP712 {
   says: the gateway inherits no upgrade mechanism
   for:
+  - action
   - evidence-3
   - justification
+- id: relayers
+  call: '0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25'
+  fn: relayerCount()(uint256)
+  is: '6'
+  says: six relayers are registered at the block
+  for:
+  - notes
+- id: ownerlive
+  nonce: '0x00000005668becb40d7eaafdae73ed6347932d49'
+  min: 1
+  says: the owner is a live account that has sent transactions
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-75f5-7758-8658-351f94a2aa31, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all checks hold: claimTokens (291-314) pays on 2-of-6 ECDSA relayer signatures, gateway paused but owner-unpausable, no upgrade, no other payout path; PQ-5 fits"
+  claims: "823d2fcb1443eb5f681a192d1f78e1469b6c05551e8bd89cf89ebd4724610082"
 related: []
 ---
 
 ## What happens
 
-Users lock tokens in this gateway, and claimTokens unlocks them to a recipient when two registered relayers sign the claim with ECDSA. It is paused, and its owner can unpause it. A quantum attacker with two relayer keys could then unlock everything it holds.
+Users lock tokens in this gateway, and claimTokens unlocks them to a recipient when two registered relayers sign the claim with ECDSA. It is paused, and its owner can unpause it. A quantum attacker with two relayer keys could then unlock everything it holds, about $1 today.
 
 ## Evidence
 
@@ -147,10 +168,11 @@ Users lock tokens in this gateway, and claimTokens unlocks them to a recipient w
 
 ### Mechanism
 
-claimTokens (ZagrosBridgeGateway.sol 275-317, whenNotPaused) requires a supported token, an unprocessed source hash and at least requiredSignatures (2) signatures (291), each recovered with OpenZeppelin ECDSA (300), ascending, a relayer (302) active past its activation delay; then it sends the token to the recipient (314). lockTokens takes users' tokens in (243). The gateway is paused, so the path is dormant; unpause (206), setRelayer (169) and setRequiredSignatures are onlyOwner. The contract inherits ReentrancyGuard, Ownable, Pausable and EIP712, with no upgrade. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new gateway.
+claimTokens (ZagrosBridgeGateway.sol 275-317, whenNotPaused) requires a supported token, an unprocessed source hash and at least requiredSignatures (2) signatures (291), each recovered with OpenZeppelin ECDSA (300), ascending, a relayer (302) active past its activation delay; then it sends the token to the recipient (314). lockTokens takes users' tokens in (243). The gateway is paused, so the path is dormant; unpause (206), setRelayer (169) and setRequiredSignatures are onlyOwner, and no owner function moves locked tokens, so users get them back only through a signed claim once unpaused. Six relayers are registered, and the owner 0x00000005 is a live account (nonce 106). The contract inherits ReentrancyGuard, Ownable, Pausable and EIP712, with no upgrade. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new gateway.
 
 ### Checks
 
+- onlyOwner functions in ZagrosBridgeGateway.sol: addSupportedToken (151), setSupportedToken (157), setRelayer (169), setRequiredSignatures (193), pause (202), unpause (206); none moves tokens
 - eth_getCode at block 26,600,000: 14,288 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -162,3 +184,4 @@ claimTokens (ZagrosBridgeGateway.sol 275-317, whenNotPaused) requires a supporte
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked by a second reader (task #1578): relayer count and owner liveness read; MEDIUM kept, confirmed.

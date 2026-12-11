@@ -2,7 +2,7 @@
 id: rrbridge-015d10a6-signer-key
 format: 2
 title: RRBridge releases locked NFTs on one signer's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged signer key releases NFTs users locked; no upgrade, so the owner must move them and redeploy.
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Return the locked NFTs with the owner's emergency withdrawal and deploy a bridge that checks post-quantum signatures.
+action: Withdraw the locked NFTs with the owner's emergency withdrawal, return them, and deploy a bridge with post-quantum signatures.
 evidence_level: source
 checks:
 - id: recover
@@ -112,7 +112,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-75f5-7758-8658-351f94a2aa31, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks pass at block 26600000: ecrecover (206) must equal stored secret (208), finishBridge releases bridge-held NFTs (112), startBridge locks them (67), no upgrade, owner-only exit"
+  claims: "23cd57233a01a0ccaad3c0e54af093a40cb3d78d29ce51a885396ad0cfd1aa79"
 related: []
 ---
 
@@ -130,7 +136,7 @@ Users lock NFTs in this bridge with startBridge, and finishBridge sends locked N
 
 ### Mechanism
 
-finishBridge (4_RR_bridge.sol 81-116, any caller, before the signed expiry) hashes token, ids, recipient and check id, calls _handleSignature (119-131), which requires _verifyHashSignature (178-209: ecrecover over the eth-signed hash, equal to secret) and an unused signature, then transfers each id the bridge holds to recipient (112). startBridge (53-) locks users' NFTs. setSigner (169) and the emergency withdrawals (136-167) are onlyOwner; the contract inherits only IERC721Receiver and Ownable. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is the owner returning the NFTs and a new contract.
+finishBridge (4_RR_bridge.sol 81-116, any caller, before the signed expiry) hashes token, ids, recipient and check id, calls _handleSignature (119-131), which requires _verifyHashSignature (178-209: ecrecover over the eth-signed hash, equal to secret) and an unused signature, then transfers each id the bridge holds to recipient (112). startBridge (53-) locks users' NFTs. setSigner (169) and the emergency withdrawals (136-167), which send to the owner, are onlyOwner; the contract inherits only IERC721Receiver and Ownable. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is the owner returning the NFTs and a new contract.
 
 ### Checks
 
@@ -145,3 +151,4 @@ finishBridge (4_RR_bridge.sol 81-116, any caller, before the signed expiry) hash
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked by a second reader (task #1578): action worded for the owner-bound emergency withdrawal; MEDIUM kept, confirmed.
