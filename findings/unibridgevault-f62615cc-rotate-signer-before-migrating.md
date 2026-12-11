@@ -2,7 +2,7 @@
 id: unibridgevault-f62615cc-rotate-signer-before-migrating
 format: 2
 title: "Bridged withdrawals stop if the approver's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the approver's account takes real code; the owner can rotate the approver."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw requires ECDSA.recover == stored approver (Unibridgevault.sol:66); setApprover is onlyOwner (73); approver 0x9af0 is a 7702 delegation; no other signed-path replacement for users."
+  claims: "d39548058952a79cfe08c9de3a0ee8df7644b266e4beae2b31c0bab0604368d7"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: launchfactory-c190e03d-rotate-signer-before-migrating
 format: 2
 title: "Peer launches stop if the launch factory's signer takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the pve signer's account takes real code; the owner can set another signer."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _launchPve (LaunchFactory.sol:493) requires ECDSA.recover == pveSigner, a plain key; onlyOwner setPveSigner (311) replaces it; no ERC-1271 path; peer launches need the signature."
+  claims: "a510b27b17b05d8fa523e0e256dc0caade2941c4bf9fc71fdb97237379527c57"
 related: []
 ---
 

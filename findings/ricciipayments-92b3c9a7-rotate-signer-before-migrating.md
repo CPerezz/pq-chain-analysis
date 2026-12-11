@@ -2,7 +2,7 @@
 id: ricciipayments-92b3c9a7-rotate-signer-before-migrating
 format: 2
 title: "Subscription orders stop if the issuer's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the issuer's account takes real code; the admin can set another issuer."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _checkOrder (RicciiPayments.sol:161-162) requires ecrecover == issuer; issuer is a plain key; onlyAdmin setIssuer (66) replaces it; no ERC-1271 path exists."
+  claims: "cde1036609638e45454613968ae9096aee752e1ed19450adb75bba923dd10f4c"
 related: []
 ---
 

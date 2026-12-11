@@ -2,7 +2,7 @@
 id: maple-45e5062e-rotate-signer-before-migrating
 format: 2
 title: Swap quotes stop if the coin list signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the coin list signer's account takes real code; the owner can set another."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: swap's verify requires ECDSA.recover == coinList (Swap.sol:123); setCoinListAddress is onlyOwner (85); coinList is an empty-code key; no ERC-1271 path."
+  claims: "169932ac4fbff8b540611459ecbb6376eb3cdc155054a5faec7a6cd534a65f6f"
 related: []
 ---
 

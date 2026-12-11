@@ -2,7 +2,7 @@
 id: jmdtsettlement-486d8485-rotate-signer-before-migrating
 format: 2
 title: "Batch settlement stalls when a committee member's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if a committee member's account takes real code; the admins can replace the committee."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settleBatch -> _verifyCommittee (361-362) requires ecrecover == _committee[i]; setCommittee (417) is onlySelf via 2-of-3 propose/confirm/execute; no ERC-1271 path."
+  claims: "8272c5c327eccb53e85134bf1194283256bb0ca29eabeaee3b7ec1e2c6f482ef"
 related: []
 ---
 

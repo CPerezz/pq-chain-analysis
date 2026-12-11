@@ -2,7 +2,7 @@
 id: quantumchips-e0b99bd7-rotate-signer-before-migrating
 format: 2
 title: Free chip claims stop for good if the voucher signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the voucher signer's account takes real code; setup is locked, so nothing replaces it."
 category: migration-notice
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Rotate the voucher signer with setVoucherSigner only while setup is unlocked; after the lock nothing replaces it.
+action: "Keep the voucher signer's account a plain key: setup is locked, so nothing can replace the signer."
 evidence_level: source
 checks:
 - id: recover
@@ -69,7 +69,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (QuantumChips.sol:222-223) needs ecrecover == voucherSigner; setVoucherSigner (149-151) is onlyBeforeLock, setupLocked true, signer 0xb721 has no code; no 1271 path, mintPaid is paid only."
+  claims: "0d91aa3f1266711590d737c5a7f587f2e7c22e3266c1f285809963c83f01c431"
 related: [quantumchipsv2-36ca4d5f-rotate-signer-before-migrating]
 ---
 

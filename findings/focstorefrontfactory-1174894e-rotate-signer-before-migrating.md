@@ -2,7 +2,7 @@
 id: focstorefrontfactory-1174894e-rotate-signer-before-migrating
 format: 2
 title: Storefront creation stops if the creator-core attester takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the attester's account takes real code; the owner can set another attester."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: createStorefrontWithCoreAttestation (FocStorefrontFactory.sol:74) requires ECDSA recovery equal to creatorCoreAttester, an empty-code key; setCreatorCoreAttester is onlyOwner."
+  claims: "41c1fc15726f410e84bc07b8d7fa12635f3c2e24404b7ecee5383a22cd7ac07f"
 related: []
 ---
 

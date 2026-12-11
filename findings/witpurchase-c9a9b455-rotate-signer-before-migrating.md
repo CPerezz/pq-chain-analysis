@@ -2,7 +2,7 @@
 id: witpurchase-c9a9b455-rotate-signer-before-migrating
 format: 2
 title: Discount vouchers need a signer the owner must keep rotating
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the discount signer's account takes real code; the owner can set another."
 category: migration-notice
@@ -58,7 +58,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _redeem (DiscountVouchers.sol:61-62) needs the stored discountSigner, zero at the block; onlyOwner setDiscountSigner (WITPurchase.sol:207) replaces it, so the card is a dormant PQ-17 notice."
+  claims: "c7caf5e4a3f8025e8a001d249c8332cd95c5772aa7fb8129bd64bcffc0856513"
 related: []
 ---
 

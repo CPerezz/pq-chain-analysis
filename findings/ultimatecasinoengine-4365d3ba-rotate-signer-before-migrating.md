@@ -2,7 +2,7 @@
 id: ultimatecasinoengine-4365d3ba-rotate-signer-before-migrating
 format: 2
 title: Casino withdrawals stop if the dealer oracle takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the dealer oracle's account takes real code; the owner can set another oracle."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawFromCasino (line 133) requires ecrecover == dealerOracle, a plain key; setDealerOracle (line 64) is onlyOwner; no other payout path or pause guard."
+  claims: "292d8789aa8881145df169bdde7c0ab58dac2d3c1a7a76bc08cd6324b497c694"
 related: []
 ---
 

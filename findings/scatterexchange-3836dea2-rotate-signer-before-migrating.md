@@ -2,7 +2,7 @@
 id: scatterexchange-3836dea2-rotate-signer-before-migrating
 format: 2
 title: "Affiliate-fee fills stop if the exchange's authorizer takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the fee authorizer's account takes real code; the owner can set another."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateFeeAuthorization (ScatterExchange.sol:457) recovers the fee authorizer by ECDSA for affiliate fills; setFeeAuthorizer (285) is onlyOwner; authorizer is a plain key."
+  claims: "25c528b223bd042b9b7d376dd2cf1e03851999fdfb90a04759793ad1beef3e0c"
 related: []
 ---
 

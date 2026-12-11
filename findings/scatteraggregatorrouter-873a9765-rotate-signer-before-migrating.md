@@ -2,7 +2,7 @@
 id: scatteraggregatorrouter-873a9765-rotate-signer-before-migrating
 format: 2
 title: Affiliate-fee fills stop if the fee authorizer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the fee authorizer's account takes real code; the owner can set another."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source line 867 requires ECDSA.recover == feeAuthorizer, setFeeAuthorizer (818) is onlyOwner, authorizer is a plain key; no other fee-auth path, so PQ-17 fits."
+  claims: "01098966fd0dceb49841128af1b0b2acf5ff96331fee0f7af74d6a7006ce4825"
 related: []
 ---
 

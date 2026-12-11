@@ -2,7 +2,7 @@
 id: ratings-e4fc6f41-rotate-signer-before-migrating
 format: 2
 title: "Ratings stop if the contract's signer account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the signer's account takes real code; the owner can set another signer."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rate (Ratings.sol:112) needs checkSignature (206) to recover the stored signer; setSignerAddress (96) is onlyOwner; no pause, end flag or ERC-1271 path exists, signer is a plain key."
+  claims: "f522c6b44f73e157ec3a5d468128c7a127e72156f8fefb7445666f9dc274495f"
 related: []
 ---
 
