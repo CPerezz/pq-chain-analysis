@@ -219,6 +219,34 @@ checks:
   is: "0x00000e9126e946002a302710d49c0b1f748000000000003122aa1367a010ce15"
   says: "this vault's user borrow word has bit 255 clear and its borrow limits set: the Liquidity layer has not paused its borrowing"
   for: [notes]
+- id: held-paxg
+  call: "0x45804880de22913dafe09f4980848ece6ecbaf78"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb94887d3a6fb124901800b79aea69b732b71450a"]
+  is: 0
+  says: "The vault holds 0 PAXG at the block"
+  for: [notes]
+- id: held-gho
+  call: "0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb94887d3a6fb124901800b79aea69b732b71450a"]
+  is: 0
+  says: "The vault holds 0 GHO at the block"
+  for: [notes]
+- id: rescue-fn
+  source: "0x5ddf07980add152d518ae463269e1a97e93ee1a9"
+  file: "contracts/protocols/vault/vaultT1/adminModule/main.sol"
+  line: 257
+  has: "function rescueFunds(address token_) external _verifyCaller {"
+  says: "the admin module's only function that moves tokens or ETH out of the vault is rescueFunds, gated to vault-factory auths"
+  for: [notes]
+- id: rescue-dest
+  source: "0x5ddf07980add152d518ae463269e1a97e93ee1a9"
+  file: "contracts/protocols/vault/vaultT1/adminModule/main.sol"
+  line: 263
+  has: "IFluidVaultT1(address(this)).LIQUIDITY(),"
+  says: "rescueFunds sends the vault's token balance to the Liquidity layer, not to the caller"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
@@ -231,6 +259,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: vault reads its oracle per borrow (main.sol 422, 455); every Chainlink hop is an OCR aggregator checked with ecrecover (line 677); no team auth can switch it (fx checks); borrow word live"
   claims: "a99c22aed5af2f830ff75abf503be21b11bef12977a935530353ca8e593e6901"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Oracle hop (XAU/USD OCR, ecrecover :677), updateOracle auth-only (main.sol:1280, admin:237), governance-only fix, borrow pause bit clear, 0 PAXG/GHO held all match checks"
+  claims: "a042b767559722b1843f33e48d465af3f01c3e46970eb0b3da041f410a0f0c5a"
 related: []
 ---
 
@@ -248,11 +282,11 @@ Fluid's PAXG / GHO vault lends GHO against PAXG at its oracle's price. The oracl
 
 ### Mechanism
 
-The vault's operate path reads the oracle stored in vaultVariables2 (main.sol line 422), refuses a position above the collateral factor at that rate (line 455) and pays the borrow from the Liquidity layer (line 558). The FluidGenericOracle 0x1fcafac2d9f26ef554df0cfeca56016f42650b8f combines a Chainlink hop on XAU / USD (genericOracleBase line 168); each Chainlink answer is read with latestRoundData and no bound or age check (chainlinkSourceReader line 8). The feeds are XAU / USD 0x214ed9da11d2fbe465a6fc601a91e62ebec1a0d6 (aggregator 0x0e3dd634ffbf7ea89bbdcf09ccc463302fd5f903); each aggregator needs exactly f + 1 signatures (line 665), recovered with ecrecover (line 677). A forged report sets that rate: a borrower can take more GHO than the collateral is worth, and an answer the other way lets liquidations take healthy positions.
+The vault's operate path reads the oracle stored in vaultVariables2 (main.sol line 422), refuses a position above the collateral factor at that rate (line 455) and pays the borrow from the Liquidity layer (line 558). The FluidGenericOracle 0x1fcafac2d9f26ef554df0cfeca56016f42650b8f combines a Chainlink hop on XAU / USD (genericOracleBase line 168); each Chainlink answer is read with latestRoundData and no bound or age check (chainlinkSourceReader line 8). The feeds are XAU / USD 0x214ed9da11d2fbe465a6fc601a91e62ebec1a0d6 (aggregator 0x0e3dd634ffbf7ea89bbdcf09ccc463302fd5f903); each aggregator needs exactly f + 1 signatures (line 665), recovered with ecrecover (line 677). A forged report sets that rate: a borrower can take more GHO than the collateral is worth, and an answer the other way lets liquidations take healthy positions. Exits: the vault holds no funds, so no vault function moves users' deposits out; the one admin-module function that moves tokens or ETH, rescueFunds, only sends stray balances to the Liquidity layer and only factory auths call it. The fix is a governance switch of the oracle (updateOracle), not a new deployment.
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 49 GHO there against a borrow limit of about 1,026,821 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
+- Value basis held: the vault holds no ETH, PAXG or GHO itself (checks held-paxg, held-gho; ETH read at the block, 0); deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 49 GHO there against a borrow limit of about 1,026,821 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
 - Path live: the vault's user borrow word at the Liquidity layer has the pause bit clear and its borrow limits set (check ub-word).

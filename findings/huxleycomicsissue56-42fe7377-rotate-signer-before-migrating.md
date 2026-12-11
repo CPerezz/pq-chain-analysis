@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: priorityMint (HuxleyComicsIssue5-6.sol:72-95) needs signer.isValidSignatureNow (OZ 4.7.1, ECDSA then ERC-1271); setSigner rotates; canPriorityMint false but owner-settable, 2,996<20,220: dormant"
   claims: "c18432bb2e38c92f98ab28a269ea67a8a9adbc79c0d5fd9378d24c899db29492"
+- who: "skylenet:T-01a263f0-012f-7646-b6a4-3f878c728e2b, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignatureNow is OpenZeppelin 4.7.1: ECDSA first, ERC-1271 fallback (SignatureChecker.sol:30-40); setSigner rotates; canPriorityMint is false but owner-settable: dormant, as stated"
+  claims: "c18432bb2e38c92f98ab28a269ea67a8a9adbc79c0d5fd9378d24c899db29492"
 related: []
 ---
 

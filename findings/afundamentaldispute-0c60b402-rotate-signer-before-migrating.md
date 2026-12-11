@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: dispute (AFD.sol:164-171) needs a sharedSigner ECDSA signature (49-58), no ERC-1271; setSharedSigner rotates it; disputes()=28 keeps the path live, mints closed at 436/436"
   claims: "fa5a23ac8044285e49040fa7d27b94fb153cdafc73a46316bf345e5473b7e108"
+- who: "skylenet:T-01a263f0-012f-7646-b6a4-3f878c728e2b, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: dispute needs an ECDSA signature from the stored sharedSigner (AFD.sol:49-58) and setSharedSigner, onlyOwner, rotates it; 28 disputes left keep the path live, mints closed at 436/436"
+  claims: "fa5a23ac8044285e49040fa7d27b94fb153cdafc73a46316bf345e5473b7e108"
 related: []
 ---
 

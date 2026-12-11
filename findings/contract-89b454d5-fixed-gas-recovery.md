@@ -2,7 +2,7 @@
 id: contract-89b454d5-fixed-gas-recovery
 format: 2
 title: Wallet gives signature recovery a fixed 3,072 gas; Telcoin stuck after EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas and the code has no upgrade path, so only a new wallet avoids
   it.
@@ -174,6 +174,39 @@ checks:
   for:
   - evidence-3
   - what
+- id: no-owner
+  selector: '0x89b454d50cb8808e55ecb3890815b6be5acd73e6'
+  fn: owner()
+  absent: true
+  says: the code has no owner() function
+  for:
+  - action
+  - justification
+- id: no-upgrade
+  selector: '0x89b454d50cb8808e55ecb3890815b6be5acd73e6'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - action
+  - justification
+- id: no-pause
+  selector: '0x89b454d50cb8808e55ecb3890815b6be5acd73e6'
+  fn: pause()
+  absent: true
+  says: the code has no pause function
+  for:
+  - action
+  - justification
+- id: tok-d3597a23
+  call: '0xd3597a23737a48a29f8560525699267213a41af7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x89b454d50cb8808e55ecb3890815b6be5acd73e6'
+  is: '1000000000000000000'
+  says: the wallet holds 1000000000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -188,6 +221,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode 0xa2-0xcf gives ecrecover STATICCALL gas 0x0c00 then INVALID on failure; keys k1/k2 hold 3 and slot 0 lane nonces are low, so the path is live"
   claims: "a262fca37c0c7733cbddd6f93313208299f1c8316dcaf9bfb93599ece53c8464"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; both value paths recover two stored keys with no code, and no owner, pause or upgrade exists."
+  claims: "9db6b8471cbb418dce38b6b6f4df4ad39ef415430266809a48473a356fb6eded"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas check shows a fixed 3,072-gas recovery call ending in INVALID; dispatch has no other exit; level-3 keys set without code, path stated live; TEL and older TEL read"
+  claims: "fbb36871b23c78b846ff77e42fa116dbdc62dc46c02ba8a8d8df4999b60a101b"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed 3,072-gas recovery that reverts on failure, with no owner or upgrade path; keys live and both Telcoin balances read at 2 decimals."
+  claims: "93a4f499e1e81de2020be3be947e0c6db56fc744a30ede2804b86c662b8d70a7"
 related: []
 ---
 
@@ -210,18 +261,17 @@ Runtime 1,041 bytes, unverified, same code hash as the filed copy. The subroutin
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
-- Ruled out: an update path: seven functions in the dispatcher, key changes need the wallet as caller, no DELEGATECALL, CALLCODE or SELFDESTRUCT in the runtime.
+- Ruled out: an update path: seven functions in the dispatcher and stops otherwise (no owner, pause or upgrade entry point), key changes need the wallet as caller, no DELEGATECALL, CALLCODE or SELFDESTRUCT in the runtime.
 - Ruled out: another exit for the tokens or ETH: both payouts sit behind the same recoveries; the fallback only stops.
 - Ruled out: a migration notice: the failure needs nobody to migrate; a copy's real transfer fails under EIP-8151 with no signer code.
 - Ruled out: a closed path: three keys hold non-zero values at the block, and the latest signed call (block 13,569,975) succeeded.
 - Ruled out: the dollar value: the tool counts $0 because Telcoin is not a priced token; the earlier board figure of $1,384 was the TEL balance.
 - Ruled out: other copies: 17,653 addresses run this code; this card covers this address only.
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
+- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; no claim changed; checked again and confirmed by another model family (DeepSeek).

@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: barWithSig (GremFactory.sol:488-491) requires ECDSA.recover == who then _bar(who); barSelf (482-484) does _bar(msg.sender); no ERC-1271, no pause/nonce/cap, so the signed path is live"
   claims: "8f740a0f47d3a8f2489fff59d5fcb8fcce287a62fd2805e4ca540079a8b9b724"
+- who: "skylenet:T-01a263f0-012f-7646-b6a4-3f878c728e2b, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: barWithSig requires ECDSA.recover == who then _bar (GremFactory.sol:490) and barSelf does the same act directly; neither ERC-1271 selector nor its OpenZeppelin 5.6 compiled form is in the code"
+  claims: "8f740a0f47d3a8f2489fff59d5fcb8fcce287a62fd2805e4ca540079a8b9b724"
 related: []
 ---
 

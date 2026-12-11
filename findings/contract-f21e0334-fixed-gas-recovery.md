@@ -2,7 +2,7 @@
 id: contract-f21e0334-fixed-gas-recovery
 format: 2
 title: Wallet gives signature recovery a fixed 3,072 gas; its TEL locks after EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas; no upgrade path exists, so no fix comes without a new wallet.
 category: breaks-at-activation
@@ -180,6 +180,39 @@ checks:
   for:
   - evidence-3
   - what
+- id: no-owner
+  selector: '0xf21e0334d97ce415c55a1712b61ab02d8791e2e4'
+  fn: owner()
+  absent: true
+  says: the code has no owner() function
+  for:
+  - action
+  - justification
+- id: no-upgrade
+  selector: '0xf21e0334d97ce415c55a1712b61ab02d8791e2e4'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - action
+  - justification
+- id: no-pause
+  selector: '0xf21e0334d97ce415c55a1712b61ab02d8791e2e4'
+  fn: pause()
+  absent: true
+  says: the code has no pause function
+  for:
+  - action
+  - justification
+- id: tok-d3597a23
+  call: '0xd3597a23737a48a29f8560525699267213a41af7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xf21e0334d97ce415c55a1712b61ab02d8791e2e4'
+  is: '1000000000000000000'
+  says: the wallet holds 1000000000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -194,6 +227,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Runtime at block has STATICCALL(0x0c00, 0x01) then INVALID at 0xc5; keys k1,k2 still at 3, slot-0 prefix/lane/deadline guards are signer-set, so path live; replay fails under EIP-8151"
   claims: "43f6febedc914dd3ee5667416cfcb23c03391b7c08b4b652ac4e093eb634e857"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; both value paths recover two stored keys with no code, and no owner, pause or upgrade exists."
+  claims: "656459a0130a32fcd0516d28bdf67de78627c16f51363f5b6e726cc05e7a59af"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas check shows a fixed 3,072-gas recovery call ending in INVALID; dispatch has no other exit; level-3 keys set without code, slot 0 counter open, path stated live"
+  claims: "e9dc21d17fae4038e60a47f4c28d1dd8dab336ed6b33028afd37a8beb9554474"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed 3,072-gas recovery that reverts on failure, with no owner or upgrade path; both stored keys live and TEL reads 800,000 at 2 decimals."
+  claims: "804e6fd9f20bb6c294d195e6321e2a2916bfb32d0dd7f99160d7c17cee310fd0"
 related: []
 ---
 
@@ -216,17 +267,16 @@ Runtime of 1,041 bytes, unverified, the same code as 17,653 wallets. The subrout
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
-- Ruled out: an update path: the dispatcher lists seven functions, key changes need the wallet itself as caller, and the runtime holds no DELEGATECALL or SELFDESTRUCT.
+- Ruled out: an update path: the dispatcher lists seven functions and stops otherwise (no owner, pause or upgrade entry point), key changes need the wallet itself as caller, and the runtime holds no DELEGATECALL or SELFDESTRUCT.
 - Ruled out: a migration notice: the failure needs nobody to migrate; a copy's transfer fails under EIP-8151 with no signer code.
 - Ruled out: a closed path: slot 0 keeps the wallet's prefix and the counters and deadline are set by the signer, and the two keys of the latest signed call are still stored at 3.
 - Ruled out: ETH: the wallet holds none at the block; what it holds is 800,000 TEL, a token the registry does not price, so the value reads $0.
 - Ruled out: other copies: 17,653 addresses run this code; this card covers this address only.
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
+- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; no claim changed; checked again and confirmed by another model family (DeepSeek).

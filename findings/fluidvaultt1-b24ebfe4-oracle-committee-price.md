@@ -363,6 +363,20 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "Fluid's team multisig 0x4f6f977a is a Liquidity guardian"
   for: [notes]
+- id: held-weeth
+  call: "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee"
+  fn: balanceOf(address)(uint256)
+  args: ["0xb24ebfe45bf2c6edd12186fd17550527f9cbeb3f"]
+  is: 0
+  says: "The vault holds 0 weETH at the block"
+  for: [notes]
+- id: held-susds
+  call: "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
+  fn: balanceOf(address)(uint256)
+  args: ["0xb24ebfe45bf2c6edd12186fd17550527f9cbeb3f"]
+  is: 0
+  says: "The vault holds 0 sUSDS at the block"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
@@ -375,6 +389,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: oracle read per borrow and liquidation (main.sol 422, 637); OCR ecrecover f+1; both user words pause mode ALL, so the path is dormant and guardians can reopen it; no team auth on the oracle"
   claims: "353962d1902632f7b10966cbf23ba995d6320489dcb3a82422fefe635880a4cf"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok: oracle read per borrow; 3 Chainlink OCR ecrecover hops; no team auth; card states path dormant (ub-word/us-word pause mode 2), guardians can reopen (adminModule 1290)."
+  claims: "59faedb337d4ce2e9cd8e0125474fa710439b3c49909bec6ece0cbdb477a5791"
 related: []
 ---
 
@@ -396,7 +416,7 @@ The vault's operate path reads the oracle stored in vaultVariables2 (main.sol li
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 0 sUSDS there against a borrow limit of about 0 that expands with use (read from the Liquidity layer's user borrow slot, not a check).
+- Value basis held: the vault holds no weETH or sUSDS (checks held-weeth, held-susds; ETH 0, other tokens not read). Deposits and loans sit in the Liquidity layer 0x52aa8994, where it owed about 0 sUSDS against a limit of about 0. Its core module has no owner sweep; the admin module was not listed.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
 - Path dormant: the Liquidity layer pauses both sides of this vault (checks ub-word, us-word), so a borrow, a payback, a withdrawal and a liquidation (payback then withdrawal, vault lines 1206, 1216) all revert; no path that reads the oracle moves tokens. Reopening: guardians or governance unpause it (adminModule 1290); the team multisig is a guardian.

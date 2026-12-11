@@ -2,7 +2,7 @@
 id: contract-729c5156-fixed-gas-recovery
 format: 2
 title: Wallet gives signature checks a fixed 3,072 gas; its TEL is stuck under EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas; no upgrade path exists, so no fix comes without a new wallet.
 category: breaks-at-activation
@@ -169,6 +169,49 @@ checks:
   for:
   - evidence-3
   - what
+- id: no-owner
+  selector: '0x729c51569f42810ff735d2f3ea3ee83dc6c34135'
+  fn: owner()
+  absent: true
+  says: the code has no owner() function
+  for:
+  - action
+  - justification
+- id: no-upgrade
+  selector: '0x729c51569f42810ff735d2f3ea3ee83dc6c34135'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - action
+  - justification
+- id: no-pause
+  selector: '0x729c51569f42810ff735d2f3ea3ee83dc6c34135'
+  fn: pause()
+  absent: true
+  says: the code has no pause function
+  for:
+  - action
+  - justification
+- id: tok-467bccd9
+  call: '0x467bccd9d29f223bce8043b84e8c8b282827790f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x729c51569f42810ff735d2f3ea3ee83dc6c34135'
+  is: '90387500'
+  says: the wallet holds 903,875.00 TEL
+  for:
+  - what
+  - notes
+- id: tok-d3597a23
+  call: '0xd3597a23737a48a29f8560525699267213a41af7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x729c51569f42810ff735d2f3ea3ee83dc6c34135'
+  is: '1000000000000000000'
+  says: the wallet holds 1000000000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -183,12 +226,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode at 0xc5 calls 0x01 with gas 0x0c00 then INVALID on failure; keys k1/k2 stored, codeless; no upgrade/delegatecall; card states the signed path is live"
   claims: "72d45857c72b6cd88e17092f69b4fdbabcf475eb437b90ef174f494f840335a8"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; both value paths recover two stored keys with no code, and no owner, pause or upgrade exists."
+  claims: "62a154e04d0b4574de438af5d6a89eb1f25c2cbfe5a79f6f12112364bbdca3a4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas check shows a fixed 3,072-gas recovery call ending in INVALID; dispatch has no other exit; keys at 1 and 3 with no code, path stated live; both TEL tokens read"
+  claims: "bf3cce5eb2cf8b6b964f3e03188f18b7748df6a9afb2d90f4e57e08380622de1"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed 3,072-gas recovery that reverts on failure, with no owner or upgrade path; keys live and both TEL balances read 903,875.00 at 2 decimals."
+  claims: "ccaec0373be8230df267b5c99bf15a175ad4ec7cb9da873cdc3980f5f3f126bc"
 related: []
 ---
 
 ## What happens
 
-This wallet sends ETH or tokens only on two signatures from its stored keys, each checked by a call that gives the recovery precompile exactly 3,072 gas. Under EIP-8151 a recovery costs at least 3,200 gas, so every check fails and its 903,875 TEL can never leave.
+This wallet sends ETH or tokens only on two signatures from its stored keys, each checked by a call that gives the recovery precompile exactly 3,072 gas. Under EIP-8151 a recovery costs at least 3,200 gas, so every check fails and its 903,875 TEL and as much of the earlier TEL token can never leave.
 
 ## Evidence
 
@@ -205,17 +266,16 @@ Runtime of 1,041 bytes, unverified, no proxy. The subroutine at 0xa2 stores (has
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
-- Ruled out: an update or direct exit path: the dispatcher lists seven functions, the key-changing ones need the wallet itself as caller, the fallback is STOP, and the runtime has no DELEGATECALL or SELFDESTRUCT.
+- Ruled out: an update or direct exit path: the dispatcher lists seven functions and stops otherwise (no owner, pause or upgrade entry point), the key-changing ones need the wallet itself as caller, the fallback is STOP, and the runtime has no DELEGATECALL or SELFDESTRUCT.
 - Ruled out: a migration notice: the failure needs nobody to migrate; the 3,072 gas is below the new price for every signer, and a copy's real transfer fails in the EIP-8151 replay with no signer code.
 - Ruled out: unset or contract keys: both recovered signers are stored keys (levels 1 and 3) and have no code at the block.
-- Ruled out: ETH or priced tokens: the wallet holds 0 ETH; it holds 903,875 TEL, a token without a price in the registry's list, so the value in dollars stays 0.
+- Ruled out: ETH or priced tokens: the wallet holds 0 ETH; it holds 903,875 TEL on the current TEL token and 903,875 on the earlier one, neither priced in the registry's list, so the value in dollars stays 0.
 - Ruled out: other copies: 17,653 addresses run this code; this card covers this address only. The recipient of its last transfer, 0x970fc074…, runs the same code and needs its own row.
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
+- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; the TEL read was the earlier token; it holds 903,875 current TEL too, now named; checked again and confirmed by another model family (DeepSeek).

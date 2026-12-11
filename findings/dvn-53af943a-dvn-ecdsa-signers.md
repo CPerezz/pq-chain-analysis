@@ -75,6 +75,15 @@ checks:
   for:
   - evidence-2
   - what
+- id: exit-withdraw-token
+  source: '0x53af943a880b93eb53c8e39def519ae4dcaab0ef'
+  file: contracts/Worker.sol
+  line: 127
+  has: function withdrawToken(address _token, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {
+  says: An ADMIN_ROLE holder can withdraw tokens or ETH held by the DVN.
+  for:
+  - justification
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -88,7 +97,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignatures (MultiSig.sol:94-108) needs quorum*65 bytes, ecrecover via tryRecover, signer-set membership; quorumChangeAdmin (DVN.sol:137) and execute rely on it; no other path or pause guard."
+  claims: "f11db819e4f417332310bd93383d999e653cb7f44a6e58f99a3b51e2cd86288e"
 related: []
 ---
 
@@ -106,12 +121,12 @@ This DVN verifies LayerZero messages and accepts a call only when a quorum of si
 
 ### Mechanism
 
-MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.length == quorum*65, wraps the hash with the Ethereum signed-message prefix, then for each 65-byte slice calls ECDSA.tryRecover (line 104, ecrecover at ECDSA.sol line 139), requires ascending signer order (line 107) and membership in signerSet (line 108). Per kev's finding, DVN.execute checks this before calling ReceiveUln302.verify, and quorumChangeAdmin grants ADMIN_ROLE on quorum signatures alone; once all required DVNs of an OApp verify a packet it can be committed and executed by lzReceive. setSigner (DVN.sol line 104) is onlySelf and only rotates to other ECDSA addresses.
+MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.length == quorum*65, wraps the hash with the Ethereum signed-message prefix, then for each 65-byte slice calls ECDSA.tryRecover (line 104, ecrecover at ECDSA.sol line 139), requires ascending signer order (line 107) and membership in signerSet (line 108). Per kev's finding, DVN.execute checks this before calling ReceiveUln302.verify, and quorumChangeAdmin grants ADMIN_ROLE on quorum signatures alone; once all required DVNs of an OApp verify a packet it can be committed and executed by lzReceive. setSigner (DVN.sol line 104) is onlySelf and only rotates to other ECDSA addresses. Fund exits: Worker.withdrawToken (Worker.sol line 127) and withdrawFee are callable by ADMIN_ROLE, which the quorum can grant, and move only the DVN's own fees or tokens, not OApp funds. The fix is a new DVN that OApp configs point at.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Contract holds no funds itself; funds sit in the OApps that require it.
+- Holdings: it holds 0 ETH at the block (read); the explorer lists no tokens now; other tokens were not read. The funds a forged quorum puts at risk sit in the OApps that require this DVN.
 - Ruled out: Not upgradeable.
 
 ### History

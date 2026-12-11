@@ -2,7 +2,7 @@
 id: channelmastercopy-e264811b-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -411,6 +411,99 @@ checks:
   says: 'the mastercopy refuses direct calls: it is used only through clones'
   for:
   - notes
+- id: tok-cdc94877
+  call: '0xcdc94877e4164d2e915fc5e8310155d661a995f1'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe264811b1816bf6cf3a5d9d4ce9768e7a5e90f85'
+  is: '0'
+  says: the channel holds none of an unsolicited token it received
+  for:
+  - notes
+- id: tok-7a6b87d7
+  call: '0x7a6b87d7a874fce4c2d923b09c0e09e4936bcf57'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe264811b1816bf6cf3a5d9d4ce9768e7a5e90f85'
+  is: '7000'
+  says: the channel holds 7000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-d3e8695d
+  call: '0xd3e8695d2bef061eab38b5ef526c0f714108119c'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe264811b1816bf6cf3a5d9d4ce9768e7a5e90f85'
+  is: '100000000000000'
+  says: the channel holds 100000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-877aa7ad
+  call: '0x877aa7ad109c37e2c6fb4c6920c06c9772a7169b'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe264811b1816bf6cf3a5d9d4ce9768e7a5e90f85'
+  is: '3876230000000000000000'
+  says: the channel holds 3876230000000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-6051c135
+  call: '0x6051c1354ccc51b4d561e43b02735deae64768b8'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe264811b1816bf6cf3a5d9d4ce9768e7a5e90f85'
+  is: '90000000000000'
+  says: the channel holds 90000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: nft-da59969d-0
+  call: '0xda59969df77197254009dd0b8e6a17171e58f2cb'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0xe264811b1816bf6cf3a5d9d4ce9768e7a5e90f85'
+  - '0'
+  is: '0'
+  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: nft-ebfbc901-0
+  call: '0xebfbc901c9e4c1207c8ce63e9e2b04b2e6f3bfbd'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0xe264811b1816bf6cf3a5d9d4ce9768e7a5e90f85'
+  - '0'
+  is: '0'
+  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: no-owner
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: owner()
+  absent: true
+  says: the mastercopy has no owner() function
+  for:
+  - notes
+- id: no-transfer-owner
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: transferOwnership(address)
+  absent: true
+  says: the mastercopy has no transferOwnership function
+  for:
+  - notes
+- id: no-sweep
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: transferAnyERC20Token(address,uint256)
+  absent: true
+  says: the mastercopy has no token sweep function
+  for:
+  - notes
+- id: no-withdraw-all
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: withdraw()
+  absent: true
+  says: the mastercopy has no argument-free withdraw function
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -425,6 +518,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (CMCWithdraw.sol 92-99) and disputeChannel (CMCAdjudicator.sol 351-358) require ECDSA recovery of both stored participants; getChannelDispute all zero shows the path dormant but open"
   claims: "5757389e0952216611ca6dec1d8973a0c054ab9fddcfe923b38739122c135614"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both exits need the stored participants' ECDSA signatures; no dispute stored, 6,500 USDT held; the latest call was a withdraw whose signatures recover to both; fixed clone"
+  claims: "36054c692eaefa9278774ef5f7466296c7cb88b66dab3d61b2522d87b0677791"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw 92-99, CMCAdjudicator 351-358); node: 6,500 USDT held, no dispute stored, both keys codeless"
+  claims: "84e90e65f427326cea50aa40c2502121d5c6f0fc28dec20b2153f2c0ed21a63c"
 related: []
 ---
 
@@ -455,11 +560,9 @@ The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105…0476. alic
 - Ruled out: whose money: getTotalDepositsAlice(USDT) is 0, but the split is set by the latest state signed off chain and who holds the keys is not shown on chain; whose is left empty.
 - Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0 (it only signs).
 
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-11: rule #1764 checks added (each received token; no sweep); no claim changed.

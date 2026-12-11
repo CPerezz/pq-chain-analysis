@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the claim's recovery is compared with the key in storage slot 16 (bytecode cmp16, signer), a real signed claim still succeeds while a one-byte change reverts, and no store targets slot 16 and no setter selector exists."
   claims: "43f03d32525a4529f6fe027f74218a5a8adde0de029f78b46cf6afaf6f88adcb"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: the claim recovers with ECDSA and requires the address in slot 16 (a real claim with that key succeeds, a tampered one reverts 'unable to verify signature'), no code path stores to slot 16 and the setSigner selectors are absent, the key's account has no code, and the owner keeps the airdrop path (50 of 10,000 minted, not paused)."
+  claims: "43f03d32525a4529f6fe027f74218a5a8adde0de029f78b46cf6afaf6f88adcb"
 related: []
 ---
 
