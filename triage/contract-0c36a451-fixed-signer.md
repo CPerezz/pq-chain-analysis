@@ -1,7 +1,7 @@
 ---
 id: contract-0c36a451-fixed-signer
 format: 2
-title: This pool callback carries a fixed owner whose comparison is not read
+title: This swap router's signed orders check its owner key; the twin is not read
 status: candidate
 severity:
 justification:
@@ -53,6 +53,22 @@ checks:
   says: it calls the ecrecover precompile with all remaining gas
   for:
   - evidence-2
+- id: owner-eoa
+  code: "0x4f114c3cfe296a4add2c75076f2cc90c5dae16f9"
+  is: empty
+  says: the owner has no code
+  for: [evidence-1]
+- id: no-pull
+  bytecode: "0x0c36a4514d08913ac1fa31e4ea55c78586036c9a"
+  has: "6323b872dd"
+  absent: true
+  says: the runtime has no transferFrom selector
+  for: [notes]
+- id: cmp-owner
+  bytecode: "0x0c36a4514d08913ac1fa31e4ea55c78586036c9a"
+  has: "5f546001600160a01b0391821691168114"
+  says: a recovered address is compared (EQ) with storage slot 0, the owner slot owner() reads
+  for: [evidence-2, what]
 sources:
 - who: "skylenet:01a26141-773e-73fc-8448-f1b9387575c2"
   date: 2026-12-10
@@ -64,18 +80,18 @@ related: []
 
 ## What happens
 
-A pool callback with initialize, upgradeToAndCall and an owner, and a PancakeSwap callback. The runtime calls ecrecover. Whether the recovered address is compared with owner() is not read.
+A swap router with Uniswap and PancakeSwap callbacks. Its 0x37be1d1e entry takes an order with a deadline and a signature, and goes on only when ecrecover returns owner(). Whether the owner keeps the same swap by a direct call, and whose funds a signed swap spends, is not read.
 
 ## Evidence
 
-- owner() is 0x4f114c3cfe296a4add2c75076f2cc90c5dae16f9 at block 26,590,000 ([contract](https://etherscan.io/address/0x0c36a4514d08913ac1fa31e4ea55c78586036c9a#code)).
-- The runtime calls the ecrecover precompile with all remaining gas and embeds that address ([bytecode](https://etherscan.io/address/0x0c36a4514d08913ac1fa31e4ea55c78586036c9a#code)).
+- owner() is 0x4f11...16f9 at block 26,590,000, an account without code ([contract](https://etherscan.io/address/0x0c36a4514d08913ac1fa31e4ea55c78586036c9a#code)).
+- 0x37be1d1e recovers the order's signer with ecrecover and compares it with the owner slot ([bytecode](https://etherscan.io/address/0x0c36a4514d08913ac1fa31e4ea55c78586036c9a#code)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-pancakeV3SwapCallback(int256,int256,bytes) calls the ecrecover precompile. The runtime embeds 0x4f114c3cfe296a4add2c75076f2cc90c5dae16f9 and the getter returns it. The comparison of the recovered address with that constant is the open question; the disassembly was followed to the ecrecover but not through the caller that compares.
+0x37be1d1e checks the order's deadline (transaction expired) and recipient (recipient is zero), then calls OpenZeppelin's tryRecover helper (called at pc 0x3186) and compares the result with the Ownable owner slot, the one owner() returns and transferOwnership writes (slot 0; the comparison is at pc 0x218a, read in the disassembly and the sevm 0.7 decompile). That comparison is reached from 0x37be1d1e and from 0x4d7d4373 alike. The router pays pools from its own balance: the runtime holds ERC-20 transfer (0xa9059cbb) and neither transferFrom nor a permit2 pull. The owner can hand ownership to another key by a direct call, so the comparison follows the owner.
 
 ### Checks
 
@@ -85,11 +101,16 @@ pancakeV3SwapCallback(int256,int256,bytes) calls the ecrecover precompile. The r
 - owner() at block 26,590,000: 0x4f114c3cfe296a4add2c75076f2cc90c5dae16f9
 - Sourcify/Blockscout for 0x0c36a4514d08913ac1fa31e4ea55c78586036c9a: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- Second reading at block 26,590,000: the recovered address is compared with owner() (slot 0, pc 0x218a); owner() has no code.
+- Not decided: the pattern. A signed swap that only the owner can authorise and a direct owner function for the same swap would make it PQ-19.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: second reading (#1506): the recovered address is owner(); pattern and twin still open.
 
 ### Questions
 
-- Is the address recovered by ecrecover compared with owner() 0x4f114c3cfe296a4add2c75076f2cc90c5dae16f9? Which entry point does that gate, and what does that entry point move, release or lock?
+- Who supplies the input of a signed 0x37be1d1e swap: the caller's ETH (msg.value must equal an order field), the router's own balance, or both? That decides whether the owner signs for users (PQ-17) or for itself.
+- Does any owner-only function perform the same swap without a signature? 0x4d7d4373 was not decoded. Then the card is PQ-19, else PQ-17.
+- 0x4d7d4373 reaches the same owner comparison as 0x37be1d1e: is it a second signed entry, or does it pass for the owner calling directly?
