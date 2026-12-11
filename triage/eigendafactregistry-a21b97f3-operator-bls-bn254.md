@@ -115,8 +115,9 @@ verifyBlobs (EigenDAFactRegistry.sol lines 23-45) checks each blob with EigenDAR
 
 ### Questions
 
-- What do 0x42d0227d and 0xcf267701 do with a proved fact (release, finalize), and what do they hold?
+- What acts on a fact this registry proves, and what does it hold? A check cannot settle it.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: second reading on #1693: stays a candidate; a check cannot settle its question.

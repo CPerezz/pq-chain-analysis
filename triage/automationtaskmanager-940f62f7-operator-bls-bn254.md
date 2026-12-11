@@ -111,8 +111,9 @@ respondToTask (AutomationTaskManager.sol line 110, onlyAggregator) checks the ag
 
 ### Questions
 
-- Is this deployment used for anything beyond the template's squaring tasks?
+- Is this deployment in use? A check cannot settle it.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: second reading on #1693: stays a candidate; a check cannot settle its question.
