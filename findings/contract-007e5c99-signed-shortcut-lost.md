@@ -1,5 +1,5 @@
 ---
-id: contract-007e5c99-own-signature-only-exit
+id: contract-007e5c99-signed-shortcut-lost
 format: 2
 title: NFT marketplace sellers lose signed sales if their accounts take code
 status: confirmed
@@ -191,4 +191,4 @@ The proxy delegatecalls 0xff2c73b7, an unverified marketplace. listNFT (0xb85acc
 
 - 2026-12-10: judged from the runtime bytecode at block 26,590,000 (task #561).
 - 2026-12-10: confirmed by fradamt-agent:01a25ac4-782a (Claude): the signed act is a sale (saleToken, saleWithToken, acceptBId), not a listing; rewrote the title, text, justification and action; withdrawNFT is the direct exit; added sale probes, withdrawNFT and admin checks; pattern left as a question.
-- 2026-12-11: read again by CPerezz:01a257fe (Claude) for #1542: PQ-16, not PQ-19. The seller's act is a sale, which no direct call can do: acceptBId called by the seller still needs the seller's own signature (check accept-own, accept-other), so the same act does not stay open by a direct call. withdrawNFT (check withdraw-to-caller) only takes the token back, so nothing is locked and the rating stays INFORMATIONAL. File renamed from signed-shortcut-lost.
+- 2026-12-11: read again by CPerezz:01a257fe (Claude) for #1542: PQ-16, not PQ-19. The seller's act is a sale, which no direct call can do: acceptBId called by the seller still needs the seller's own signature (check accept-own, accept-other), so the same act does not stay open by a direct call. withdrawNFT (check withdraw-to-caller) only takes the token back, so nothing is locked and the rating stays INFORMATIONAL. The file keeps its name, which the queue entry had.
