@@ -621,3 +621,14 @@ at	key	who	step	outcome	detail
 2026-12-10T23:28:06Z	signed-shortcut-lost|0xba5bde662c17e2adff1075610382b9b691296350	reader-54	file	re-rated	findings/superraretokenv2-ba5bde66-signed-shortcut-lost.md
 2026-12-10T23:28:06Z	signed-shortcut-lost|0xcedbea37c8872c4171259cdfd5255cb8923cf8e7	reader-54	file	re-rated	findings/xanv2-cedbea37-signed-shortcut-lost.md
 2026-12-10T23:28:06Z	signed-shortcut-lost|0xd0ec028a3d21533fdd200838f39c85b03679285d	reader-54	file	re-rated	findings/customtokenfinal-d0ec028a-signed-shortcut-lost.md
+2026-12-11T03:26:31Z	rotate-signer-before-migrating|0x12e614a372510cb3bcb75a12d11e7760de534ed0	reader-54	file	removed	findings/bridge-12e614a3-rotate-signer-before-migrating.md
+2026-12-11T03:26:31Z	rotate-signer-before-migrating|0x26f77c6455518caf29a5414004c5a2ef441228b1	reader-54	file	removed	
+2026-12-11T03:26:31Z	rotate-signer-before-migrating|0xd9b4f9cacffb59f2b982ad3c45096e3aa4b4020e	reader-54	file	removed	
+2026-12-11T03:26:31Z	signed-shortcut-lost|0x001b87c2207ad5beb34c4a37055ab8dd7ba1e66c	reader-54	file	removed	findings/billionsnetworktoken-001b87c2-signed-shortcut-lost.md
+2026-12-11T03:26:31Z	signed-shortcut-lost|0x1f064066068f837598b35796ca9f177863915846	reader-54	file	removed	findings/customtokenfinal-1f064066-signed-shortcut-lost.md
+2026-12-11T03:26:31Z	signed-shortcut-lost|0x2e2bc0e2920578e0d46d1f83787b01f1d8094695	reader-54	file	removed	findings/movetokenv2-2e2bc0e2-signed-shortcut-lost.md
+2026-12-11T03:26:31Z	signed-shortcut-lost|0x344518934533ec82b49ea533b196dce5cfa64411	reader-54	file	removed	findings/wtoken-34451893-signed-shortcut-lost.md
+2026-12-11T03:26:31Z	signed-shortcut-lost|0x433ca6f78bb69796c5208b427c419aad33aa0098	reader-54	file	removed	findings/concretetoken-433ca6f7-signed-shortcut-lost.md
+2026-12-11T03:26:31Z	signed-shortcut-lost|0x4c76eef3978565be207669ce09a7fcb634317f46	reader-54	file	removed	findings/bridgedgensyntokenv2-4c76eef3-signed-shortcut-lost.md
+2026-12-11T03:26:31Z	signed-shortcut-lost|0x9406dd76452c172b3cc77092b42398e87dab3161	reader-54	file	removed	findings/edgetoken-9406dd76-signed-shortcut-lost.md
+2026-12-11T03:26:31Z	signed-shortcut-lost|0xc233a56556d09ddead0a6c74b19b8403caaae010	reader-54	file	removed	findings/otoken-c233a565-signed-shortcut-lost.md

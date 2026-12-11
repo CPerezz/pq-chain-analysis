@@ -1,10 +1,10 @@
 ---
 id: oxideportal-6d5cddb8-enclave-key
 format: 2
-title: Oxide DAI portal would pay withdrawals on one enclave's ECDSA key
+title: Oxide DAI portal checks one enclave's ECDSA key beside a rollup proof
 status: candidate
 severity: MEDIUM
-justification: One forged enclave key would pay out deposited DAI; nothing can change the check, so a new portal is the fix.
+justification: A forged enclave key passes one of two checks; a payout also needs a proven rollup message or proof.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -152,6 +152,25 @@ checks:
   says: the portal is not frozen
   for:
   - notes
+- id: outbox
+  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  file: src/core/OxidePortal.sol
+  line: 326
+  has: OUTBOX.consume(message, Epoch.wrap(_args.epochNumber), _args.numCheckpointsInEpoch, _args.leafIndex, _args.path);
+  says: a withdrawal also consumes a rollup message from a proven epoch
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: refundproof
+  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  file: src/core/OxidePortal.sol
+  line: 502
+  has: FROZEN_DEPOSIT_REFUND_VERIFIER.verify(_args.proof, publicInputs),
+  says: a refund also needs a proof the verifier accepts
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
@@ -163,19 +182,19 @@ related: []
 
 ## What happens
 
-This portal escrows users' DAI and pays a withdrawal when a registered enclave key signs it with ECDSA; any of its two keys suffices. It holds no DAI and has never taken a deposit. Once it holds some, a quantum attacker who derives one enclave key could sign payouts of all of it.
+This portal escrows users' DAI and pays a withdrawal when a registered enclave key signs it with ECDSA and the rollup's outbox consumes a matching proven message. It holds no DAI and has never taken a deposit. A quantum attacker who derives an enclave key still needs that message or a refund proof.
 
 ## Evidence
 
 - [_validateWithdrawalTeeSignature](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#code) recovers the signature with ECDSA and accepts any registered enclave key.
-- [withdraw](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#code) then pays DAI to the recipient; deposits are users' DAI, and it holds none today.
+- [withdraw](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#code) also consumes a proven rollup message, then pays DAI; deposits are users' DAI, and it holds none today.
 - [Ownership](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#readContract) is renounced and the portal has no upgrade, so the check cannot change.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw checks a proven checkpoint, then _validateWithdrawalTeeSignature recovers the finalization digest with OpenZeppelin ECDSA and requires a stored enclave binding (757); it pays DAI to the recipient. The refund paths, open once frozen, recover the same way (498, 586). Two keys are registered; registerTee adds keys for an approved image, and approveTeePcr0 is onlyOwner with ownership renounced. The portal is initialized and not frozen, holds no DAI, and its cached allowance equals the global limit, so it has never taken a deposit. Rated MEDIUM (exposure rubric, step 3): nothing can change the check; the fix is a new portal, and today nothing is held.
+withdraw (301) checks a proven checkpoint (321), then _validateWithdrawalTeeSignature recovers the finalization digest with OpenZeppelin ECDSA and requires a stored enclave binding (757), then requires OUTBOX.consume of the L2-to-L1 message for a proven epoch (326) before it pays DAI to the recipient. The refund paths, open once frozen, recover the same way (498, 586) and each also requires a proof verifier to accept (448, 502, 553). So the enclave key is a second factor: forging it alone pays nothing. Two keys are registered; registerTee adds keys for an approved image, and approveTeePcr0 is onlyOwner with ownership renounced. The portal is initialized and not frozen, holds no DAI, and its cached allowance equals the global limit, so it has never taken a deposit. Filed as MEDIUM (step 3: nothing can change the check; the fix is a new portal). The second reader found that nothing can be taken through the enclave check alone, which points to LOW or to no PQ-4 card; see Questions.
 
 ### Checks
 
@@ -191,3 +210,8 @@ withdraw checks a proven checkpoint, then _validateWithdrawalTeeSignature recove
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: second reader (task #1578): every payout also needs the outbox or a refund proof; text corrected, kept a candidate with the rating question.
+
+### Questions
+
+- Every payout needs the enclave signature and either the rollup outbox consuming a proven message (withdraw) or a refund proof (each refund path), so nothing can be taken through the enclave check alone. Is this LOW (nothing can be taken through the check), or should the PQ-4 entry be removed and the exposure judged on the rollup's own proof and outbox instead?
