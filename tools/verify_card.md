@@ -40,7 +40,12 @@ one class:
 - not-affected: another path does the same act for the same party (ERC-1271, a direct call from the key's own
   account, an owner function when the signature checked is that owner's own, a timed exit that pays once its timer
   runs without a new signature, including a timer started before the migration), the signed path is closed for good
-  (no function and no live key can open it again), or the code is not in use at this address. A card that only
+  (no function and no live key can open it again), or the code is not in use at this address. For that last one,
+  name the address that does run the code (an EIP-1967 or beacon proxy, a diamond, a contract that delegatecalls
+  it), so the finding moves there: `review/data/runs.tsv.gz` lists them only for code deployed before block
+  26,438,999, and for later code only a search of storage writes, embedding code and traces finds them (#1565,
+  #1652: 7 of 8 implementations removed as unused in #1634 and #1635 ran behind such an address). Without that
+  search, do not reject on this ground: say in the reason that the search is needed. A card that only
   overstates (funds stay locked when a timed exit pays them) is false. A path that only another party can use is not
   the same act: an owner's or admin's mint, airdrop, reserve or withdrawal does not replace a signed path that users
   take with an operator's signature (PQ-17: the service stops for everyone who depends on it). A public path on other
