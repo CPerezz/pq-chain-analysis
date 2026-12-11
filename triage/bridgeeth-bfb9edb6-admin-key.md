@@ -4,7 +4,7 @@ format: 2
 title: BridgeEth pays frozen deposits on its admin key's ECDSA signature
 status: candidate
 severity: MEDIUM
-justification: Forging the admin key drains the deposited tokens; the fix is the key signing them to a new bridge.
+justification: Forging the admin key drains the deposited tokens; the fix is a new bridge the admin or owner moves them to.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -84,6 +84,32 @@ checks:
   for:
   - what
   - evidence-2
+- id: held-roobee
+  call: '0xa31b1767e09f842ecfd4bc471fe44f830e3891aa'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xbfb9edb68a27d50e7cfd703fe1107e4dd3004dc3'
+  is: 5546340112656591356659
+  says: The bridge holds 5,546 ROOBEE at the block
+  for:
+  - what
+  - notes
+- id: token
+  call: '0xbfb9edb68a27d50e7cfd703fe1107e4dd3004dc3'
+  fn: token()(address)
+  is: '0xa31b1767e09f842ecfd4bc471fe44f830e3891aa'
+  says: The token the bridge is built for is ROOBEE
+  for:
+  - notes
+- id: exit-owner
+  source: '0xbfb9edb68a27d50e7cfd703fe1107e4dd3004dc3'
+  file: contracts/BridgeBase.sol
+  line: 50
+  has: token.transfer(msg.sender, amount);
+  says: removeLiquidity (onlyOwner) transfers the token to the owner
+  for:
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-10
@@ -95,7 +121,7 @@ related: []
 
 ## What happens
 
-The bridge holds deposited tokens and pays them out on its admin key's ECDSA signature. It holds none now. Forging the admin key drains whatever is deposited.
+The bridge pays its token out on its admin key's ECDSA signature. It holds 5,546 ROOBEE and no ETH at the block. The owner can also withdraw the token with removeLiquidity. Forging the admin key drains what is deposited.
 
 ## Evidence
 
@@ -107,7 +133,7 @@ The bridge holds deposited tokens and pays them out on its admin key's ECDSA sig
 
 ### Mechanism
 
-freeze (contracts/BridgeBase.sol 53-66) pulls tokens from a user into the bridge (56). unFreeze (68-90) is open to any caller: it recovers the signature over (from, to, amount, nonce) with ECDSA (81) and requires the stored admin, then pays the tokens to to (84). changeAdmin (39) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds about $0 and has seen no calls in 90 days. The code is immutable: no proxy, no upgrade selector. The pool's only exit is admin-signed unFreezes, so the fix is a new deployment the admin key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the admin key's holder acting.
+freeze (contracts/BridgeBase.sol 53-66) pulls tokens from a user into the bridge (56). unFreeze (68-94) is open to any caller: it recovers the signature over (from, to, amount, nonce) with ECDSA (81) and requires the stored admin, then pays the tokens to to (84). changeAdmin (39) is onlyOwner and installs another ECDSA key. Exits of the token, from the full source: unFreeze (admin signature) and removeLiquidity (48-51, onlyOwner, transfers any amount to the owner, line 50). No other function moves tokens or ETH out. At block 26,600,000 the bridge holds no ETH and 5,546 ROOBEE, the token it is built for; it has seen no calls in 90 days. The code is immutable: no proxy, no upgrade selector. The fix is a new deployment that the admin key signs, or the owner withdraws, the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the admin key's or owner's holder acting.
 
 ### Checks
 

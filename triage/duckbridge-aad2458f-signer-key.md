@@ -150,6 +150,24 @@ checks:
   for:
   - what
   - notes
+- id: fees-exit
+  source: '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  file: DuckBridge.sol
+  line: 906
+  has: function withdrawFees(uint _index) external nonReentrant onlyOwner
+  says: withdrawFees is owner-only and moves collected fees, not deposits
+  for:
+  - justification
+  - notes
+- id: emergency-exit
+  source: '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  file: DuckBridge.sol
+  line: 951
+  has: require(!tokenAdded[_tokenAddress], "cannot withdraw from existing token");
+  says: emergencyWithdraw is owner-only and refuses registered tokens
+  for:
+  - justification
+  - notes
 - id: no-proxy
   storage: '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -177,7 +195,7 @@ related: []
 
 ## What happens
 
-The bridge holds two tokens' deposits and pays cross-chain claims on its verify key's ECDSA signature, within a daily per-token cap when one is set. It is empty now. Forging the verify key drains whatever is deposited.
+The bridge holds two tokens' deposits and pays cross-chain claims on its verify key's ECDSA signature, within a daily per-token cap when one is set. It holds none of the two registered tokens at the block. Forging the verify key drains whatever is deposited.
 
 ## Evidence
 
@@ -189,7 +207,7 @@ The bridge holds two tokens' deposits and pays cross-chain claims on its verify 
 
 ### Mechanism
 
-transferRequest (DuckBridge.sol 821-838) pulls one of the two tokens the constructor registers (786-809) from the user (834). transferReceipt (841-871) is open to any caller: it refuses a replayed claim, requires the token live (857), recovers the signature over (tokenIndex, from, to, amount, chainId, index, this) with ecrecover (1036) and requires the stored verifyAddress (0x29c3321c, a plain account), then pays the named recipient from the pool (866) within the daily per-token cap when one is set (861-864; the token at index 1 has none, the token at index 2 about 327,701 a day). updateVerifyAddress (873-876) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds no token of either kind and no ETH, and has seen no calls in 90 days. The code is not a proxy: the EIP-1967 slots are empty (the one DELEGATECALL in the code is the OpenZeppelin Address library's) and there is no upgrade selector. The pool's only exit is verify-signed claims (withdrawFees pays collected fees to the owner; emergencyWithdraw refuses registered tokens), so the fix is a new deployment the verify key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the verify key's holder acting.
+transferRequest (DuckBridge.sol 821-838) pulls one of the two tokens the constructor registers (786-809) from the user (834). transferReceipt (841-871) is open to any caller: it refuses a replayed claim, requires the token live (857), recovers the signature over (tokenIndex, from, to, amount, chainId, index, this) with ecrecover (1036) and requires the stored verifyAddress (0x29c3321c, a plain account), then pays the named recipient from the pool (866) within the daily per-token cap when one is set (861-864; the token at index 1 has none, the token at index 2 about 327,701 a day). updateVerifyAddress (873-876) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds no token of either kind and no ETH, and has seen no calls in 90 days. The code is not a proxy: the EIP-1967 slots are empty (the one DELEGATECALL in the code is the OpenZeppelin Address library's) and there is no upgrade selector. Deposits of the two registered tokens leave only by verify-signed claims: withdrawFees (906-915, onlyOwner) moves collected fees alone, and emergencyWithdraw (950-963, onlyOwner) refuses registered tokens (951) and sweeps only ETH or other tokens to the owner. The owner can also install another verify key. The fix is a new deployment the verify key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the verify key's holder acting.
 
 ### Checks
 

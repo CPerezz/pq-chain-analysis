@@ -77,6 +77,15 @@ checks:
   for:
   - evidence-1
   - what
+- id: x1
+  source: '0x2f0ba3dbb93cf087e32c15aab46726fdb4fb24cf'
+  file: contracts/Worker.sol
+  line: 127
+  has: function withdrawToken(address _token, address _to, uint256 _amount) external onlyRole(ADMIN_ROLE) {
+  says: an ADMIN_ROLE holder can withdraw any token or native balance the DVN holds
+  for:
+  - justification
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -90,7 +99,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignatures (MultiSig.sol:93-112) needs quorum*65 bytes, ecrecover via tryRecover, ordered committee signers; execute (DVN.sol:176) and quorumChangeAdmin (137) gate on it."
+  claims: "9b93d8865c0dfc93dffe17d3a5d53ebf18ad748ec0af72bebfab4c8f761e5ca4"
 related: []
 ---
 
@@ -113,7 +128,7 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: The DVN itself holds about $0; funds sit in the OApps that require it.
+- The DVN holds 0 ETH at the block (eth_getBalance); other tokens were not read, and the explorer lists none now. It is a verifier, not a vault: funds sit in the OApps that require it. Exits: Worker.withdrawToken (line 127) and withdrawFee (line 117) are ADMIN_ROLE-only and move whatever the DVN holds (collected fees, not user deposits); withdrawFeeFromUlnV2 (DVN.sol line 227) is ADMIN_ROLE-only and pulls fees from a message lib.
 - Ruled out: Not upgradeable.
 
 ### History

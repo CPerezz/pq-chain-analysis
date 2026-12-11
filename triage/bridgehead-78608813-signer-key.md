@@ -4,7 +4,7 @@ format: 2
 title: BridgeHead releases bridged NFTs on one allowed signer's ECDSA signature
 status: candidate
 severity: MEDIUM
-justification: Forging the allowed signer's key exits the bridged NFTs; the fix is the key signing them to a new bridge.
+justification: Forging the allowed signer's key exits the bridged NFTs; the control key can also move them, so a fix is a new bridge.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -95,6 +95,24 @@ checks:
   says: deposits hold the bridged NFT with the bridge's token holder
   for:
   - whose
+- id: holderexit
+  source: '0x78608813de5852bbec6a07116026b369ebe18c47'
+  file: BridgeHead.sol
+  line: 2047
+  has: tokenHolder().externalCall(_remoteAddress, _callPayload);
+  says: callAsHolder makes the token holder call any address with any payload
+  for:
+  - justification
+  - notes
+- id: bcgate
+  source: '0x78608813de5852bbec6a07116026b369ebe18c47'
+  file: BridgeHead.sol
+  line: 1681
+  has: msg.sender == address(this) || msg.sender == bridgeData.getAddress("bridgeControl")
+  says: callAsHolder may be called by the contract itself or by the control key
+  for:
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-10
@@ -106,7 +124,7 @@ related: []
 
 ## What happens
 
-The bridge head holds bridged NFTs and releases one on an exit message approved by a single allowed signer's ECDSA signature. Forging that key exits whatever the bridge holds.
+The bridge releases a bridged NFT on one allowed signer's ECDSA signature. Forging that key exits the NFTs its token holder keeps. The bridge itself holds no ETH and no material token at the block; the NFTs sit with the token holder.
 
 ## Evidence
 
@@ -118,7 +136,7 @@ The bridge head holds bridged NFTs and releases one on an exit message approved 
 
 ### Mechanism
 
-processExitData (BridgeHead.sol 1852-1878) needs at least minSignatures, one, signatures, recovers each with ECDSA.recover and requires allowedSigner[signer] in ascending order, then runs the payload against itself — exitERC721 (1890-) transfers the NFT from its current owner to the recipient (1938), and the ERC-1155 exits do the same for batches. deposit (1839) holds the bridged NFT with the bridge's token holder, so the exits pay users' deposits out. setAllowedSigners is restricted to the bridge's control key. At block 26,600,000 the bridge holds about $0 and has seen two calls in 90 days. The code is immutable: no proxy, no upgrade selector. The held NFTs' only exit is signer-approved messages, so the fix is a new deployment the allowed signer signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the allowed signer's holder acting.
+processExitData (BridgeHead.sol 1852-1878) needs at least minSignatures, one, signatures, recovers each with ECDSA.recover and requires allowedSigner[signer] in ascending order, then runs the payload against itself; exitERC721 (1890-) transfers the NFT from its current owner or token holder to the recipient (1938), and the ERC-1155 exits do the same for batches. deposit (1839) sends the NFT to the bridge's token holder (not the bridge). Other exits: callAsHolder (2043) lets the control key, or the contract itself, make the token holder call any address, so the control key can move the held NFTs without signatures (1681, 2047); setBridgeData (1708) is control-only. rescueToken and approveNFTrescue (2066-2080) are for the tokenAssignmentControl key and cover only what is stranded in the bridge itself. setAllowedSigners is control-only. The code is immutable: no proxy, no upgrade selector. The fix is a new deployment that the allowed signer and the control key move the held NFTs to; the token holder contract's own code was not read.
 
 ### Checks
 
@@ -127,8 +145,7 @@ processExitData (BridgeHead.sol 1852-1878) needs at least minSignatures, one, si
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,600,000: no answer
 - Sourcify/Blockscout for 0x78608813de5852bbec6a07116026b369ebe18c47: verified, name BridgeHead
-- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- The bridge holds about $0 at block 26,600,000; NFTs deposited later are exposed the same way.
+- value at block 26,600,000: 0 ETH and 0 priced tokens = $0 (scaffold). The bridge's NFTs sit with the token holder 0x02e4103b8a3c55acddf298311a9928f9fe27822c, not read; HEX balance 1 unit (dust).
 - The control key replaces the allowed signers by a direct call; that installs another ECDSA key and does not end the exposure.
 - Project left empty: no check names the team.
 

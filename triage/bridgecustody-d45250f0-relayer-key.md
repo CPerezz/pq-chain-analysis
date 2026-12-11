@@ -4,7 +4,7 @@ format: 2
 title: BridgeCustody pays deposits out on its relayer key's ECDSA signature
 status: candidate
 severity: MEDIUM
-justification: Forging the relayer key drains the deposits; the fix is the key signing them to a new custody.
+justification: Forging the relayer key drains the deposits; the owner can move them to a new custody after a 48-hour delay.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -93,6 +93,52 @@ checks:
   for:
   - what
   - evidence-2
+- id: held-bold
+  call: '0x6440f144b7e50d6a8439336510312d2f54beb01d'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd45250f0b3d19ed9be19059b7e46d06001667f44'
+  is: 1001999000000000000
+  says: The custody holds 1.001999 BOLD at the block
+  for:
+  - what
+  - notes
+- id: exit-sweep
+  source: '0xd45250f0b3d19ed9be19059b7e46d06001667f44'
+  file: contracts/ethereum/BridgeCustody.sol
+  line: 147
+  has: function sweepSurplus(address to, uint256 amount) external onlyOwner
+  says: the owner can sweep only the token balance above the recorded liability
+  for:
+  - justification
+  - notes
+- id: exit-emergency
+  source: '0xd45250f0b3d19ed9be19059b7e46d06001667f44'
+  file: contracts/ethereum/BridgeCustody.sol
+  line: 171
+  has: function emergencyWithdraw(address to) external onlyOwner
+  says: the owner can call emergencyWithdraw
+  for:
+  - justification
+  - notes
+- id: exit-emergency-pay
+  source: '0xd45250f0b3d19ed9be19059b7e46d06001667f44'
+  file: contracts/ethereum/BridgeCustody.sol
+  line: 178
+  has: TOKEN.safeTransfer(to, balance);
+  says: emergencyWithdraw sends the whole token balance to the address the owner names
+  for:
+  - justification
+  - notes
+- id: exit-delay
+  source: '0xd45250f0b3d19ed9be19059b7e46d06001667f44'
+  file: contracts/ethereum/BridgeCustody.sol
+  line: 167
+  has: emergencyUnlockTime = block.timestamp + EMERGENCY_DELAY;
+  says: the owner starts a 48-hour delay before emergencyWithdraw works
+  for:
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-10
@@ -104,7 +150,7 @@ related: []
 
 ## What happens
 
-The custody holds deposited tokens and pays withdrawals on its relayer key's ECDSA signature, bounded by the recorded liabilities. It holds nothing now. Forging the relayer key drains whatever is deposited.
+The custody pays withdrawals on its relayer key's ECDSA signature, bounded by the recorded liabilities. It holds 1.001999 BOLD at the block and no ETH. Forging the relayer key drains what is deposited; the owner can also pull it all out after a 48-hour delay.
 
 ## Evidence
 
@@ -116,7 +162,7 @@ The custody holds deposited tokens and pays withdrawals on its relayer key's ECD
 
 ### Mechanism
 
-deposit (contracts/ethereum/BridgeCustody.sol 85-101) pulls the user's tokens in (97) and records the liability. withdraw (103-125) is open to any caller while not paused: it caps the amount, refuses a reused burn nonce, recovers the withdrawal signature with ECDSA (116) and requires the stored relayerSigner (117), then pays the tokens (122) within the recorded liability (118). setRelayerSigner (127) is onlyOwner and installs another ECDSA key. At block 26,600,000 the custody holds nothing and has seen no calls in 90 days. The code is immutable: no proxy, no upgrade selector. The pool's only exit is relayer-signed withdrawals, so the fix is a new deployment the relayer key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the relayer key's holder acting.
+deposit (contracts/ethereum/BridgeCustody.sol 85-101) pulls the user's tokens in (97) and records the liability. withdraw (103-125) is open to any caller while not paused: it caps the amount, refuses a reused burn nonce, recovers the withdrawal signature with ECDSA (116) and requires the stored relayerSigner (117), then pays the tokens (122) within the recorded liability (118). setRelayerSigner (127) is onlyOwner and installs another ECDSA key. At block 26,600,000 the custody holds 1.001999 BOLD (its token) and no ETH. The code is immutable: no proxy, no upgrade selector. Other exits, owner only: sweepSurplus (147) moves only the balance above the recorded liability; initiateEmergencyWithdraw (166) then, after 48 hours, emergencyWithdraw (171) sends the whole balance (178) to any address, deposits included. The fix is a new custody that checks post-quantum signatures, with the funds moved by the owner (emergencyWithdraw) or by the relayer key's signed withdrawals. Who the owner is (account or contract) was not read. Rated MEDIUM (exposure rubric, step 3): a new deployment, the relayer key's holder acting.
 
 ### Checks
 
@@ -125,8 +171,8 @@ deposit (contracts/ethereum/BridgeCustody.sol 85-101) pulls the user's tokens in
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0xcab64a2e20a7f2155581788057df4d06d85ef35a
 - Sourcify/Blockscout for 0xd45250f0b3d19ed9be19059b7e46d06001667f44: verified, name BridgeCustody
-- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- The custody holds nothing at block 26,600,000; tokens deposited later are exposed the same way.
+- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0 (scaffold); BOLD balance read separately: 1.001999
+- Tokens deposited later are exposed the same way.
 - setRelayerSigner installs another ECDSA key; it does not end the exposure.
 - Project left empty: no check names the team.
 

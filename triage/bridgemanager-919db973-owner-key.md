@@ -67,6 +67,15 @@ checks:
   for:
   - what
   - evidence-2
+- id: handover
+  source: '0x919db973426c200b07ad9f5bef27b97eb00ca35c'
+  file: contracts/BridgeManager.sol
+  line: 264
+  has: Ownable(collectionAddress).transferOwnership(newOwner);
+  says: the owner can hand a created collection's ownership to any address; no function sweeps held NFTs
+  for:
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-10
@@ -90,7 +99,7 @@ The manager holds the NFTs users sent to the bridge and releases one, or mints i
 
 ### Mechanism
 
-sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the manager (131). pullFromBridge (144-174) requires checkSignature (154) — the signature recovered with ECDSA (194) must equal owner() (195) — then either mints the token (163) or transfers it out of the manager to the caller (165). transferOwnership installs another ECDSA key. At block 26,600,000 the manager has seen no calls in 90 days and holds no priced value; the NFTs users sent are the exposure. The code is immutable: no proxy, no upgrade selector. The held NFTs' only exit is owner-signed pulls, so the fix is a new deployment the owner key signs them to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the owner key's holder acting.
+sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the manager (131). pullFromBridge (144-174) requires checkSignature (154) — the signature recovered with ECDSA (194) must equal owner() (195) — then either mints the token (163) or transfers it out of the manager to the caller (165). transferOwnership installs another ECDSA key. At block 26,600,000 the manager has seen no calls in 90 days and holds no priced value; the NFTs users sent are the exposure. The code is immutable: no proxy, no upgrade selector. Of the contract's own functions, only pullFromBridge moves a held NFT out (an owner-signed pull); the other transfers are fees paid in ETH to the caller and payment_account. The owner can also call transferCollectionOwnership (264), which hands the ownership of a collection contract the manager created to any address; that is not a transfer of the NFTs it holds. It holds no ETH at the block. The fix is a new deployment the owner key signs the NFTs to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the owner key's holder acting.
 
 ### Checks
 
