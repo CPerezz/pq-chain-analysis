@@ -1,0 +1,38 @@
+[
+ {
+  "id": "valid",
+  "says": "permit runs and returns for a valid signature of the owner named in the call (a throwaway key)",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "wrongowner",
+  "says": "the same signature with another owner named is refused, so the owner must equal the recovered signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC20Permit: invalid signature', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "stubgarbage",
+  "says": "an owner with code answering the ERC-1271 magic still fails a bad signature: permit does not ask the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC20Permit: invalid signature', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "approve",
+  "says": "the holder can approve directly with a call",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "supply",
+  "says": "no tokens exist at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "name",
+  "says": "the contract's name",
+  "status": "ok",
+  "found": "PT Hyper SY Token 29JAN2027"
+ }
+]

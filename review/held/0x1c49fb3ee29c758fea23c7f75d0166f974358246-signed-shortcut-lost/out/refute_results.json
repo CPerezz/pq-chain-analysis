@@ -1,0 +1,32 @@
+[
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 5,551 bytes"
+ },
+ {
+  "id": "has-approve",
+  "says": "approve selector present",
+  "status": "ok",
+  "found": "present in 5,551 bytes"
+ },
+ {
+  "id": "has-permit",
+  "says": "permit selector present",
+  "status": "ok",
+  "found": "present in 5,551 bytes"
+ },
+ {
+  "id": "no-owner",
+  "says": "no owner() selector",
+  "status": "ok",
+  "found": "absent in 5,551 bytes"
+ },
+ {
+  "id": "supply0",
+  "says": "no tokens",
+  "status": "ok",
+  "found": "0"
+ }
+]

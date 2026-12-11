@@ -1,0 +1,188 @@
+{
+ "cold_read": {
+  "what_is_wrong": "permit recovers with ecrecover and compares to the named owner only; an owner whose account takes real code can no longer permit",
+  "how_bad": "informational: only the signed path is lost; direct approve works; supply is 0",
+  "whose_money": "nobody's today; no tokens exist and it holds nothing",
+  "what_can_the_team_do": "use direct approve instead of permit"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "valid signature accepted, wrong owner refused, ERC-1271 stub ignored; no 1626ba7e selector in code",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "approve(address,uint256) selector present and the call succeeds",
+   "checks": [
+    "has-approve"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "totalSupply is 0 at the block",
+   "checks": [
+    "supply0"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "link is the code page; valid and wrongowner results show the behaviour",
+   "checks": []
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "matches permit loss",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "direct approve remains",
+   "checks": [
+    "has-approve"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "holder must migrate itself to lose anything: notice, INFORMATIONAL; no owner or upgrade slot so nothing else changes",
+   "checks": [
+    "no-owner"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-19 permit by recovered owner",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "direct approve works",
+   "checks": [
+    "has-approve"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature selector in the code",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy (no EIP-1967 slot) and it has a name, symbol and 2 calls in 90 days; scan.implementation_of is empty"
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "no stored key; the owner is named in the call"
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "the card names no setter; no owner() or upgrade function",
+   "checks": [
+    "no-owner"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "permit selector present, valid-signature permit runs",
+   "checks": [
+    "has-permit"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "approve selector present; author's approve call returns true",
+   "checks": [
+    "has-approve"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "permit is checked at call time; no held signatures"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated signature finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "code hash is the dossier's family code; name() and permit selector read at the address",
+   "checks": [
+    "has-permit"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "supply 0, no ETH",
+   "checks": [
+    "supply0"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no delegatecall or call except the single staticcall at the precompile (dossier delegatecalls 0)"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "ecrecover staticcall forwards GAS (opcode 5a before fa), not a constant"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "staticcall forwards all gas, so the 6,100 price does not fail it; only the code-account rule changes behaviour",
+   "checks": [
+    "has-permit"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "no-1271",
+   "bytecode": "0x1c49fb3ee29c758fea23c7f75d0166f974358246",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the code"
+  },
+  {
+   "id": "has-approve",
+   "bytecode": "0x1c49fb3ee29c758fea23c7f75d0166f974358246",
+   "has": "095ea7b3",
+   "says": "approve selector present"
+  },
+  {
+   "id": "has-permit",
+   "bytecode": "0x1c49fb3ee29c758fea23c7f75d0166f974358246",
+   "has": "d505accf",
+   "says": "permit selector present"
+  },
+  {
+   "id": "no-owner",
+   "bytecode": "0x1c49fb3ee29c758fea23c7f75d0166f974358246",
+   "has": "8da5cb5b",
+   "absent": true,
+   "says": "no owner() selector"
+  },
+  {
+   "id": "supply0",
+   "call": "0x1c49fb3ee29c758fea23c7f75d0166f974358246",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "no tokens"
+  }
+ ]
+}

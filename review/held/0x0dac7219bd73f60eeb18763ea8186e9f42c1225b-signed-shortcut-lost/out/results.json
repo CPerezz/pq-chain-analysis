@@ -1,0 +1,50 @@
+[
+ {
+  "id": "name",
+  "says": "the token is named PassionToken",
+  "status": "ok",
+  "found": "PassionToken"
+ },
+ {
+  "id": "supply",
+  "says": "the total supply is 647 of the smallest unit",
+  "status": "ok",
+  "found": "647"
+ },
+ {
+  "id": "sigok",
+  "says": "delegateBySig accepts a valid signature of a key that is not the caller",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "expired",
+  "says": "an expired signature is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: PSF::delegateBySig: signature expired', 'data': '0x08c379a000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "nonce",
+  "says": "a signature with a wrong nonce is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: PSF::delegateBySig: invalid nonce', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "direct",
+  "says": "delegate works from any account by a direct call",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "no1271",
+  "says": "the ERC-1271 function is not in the code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "the legacy ERC-1271 function (0x20c13b0b) is not in the code",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ }
+]
