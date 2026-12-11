@@ -1,0 +1,74 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy runs implementation 0xe5bd4b88",
+  "status": "ok",
+  "found": "0x000000000000000000000000e5bd4b8802ce25c696537c5af7b92d150dbf4a91"
+ },
+ {
+  "id": "name",
+  "says": "the token's name read through the proxy, which is initialised",
+  "status": "ok",
+  "found": "Vote-escrowed UB"
+ },
+ {
+  "id": "sel-dbs",
+  "says": "the implementation has delegateBySig",
+  "status": "ok",
+  "found": "0xc3cda520 present"
+ },
+ {
+  "id": "sel-delegate",
+  "says": "the implementation has a direct delegate function",
+  "status": "ok",
+  "found": "0x5c19a95c present"
+ },
+ {
+  "id": "typehash",
+  "says": "the code pushes the Delegation(address delegatee,uint256 nonce,uint256 expiry) typehash used by delegateBySig",
+  "status": "ok",
+  "found": "present in 19,616 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "the code calls the ecrecover precompile (address 1) forwarding all gas",
+  "status": "ok",
+  "found": "present in 19,616 bytes"
+ },
+ {
+  "id": "sig-path",
+  "says": "after recovering and consuming the signer's nonce, delegateBySig jumps to the shared _delegate routine at 0x3931 with the recovered signer",
+  "status": "ok",
+  "found": "present in 19,616 bytes"
+ },
+ {
+  "id": "direct",
+  "says": "delegate(address) calls the same _delegate routine at 0x3931 with the caller as delegator",
+  "status": "ok",
+  "found": "present in 19,616 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 call for signers with code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "no legacy ERC-1271 call either",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "no-pause",
+  "says": "the implementation has no pause flag",
+  "status": "ok",
+  "found": "0x5c975abb absent"
+ },
+ {
+  "id": "no-permit",
+  "says": "the token has no permit",
+  "status": "ok",
+  "found": "0xd505accf absent"
+ }
+]

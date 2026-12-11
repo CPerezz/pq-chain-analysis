@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Implementation bytecode has delegateBySig and delegate both reaching _delegate at 0x3931 (signer vs CALLER), no ERC-1271 or paused() selector; proxy slot holds 0xe5bd4b88",
+ "notes": [
+  "E",
+  "v"
+ ],
+ "claims": "d03d211b5d37e9f1784d46ced7efea13498f78b02db2c6f4a3fd54bf6d28ac73",
+ "model": "another model, from --prepare",
+ "at": "2026-12-11T06:29:20Z"
+}
