@@ -164,7 +164,32 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-71923a93, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-2/title: the only holder of the role that gates every group read (0x00) is a Safe contract,
+    so the signed path is dormant today; no ECDSA signer exists to lose it; action: should tell the Safe to rotate
+    or use addKYCAddresses if it ever gives a group role to an ECDSA key for signing; the card must state the dormancy
+    (the card was edited after this answer)'
+- who: reader-74, the reader who settled the row (also its author)
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Ondo KYCRegistry (verified): adds a user to a group on an ECDSA signature from the group''s role
+    holder (lines 100-101), or by the holder''s direct addKYCAddresses (158-165); no ERC-1271 selector in either
+    form. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL (from the study''s LOW under rotate-signer). The refuter
+    objected that every group read (0-20, 50, 100, 1000) is gated by role 0x00, held only by a Safe (threshold 3),
+    so the signed path is dormant; I rewrote the title, what-2 and the action to say so and narrowed the question
+    to groups not read. Stays a candidate for that question. project ondo-finance from the verified @author line.'
+- who: "reader-74"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: addKYCAddressViaSignature recovers via ECDSA and checks the group role (KYCRegistry.sol:100-101); addKYCAddresses does the same act directly (158-165); no 1271 selector either form"
+  claims: "067328a4bb18e9a0da799b7098389b2419d078b97b1a8e6427e322a4c6ff1e3d"
 related: []
 ---
 
