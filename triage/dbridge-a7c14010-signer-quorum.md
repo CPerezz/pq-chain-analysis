@@ -126,7 +126,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26350-4ead-768b-b064-36c83e0a898a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source and node agree: three relayer-role ecrecover signatures verify a withdrawal naming any sender, withdraw pays the pool, the bridge is live and immutable, and the relayers can sign the VOW out."
+  claims: "739064f3f220cc5018621844da7a5fc6527534611e89dea32228e42f7f67bd4d"
 related: []
 ---
 

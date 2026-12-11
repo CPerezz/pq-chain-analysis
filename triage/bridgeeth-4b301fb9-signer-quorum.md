@@ -151,7 +151,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26350-4ead-768b-b064-36c83e0a898a, GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source and node agree: unlock needs five stored-signer ecrecover signatures, the bridge is paused and holds nothing, the code is immutable, so the fix is a new deployment."
+  claims: "b4408fb078c51deac790102ef2b706bf5a77b8834a84b8cd34b93ec86175e8ce"
 related: []
 ---
 
