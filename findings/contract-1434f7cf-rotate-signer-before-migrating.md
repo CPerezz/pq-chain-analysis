@@ -2,7 +2,7 @@
 id: contract-1434f7cf-rotate-signer-before-migrating
 format: 2
 title: Executor's signed calls stop for a signer whose account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a signer moves its own account to real code; the same act stays open by the direct call.
 category: migration-notice
@@ -160,7 +160,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26175-2539-760f-a485-88c5929eb6bd, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds: the signed call accepts the owner's key through its operator grant, and the owner's direct call runs the same sandbox, so a migrated signer keeps the act (PQ-19)."
+  claims: "61dcc2cefe85f3a3396cb8c3eb97fe7428b4292ed885a765bed1f67ec49a3566"
 related: []
 ---
 
@@ -190,14 +196,12 @@ The address is an EIP-1967 proxy for unverified logic 0x17db548e (owner, operato
 - Traced the grantOperator transaction (SSTORE tracer): one store, the operators slot for the granted key set to 1; the slot still holds 1 at the block.
 - Replayed the owner's direct-call calldata from 0x0000...dead at the block: reverts 0x740fbe61 with the caller as the parameter.
 - No call of 0x19d4db26 was found in the 151,000 blocks before the block.
+- Local EVM run of the logic with the operators slot as read: a signature recovering the owner's key enters the sandbox; with the slot zero or another signer it reverts 0xe74c68bb. The owner's direct call enters the same sandbox.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode (task #558, row 131).
-- 2026-12-10: answered the open questions: the signed path accepts an operator's signature (the operators map is tested before the owner compare, and the owner granted itself the role), and the direct call 0x331882c4 runs the same payload through the same sandbox, so the pattern is PQ-19.
-- 2026-12-10: path state for the revised verify rules: the signed path is live at the block - the owner's key holds the operator grant, no deadline or cap stands on the map, and the direct path runs for the same key.
-
-### Questions
-
-- An executed probe of the signed path would confirm the operator acceptance: the EIP-712 struct behind the signature is not reconstructed here, so no synthetic signature was run.
+- 2026-12-10: answered the open questions: operator signatures pass and the direct call runs the same sandbox, so PQ-19.
+- 2026-12-10: path state: live at the block; the owner's key holds the operator grant.
+- 2026-12-11: second reading for #1640: operator acceptance executed on a local EVM; question settled, PQ-19 kept.
