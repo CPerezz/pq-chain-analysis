@@ -37,9 +37,9 @@ checks:
   - what
 - id: no1271
   bytecode: '0x4a3beba987688c6bbcb5642d7034dcc7161f08cd'
-  has: 60015afa
-  absent: 1626ba7e
+  absent: true
   says: the code has no ERC-1271 isValidSignature selector
+  has: 1626ba7e
   for:
   - evidence-1
   - justification
@@ -112,15 +112,16 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Refuter disagree; what-idle: the card shows 0 transactions in 90 days but no sentence says the
-    contract looks idle (state unchanged); a dormant verifier must say so. Resolved: the card was corrected with
-    the refuter''s checks and wording.'
+  note: 're-rated: Refuter objected that the card did not say the verifier looks idle (0 transactions in 90 days,
+    signer count unchanged at block 26,300,000): the sentence and its check were added. Afterwards the no1271 check
+    was corrected (its hex ''absent'' was ignored by verify.py); my scan of the runtime code finds no 0x1626ba7e
+    or shifted form of it.'
 - who: "reader-72"
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Bytecode staticcalls ecrecover with no ERC-1271 path, and the owner-gated setSigner lets the owner rotate keys first, which is PQ-17 INFORMATIONAL; all checks passed."
-  claims: "f702a5525557d7734932ee1d7730562437ea58925f69625d199a1c6e1b983747"
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover staticcall (60015afa) with no 1626ba7e selector, and setSigner gated to the slot-0 owner (ownergate, owner checks), fit PQ-17; state read as dormant."
+  claims: "79ba114c663fd2ccccf1e4e68d24856166111d83df04ce85960a0b3dd7446d7e"
 related: []
 ---
 
