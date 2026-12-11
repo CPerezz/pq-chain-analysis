@@ -161,6 +161,69 @@ checks:
   is: false
   says: the admin contract's upgrade right has not ended
   for: [justification]
+- id: settings-setup
+  call: '0xe3b72ff4f16a20c881e6365524168f8fc137dea9'
+  fn: setup()(address)
+  is: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
+  says: the settings contract names 0x14f63914 as its setup contract
+  for: [what, notes]
+- id: wire-stranger
+  call: '0xe3b72ff4f16a20c881e6365524168f8fc137dea9'
+  data: '0x23fc7923000000000000000000000000656b9c47e896a4b615b6a766e317fa72c6396b1000000000000000000000000065d74f0cd185658817212125964ada48bad9d35600000000000000000000000077ecf412a27c1f0eebc4b83dd16848fdf675dbc7000000000000000000000000691b92477336d08a7d73c8fbb3f1cc35aaa58b69'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'Dealing: not setup'
+  says: the settings contract's wire function refuses any caller but the setup contract
+  for: [notes]
+- id: wire-setup
+  call: '0xe3b72ff4f16a20c881e6365524168f8fc137dea9'
+  data: '0x23fc7923000000000000000000000000656b9c47e896a4b615b6a766e317fa72c6396b1000000000000000000000000065d74f0cd185658817212125964ada48bad9d35600000000000000000000000077ecf412a27c1f0eebc4b83dd16848fdf675dbc7000000000000000000000000691b92477336d08a7d73c8fbb3f1cc35aaa58b69'
+  from: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
+  is: '0x'
+  says: the setup contract can still wire it, here with the addresses its twin settings contract holds
+  for: [what, notes]
+- id: setup-open
+  call: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
+  fn: locked()(bool)
+  is: false
+  says: the setup contract is not locked
+  for: [what, notes]
+- id: setup-owner
+  storage: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
+  slot: '0x0'
+  is: '0x000000000000000000000000cf1959eb8c004c30e4636b05a6dd741f6109f617'
+  says: the setup contract's owner is 0xcf1959eb
+  for: [notes]
+- id: setup-owner-live
+  nonce: '0xcf1959eb8c004c30e4636b05a6dd741f6109f617'
+  min: 1
+  says: that owner has sent transactions
+  for: [notes]
+- id: add-part
+  call: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
+  data: '0xe0c35dcf000000000000000000000000e3b72ff4f16a20c881e6365524168f8fc137dea9'
+  from: '0xcf1959eb8c004c30e4636b05a6dd741f6109f617'
+  is: '0x'
+  says: the owner can register the settings contract as a part of the setup
+  for: [what, notes]
+- id: forward-unregistered
+  call: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
+  data: '0x44b3d8c8000000000000000000000000e3b72ff4f16a20c881e6365524168f8fc137dea90000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000008423fc7923000000000000000000000000656b9c47e896a4b615b6a766e317fa72c6396b1000000000000000000000000065d74f0cd185658817212125964ada48bad9d35600000000000000000000000077ecf412a27c1f0eebc4b83dd16848fdf675dbc7000000000000000000000000691b92477336d08a7d73c8fbb3f1cc35aaa58b6900000000000000000000000000000000000000000000000000000000'
+  from: '0xcf1959eb8c004c30e4636b05a6dd741f6109f617'
+  reverts_with: 'DineSetup: not a part'
+  says: the setup forwards a call such as wire only to a registered part, which the settings contract is not yet
+  for: [notes]
+- id: add-part-other
+  call: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
+  data: '0xe0c35dcf000000000000000000000000e3b72ff4f16a20c881e6365524168f8fc137dea9'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'DineSetup: not owner'
+  says: nobody else can register it
+  for: [notes]
+- id: twin-code
+  bytecode: '0x2d5b173704cc1884ad22555d99e9962f3e7390bd'
+  has: '7f000000000000000000000000ffd198169fc28a24ede6f82e004377f1a0270946'
+  says: the twin proof contract's code differs only in its settings address, 0xffd19816 instead of 0xe3b72ff4
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe, Claude"
   date: 2026-12-11
@@ -172,7 +235,7 @@ related: []
 
 ## What happens
 
-A proof function recovers the signer of two signed outputs, or of one output and the opening naming its producer, with ecrecover. It takes any non-zero result, requires a match, then calls another contract with that address and the caller. Dormant: its settings contract returns the zero address.
+A proof function recovers the signer of two signed outputs, or of an output and its producer's opening, with ecrecover. It takes any non-zero result, requires a match, then calls another contract with that address. Dormant: its settings contract is unwired, but its setup's owner can still wire it.
 
 ## Evidence
 
@@ -184,22 +247,20 @@ A proof function recovers the signer of two signed outputs, or of one output and
 
 ### Mechanism
 
-The proxy 0x47c60fe1 (transparent proxy, admin 0x4841eb2b fixed in its code) delegatecalls 0x3470028b. The one state-changing entry, 0x4e8ea331, takes three calldata structs. For a signed output the code hashes abi.encode(tag 0xd5500918, chain id, the address the settings contract returns for 0xdaddb179, the output's fields), wraps it as an EIP-191 message hash and calls ecrecover (precompile 1, all gas, no code-size test, no ERC-1271), requiring a 65-byte signature and a non-zero result. If the record at offset 0xc0 of the third struct has kind byte 2 (opening path), the recovered address must equal that record's address word and a staticcall of 0xf6da23c1 on the settings address must return true. Otherwise the second output is recovered the same way and must give the same address. Both paths then require the outputs to share id and input words but differ in the word at +0x80, staticcall settledAt(uint256) on the settings address, and CALL 0xe57d6051(recovered address, a 64-bit field of the first output, caller) on an address got from 0x47dd63f5 on the settings contract and then 0x1bf784ec, after an extcodesize test. The recovered address is compared with nothing stored or immutable: it is the accused producer's key, not a claimant; the claimant is msg.sender, recorded in a mapping and passed on. Under EIP-8151 a producer with real code recovers nothing and the proof reverts.
+The proxy 0x47c60fe1 (transparent proxy, admin 0x4841eb2b fixed in its code) delegatecalls 0x3470028b. The one state-changing entry, 0x4e8ea331, takes three calldata structs. For a signed output the code hashes abi.encode(tag 0xd5500918, chain id, the address the settings contract returns for 0xdaddb179, the output's fields), wraps it as an EIP-191 message hash and calls ecrecover (precompile 1, all gas, no code-size test, no ERC-1271), requiring a 65-byte signature and a non-zero result. If the record at offset 0xc0 of the third struct has kind byte 2 (opening path), the recovered address must equal that record's address word and a staticcall of 0xf6da23c1 on the settings address must return true. Otherwise the second output is recovered the same way and must give the same address. Both paths then require the outputs to share id and input words but differ in the word at +0x80, staticcall settledAt(uint256) on the settings address, and CALL 0xe57d6051(recovered address, a 64-bit field of the first output, caller) on an address got from 0x47dd63f5 on the settings contract and then 0x1bf784ec, after an extcodesize test. The recovered address is the accused producer's key; the claimant is msg.sender. Under EIP-8151 a producer with real code recovers nothing and the proof reverts.
 
 ### Checks
 
-- Header facts at block 26,590,000; leftover row 475 (task #561), implementation unverified.
-- Read from the runtime bytecode (disassembly, symbolic stack walk), then replayed on a local EVM with mock settings contracts: two outputs of one id signed by one key reach the CALL with signer, id and caller; a wrong opening address reverts "Proofs: not the producer's opening"; a zero settings answer reverts both paths.
+- Block 26,590,000; row 475 of task #561.
+- Read from the bytecode, then replayed locally with mock settings contracts: two outputs of one id signed by one key reach the CALL; a zero settings answer reverts both paths.
+- Reopening (rule 7): the settings contract's wire(0x23fc7923) answers only its setup contract 0x14f63914 (DineSetup, admin 0x4841eb2b), which is not locked; its owner 0xcf1959eb, a live account, can addPart this settings contract and then forward wire through 0x44b3d8c8. So the path is dormant, not closed.
 - Settings contract 0xe3b72ff4 is another proxy of the same code (implementation 0xe5a2ced4) with storage slots 0 to 4 empty: unwired. Both proof paths call the settings address and decode a 32-byte answer, so with the zero address they revert.
 
 ### Questions
 
-What the callee of 0xe57d6051 does with the producer, id and caller (a penalty, a reward, a record): it decides whose money the proof protects and whether LOW is right. Its address is unreadable while the settings contract is unset; `whose` stays empty for that reason.
-
-Whether the settings contract will be set up or the deployment is abandoned; filed as dormant, not closed.
-
-Which project this is: the admin is shared with card 0xdcd16569 (DINE token); no verified source or team statement was read.
+What the callee of 0xe57d6051 will be once the settings contract is wired, and so `whose`. The twin proof contract 0x65550a87 (same code but for its settings address) reports to the DINE pay book, which forfeits the producer's DINE stake to the reporter; that pay book takes reports only from 0x65550a87, so this copy needs a pay book of its own, which no read at the block names.
 
 ### History
 
 - 2026-12-11: judged from the runtime bytecode at block 26,590,000 and replayed locally (task #561, row 475): signer role is the accused producer; recovery is only required to be non-zero; compared with the other output's signer or the opening's address word.
+- 2026-12-11: read by skylenet:T-01a26390-8a69-7278-8f05-5758cc02d373 (task #1706): dormant, reopenable by the setup owner; the project question dropped (no team named); the callee question narrowed; stays a candidate.

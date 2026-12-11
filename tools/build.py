@@ -114,7 +114,14 @@ def split(path: Path, p: Problems):
     try:
         head = yaml.load(text[4:end], Loader=Loader)
     except yaml.YAMLError as e:
-        p.add(path.name, f"YAML: {e}")
+        mark = getattr(e, "problem_mark", None)
+        if mark is None:
+            p.add(path.name, f"the YAML header does not parse: {e}")
+        else:  # the mark counts from 0 in the header, which starts on the file's second line
+            lines = text[4:end].split("\n")
+            line = lines[mark.line].strip() if mark.line < len(lines) else ""
+            p.add(path.name, f"the YAML header does not parse at line {mark.line + 2}, column {mark.column + 1}: "
+                             f"{getattr(e, 'problem', None) or e}" + (f": {line}" if line else ""))
         return None, ""
     if not isinstance(head, dict):
         p.add(path.name, "the YAML header is not a mapping")
@@ -679,6 +686,8 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     recipe_old = recipe_card("example-recipe-old", "0x" + "7" * 40)
     recipe_new = recipe_card("example-recipe-new", "0x" + "8" * 40, new_date="2026-12-10")
     recipe_guard = recipe_card("example-recipe-guard", "0x" + "9" * 40, new_date="2026-12-10", with_guard=True)
+    says = "  says: what the contract holds"
+    says_line = text[:text.index(says)].count("\n") + 1  # in the file, counting from 1
     repro = lambda old="", new="": {"extra": {"findings/example-reproduced.md": rep.replace(old, new)}}
     cases = [
         ("examples as they are", {}, None),
@@ -715,6 +724,8 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("INFORMATIONAL outside migration notices", {"change": (ed, "severity: HIGH", "severity: INFORMATIONAL")}, "INFORMATIONAL if and only if"),
         ("open questions in a confirmed finding", {"change": (ed, "### History", "### Questions\n\n- Is the admin still live?\n\n### History")},
          "open Questions"),
+        ("a says with ': ' left unquoted", {"change": (ed, says, says.replace("says: ", "says: credited: "))},
+         f"does not parse at line {says_line}, column 17: mapping values are not allowed here: says: credited:"),
         ("a field the format does not have", {"change": (ed, "format: 2\n", "format: 2\nwho_acts: everyone\n")}, "unknown fields"),
         ("working notes in what readers see", {"change": (ed, "EtherDelta, a 2017 exchange", "CHECKED: EtherDelta, a 2017 exchange")},
          "no CHECKED or INFERRED"),

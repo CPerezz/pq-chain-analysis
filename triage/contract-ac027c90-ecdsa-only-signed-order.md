@@ -152,6 +152,17 @@ checks:
   reverts_with: 'DineToken: setup not ended'
   says: minting has not opened
   for: [what]
+- id: unsigned-entry
+  bytecode: "0x06ab0e5c05144e0695204891bbffdf87bebaf4da"
+  has: 63ddde4bee
+  says: the book's logic dispatches 0xddde4bee, which takes the order fields (uint16, uint16, uint256, uint256) without a signer or a signature
+  for: [notes]
+- id: work-unset
+  call: "0xac027c90c045d5b1d918b7ae99cd25bd2d5e9edd"
+  fn: work()(address)
+  is: "0x0000000000000000000000000000000000000000"
+  says: the book's work contract is not wired at the block
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0"
   date: 2026-12-10
@@ -187,12 +198,14 @@ The proxy 0xac027c90 delegatecalls 0x06ab0e5c (EIP-1967 slot). The signed entry 
 - Header facts at block 26,590,000; row 498 of the post-snapshot proxy rows (#524), family 0xc3b2b4f0.
 - State: orderCount is 0 and the book's token DINE 0x7277e204 has no supply; its minting has not opened (setup not ended).
 - Upgrade path: announce from the key returns the announcement id, any other caller gets NotKey().
+- Beside the signed entry 0xa28ff5a7, the logic has 0xddde4bee, which takes the same order fields without a signer or a signature; the book's work() is unset, so no listing can complete at the block.
 
 ### Questions
 
-Whether a maker can also list through a direct call (the book's other selectors are unresolved), and what a filled order moves out of the maker (DINE pulled by transferFrom, or something the book holds): this decides what a forged order takes.
+What a filled order moves out of the maker (DINE pulled by transferFrom, or something the book holds). On a fork at the block, the unsigned entry 0xddde4bee gets past the caller checks and reverts only at a call to the unset work() address, which points to a direct listing beside the signed 0xa28ff5a7; confirming that and the fill's transfer needs the book wired or its storage set.
 
 ### History
 
 - 2026-12-10: judged from the runtime bytecode at block 26,590,000 (task #561).
 - 2026-12-11: checked by parithosh:01a257b2-5531 (task #1527): upgrade authority and dormant state added; the take link points at the code page; the question narrowed.
+- 2026-12-11: traced by parithosh:01a257b2-46d3 (task #1728): question narrowed; it stays a candidate.

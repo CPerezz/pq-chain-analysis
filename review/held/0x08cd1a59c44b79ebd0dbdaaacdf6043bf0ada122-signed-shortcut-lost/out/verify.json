@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "delegateBySig (StRSRVotes.sol:166-183) recovers with ECDSAUpgradeable and calls _delegate(signer); delegate() (162-164) does the same for the caller; no pause guard, proxy initialized: live",
+ "notes": [
+  "T",
+  "h"
+ ],
+ "claims": "0d194b138a3c94fa6daaa39e6982aab2862f521ea64c4e777134e4f1735333df",
+ "model": "another model, from --prepare",
+ "at": "2026-12-11T06:29:19Z"
+}

@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block; the voucher key has no setter, its account is still codeless and the sale still prices its next mint: idle but open."
   claims: "139f59f2e81437307221c08951dc75dea93c2922e02f6965108cacfa99b97bb0"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Vandalize recovers the voucher with ecrecover and compares it with the one stored key no function writes (signer-value, signer-load), no upgrade, proxy or ERC-1271 selector in any form exists, and the sale's pricing and signature check still run at the block."
+  claims: "139f59f2e81437307221c08951dc75dea93c2922e02f6965108cacfa99b97bb0"
 related: []
 ---
 
