@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs ok; ECDSA-only permit beside direct approve, a PQ-19 INFORMATIONAL notice from bytecode"
   claims: "f1ff049b2831515835e33d354f5dd2e446b81bfb2c9737bee4185affc43880ee"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: permit recovers ECDSA only and reverts ERC2612InvalidSigner otherwise; a direct approve from the holder succeeds without a signature"
+  claims: "f1ff049b2831515835e33d354f5dd2e446b81bfb2c9737bee4185affc43880ee"
 related: []
 ---
 

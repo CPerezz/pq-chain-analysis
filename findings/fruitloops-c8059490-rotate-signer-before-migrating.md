@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs ok at the block; the recovered signer is compared with one stored key or role a live admin replaces, so a PQ-17 migration notice, INFORMATIONAL"
   claims: "c47710be87a9ea6f7ad918466a3338af73898aab009c4900c166fe090517fb1b"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: vouchers verify against the owner's stored key only; the allowlist is off with supply 5,555 over the 1,111 cap, which the card states"
+  claims: "c47710be87a9ea6f7ad918466a3338af73898aab009c4900c166fe090517fb1b"
 related: []
 ---
 

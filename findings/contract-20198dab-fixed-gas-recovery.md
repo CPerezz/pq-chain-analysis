@@ -2,7 +2,7 @@
 id: contract-20198dab-fixed-gas-recovery
 format: 2
 title: Wallet gives recovery a fixed 3,072 gas; its TEL is stuck after EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas and the wallet has no upgrade path, so every signed call fails.
 category: breaks-at-activation
@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode STATICCALL(0x0c00, 0x01) then INVALID on failure; dispatcher has only seven functions, key changes self-only, no proxy; node: 1,226,359 TEL held, keys set, path live"
   claims: "91370d14aeb3cf14ba162b8a0c4645d6554c552731b4d63e685a2ac570a540ed"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed 3,072-gas recovery that reverts on failure, with no owner or upgrade path; keys live, TEL reads at 2 decimals and the old TEL is in the notes."
+  claims: "fe9b463a459b647744e2efe079791e078d2d57cc26bb81411d32005dc2a4a97a"
 related: []
 ---
 
@@ -282,4 +288,4 @@ Runtime of 1,041 bytes, unverified, no proxy slot and no DELEGATECALL. The subro
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; no claim changed; status back to candidate until a reader of another model family checks it again.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; no claim changed; checked again and confirmed by another model family (DeepSeek).

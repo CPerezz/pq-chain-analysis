@@ -2,7 +2,7 @@
 id: channelmastercopy-693b0d92-signature-rechecked
 format: 2
 title: 'Connext channel: withdraw before either account takes real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a participant moves its own account to real code; both must withdraw first.
 category: migration-notice
@@ -637,6 +637,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both-signature withdraw and dispute hold; nonce-1 dispute lapsed April 2021, USDC never defunded or paid out, 39,930 USDC held; path stated live; no owner or sweep"
   claims: "0eb889d32a8ee63c718e655d2d3371fca75fc0553c2892e52e14da0a97dc5dba"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; the nonce-1 dispute lapsed with nothing defunded and nothing above it on record, so only the holder's own act is lost."
+  claims: "9f52638e2e66f3b7cad6136c0f6cd333082407736be65df5eecccd597479fcc1"
 related: []
 ---
 
@@ -673,4 +679,4 @@ This channel holds 39,930 USDC and pays out only on both participants' ECDSA sig
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: the only way the 39,930 USDC locks is a participant moving its own account to code, the same as refusing to sign, and nothing above nonce 1 is recorded. Confirmed by a reader of another model family (DeepSeek).
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; status back to candidate until a reader of another model family checks it again.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; checked again and confirmed by another model family (DeepSeek).

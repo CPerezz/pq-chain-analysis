@@ -2,7 +2,7 @@
 id: teambrellawallet-2da83d2c-fixed-gas-recovery
 format: 2
 title: TeambrellaWallet's fixed 3,000-gas recovery stops signed payouts after EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas given to the signature check is a constant in the code, and the wallet has no proxy
   or upgrade path.
@@ -513,6 +513,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: call(3000, 1, ...) at TeambrellaWallet.sol:50 gates transfer and changeAllCosigners; disband and rescue move only ETH, and no function moves DFLY"
   claims: "5b550029854520799cf23776f78b6c875fdad22f57dd624710e62219b32290f8"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A fixed 3,000-gas recovery that reverts on failure, no proxy or upgrade; disband and rescue need no signature and DFLY reads 0.09751579 at 9 decimals."
+  claims: "7d406b71d35b391fc389ff4a9bfa04d749060422280cf6ac59364e0fa9bc9a86"
 related: []
 ---
 
@@ -548,4 +554,4 @@ safer_ecrecover (lines 31-55) calls the precompile with call(3000, 1, ...) at li
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (DeepSeek); the fixed 3,000 gas holds, and the two ETH sources settle `whose` as mixed.
 - 2026-12-11: corrected after lane reader-66's finding (#1764): it also holds 0.09751579 DFLY, which no function moves.
-- 2026-12-11: rule #1764 (lead, #1471): its one token already has a balanceOf check; no claim changed; status back to candidate until a reader of another model family checks it again.
+- 2026-12-11: rule #1764 (lead, #1471): its one token already has a balanceOf check; no claim changed; checked again and confirmed by another model family (DeepSeek).

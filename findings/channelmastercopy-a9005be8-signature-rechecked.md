@@ -2,7 +2,7 @@
 id: channelmastercopy-a9005be8-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -669,6 +669,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw/disputeChannel need both ECDSA sigs (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); last withdraw recovers both; node: no dispute, 22,082 DAI and 13,236 MANA held"
   claims: "fabd18b1c5cc73c43fb84b4d20a4c4fe6bfb2056be184b104482db184fb23b73"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures, no dispute is open, and 22,082.03 DAI and 13,236.14 MANA read at 18 decimals."
+  claims: "5d17698bb3fcd3c032c8f7569f5338afc9afca070cdf52665988c46a4a74dc50"
 related: []
 ---
 
@@ -705,4 +711,4 @@ A 45-byte clone of ChannelMastercopy 0xd105...0476, no upgrade. alice (slot 1) a
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (DeepSeek).
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; it also holds 13,236.14 MANA, now named; status back to candidate until a reader of another model family checks it again.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; it also holds 13,236.14 MANA, now named; checked again and confirmed by another model family (DeepSeek).

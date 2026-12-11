@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs ok; ECDSA-only signed path beside a direct call, a PQ-19 INFORMATIONAL notice"
   claims: "5bfb65cbc221e536eaf6ff5418ec1899a10661ce4b79e7d796f17033886102eb"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: the relay verifies by ecrecover only, direct transferFrom and setApprovalForAll remain, and the contract holds no ETH or PRDX"
+  claims: "5bfb65cbc221e536eaf6ff5418ec1899a10661ce4b79e7d796f17033886102eb"
 related: []
 ---
 

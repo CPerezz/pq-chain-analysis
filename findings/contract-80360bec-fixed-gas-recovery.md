@@ -2,7 +2,7 @@
 id: contract-80360bec-fixed-gas-recovery
 format: 2
 title: Wallet gives signature recovery a fixed 3,072 gas; transfers fail at EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas and the code has no upgrade path, so no fix comes without a
   new wallet.
@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: gas check shows a fixed 3,072-gas recovery call ending in INVALID; dispatch has no owner or sweep exit; level-3 keys set without code, signed call in 2025; both TEL tokens read"
   claims: "1a7af21a17202e127d2563d8393a23436f2b1c96606556485f58e40bdd3834d3"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed STATICCALL gas 0x0c00 to 0x01 then INVALID, with no owner, pause or upgrade path; both keys are stored without code and both TEL balances read at 2 decimals."
+  claims: "e9fa2a30908f32db1f936b729c79c495262273ff236e7fa1b994f8642be6a226"
 related: []
 ---
 
@@ -268,4 +274,4 @@ Runtime of 1,041 bytes, unverified, the same code hash as the filed copy 0xfd1e0
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (DeepSeek); the fixed gas and the absent update path hold.
 - 2026-12-11: corrected after lane reader-66's finding (#1764): it holds 2,872,222.86 TEL, not nothing; the balance check was added. The rating stands.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; it also holds 2,874,347.86 of the earlier TEL token, now named; status back to candidate until a reader of another model family checks it again.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; it also holds 2,874,347.86 of the earlier TEL token, now named; checked again and confirmed by another model family (DeepSeek).

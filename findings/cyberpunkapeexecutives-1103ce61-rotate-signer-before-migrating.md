@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs ok at the block; the card's signer, setter and pattern match the source and state; INFORMATIONAL migration notice"
   claims: "0e88ee090d1a465fe86d16823fd758e2e62dc8ccd68a3624127b2acf529c1b46"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: premint compares ecrecover with the stored mintSigner, replaceable by the live owner; the presale is dormant and the card says so"
+  claims: "0e88ee090d1a465fe86d16823fd758e2e62dc8ccd68a3624127b2acf529c1b46"
 related: []
 ---
 

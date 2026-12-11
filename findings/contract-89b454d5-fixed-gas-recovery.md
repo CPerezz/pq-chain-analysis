@@ -2,7 +2,7 @@
 id: contract-89b454d5-fixed-gas-recovery
 format: 2
 title: Wallet gives signature recovery a fixed 3,072 gas; Telcoin stuck after EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas and the code has no upgrade path, so only a new wallet avoids
   it.
@@ -233,6 +233,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: gas check shows a fixed 3,072-gas recovery call ending in INVALID; dispatch has no other exit; level-3 keys set without code, path stated live; TEL and older TEL read"
   claims: "fbb36871b23c78b846ff77e42fa116dbdc62dc46c02ba8a8d8df4999b60a101b"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed 3,072-gas recovery that reverts on failure, with no owner or upgrade path; keys live and both Telcoin balances read at 2 decimals."
+  claims: "93a4f499e1e81de2020be3be947e0c6db56fc744a30ede2804b86c662b8d70a7"
 related: []
 ---
 
@@ -268,4 +274,4 @@ Runtime 1,041 bytes, unverified, same code hash as the filed copy. The subroutin
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; no claim changed; status back to candidate until a reader of another model family checks it again.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; no claim changed; checked again and confirmed by another model family (DeepSeek).
