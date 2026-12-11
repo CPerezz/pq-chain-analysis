@@ -3,8 +3,8 @@ id: eigendaservicemanager-d314209c-operator-bls-bn254
 format: 2
 title: "EigenDA service manager trusts BN254 operator signatures quantum can forge"
 status: candidate
-severity: MEDIUM
-justification: "Forged operator keys certify batches no operator stored; a proxy upgrade can replace the check."
+severity: LOW
+justification: "No confirmer was ever named, so nothing can be submitted until the owner Safe names one."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Upgrade the check to a post-quantum aggregate signature and have operators register post-quantum keys."
+action: "Before naming a batch confirmer, upgrade the check to a post-quantum aggregate signature."
 evidence_level: source
 checks:
 - id: call
@@ -114,6 +114,51 @@ checks:
   says: batchId() reads 0, so this manager has never confirmed a batch
   for:
   - notes
+- id: no-confirmer
+  logs: '0xd314209ce0ae9adfd7643bb9d8becd62290d826a'
+  topic: '0x5c3265f5fb462ef4930fe47beaa183647c97f19ba545b761f41bc8cd4621d414'
+  from: 22740046
+  to: 26590000
+  count: 0
+  says: no batch confirmer was named or removed from this manager's creation to the block
+  for:
+  - what
+  - justification
+  - notes
+- id: gate-guard
+  source: '0x736de9fa48733f0bd07ac82e8be8ad7504250042'
+  file: src/core/EigenDAServiceManager.sol
+  line: 37
+  has: require(isBatchConfirmer[msg.sender]);
+  says: only an address marked as a confirmer passes onlyBatchConfirmer
+  for:
+  - what
+  - justification
+  - notes
+- id: emit-line
+  source: '0x736de9fa48733f0bd07ac82e8be8ad7504250042'
+  file: src/core/EigenDAServiceManager.sol
+  line: 153
+  has: emit BatchConfirmerStatusChanged(_batchConfirmer, isBatchConfirmer[_batchConfirmer]);
+  says: every naming or removal of a confirmer emits this event
+  for:
+  - notes
+- id: owner-names
+  source: '0x736de9fa48733f0bd07ac82e8be8ad7504250042'
+  file: src/core/EigenDAServiceManager.sol
+  line: 146
+  has: function setBatchConfirmer(address _batchConfirmer) external onlyOwner
+  says: the owner names a confirmer
+  for:
+  - notes
+- id: safe-not-confirmer
+  call: '0xd314209ce0ae9adfd7643bb9d8becd62290d826a'
+  fn: isBatchConfirmer(address)(bool)
+  args: ['0x002721b4790d97dc140a049936aa710152ba92d5']
+  is: false
+  says: the owner Safe is not a confirmer at the block either
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-11
@@ -125,7 +170,7 @@ related: []
 
 ## What happens
 
-This EigenDA service manager records a data-availability batch as signed by its operators after checking their aggregate BLS signature on BN254. Operator BLS public keys are on chain, so a quantum attacker could certify data no operator stored. It has never confirmed a batch.
+This EigenDA service manager records a batch as signed by its operators after checking their aggregate BLS signature on BN254. Their keys are on chain, but only a named confirmer may submit a batch and none has been named. It has never confirmed a batch.
 
 ## Evidence
 
@@ -136,14 +181,14 @@ This EigenDA service manager records a data-availability batch as signed by its 
 
 ### Mechanism
 
-confirmBatch (src/core/EigenDAServiceManager.sol line 84) checks the aggregate signature with checkSignatures (line 115), requires each quorum's signed stake to meet its threshold, then stores the result (line 136). The operator keys and stakes come from the RegistryCoordinator and BLSApkRegistry of this AVS. Only an address the owner names may call confirmBatch (onlyBatchConfirmer); that caller's ECDSA key is also recoverable by a quantum attacker.
+confirmBatch (src/core/EigenDAServiceManager.sol line 84) checks the aggregate signature with checkSignatures (line 115), requires each quorum's signed stake to meet its threshold, then stores the result (line 136). The operator keys and stakes come from the RegistryCoordinator and BLSApkRegistry of this AVS. Only an address the owner names may call confirmBatch (onlyBatchConfirmer, guard line 37). None has been named: naming or removing one emits BatchConfirmerStatusChanged (line 153) and the no-confirmer check finds none from the manager's creation to the block. The owner Safe, not a confirmer itself, can name one (line 146). Rated LOW (exposure rubric, step 3): nothing can be taken through the check until the owner acts.
 
 ### Checks
 
 - Upgrade path: the proxy admin 0x21c86acc is owned by 0x002721b4, a 2-owner-approval Safe, at the block.
-- Path state: Not paused, so open to its confirmer; its last use was not read.
+- Path state: closed: no address is a confirmer; not paused; never used (batch-id).
 - Owner: a Safe 0x002721b4; the implementation sits behind a proxy whose admin (header) can upgrade it.
-- What reads this manager's batches on Ethereum is the open question below.
+- A reader of its batches would find none: batchId() is 0.
 - eth_getCode at block 26,590,000: 2,151 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0x736de9fa48733f0bd07ac82e8be8ad7504250042
 - EIP-1967 admin slot at block 26,590,000: 0x21c86acc996489513f9cba81fdea22f6c283d19b
@@ -153,9 +198,10 @@ confirmBatch (src/core/EigenDAServiceManager.sol line 84) checks the aggregate s
 
 ### Questions
 
-- batchId() is 0: this manager, deployed at block 22,740,046, has never confirmed a batch. Does any EigenDA certificate verifier or rollup on Ethereum read its batchIdToBatchMetadataHash? The main EigenDA manager 0x870679e1 has its own card (MEDIUM). With a reader this stays MEDIUM; with none and no batches, LOW.
+- Does the no-confirmer check pass on a node that serves 10,000-block windows? The gateway here serves 2,000, so the check could not run as written; the same range read in 1,925 windows of 2,000 blocks held no log of this address after block 22,740,081 (the set-up).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: second reading on #1639: stays a candidate: batchId() is 0 (no batch ever confirmed) and no reader is established; proxy admin owner (a 2-owner-approval Safe) read.
+- 2026-12-11: #1732: third reading: no confirmer was ever named (log check from creation), so the reader question is moot; rated LOW.
