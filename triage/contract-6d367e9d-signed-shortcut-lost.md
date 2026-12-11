@@ -60,13 +60,19 @@ This UUPS module gates handler calls behind stored permissions and signed entrie
 
 ### Mechanism
 
-A standalone unverified module (no proxy). Its ABI resolves getGCHandlerAddress, isPermitted, isPermittedPersistent, isPermittedTransient, pause and an owner with a pending owner; the code carries the ecrecover precompile call. The compare target was not resolved.
+The implementation 0xb245bfe0's 0x6b195f6d recovers a signature (ecrecover at pc 0x2427) and requires it to equal its first argument, an account (SUB at pc 0xf33), then bumps that account's nonce. The permission setters 0x1a635e24, 0x3fd864eb, 0x7b23b694 and 0x830e0dcf key their writes by CALLER, and 0x4063b606 is open only to the ACL module 0xfaf57a0b.
 
 ### Checks
 
 - Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
-- Questions: the compare target of the recovery, and the guard on the entry that reaches it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: read the owner, the sibling compare and the recovery path at the block; the permitTransient flow's expected address is the narrowed read. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
+- 2026-12-11: rebased on #1563's reading; this reading keeps the signed nonce bump reading; the expected address is the account in the call.
+
+### Questions
+
+- Is 0x6b195f6d only a signed nonce bump (cancel-by-signature), with the permission setters as the direct twins keyed by CALLER? If so the card is a signed shortcut; if it also grants a permission, name it.

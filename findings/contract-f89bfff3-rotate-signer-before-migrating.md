@@ -170,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified payout contract: ETH payouts and sponsor and auditor shares go through only on a signature from the key in slot 4, the owner 0xc1ac...52e1 (no code, 3,368 txs), who can swap it with setS..."
   claims: "c4c620a53afb70ec2ebd3e48dceb38d8c44f531773dd2682e260ba17d4781527"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Unverified payout contract: signed payouts recover to the slot-4 signer and the owner can setSmartWalletOwner or withdrawOwner; the 0.1 ETH is not locked while the owner can act."
+  claims: "c4c620a53afb70ec2ebd3e48dceb38d8c44f531773dd2682e260ba17d4781527"
 related: []
 ---
 

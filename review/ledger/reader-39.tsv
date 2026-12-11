@@ -779,3 +779,29 @@ at	key	who	step	outcome	detail
 2026-12-10T12:21:32Z	signed-shortcut-lost|0xba2c598e11ed093079cc324fca5bbba99f616e83	reader-39	file	kept	findings/brontoken-ba2c598e-signed-shortcut-lost.md
 2026-12-10T12:21:32Z	signed-shortcut-lost|0xce92d0599cf9a6ca3e91e709ccd1c987cc7aa2e0	reader-39	file	kept	findings/log-ce92d059-signed-shortcut-lost.md
 2026-12-10T12:21:32Z	signed-shortcut-lost|0xddbe14a7cd032e58368cf9db59b89d0ba8663703	reader-39	file	kept	findings/ytoken-ddbe14a7-signed-shortcut-lost.md
+2026-12-10T14:38:07Z	rotate-signer-before-migrating|0x16f76a14894fdb2638b37cb521ed289f025f6022	reader-39	take		
+2026-12-10T14:38:07Z	rotate-signer-before-migrating|0x630e60345c9ae55effe671bfee2349ecad3cb936	reader-39	take		
+2026-12-10T14:38:07Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	reader-39	take		
+2026-12-10T14:38:07Z	signed-shortcut-lost|0x1738419421043bb6f16d6ba1a3213aefce52725d	reader-39	take		
+2026-12-10T14:38:07Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	reader-39	take		
+2026-12-10T14:40:26Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	a-616dc009	author	finding	confirmed INFORMATIONAL PQ-19 as gaslessrelay-616dc009-signed-shortcut-lost
+2026-12-10T14:40:32Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	a-15eefabc	author	not-affected	not-affected
+2026-12-10T14:40:55Z	signed-shortcut-lost|0x1738419421043bb6f16d6ba1a3213aefce52725d	a-17384194	author	finding	candidate INFORMATIONAL PQ-19 as pond0x-17384194-signed-shortcut-lost
+2026-12-10T14:41:39Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	r-15eefabc	refuter	agree	
+2026-12-10T14:41:50Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	r-616dc009	refuter	agree	
+2026-12-10T14:42:01Z	signed-shortcut-lost|0x616dc00984bc69b666d514cf3c525a1ffd6c82fd	reader-39	reader	question	Not settled here; released unsettled.
+2026-12-10T14:42:06Z	rotate-signer-before-migrating|0x630e60345c9ae55effe671bfee2349ecad3cb936	a-630e6034	author	not-affected	not-affected
+2026-12-10T14:42:14Z	signed-shortcut-lost|0x1738419421043bb6f16d6ba1a3213aefce52725d	r-17384194	refuter	agree	
+2026-12-10T14:42:26Z	signed-shortcut-lost|0x1738419421043bb6f16d6ba1a3213aefce52725d	reader-39	reader	question	Not settled here; released unsettled.
+2026-12-10T14:42:47Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	r-15eefabc-2	refuter	agree	
+2026-12-10T14:43:06Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	reader-39	reader	removed	Not affected: ProjektID's meta-transaction relay checks the signer's ECDSA signature, then calls the contract itself (NativeMetaTransaction.sol 56-58), and _msgSender() is OpenZeppelin's msg.sender with no override (ContextMixin.msgSender() is never used). Every relayed call runs as the contract, whoever signed, so a signer that moves to real code loses nothing it could do through the relay. Two refuters agreed.
+2026-12-10T14:44:05Z	rotate-signer-before-migrating|0x630e60345c9ae55effe671bfee2349ecad3cb936	r-630e6034	refuter	agree	
+2026-12-10T14:45:32Z	rotate-signer-before-migrating|0x16f76a14894fdb2638b37cb521ed289f025f6022	a-16f76a14	author	finding	candidate INFORMATIONAL PQ-17 as contract-16f76a14-rotate-signer-before-migrating
+2026-12-10T14:46:25Z	rotate-signer-before-migrating|0x630e60345c9ae55effe671bfee2349ecad3cb936	r-630e6034-2	refuter	agree	
+2026-12-10T14:46:37Z	rotate-signer-before-migrating|0x630e60345c9ae55effe671bfee2349ecad3cb936	reader-39	reader	removed	Not affected here: 0x630e6034 is an implementation with its initializers disabled (slot 0 = 0xff, initialize reverts); its signer slot 0x100 and owner slot 0xc9 are zero and nothing can set them, so no key is held at this address. Two refuters agreed. In use as the implementation of the EIP-1967 proxy 0x95a65f9610b2d3b52097c9ea9c4931549e67574e (implementation slot read at block 26,438,999), which holds 0.088 ETH and has an owner, 0x44e125bf; a row is added for it.
+2026-12-10T14:46:39Z	rotate-signer-before-migrating|0x95a65f9610b2d3b52097c9ea9c4931549e67574e	reader-39	add		Added in review: the copy in use of row rotate-signer-before-migrating|0x630e6034 (an implementation with initializers disabled, removed). An EIP-1967 proxy whose implementation slot holds 0x630e6034 at block 26438999; it holds 0.088 ETH and owner() returns 0x44e125bf2bb6236b7a4df57968088d8616f61c46. The only proxy of this code in the study's copy table.
+2026-12-10T14:47:10Z	rotate-signer-before-migrating|0x16f76a14894fdb2638b37cb521ed289f025f6022	r-16f76a14	refuter	agree	
+2026-12-10T14:47:29Z	rotate-signer-before-migrating|0x16f76a14894fdb2638b37cb521ed289f025f6022	reader-39	reader	re-rated	Unverified points sale: buyPoints accepts a paid purchase only with an ECDSA signature recovering to the witness in slot 2 (no code, nonce 0); the owner (no code, 114 txs) can replace it with setWitness. Re-rated LOW -> INFORMATIONAL (PQ-17 notice): nothing breaks unless the witness moves to real code, and claim() and withdraw need no signature. Whose the 0.077 ETH is stays open. The refuter agreed.
+2026-12-10T14:48:30Z	rotate-signer-before-migrating|0x16f76a14894fdb2638b37cb521ed289f025f6022	reader-39	file	re-rated	findings/contract-16f76a14-rotate-signer-before-migrating.md
+2026-12-10T14:48:30Z	rotate-signer-before-migrating|0x630e60345c9ae55effe671bfee2349ecad3cb936	reader-39	file	removed	findings/630e6034-rotate-signer-before-migrating.md
+2026-12-10T14:48:30Z	signed-shortcut-lost|0x15eefabc50267bc03bbe73d9c101bea4a6282f4a	reader-39	file	removed	findings/projektid-15eefabc-signed-shortcut-lost.md
