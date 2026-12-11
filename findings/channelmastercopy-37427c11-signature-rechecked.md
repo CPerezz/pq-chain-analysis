@@ -392,6 +392,183 @@ checks:
   says: 'the mastercopy refuses direct calls: it is used only through clones'
   for:
   - notes
+- id: tok-120aa018
+  call: '0x120aa018634f555484c088c8da80f75aa07e004f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  is: '0'
+  says: the channel holds none of an unsolicited token it received
+  for:
+  - notes
+- id: tok-69d732f5
+  call: '0x69d732f50e248d4b825d524fedeb0d7ce3d76352'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  is: '0'
+  says: the channel holds none of an unsolicited token it received
+  for:
+  - notes
+- id: tok-c9da518d
+  call: '0xc9da518db3abdb90a82c4d1838b7cf9b0c945e7e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  is: '0'
+  says: the channel holds none of an unsolicited token it received
+  for:
+  - notes
+- id: tok-b8d56604
+  call: '0xb8d566044b68b5c304f3a81c56fd2cad29c1507e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  is: '0'
+  says: the channel holds none of an unsolicited token it received
+  for:
+  - notes
+- id: tok-2213d577
+  call: '0x2213d577f68871f497bdd390ad04114e5cb99bca'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  is: '0'
+  says: the channel holds none of an unsolicited token it received
+  for:
+  - notes
+- id: tok-e89c2dcc
+  call: '0xe89c2dccfa045f3538ae3ebbfff3daec6a40a73a'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  is: '9000'
+  says: the channel holds 9000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-d481a4a7
+  call: '0xd481a4a7748d99e3a159d2e7c78ecba32715604f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  is: '3999990000'
+  says: the channel holds 3999990000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-d96d9ed4
+  call: '0xd96d9ed4be8091c3528480336d16897062d9128d'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  is: '3999990000'
+  says: the channel holds 3999990000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-2dbd330b
+  call: '0x2dbd330bc9b7f3a822a9173ab52172bdddcace2a'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  is: '100'
+  says: the channel holds 100 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-02634fe8
+  call: '0x02634fe8655b3199b66bdcf98d7897fc00bdb8d6'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  is: '3876230000'
+  says: the channel holds 3876230000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-6051c135
+  call: '0x6051c1354ccc51b4d561e43b02735deae64768b8'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  is: '90000000000000'
+  says: the channel holds 90000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: nft-dddde2bf-0
+  call: '0xdddde2bf7e784d172f8ba288ad7cd55ba0f10cb6'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  - '0'
+  is: '0'
+  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: nft-e75f827c-0
+  call: '0xe75f827c915c3959a36d73cd1428107834155046'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  - '0'
+  is: '0'
+  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: nft-95433ca9-0
+  call: '0x95433ca9b5d1d9fa07b2533e4f7f694aba033878'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  - '0'
+  is: '0'
+  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: nft-ae057ce7-0
+  call: '0xae057ce79cfb06fa39c03146ae8c49f0e3afa93e'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  - '0'
+  is: '0'
+  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: nft-1c2c979b-0
+  call: '0x1c2c979bbfebb6f8537c67eb38ca66ff70b46200'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0x37427c1187fc6c5a8ea6cdf5b713551e3bc19f22'
+  - '0'
+  is: '0'
+  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: no-owner
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: owner()
+  absent: true
+  says: the mastercopy has no owner() function
+  for:
+  - notes
+- id: no-transfer-owner
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: transferOwnership(address)
+  absent: true
+  says: the mastercopy has no transferOwnership function
+  for:
+  - notes
+- id: no-sweep
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: transferAnyERC20Token(address,uint256)
+  absent: true
+  says: the mastercopy has no token sweep function
+  for:
+  - notes
+- id: no-withdraw-all
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: withdraw()
+  absent: true
+  says: the mastercopy has no argument-free withdraw function
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -406,6 +583,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA recoveries (CMCWithdraw 92-99, CMCAdjudicator 351-358, LibChannelCrypto 13-28); node shows live path: no dispute, nothing exitable, 4,700.75 USDC"
   claims: "b6cb76482d7e35c5cfb56b120507919c15de5b661719cb4df5b52e75e23437b6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both-signature withdraw and dispute (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358) hold; no dispute ever stored, nothing exitable, 4,700.75 USDC held, no owner or sweep"
+  claims: "0ac64441cfb077567865ed6827d704f6418e3c13008901abc7709aabd90a2ad8"
 related: []
 ---
 
@@ -435,6 +618,7 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is listed.
 - Ruled out: whose money: alice deposited all but 0.0001 USDC, but the split is set by the latest state both signed off chain; left empty.
 - Ruled out: other copies: 1,647 addresses run this code; none was read here.
+- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### Questions
 
@@ -445,3 +629,4 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed.

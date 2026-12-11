@@ -394,6 +394,177 @@ checks:
   says: 'the mastercopy refuses direct calls: it is used only through clones'
   for:
   - notes
+- id: tok-6b175474
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  is: '50474459411817134328'
+  says: the channel holds 50.474459411817134328 DAI
+  for:
+  - evidence-3
+  - what
+  - notes
+- id: tok-f660870b
+  call: '0xf660870bd38d106e61f0d3539ed25b1320bc90e8'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  is: '1000000000000000000'
+  says: the channel holds 1000000000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-38715ab4
+  call: '0x38715ab4b9d4e00890773d7338d94778b0dfc0a8'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  is: '0'
+  says: the channel holds none of an unsolicited token it received
+  for:
+  - notes
+- id: tok-cdc94877
+  call: '0xcdc94877e4164d2e915fc5e8310155d661a995f1'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  is: '0'
+  says: the channel holds none of an unsolicited token it received
+  for:
+  - notes
+- id: tok-ba89375b
+  call: '0xba89375bae9b3de92442e9c037d4303a6e4fb086'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  is: '0'
+  says: the channel holds none of an unsolicited token it received
+  for:
+  - notes
+- id: tok-7a6b87d7
+  call: '0x7a6b87d7a874fce4c2d923b09c0e09e4936bcf57'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  is: '7000'
+  says: the channel holds 7000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-4ffe125e
+  call: '0x4ffe125e0b56f4dc67bf4ce1b42d47ecc1b07eb4'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  is: '5000000000'
+  says: the channel holds 5000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-6051c135
+  call: '0x6051c1354ccc51b4d561e43b02735deae64768b8'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  is: '100000000000000'
+  says: the channel holds 100000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-b4fb2fd9
+  call: '0xb4fb2fd9c8786d3475a30e99934eb33bc4f89711'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  is: '3876230000000000000000'
+  says: the channel holds 3876230000000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: nft-3b3486ce-1
+  call: '0x3b3486ced2a6a2459392cb1f345ab786f8a5bdf1'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  - '1'
+  is: '1'
+  says: the channel holds 1 of an unsolicited airdrop NFT (id 1) it received
+  for:
+  - notes
+- id: nft-49818237-0
+  call: '0x49818237ad1bc66c821b658b08f107de82cf01bf'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  - '0'
+  is: '0'
+  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: nft-5a9c7632-0
+  call: '0x5a9c7632ad1d33cc68bf0b2632e444d964da57e2'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  - '0'
+  is: '0'
+  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: nft-5ae0a71d-0
+  call: '0x5ae0a71de779f62fb232e9665a1e7abd5d1fd1cb'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  - '0'
+  is: '0'
+  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: nft-ebfbc901-0
+  call: '0xebfbc901c9e4c1207c8ce63e9e2b04b2e6f3bfbd'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  - '0'
+  is: '0'
+  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: nft-6eec84f7-0
+  call: '0x6eec84f75f0897b85a3717b868aeb212de8b2f8e'
+  fn: balanceOf(address,uint256)(uint256)
+  args:
+  - '0x3e8a3b7affb52b7941c96c526347936e2c22162f'
+  - '0'
+  is: '1'
+  says: the channel holds 1 of an unsolicited airdrop NFT (id 0) it received
+  for:
+  - notes
+- id: no-owner
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: owner()
+  absent: true
+  says: the mastercopy has no owner() function
+  for:
+  - notes
+- id: no-transfer-owner
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: transferOwnership(address)
+  absent: true
+  says: the mastercopy has no transferOwnership function
+  for:
+  - notes
+- id: no-sweep
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: transferAnyERC20Token(address,uint256)
+  absent: true
+  says: the mastercopy has no token sweep function
+  for:
+  - notes
+- id: no-withdraw-all
+  selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  fn: withdraw()
+  absent: true
+  says: the mastercopy has no argument-free withdraw function
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -408,35 +579,41 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel require ECDSA recovery of both stored participants (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute stored, keys codeless: path live"
   claims: "b98f5f8fbd200d702bf033d45e622c4022aef7b956cd7cae31470d80f906f03a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both-signature withdraw and dispute hold; no dispute ever stored, no exitable USDT/MANA, holds 6,222.38 USDT, 3,444.30 MANA, 50.47 DAI as checked; no owner or sweep"
+  claims: "7d3a4b46ea29265a4ecaf5d4a911b154386bb5e088531eafb905a6efdba4d63c"
 related: []
 ---
 
 ## What happens
 
-This two-party channel pays out only on ECDSA signatures of both participants. Once one account takes real code, no withdrawal or new dispute passes, and the other cannot enforce the last balance both signed. No dispute is open; it holds USDT and MANA.
+This two-party channel pays out only on ECDSA signatures of both participants. Once one account takes real code, no withdrawal or new dispute passes, and the other cannot enforce the last balance both signed. No dispute is open; it holds USDT, MANA and DAI.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) needs both participants' signatures, recovered with ECDSA; an account with real code is never asked itself.
 - [disputeChannel](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) checks both signatures on every balance submitted, so no state passes once a signer has real code.
-- The [channel](https://etherscan.io/address/0x3e8a3b7affb52b7941c96c526347936e2c22162f) holds 6,222.38 USDT and 3,444.30 MANA; no dispute is open, and both participants are accounts without code.
+- The [channel](https://etherscan.io/address/0x3e8a3b7affb52b7941c96c526347936e2c22162f) holds 6,222.38 USDT, 3,444.30 MANA and 50.47 DAI; no dispute is open, and both participants are accounts without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105b6b4…0476. alice and bob are set once in setup (CMCCore.sol line 44); nothing replaces them. withdraw (CMCWithdraw.sol lines 52-99) and disputeChannel (CMCAdjudicator.sol lines 85-122, 351-358) each require checkSignature for alice and bob: ECDSA.recover of a prefixed digest compared with the stored address, with no ERC-1271 branch; ECDSA reverts when the precompile returns no address. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing, so withdraw and disputeChannel revert for every state it signed, and the other's co-signed latest balance can no longer be enforced. At the block no dispute was ever stored (getChannelDispute all zero), nothing is exitable, and the channel holds 6,222.38 USDT, 3,444.30 MANA and 0.0001 USDtb. The signed path is live: both keys are accounts without code, and withdraw last succeeded in block 13,010,559.
+The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105b6b4…0476. alice and bob are set once in setup (CMCCore.sol line 44); nothing replaces them. withdraw (CMCWithdraw.sol lines 52-99) and disputeChannel (CMCAdjudicator.sol lines 85-122, 351-358) each require checkSignature for alice and bob: ECDSA.recover of a prefixed digest compared with the stored address, with no ERC-1271 branch; ECDSA reverts when the precompile returns no address. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing, so withdraw and disputeChannel revert for every state it signed, and the other's co-signed latest balance can no longer be enforced. At the block no dispute was ever stored (getChannelDispute all zero), nothing is exitable, and the channel holds 6,222.38 USDT, 3,444.30 MANA, 50.47 DAI and 0.0001 USDtb. The signed path is live: both keys are accounts without code, and withdraw last succeeded in block 13,010,559.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
-- Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call.
 - Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount is 0 for both participants in USDT and MANA, and getChannelDispute is all zero, so no dispute ever ran or lapsed here. The source has no owner, admin or rescue function.
 - Ruled out: taken back without migrating: neither participant can withdraw or defund alone; disputeChannel needs both signatures and a higher nonce replaces a stored state, so the holder of the latest co-signed state can still answer an old one today.
-- Ruled out: an unused implementation: this is a clone with its own participants and balances; the mastercopy reverts ONLY_VIA_PROXY when called directly.
-- Ruled out: a failure with nobody migrating: the recovery forwards all gas (gas-all); no replay is listed for this code.
+- Ruled out: an unused implementation: this is a clone with its own participants and balances; the mastercopy reverts ONLY_VIA_PROXY.
+- Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is listed.
 - Ruled out: whose money: alice deposited 185.94 USDT and 787.62 MANA through depositAlice; the rest came by plain transfer, counted as bob's. The split is set by the latest state signed off chain, so whose is left empty.
-- Ruled out: use: the last transaction to the channel was a successful withdraw in block 13,010,559 sent by alice; alice's nonce is 6,244, bob's is 0 (bob has never sent a transaction and is presumed live). Other tokens received are unpriced spam.
+- Ruled out: use: the last call was alice's successful withdraw in block 13,010,559; alice's nonce is 6,244, bob's is 0 (bob has never sent a transaction and is presumed live).
+- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### Questions
 
@@ -446,3 +623,4 @@ The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105b6b4…
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; it also holds 50.47 DAI, now named.

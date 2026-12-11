@@ -2,7 +2,7 @@
 id: contract-20198dab-fixed-gas-recovery
 format: 2
 title: Wallet gives recovery a fixed 3,072 gas; its TEL is stuck after EIP-8151
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas and the wallet has no upgrade path, so every signed call fails.
 category: breaks-at-activation
@@ -204,6 +204,24 @@ checks:
   for:
   - action
   - justification
+- id: tok-85e07636
+  call: '0x85e076361cc813a908ff672f9bad1541474402b2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x20198dab3fda24b6a5aff6ed560ecc49168f186e'
+  is: '122635900'
+  says: the wallet holds 1,226,359.00 of the earlier TEL token
+  for:
+  - notes
+- id: tok-d3597a23
+  call: '0xd3597a23737a48a29f8560525699267213a41af7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x20198dab3fda24b6a5aff6ed560ecc49168f186e'
+  is: '1000000000000000000'
+  says: the wallet holds 1000000000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -224,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; both value paths recover two stored keys with no code, and no owner, pause or upgrade exists."
   claims: "cf707008de490548719cc9fb7a43b1f4305cbddb0eb289a1596814b9b0454550"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode STATICCALL(0x0c00, 0x01) then INVALID on failure; dispatcher has only seven functions, key changes self-only, no proxy; node: 1,226,359 TEL held, keys set, path live"
+  claims: "91370d14aeb3cf14ba162b8a0c4645d6554c552731b4d63e685a2ac570a540ed"
 related: []
 ---
 
@@ -251,9 +275,11 @@ Runtime of 1,041 bytes, unverified, no proxy slot and no DELEGATECALL. The subro
 - Ruled out: a migration notice: the failure needs nobody to migrate; the copy's replay fails under EIP-8151 alone.
 - Ruled out: value: the wallet also shows 1,226,359 on the old TEL contract 0x85e07636 and one spam airdrop voucher; TEL is not a priced token, so the held value in dollars is 0 and the board's earlier figure was this unpriced TEL.
 - Ruled out: other copies: 17,653 addresses run this code; this card covers this address only.
+- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; no claim changed; status back to candidate until a reader of another model family checks it again.
