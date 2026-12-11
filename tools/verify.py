@@ -17,6 +17,14 @@ Two things are re-run for each file:
            check whose `for` names that fact (`for: [admin]`). Not re-read: copies, activity, project, label (the
            study's data); `whose` is a judgment a check may back.
   checks   every entry of `checks:` (CHECK_KINDS in tools/build.py). Each must give the result it states.
+  amounts  every token amount a `call` check's `says` states, and the parts of the card its `for` names, against the
+           raw `is` scaled by the token's decimals() read at the block: ETH is 18; a vault's or wrapper's amount in the
+           token behind it (asset(), token(), underlying()) takes that token's. An amount is compared only when its
+           unit is ETH or such a token's symbol, so raw units, gas and block distances are not, and only when it is
+           written to three significant digits or more (a round amount is often a part, a difference or a cap). A
+           `says` that states one such amount in its check's unit must match it, to its last digit ("about": within
+           a tenth; "over": up to ten times); elsewhere an amount fails when its digits are a check's value at another
+           power of ten.
 
 A check proves a fact, not what the card concludes from it: that is the reviewer's part. A `replay` check is checked
 against the study's published record of its fork engine, `studies/eip-8151-impact/results/replays.tsv` by default (one
@@ -29,7 +37,9 @@ import argparse
 import json
 import re
 import sys
+import time
 import urllib.request
+from fractions import Fraction
 from pathlib import Path
 
 from eth_abi import decode, encode
@@ -109,26 +119,65 @@ def split_fn(fn: str) -> tuple[str, str, str | None]:
     return fn[:i].strip(), fn[i:j + 1], fn[j + 1:].strip() or None
 
 
+SOURCE_PAUSES = (5, 15)  # seconds before the second and third try of a source fetch that failed
+_SOURCES: dict[str, dict[str, str]] = {}  # address -> its source, as fetched once in this run
+
+
+class SourceOutage(RuntimeError):
+    """Neither Sourcify nor Blockscout gave an answer: a check that needs the source could not run (the gate tries it
+    again), as a `ref` check whose site is down."""
+
+
 def sources_of(address: str, cache: Path | None) -> dict[str, str]:
-    """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified."""
+    """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified: Sourcify
+    has no match (404) and Blockscout says so (a body without `is_verified`, or 404). Any other answer (a rate limit, 5xx, a
+    network error, an empty body) is not an answer: tried again, then SourceOutage. Fetched once per address and run."""
     if not re.fullmatch(r"0x[0-9a-fA-F]{40}", str(address)):  # it becomes a file name and part of a URL
         return {}
+    key = address.lower()
+    if key in _SOURCES:
+        return _SOURCES[key]
     hit = cache / f"{address}.json" if cache else None
     if hit and hit.exists():
         return json.loads(hit.read_text())
-    out = {}
-    status, body = nf.http_get(f"https://sourcify.dev/server/v2/contract/1/{address}?fields=sources")
-    if status == 200 and body and body.get("sources"):
-        out = {k: v.get("content", "") for k, v in body["sources"].items()}
+    why = ""
+    for pause in (0, *SOURCE_PAUSES):
+        time.sleep(pause)
+        out, why = fetch_sources(address)
+        if out is not None:
+            break
     else:
-        status, body = nf.http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
-        if status == 200 and body and body.get("is_verified"):
-            out = {body.get("file_path") or f"{body.get('name') or 'contract'}.sol": body.get("source_code") or ""}
-            out.update({s["file_path"]: s["source_code"] for s in body.get("additional_sources") or []})
+        raise SourceOutage(f"no answer from Sourcify or Blockscout after {1 + len(SOURCE_PAUSES)} tries: {why}")
+    _SOURCES[key] = out
     if hit and out:
         hit.parent.mkdir(parents=True, exist_ok=True)
         hit.write_text(json.dumps(out))
     return out
+
+
+def fetch_sources(address: str) -> tuple[dict[str, str] | None, str]:
+    """(source files, "") from one try at both sites; ({}, "") when both say it is not verified; (None, why) when
+    either gave no answer and neither gave the source."""
+    failed = []
+    try:
+        status, body = nf.http_get(f"https://sourcify.dev/server/v2/contract/1/{address}?fields=sources")
+        if status == 200 and body and body.get("sources"):
+            return {k: v.get("content", "") for k, v in body["sources"].items()}, ""
+        if status != 404:
+            failed.append(f"Sourcify HTTP {status}" + (", no sources" if status == 200 else ""))
+    except Exception as e:  # noqa: BLE001 - a network error: the site gave no answer
+        failed.append(f"Sourcify {type(e).__name__}: {str(e)[:60]}")
+    try:
+        status, body = nf.http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
+        if status == 200 and body and body.get("is_verified") and body.get("source_code"):
+            out = {body.get("file_path") or f"{body.get('name') or 'contract'}.sol": body["source_code"]}
+            out.update({s["file_path"]: s["source_code"] for s in body.get("additional_sources") or []})
+            return out, ""
+        if not (status == 404 or (status == 200 and body and not body.get("is_verified"))):  # it omits is_verified
+            failed.append(f"Blockscout HTTP {status}" + (", no source" if status == 200 else ""))
+    except Exception as e:  # noqa: BLE001
+        failed.append(f"Blockscout {type(e).__name__}: {str(e)[:60]}")
+    return (None, "; ".join(failed)) if failed else ({}, "")
 
 
 def tx_outcome(tx: dict, receipt: dict, c: dict) -> tuple[str, str]:
@@ -149,6 +198,8 @@ def tx_outcome(tx: dict, receipt: dict, c: dict) -> tuple[str, str]:
 
 def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
     """(ok | FAIL | skip, what was found) for one entry of `checks`."""
+    if (bad := build.check_shape(c)) is not None:
+        return FAIL, f"the check is malformed: {bad}"
     kind = next(k for k in build.CHECK_KINDS if k in c)
     target, at = c[kind], hex(c.get("at") or block)
     if kind in ("code", "bytecode", "selector"):
@@ -181,8 +232,8 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
             in_t = parse(ins).components if ins != "()" else []  # eth_abi refuses an empty tuple
             data = nf.sel(name + ins) + encode([t.to_type_str() for t in in_t], [to_py(t, v) for t, v in zip(in_t, c.get("args") or [])]).hex()
         tx = {"to": target, "data": "0x" + data, **({"from": hexaddr(c["from"])} if c.get("from") else {})}
-        try:
-            raw = bytes.fromhex(nf.rpc("eth_call", [tx, at])[2:])
+        try:  # `override`: eth_call's third parameter, so the call runs against replaced code or storage (a hypothetical)
+            raw = bytes.fromhex(nf.rpc("eth_call", [tx, at] + ([c["override"]] if c.get("override") else []))[2:])
         except RuntimeError as e:
             msg = str(e)
             if c.get("reverts_with") is not None:  # the reason as text, or the revert data as hex (a prefix of it)
@@ -257,12 +308,170 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
     return FAIL, "unknown kind"
 
 
+# A token amount as the card writes it: 105,620.33 anyUSDC, 105.6 million anyUSDC, 1.056e8 anyUSDC, then its unit. Not
+# part of a hex string, an address, a dollar amount or a longer number.
+AMOUNT = re.compile(r"(?<![\w.,$#/-])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?:e([+-]?\d+))?(?:\s+(thousand|million|billion|trillion))?\s+(\S+)", re.I)
+QUALIFIER = re.compile(r"(about|around|roughly|nearly|almost|approximately|some|~|over|more than|above|at least|under|less than|below|up to)\s*$", re.I)
+RAW_AFTER = re.compile(r"\s+(raw\b|base units?\b|units?\b|satoshis?\b|sats\b|wei\b|gwei\b)", re.I)
+SCALE = {"thousand": 3, "million": 6, "billion": 9, "trillion": 12}
+
+
+def stated_amounts(text: str) -> list[tuple[Fraction, Fraction, str, str, str]]:
+    """(amount, one unit of its last digit, qualifier, unit in lower case, as written) for every amount in TEXT."""
+    out = []
+    for m in AMOUNT.finditer(text):
+        whole, frac, exp, word, unit = m.groups()
+        shift = int(exp or 0) + SCALE.get((word or "").lower(), 0) - len(frac or "")
+        q = QUALIFIER.search(text[max(0, m.start() - 15):m.start()])
+        unit = re.sub(r"(['’]s)?[.,;:)\]'\"’]*$", "", unit)
+        if unit.lower() not in ("eth", "ether") and unit.lower() == unit:  # a word, not a symbol: units, gas, blocks
+            continue
+        if RAW_AFTER.match(text, m.end()):  # 30,000 WBTC satoshis: raw units on purpose
+            continue
+        if text[max(0, m.start() - 1):m.start()] == "+" or re.match(r"\s+(more|less)\b", text[m.end():], re.I):
+            continue  # +0.0002 ETH, 0.0101 ETH more: a change, not what the check reads
+        unit = unit.lower()
+        out.append((Fraction(int(whole.replace(",", "") + (frac or ""))) * Fraction(10) ** shift, Fraction(10) ** shift,
+                    q.group(1).lower() if q else "", unit, m.group(0)))
+    return out
+
+
+def amount_fits(value: Fraction, stated: Fraction, ulp: Fraction, qualifier: str) -> bool:
+    """Whether a value read on chain is the amount written: to its last digit, rounded or cut; within a tenth when it
+    says "about"; at or above, but under ten times, when it says "over"; at or below when it says "under"."""
+    if qualifier in ("over", "more than", "above", "at least"):
+        return stated - ulp <= value <= 10 * stated + ulp
+    if qualifier in ("under", "less than", "below", "up to"):
+        return value <= stated + ulp
+    return abs(value - stated) <= (max(ulp, stated / 10) if qualifier else ulp)
+
+
+def token_of(address: str, block: int, ctx: dict) -> tuple[str, int] | None:
+    """(symbol in lower case, decimals) of the token at ADDRESS at BLOCK, or None when it answers no decimals()."""
+    key = (address.lower(), block)
+    cache = ctx.setdefault("tokens", {})
+    if key not in cache:
+        def ask(sig):
+            try:
+                return bytes.fromhex(nf.rpc("eth_call", [{"to": address, "data": "0x" + nf.sel(sig)}, hex(block)])[2:])
+            except RuntimeError:
+                return b""
+        dec, sym = ask("decimals()"), ask("symbol()")
+        try:
+            name = decode(["string"], sym)[0]
+        except Exception:
+            name = sym[:32].rstrip(b"\0").decode("utf-8", "replace")  # an old token answers bytes32 (MKR)
+        cache[key] = (name.strip().lower(), int.from_bytes(dec[:32], "big")) if len(dec) == 32 and int.from_bytes(dec, "big") <= 77 else None
+    return cache[key]
+
+
+def decimals_for(address: str, fn: str, block: int, unit: str, ctx: dict) -> int | None:
+    """The decimals of UNIT for a value FN reads from ADDRESS: 18 for ETH; else the token's, when ADDRESS has UNIT for
+    its symbol or, but for a token's own totalSupply, balanceOf and allowance, the token behind it does (asset(),
+    token(), underlying(): a vault, a wrapper). None when neither has."""
+    t = token_of(address, block, ctx)
+    if unit in ("eth", "ether"):
+        return None if t else 18  # what a token answers is in its own units
+    if t and t[0] == unit:
+        return t[1]
+    if t and fn in ("totalSupply", "balanceOf", "allowance"):
+        return None
+    behind = ctx.setdefault("behind", {})
+    if (address.lower(), block) not in behind:
+        found = []
+        for sig in ("asset()", "token()", "underlying()"):
+            try:
+                raw = bytes.fromhex(nf.rpc("eth_call", [{"to": address, "data": "0x" + nf.sel(sig)}, hex(block)])[2:])
+            except RuntimeError:
+                continue
+            if len(raw) == 32 and int.from_bytes(raw[:12], "big") == 0 and int.from_bytes(raw, "big"):
+                found.append("0x" + raw[12:].hex())
+        behind[(address.lower(), block)] = found
+    for at in behind[(address.lower(), block)]:
+        t = token_of(at, block, ctx)
+        if t and t[0] == unit:
+            return t[1]
+    return None
+
+
+def amount_rows(head: dict, body: str, ctx: dict) -> list[tuple[str, str, str]]:
+    """Every token amount the card states, in a check's `says` and in the parts of the card its `for` names, against
+    the raw `is` of its `call` checks scaled by the token's decimals (read at the block). An amount whose unit is not
+    ETH or the symbol of a token a check reads (units, gas, blocks, shares) is not compared."""
+    _, secs = build.section_texts(body)
+    secs = dict(secs)
+    parts = {"what": secs.get("What happens", "")}
+    for i, b in enumerate(re.findall(r"^- (.+)$", secs.get("Evidence", ""), re.M), 1):
+        parts[f"evidence-{i}"] = b
+    amounts = []  # (check, value, unit)
+    named = set()
+    for c in head.get("checks") or []:
+        if "call" not in c or "fn" not in c or c.get("is") is None or truth(c.get("reverts")) or c.get("reverts_with") is not None:
+            continue
+        fn, _, outs = split_fn(str(c["fn"]))
+        if fn == "decimals" or not outs or not re.fullmatch(r"\(uint\d*\)", outs.replace(" ", "")):
+            continue
+        wanted = {u for *_, u, _ in stated_amounts(str(c.get("says") or ""))}
+        for part in c.get("for") or []:
+            if part in parts:
+                named.add(part)
+                wanted |= {u for *_, u, _ in stated_amounts(parts[part])}
+        for unit in sorted(wanted):
+            dec = decimals_for(hexaddr(c["call"]), fn, c.get("at") or head["block"], unit, ctx)
+            if dec is not None:
+                amounts.append((c, Fraction(to_int(c["is"]), 10 ** dec), unit, dec))
+    out = []
+
+    def precise(written: str) -> bool:
+        """Written to three significant digits or more (105,620.33, 1.0562e8; not 1,000 or 0.5): a round amount is
+        often a part, a difference or a cap, and matches some power of ten of nearly anything."""
+        whole, frac = AMOUNT.match(written).group(1, 2)
+        digits = (whole.replace(",", "") + (frac or "")).lstrip("0") if frac else whole.replace(",", "").strip("0")
+        return len(digits) >= 3
+
+    def slip(v: Fraction, stated: Fraction, ulp: Fraction, q: str) -> bool:
+        """The amount's digits are the value's at another power of ten: the decimals got wrong."""
+        if not v or q in ("over", "more than", "above", "at least", "under", "less than", "below", "up to"):
+            return False
+        return any(amount_fits(v * Fraction(10) ** k, stated, ulp, q) for k in range(-30, 31) if k)
+
+    def judge(where: str, text: str, mine: list, own: bool) -> None:
+        found = stated_amounts(text)
+        for stated, ulp, q, unit, written in found:
+            vals = [(v, c, d) for c, v, u, d in mine if u == unit]
+            if not vals:
+                continue
+            if any(amount_fits(v, stated, ulp, q) for v, _, _ in vals):
+                fits = True
+            elif not precise(written):
+                continue
+            elif own and sum(u == unit for *_, u, _ in found) == 1:
+                fits = False  # a check's `says` that states one amount in its unit states the value it reads
+            elif any(slip(v, stated, ulp, q) for v, _, _ in vals):
+                fits = False
+            else:
+                continue  # another amount: a price, a cap, a deposit no check reads
+            shown = "; ".join(f"check {c.get('id')} reads {float(v):,.{2 if v >= 1 else 8}f} ({c['is']} at {d} decimals)" for v, c, d in vals)
+            out.append((f"amount in {where}", OK if fits else FAIL, f"{(q + ' ') if q else ''}{written.strip().rstrip('.,;:)')}: {shown}"[:240]))
+
+    for c in head.get("checks") or []:
+        judge(f"check {c.get('id')} says", str(c.get("says") or ""), [a for a in amounts if a[0] is c], True)
+    for part in sorted(named):
+        judge(part, parts[part], amounts, False)
+    return out
+
+
 def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
     c, block = head.get("contract") or {}, head.get("block")
     valuer = None
     if ctx.get("value"):
         valuer = ctx.setdefault("valuers", {}).get(block) or ctx["valuers"].setdefault(block, nf.Value(hex(block), nf.block_time(block)[1]))
-    f, _ = nf.read_facts(c["address"], block, names=ctx.get("names", True), valuer=valuer if (c.get("copies") or 1) == 1 else None)
+    names, outage = ctx.get("names", True), None
+    try:
+        f, _ = nf.read_facts(c["address"], block, names=names, valuer=valuer if (c.get("copies") or 1) == 1 else None)
+    except nf.VerificationOutage as e:  # name and code could not be read: the other facts still can (#1861)
+        outage = e
+        f, _ = nf.read_facts(c["address"], block, names=False, valuer=valuer if (c.get("copies") or 1) == 1 else None)
     if not f["code_bytes"]:
         return [("code at the block", FAIL, "the address has no code")]
     out = [("code at the block", OK, f"{f['code_bytes']:,} bytes")]
@@ -280,17 +489,22 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
     same("proxy_of", c.get("proxy_of"), f["proxy_of"])
     same("upgradeable", c.get("upgradeable"), f["upgradeable"])
     same("admin", c.get("admin"), f["admin"])
-    if ctx.get("names", True):
+    if names and outage:  # a site did not answer: not a FAIL on the facts, a read the gate tries again
+        out += [(f"contract.{w}", FAIL, f"could not run: {outage}") for w in ("name", "code")]
+    elif names:
         same("name", c.get("name"), f["name"])
         # the code that runs: at a proxy_of the tool does not read (a custom slot, #661) but the card backs with a check,
         # the implementation's, as review.submit writes it; else the tool's (its proxy slots, delegation or own code)
         stated = str(c.get("proxy_of") or "").lower()
         at = stated if stated and stated != (f["proxy_of"] or "").lower() and any(
             "proxy_of" in (k.get("for") or []) for k in head.get("checks") or []) else ""
-        verified = nf.verification(at)[0] if at else bool(f["verified"])
-        claimed = c.get("code") == "verified"
-        out.append(("contract.code", OK if claimed == verified else FAIL,
-                    f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify or Blockscout{f' at {at}' if at else ''}"))
+        try:
+            verified = nf.verification(at)[0] if at else bool(f["verified"])
+            claimed = c.get("code") == "verified"
+            out.append(("contract.code", OK if claimed == verified else FAIL,
+                        f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify or Blockscout{f' at {at}' if at else ''}"))
+        except nf.VerificationOutage as e:
+            out.append(("contract.code", FAIL, f"could not run: {e}"))
     usd = (head.get("value") or {}).get("usd")
     if ctx.get("value") and usd is not None and (head.get("value") or {}).get("basis") == "held":
         if (c.get("copies") or 1) > 1:
@@ -304,14 +518,17 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
 
 
 def verify_file(path: Path, ctx: dict) -> list[tuple[str, str, str]]:
-    head, _ = build.split(path, build.Problems())
-    if head is None or head.get("format") != 2:
+    head, body = build.split(path, p := build.Problems())
+    if head is None:
+        return [("format", FAIL, p[0].split(": ", 1)[1] if p else "no YAML header")]
+    if head.get("format") != 2:
         return [("format", FAIL, "not a format 2 finding")]
     if not isinstance(head.get("block"), int) or not isinstance((head.get("contract") or {}).get("address"), str):
         return [("header", FAIL, "needs block and contract.address")]
     out = [] if ctx.get("no_facts") or ctx.get("no_node") else check_facts(head, ctx)
     for c in head.get("checks") or []:
-        if ctx.get("no_node") and next((k for k in build.CHECK_KINDS if k in c), None) not in ("source", "ref"):
+        if (ctx.get("no_node") and build.check_shape(c) is None  # a malformed check fails without a node too (run_check)
+                and next(k for k in build.CHECK_KINDS if k in c) not in ("source", "ref")):
             out.append((f"check {c.get('id')} ({c.get('says')})", SKIP, "not run: no node (the gate re-runs it)"))
             continue
         try:
@@ -321,10 +538,188 @@ def verify_file(path: Path, ctx: dict) -> list[tuple[str, str, str]]:
             wrong = isinstance(e, (KeyError, TypeError, IndexError, AttributeError, ValueError)) and not isinstance(e, json.JSONDecodeError)
             status, found = FAIL, f"{'the check is malformed' if wrong else 'could not run'}: {type(e).__name__}: {str(e)[:100]}"
         out.append((f"check {c.get('id')} ({c.get('says')})", status, found))
+    if not ctx.get("no_node"):
+        try:
+            out += amount_rows(head, body, ctx)
+        except Exception as e:  # a read that failed has checked nothing
+            out.append(("stated amounts", FAIL, f"could not run: {type(e).__name__}: {str(e)[:100]}"))
     return out
 
 
+def selftest() -> int:
+    """The stated-amount check on made-up cards, with the node's answers stubbed: a right card passes, a wrong one fails."""
+    tok, vault, multicall, usdc = "0x" + "11" * 20, "0x" + "22" * 20, "0x" + "33" * 20, "0x" + "44" * 20
+    word = lambda n: "0x" + "%064x" % n
+    text = lambda s: "0x" + encode(["string"], [s]).hex()
+    answers = {(tok, "decimals()"): word(6), (tok, "symbol()"): text("anyUSDC"), (usdc, "decimals()"): word(6),
+               (usdc, "symbol()"): text("USDC"), (vault, "decimals()"): word(18), (vault, "symbol()"): text("vUSDC"),
+               (vault, "asset()"): word(int(usdc, 16))}
+    sigs = {nf.sel(s): s for s in ("decimals()", "symbol()", "asset()", "token()", "underlying()")}
+
+    def rpc(method, params):
+        hit = answers.get((params[0]["to"].lower(), sigs.get(params[0]["data"][2:10])))
+        if hit is None:
+            raise RuntimeError("execution reverted")
+        return hit
+
+    def rows(says: str, what: str, call=tok, fn="totalSupply()(uint256)", raw="105620327090143"):
+        head = {"block": 1, "checks": [{"id": "x", "call": call, "fn": fn, "is": raw, "says": says, "for": ["what"]}]}
+        return [(w, s) for w, s, _ in amount_rows(head, f"## What happens\n\n{what}\n\n## Evidence\n\n- a\n", {})]
+
+    old, nf.rpc = nf.rpc, rpc
+    wrong = []
+    try:
+        cases = [  # (says, what, other check fields, the statuses expected)
+            ("105,620,327.09 anyUSDC are outstanding", "105,620,327 anyUSDC are outstanding.", {}, [OK, OK]),
+            ("105,620.33 anyUSDC are outstanding", "105,620.33 anyUSDC are outstanding.", {}, [FAIL, FAIL]),  # #1432
+            ("105.62 million anyUSDC", "about 105.6 million anyUSDC and 1.0562e8 anyUSDC", {}, [OK, OK, OK]),
+            ("105,620,328.09 anyUSDC", "", {}, [FAIL]),  # one digit off
+            ("105620327090143 units of anyUSDC", "a wait of 100,000 blocks and 21,000 gas", {}, []),
+            ("105620327090143 anyUSDC base units", "", {}, []),
+            ("the vault counts 3.76 USDC", "It counts 3.76 USDC.", {"call": vault, "fn": "totalAssets()(uint256)", "raw": "3760000"}, [OK, OK]),
+            ("the vault counts 3,760,000 USDC", "", {"call": vault, "fn": "totalAssets()(uint256)", "raw": "3760000"}, [FAIL]),
+            ("the lotto holds 0.28655 ETH", "A ticket costs 0.02 ETH; the lotto holds 0.28655 ETH.",
+             {"call": multicall, "fn": "getEthBalance(address)(uint256)", "raw": "286550000000000000"}, [OK, OK]),
+            ("", "It holds 286.55 ETH.", {"call": multicall, "fn": "getEthBalance(address)(uint256)", "raw": "286550000000000000"}, [FAIL]),
+            ("over 100 million anyUSDC are outstanding", "", {}, [OK]),
+            ("over 105,000 anyUSDC are outstanding", "", {}, [FAIL]),  # a thousand times more is not "over"
+            ("the last mint added 5,000 anyUSDC", "A cap of 100,000 anyUSDC.", {}, []),  # round: a part, a cap
+            ("after it: +1,234.56 anyUSDC, and 2,345.67 anyUSDC more", "", {}, []),  # changes
+        ]
+        for says, what, more, want in cases:
+            got = [s for _, s in rows(says, what, **more)]
+            if got != want:
+                wrong.append(f"{says!r} / {what!r}: {got}, expected {want}")
+        # bytecode checks on code that has 0x6080 and lacks the ERC-1271 selector: a malformed check fails (#1648)
+        nf.rpc = lambda method, params: "0x6080604052"
+        for more, want in [({"has": "1626ba7e", "absent": True}, OK), ({"has": "6080", "absent": True}, FAIL),
+                           ({"has": "6080"}, OK), ({"has": "6080", "absent": "0x1626ba7e"}, FAIL), ({"has": "1626ba7e", "absent": "true"}, OK),
+                           ({"has": "6080", "absent": ["0x1626ba7e"]}, FAIL), ({"has": "6080", "absnt": True}, FAIL)]:
+            got = run_check({"id": "x", "bytecode": tok, **more, "says": "the code has no ERC-1271 selector", "for": ["what"]}, 1, {})[0]
+            if got != want:
+                wrong.append(f"bytecode check {more}: {got}, expected {want}")
+        # a call check's `override` reaches the node as eth_call's third parameter, and without one the call has two (#1730)
+        seen: list = []
+
+        def rpc_seen(method, params):
+            seen.append((method, params))
+            return word(2)
+        nf.rpc = rpc_seen
+        stub = {"0x" + "55" * 20: {"code": "0x6000"}}
+        for more, n in (({"override": stub}, 3), ({}, 2)):
+            seen.clear()
+            got = run_check({"id": "x", "call": vault, "fn": "rate()(uint256)", "is": 2, "says": "the rate", "for": ["what"], **more}, 1, {})[0]
+            if got != OK or [m for m, _ in seen] != ["eth_call"] or len(seen[0][1]) != n or (n == 3 and seen[0][1][2] != stub):
+                wrong.append(f"call check {more}: {got}, request {seen}, expected {n} parameters ending in the override")
+        got = run_check({"id": "x", "call": vault, "fn": "rate()(uint256)", "is": 2, "says": "the rate", "for": ["what"],
+                         "override": {"0x" + "55" * 20: {"code": "6000"}}}, 1, {})[0]
+        if got != FAIL:  # malformed (the code is not 0x hex): fails before any request
+            wrong.append(f"a malformed override: {got}, expected {FAIL}")
+    finally:
+        nf.rpc = old
+    wrong += selftest_sources()
+    wrong += selftest_verification()
+    print("\n".join(wrong) if wrong else "verify selftest passed")
+    return 1 if wrong else 0
+
+
+def selftest_sources() -> list[str]:
+    """Source checks with Sourcify and Blockscout stubbed: a site that fails once and then answers passes the check, a
+    site that keeps failing is a check that could not run, a contract both sites say is not verified fails, and one
+    run asks for an address's source once."""
+    import tempfile
+    flaky, down, plain = "0x" + "a1" * 20, "0x" + "a2" * 20, "0x" + "a3" * 20
+    asked: list[str] = []
+
+    def http_get(url):
+        asked.append(url)
+        if flaky in url:  # the lead's flake: a rate limit on the first try, the source on the next
+            if "sourcify" in url and sum(flaky in u and "sourcify" in u for u in asked) == 1:
+                return 429, None
+            return (200, {"sources": {"src/W.sol": {"content": "a\nrequire(ok);\nb"}}}) if "sourcify" in url else (503, None)
+        if down in url:  # both sites down
+            return (502, None) if "sourcify" in url else (503, None)
+        return (404, None) if "sourcify" in url else (200, {"creation_status": "success", "deployed_bytecode": "0x00"})
+
+    def rows(address: str, n: int = 1) -> list[tuple[str, str]]:
+        checks = "".join(f"- id: s{i}\n  source: \"{address}\"\n  file: W.sol\n  line: 2\n  has: require(ok);\n  says: x\n"
+                         for i in range(n))
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "card.md"
+            f.write_text(f"---\nformat: 2\nblock: 1\ncontract:\n  address: \"{address}\"\nchecks:\n{checks}---\n\n## What happens\n\nx\n")
+            return [(s, why) for _, s, why in verify_file(f, {"no_node": True})]
+
+    old, old_sleep = nf.http_get, time.sleep
+    nf.http_get, time.sleep = http_get, lambda _: None
+    wrong = []
+    try:
+        got = rows(flaky, 3)
+        if [s for s, _ in got] != [OK, OK, OK]:
+            wrong.append(f"selftest: a source fetch that fails once and then answers: {got}, expected three ok")
+        if sum("sourcify" in u for u in asked) != 2:
+            wrong.append(f"selftest: three checks of one address in one run asked Sourcify {sum('sourcify' in u for u in asked)} times, expected 2 (a failure, then the answer)")
+        got = rows(down)
+        if len(got) != 1 or got[0][0] != FAIL or not got[0][1].startswith("could not run"):
+            wrong.append(f"selftest: a source fetch that keeps failing: {got}, expected one FAIL that could not run")
+        got = rows(plain)
+        if got != [(FAIL, "no verified source on Sourcify or Blockscout")]:
+            wrong.append(f"selftest: a contract that is not verified: {got}, expected FAIL, no verified source")
+    finally:
+        nf.http_get, time.sleep = old, old_sleep
+    return wrong
+
+
+def selftest_verification() -> list[str]:
+    """The name and code facts with Sourcify and Blockscout stubbed (#1861): both sites timing out once and then
+    answering reads the code as verified, both answering that it is not verified fails a card that claims it, and
+    sites that keep failing make the facts a read that could not run, not a FAIL on them."""
+    flaky, plain, down = "0x" + "b1" * 20, "0x" + "b2" * 20, "0x" + "b3" * 20
+    asked: list[str] = []
+
+    def http_get(url):
+        asked.append(url)
+        if flaky in url:  # the 2026-12-11 flake: a timeout at each site, then the answer
+            if sum(flaky in u and url.split("/")[2] in u for u in asked) == 1:
+                raise TimeoutError("timed out")
+            return (404, {"match": None}) if "sourcify" in url else (200, {"is_verified": True, "name": "RubiToken"})
+        if down in url:
+            return (429, None) if "sourcify" in url else (503, None)
+        return (404, {"match": None}) if "sourcify" in url else (200, {"creation_status": "success"})
+
+    def read_facts(address, block, names=True, valuer=None):
+        ok, name = nf.verification(address) if names else (False, "")
+        return {"code_bytes": 100, "proxy_of": None, "upgradeable": "no", "admin": "", "verified": ok, "name": name}, []
+
+    def facts(address: str) -> list[tuple[str, str, str]]:
+        head = {"block": 1, "contract": {"address": address, "name": "RubiToken", "upgradeable": "no", "admin": "",
+                                         "code": "verified"}, "checks": []}
+        try:
+            return [r for r in check_facts(head, {"names": True}) if r[0] in ("contract.name", "contract.code")]
+        except Exception as e:  # noqa: BLE001 - a selftest reports, it does not crash
+            return [("raised", FAIL, f"{type(e).__name__}: {e}")]
+
+    old = nf.http_get, nf.read_facts, time.sleep
+    nf.http_get, nf.read_facts, time.sleep = http_get, read_facts, lambda _: None
+    wrong = []
+    try:
+        got = facts(flaky)
+        if [s for _, s, _ in got] != [OK, OK]:
+            wrong.append(f"selftest: both sites time out once, then answer verified: {got}, expected name and code ok")
+        got = facts(plain)
+        if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", FAIL)] or any(
+                x.startswith("could not run") for _, _, x in got):
+            wrong.append(f"selftest: both sites answer not verified: {got}, expected name and code FAIL on the facts")
+        got = facts(down)
+        if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
+            wrong.append(f"selftest: both sites keep failing: {got}, expected name and code that could not run")
+    finally:
+        nf.http_get, nf.read_facts, time.sleep = old
+    return wrong
+
+
 def main() -> int:
+    if sys.argv[1:] == ["--selftest"]:
+        return selftest()
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--value", action="store_true", help="also recompute what the address holds (about 150 reads)")

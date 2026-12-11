@@ -1,0 +1,102 @@
+key	wave	ord	state	who	outcome	settled_at	reason
+sender-gas-limits|0x20e2288d9ce9f6356f45e0f950fa782a12dd1d03	1	2194	settled	reader-80	removed	2026-12-11T12:29:17Z	Quote verifier of the vault 0x68f77dfa (5,406 bytes, unverified): each quote trade sent to the vault carries the approved provider's ECDSA signature, recovered once per trade, with all gas forwarded on every hop and no fixed gas anywhere on the path. The row was placed on 0x0e06ef07 as failing at its sender's gas limit; that transaction succeeded using 469,690 of 549,272 gas (79,582 spare), and the family's published replay passes as sent under EIP-8151 (one recovery, 3,100 gas dearer). The provider is an EOA, so nothing fails with nobody migrating; the only failure is real code at the provider, which the registry already holds as the confirmed PQ-17 notice contract-20e2288d-rotate-signer-before-migrating on this address. Corrections by the reader: the author's two questions are resolved - the replay table holds no run for the cited transaction, and I enumerated every trade through the vault's trade event over the 90 days (37 transactions): only the 12 on the quote entry reach the recovery and each has 79,582 to 929,699 gas spare, while the other 25 use entries that never reach the verifier, matching the study's trace of 8 verifier calls in its two-week window. Both refuters agreed; removed as not affected.
+sender-gas-limits|0xd1432dd5ec5dba6861bd4c6a56212f54abcbc0b9	1	2195	settled	reader-80	kept	2026-12-11T13:27:15Z	Pre111K, a relic sale (verified): reserveRelic recovers the buyer's payment signature against a stored quote signer and takes the price. The row's claim holds: real purchase 0xb9f83c10 (block 26,360,051) succeeded using 59,686 of its sender's 60,506 gas (820 spare), and the published replay of it runs out of gas under EIP-8151 at that same limit (also with a 7702 delegation at the signer, which still recovers - the failure is the price, not the signer's code). PQ-18, LOW: whoever sends the purchase fixes it by re-estimating the gas limit; the code fixes no gas amount anywhere (Solidity's ecrecover builtin forwards all remaining gas). The sale was open at the block (ten of seventeen relics reserved); buyers set their own limits, so the action tells the team to have buyers re-estimate. The card stays a candidate: no eip8151_more_gas run is published for this transaction, so 'a raised limit is enough' rests on the all-gas forwarding in the bytecode, not on a measured run. The signer-code failure mode is this address's separate rotate-signer-before-migrating row, named in ruled_out and not folded in. Refuter agreed with no objections; reader re-read the receipt (59,686/60,506) and the replay record.
+sender-gas-limits|0xd1bb6a77bdbc868b4b15f795e9eaa7665e8c6203	1	2196	settled	reader-80	removed	2026-12-11T13:27:32Z	MixinSafeGuard, deployment 0xd1bb6a77 (verified): a Safe transaction guard that recovers the signatures of each guarded Safe transaction. This address has no use of its own - no transaction called it in the 90 days before the block, and its safeObserver, safeTimelock and safeLastTxTime entries for the only Safe that ever transacted through this family are zero, so that Safe never ran this deployment even once (unregistered guards run too, and the last-tx time is written by the post-execution hook after every guarded execution and is never zeroed). The failure the study placed on the family ran in the family's other deployment 0x5cfe246e, a live registered guard of Safe 0xA82bCC5b (Safe 1.4.1): the Safe's guard slot held the copy at the placed transaction's block and still holds it, and the copy's safeLastTxTime for that Safe equals the placed transaction's block timestamp. Removed as not affected; a row for the copy in use is added. Both refuters agreed; the second added the never-ran-even-once reads this note carries. Reader re-read the guard slot, the copy's last-tx time and this address's zero observer entry.
+sender-gas-limits|0xea57493a08100a749dc97bb49aedf01265a02e14	1	2197	settled	reader-80	kept	2026-12-11T14:02:50Z	OIK airdrop claim (unverified, 63,615,000 OIK held by the round-0 wallet 0x36fb9213 which approves this contract): a claimant calls the contract with a signature from the allowed signing key; the claim's ecrecover-shaped STATICCALL hands the precompile all remaining gas (no constant, disassembled). The row's claim holds: real claim 0xfb3673ed (block 26,334,89) succeeded using 127,482 of its sender's 128,571 gas (1,089 spare), and the published replay runs out of gas under EIP-8151 at that same limit (also with a 7702 delegation at the signer). PQ-18, LOW: whoever sends the claim fixes it by re-estimating; the card stays a candidate because no eip8151_more_gas run is published, so 'a higher limit succeeds' rests on the all-remaining-gas operand. The signer-key failure mode (real code at the allowed key) is a separate signer notice on this address, named in ruled_out. whose=users: the claim pays its caller. Refuter agreed with no objections; reader re-read the receipt (127,482/128,571) and the replay record.
+rotate-signer-before-migrating|0x4c1af8f4edebbd73302bfbdb4227ae92a6a64fde	3	5386	settled	reader-80	re-rated	2026-12-11T14:32:19Z	EtherealStates NFT collection (verified): the signed path is mintWithAllowance, whose ECDSA signature must recover to the stored allowances signer, replaceable by the owner with setAllowancesSigner. PQ-17 migration notice, INFORMATIONAL (the row was LOW): nothing breaks until the signer's own account takes real code; the holder rotates the key first and nothing is lost, and an EIP-7702 delegation keeps working. The signed path is closed at the block (mint tier 0, reveal not started, 1,021 of 7,000 minted) but a live owner (0xEc68...c1d, nonce 72) can reopen it with setTier, so the code is not dead and the notice stands, stating the dormancy. The old claim's mechanism was wrong about which functions replace the key (addOperator/removeOperator set operator flags and never compare a recovered address); the signer is the allowances signer. The signed path really ran: tx 0xef9d3873 (January 2023) minted with a 65-byte signature, and the study's 202 recoveries on record all returned the stored signer. Refuter agreed with no objections.
+rotate-signer-before-migrating|0x4d997cf854721b5fc293326cb621f625a8787e2e	3	5387	settled	reader-80	removed	2026-12-11T17:20:47Z	wootch.io gift-mint helper (unverified, 18,805 bytes): the only signature path is the gift mint (0x86c644ea), whose signature must recover to the stored signer - a codeless EOA that never sent a transaction. The path is closed for good: all four token kinds are minted out (seedMinted 199 each against a 199 limit that is a code immediate, totalSupply 796), the counters only ever increase (every write audited: checked increments), there is no burn, and executed calls at the block reproduce the revert 'All seeds have reached their max mint limit' even with the sale flag forced open, a valid signer signature, and the owner's bypass flag set. Nothing a live key can do reopens it, so no signature check gates anything that can still happen, and EIP-8151 has nothing left to break. A real April-2023 redemption confirms the path was live before it sold out. Removed as not affected; both refuters agreed, the second reproduced the dead mint with its own key and signature.
+rotate-signer-before-migrating|0x4fa06e5ca5ebdd80489f501df8077e45254c4a7f	3	5388	settled	reader-80	removed	2026-12-11T18:02:35Z	ERC721CMRoyalties collection (verified, ERC-721C with a cosign check): the only signature path is assertValidCosign, which runs only when a cosigner is stored - and the stored cosigner is zero at the block (getCosignDigest reverts CosignerNotSet at ERC721CM.sol:544). Minting is closed for good: 555 of the 555 cap minted, no external burn, the cap can only fall, a quantity-0 mint reverts MintZeroQuantity, and ownerMint takes no signature, so no mint of one or more tokens can ever pass the supply check again and the signature check can never gate a real mint. A cosigner with real code would still verify through OpenZeppelin 4.9's SignatureChecker ERC-1271 fallback in this source. The transfer policy lives in a separate validator contract (0x721c0018...) whose key handling is its own card; the old claim's 'setTransferValidator replaces the signer' named that path, not this contract's signer. Removed as not affected; both refuters agreed, the second re-read the revert site, the supply cap and the burn paths.
+rotate-signer-before-migrating|0x591bab91198128712e840387066cbca933b361e3	3	5389	settled	reader-80	re-rated	2026-12-11T18:02:36Z	StructERC721Offsetable, an NFT proxy (verified implementation 0xf1339d...): its privateMint trusts one stored signer (config.signer), with no ERC-1271 path in the 23,528-byte code, and only the owner's setConfig replaces the signer. PQ-17 migration notice, INFORMATIONAL (the row was LOW): nothing breaks until the signer's account takes real code; the holder rotates first, an EIP-7702 delegation keeps working. The path is dormant at the block - status CLOSED (0), prices 0, maxPerAddress 0, totalSupply 0, 0 calls in 90 days, 0 ETH held - but not closed: setConfig has no lockable modifier (functionLocked[setConfig] is false) and the owner (0x03326bd7..., no code, nonce 75) can reopen allowlist minting with maxSupply 20 preserved, so the notice stands and states the dormancy. The signer 0xac3b38bb... has no code and nonce 0, presumed live. The row stands for 4 copies of this code; this card is this address's own state. Refuter agreed with no objections (16 checks re-run); reader settled from the sheet.
+rotate-signer-before-migrating|0x8121a7c1946558cca0c4fd1ec15f455ef03cd0cd	3	5390	taken	reader-80			
+rotate-signer-before-migrating|0x9be5a0f441f883e0986bd9c932cd4707be2f3ce5	3	5391	taken	reader-80			
+rotate-signer-before-migrating|0xad179dbba1fac6c839c6827d072672250bcbc991	3	5392	taken	reader-80			
+rotate-signer-before-migrating|0xbe6f122f79c80022eb30b358f8445df8bf50307d	3	5393	taken	reader-80			
+rotate-signer-before-migrating|0xc9dfef6702fcafde7d6aae08967a0848a5248bdb	3	5394	taken	reader-80			
+rotate-signer-before-migrating|0xdfa5fb3727e417015d6fefacee0144c85626c667	3	5395	taken	reader-80			
+rotate-signer-before-migrating|0xe921fd6782e287f65e550ed41affbc9a04a32460	3	5396	taken	reader-80			
+rotate-signer-before-migrating|0xf418c63987cfa67fdecc7f8d98806fb89cfd970c	3	5397	taken	reader-80			
+rotate-signer-before-migrating|0xfea230ee243f88bc698dd8f1ae93f8301b6cdfae	3	5398	taken	reader-80			
+signed-shortcut-lost|0x054fd342bb5578792ce83305fbd2ca4869352cb4	3	5400	taken	reader-80			
+signed-shortcut-lost|0x12622b71aa62a595be0f65009264de3fe3dbc7aa	3	5402	taken	reader-80			
+signed-shortcut-lost|0x33b4fe5e40e4903a0849ca97b3292eac3eb0aa36	3	5403	taken	reader-80			
+signed-shortcut-lost|0x3f34758001e8850c0c350f2d19fdc9fd3e80e959	3	5404	taken	reader-80			
+signed-shortcut-lost|0x530affaad3263a16830f467a586be42dc19cb17b	3	5405	taken	reader-80			
+signed-shortcut-lost|0x5a5f5fe4a4fcc425eeb8eb263355a4b3b4a87a2c	3	5406	taken	reader-80			
+signed-shortcut-lost|0x6493354eb3f3e3e39ade2b93bf694f5fa5613ec6	3	5407	taken	reader-80			
+signed-shortcut-lost|0x7718940ba845463bf6dd12c36817231de2e8dcc1	3	5408	taken	reader-80			
+signed-shortcut-lost|0xcc3f2661a91e0f518928b33a0a7a403e9ea6404f	3	5410	taken	reader-80			
+signed-shortcut-lost|0xe4c45cde478891025e3d004af10879efc71cefc4	3	5411	taken	reader-80			
+signed-shortcut-lost|0xf55a93b613d172b86c2ba3981a849dae2aecde2f	3	5413	taken	reader-80			
+signer-upgrade-only|0x265818b054e8413bab870e0ce0d8ab68400cf0f9	3	5414	taken	reader-80			
+fixed-signer|0x40c31c859eb6d1a25ee288372672864fe2d15da6	3	5415	taken	reader-80			
+rotate-signer-before-migrating|0x055429e4bf607818d2a61e0dcfac4bbd7e0bfec0	3	5416	taken	reader-80			
+rotate-signer-before-migrating|0x174b84e0fd18bb9ae946e8448892ca38c35fab04	3	5417	taken	reader-80			
+rotate-signer-before-migrating|0x1eed2902355612f8cee08289fc4ae2772d5bc161	3	5418	taken	reader-80			
+rotate-signer-before-migrating|0x2fb6e962283c3ffc048183913bcbf4626ac1a352	3	5419	taken	reader-80			
+rotate-signer-before-migrating|0x316dffe3df247ef6a334854d9a92d841a7e329fd	3	5420	taken	reader-80			
+rotate-signer-before-migrating|0x3a8a98d341589734b23d841e2683e0a196c09634	3	5421	taken	reader-80			
+rotate-signer-before-migrating|0x3f4cc3d235286f621d293a7af9667ae045575fe2	3	5422	taken	reader-80			
+rotate-signer-before-migrating|0x46b6eb7b883f02fb45079df9ee2a4f1ec16340e7	3	5423	taken	reader-80			
+rotate-signer-before-migrating|0x486d4bd34a66f51f69463671d9d9e950513efe9f	3	5424	taken	reader-80			
+rotate-signer-before-migrating|0x4f849ee2f3fbf742f1ff932f09d9acfeb1eb93b0	3	5425	taken	reader-80			
+rotate-signer-before-migrating|0x53a23ee3c6661f6eed7e292af3a6186adfe7216a	3	5426	taken	reader-80			
+rotate-signer-before-migrating|0x5e2f520383b7813e832b00467b9f2bf740c37a80	3	5427	taken	reader-80			
+rotate-signer-before-migrating|0x79d2bd2586cba575c04c8653447aec7d573a0a5d	3	5428	taken	reader-80			
+rotate-signer-before-migrating|0x7ddd01c4f1bb2f9ba415d429c9586b61ece0ed44	3	5429	taken	reader-80			
+rotate-signer-before-migrating|0x971fe57134d1b1b3d8d62ccadff1d2cf67e2b8ce	3	5430	taken	reader-80			
+rotate-signer-before-migrating|0xa1e7921277ce21c2c2226a46e172c310391d378f	3	5431	taken	reader-80			
+rotate-signer-before-migrating|0xb59a5c9f708d824fd30dfe2a65c8c2b566d6f6f7	3	5432	taken	reader-80			
+rotate-signer-before-migrating|0xb5a1cde2a05fc64c95e04763fc8fca33aa5c2f8b	3	5433	taken	reader-80			
+rotate-signer-before-migrating|0xb70bfe6ba1b2d28ca3b901be236b42f4d6da8305	3	5434	taken	reader-80			
+rotate-signer-before-migrating|0xbb0b08a9bf9b31185c5b925b1e32baf2d29e1b69	3	5435	taken	reader-80			
+rotate-signer-before-migrating|0xbd6a40bb904aea5a49c59050b5395f7484a4203d	3	5436	taken	reader-80			
+rotate-signer-before-migrating|0xc9d591e91869d49dabf0021681e043e9b52f3ac4	3	5437	taken	reader-80			
+rotate-signer-before-migrating|0xda6008556ed44fe0366105c45e3723451eeb819a	3	5438	taken	reader-80			
+rotate-signer-before-migrating|0xee71025bf3f08e43a5698b44bf456670a4ed5c0c	3	5439	taken	reader-80			
+rotate-signer-before-migrating|0xfe5e68233fd6de2e405dde432c116f4e41edf72d	3	5440	taken	reader-80			
+signed-shortcut-lost|0x0267bffd91eb1935dd75d6c359bc5f8b0f9c121c	3	5441	taken	reader-80			
+signed-shortcut-lost|0x02da72264a6942a6ad279f160a3449eda384a10e	3	5442	taken	reader-80			
+signed-shortcut-lost|0x02e64478b32bc2a075d598e8981dbd89f76bb6e9	3	5443	taken	reader-80			
+signed-shortcut-lost|0x0d3af830c0ac64047a69950fd7be543d89d3b2dd	3	5444	taken	reader-80			
+signed-shortcut-lost|0x10101011c3d00ba6f9d1fc3fd818b80dbdaa74eb	3	5445	taken	reader-80			
+signed-shortcut-lost|0x12c26138b666360ab2b7a1b149df9cf6642cdfbf	3	5446	taken	reader-80			
+signed-shortcut-lost|0x213062749d906f7a15156399f8dee230c28ea39a	3	5447	taken	reader-80			
+signed-shortcut-lost|0x21b346622e607fcc936a320d3ab8224fb36b3c0c	3	5448	taken	reader-80			
+signed-shortcut-lost|0x35335b77ea3d98f2f94315c7097ad033aeaa180f	3	5449	taken	reader-80			
+signed-shortcut-lost|0x3fda41fbca1cfeba98bc3c173d97fe67cb528825	3	5450	taken	reader-80			
+signed-shortcut-lost|0x40c31c859eb6d1a25ee288372672864fe2d15da6	3	5451	taken	reader-80			
+signed-shortcut-lost|0x4a4edbfb7869b46ab023082b20780fbc58950894	3	5452	taken	reader-80			
+signed-shortcut-lost|0x54264c1b0355c71a678d5a171ca796429ddcb4f4	3	5453	taken	reader-80			
+signed-shortcut-lost|0x54522da62a15225c95b01bd61ff58b866c50471f	3	5454	taken	reader-80			
+signed-shortcut-lost|0x7106003caba9a49d8098b67b49d8b95c3ff66126	3	5455	taken	reader-80			
+signed-shortcut-lost|0x772079c143d9ef931a6df44963bfc37190b3400a	3	5456	taken	reader-80			
+signed-shortcut-lost|0x83ec6efb1bc4f479cb4161eb8217ac6ea7759135	3	5457	taken	reader-80			
+signed-shortcut-lost|0x8bf040fa760b83f7f15a24cc6e23fec4f33d6683	3	5458	taken	reader-80			
+signed-shortcut-lost|0x99fa1d1b2b9ce04b8c81190a18f7d7576557eb83	3	5459	taken	reader-80			
+signed-shortcut-lost|0x9a44a846dfe98b78ac1fd4060acea09079df743d	3	5460	taken	reader-80			
+signed-shortcut-lost|0xa9dd4a5b5a970a289a8c093f1f159d247b713638	3	5461	taken	reader-80			
+signed-shortcut-lost|0xae6fcbedc1385bdf05f7a7662491c1ae1f1763e8	3	5462	taken	reader-80			
+signed-shortcut-lost|0xbd16088611054fce04711aa9509d1d86e04dce2c	3	5463	taken	reader-80			
+signed-shortcut-lost|0xbe9a9b386fdba0de5fd76fa2495b0940102ea1e4	3	5464	taken	reader-80			
+signed-shortcut-lost|0xc98179648625316a8e1763e58256d31f517ea02a	3	5465	taken	reader-80			
+signed-shortcut-lost|0xdba9c3de0d41a4247d74ca17b1a098366fcd9314	3	5466	taken	reader-80			
+signed-shortcut-lost|0xf7f507b0db5c58d11da3477c9b2025a0e58020a8	3	5467	taken	reader-80			
+7702-own-key-only|0x06fdcca0b6a73b47dee6796a9b5cc848e9d4c06c	3	5468	taken	reader-80			
+rotate-signer-before-migrating|0x0a1d96085e2c6e2dc3e5ed89ac26707adf41644c	3	5469	taken	reader-80			
+rotate-signer-before-migrating|0x0ce17874722e31c6604b8b4b41ebc44a72502b83	3	5470	taken	reader-80			
+rotate-signer-before-migrating|0x21359f2e107d2cd1d0a1c4be2cc07bb532e13b16	3	5471	taken	reader-80			
+rotate-signer-before-migrating|0x29ac686ac80eef807cce19bf1b7bb3b5b1b95b8e	3	5472	taken	reader-80			
+rotate-signer-before-migrating|0x34f9429b68dcb0a289d4e49a271ad710d0484950	3	5473	taken	reader-80			
+rotate-signer-before-migrating|0x3f1c82409e404a13c3d0b3148d0c236ae683adc6	3	5474	taken	reader-80			
+rotate-signer-before-migrating|0x41af7e794dee45eefab49b6c387eac9368d69c4d	3	5475	taken	reader-80			
+rotate-signer-before-migrating|0x45d27aad24227b8d9b6089c1d2e0575e284f781b	3	5476	taken	reader-80			
+rotate-signer-before-migrating|0x4848880f5310369b35edb8441ec3c1fc7a8aaa22	3	5477	taken	reader-80			
+rotate-signer-before-migrating|0x4b9e6ea8387b17573f7af897681286b4652230cd	3	5478	taken	reader-80			
+rotate-signer-before-migrating|0x533a91100f316477d59e71199d205dd0fb0336aa	3	5479	taken	reader-80			
+rotate-signer-before-migrating|0x5446b761e03557f276226ee0df8b0376f6a7510e	3	5480	taken	reader-80			
+rotate-signer-before-migrating|0x585c9aa11dcf6b2d138c95d939b9ca94cb53a442	3	5481	taken	reader-80			
+rotate-signer-before-migrating|0xd1432dd5ec5dba6861bd4c6a56212f54abcbc0b9	3	5492	taken	reader-80			
+rotate-signer-before-migrating|0xd1bb6a77bdbc868b4b15f795e9eaa7665e8c6203	3	5493	taken	reader-80			
+rotate-signer-before-migrating|0xea57493a08100a749dc97bb49aedf01265a02e14	3	5495	taken	reader-80			
+rotate-signer-before-migrating|0x102e68a8c7e437b715df684c7cc7f35d2f69750e	3	26974	taken	reader-80			
+sender-gas-limits|0x5cfe246e7f5d2473e34d0f2b33552076a682d68c	1	49258	settled	reader-80	kept	2026-12-11T16:03:28Z	MixinSafeGuard, the live deployment (verified source; the copy of the removed 0xd1bb6a77 this row was added from): a registered Safe 1.4.1 transaction guard on Safe 0xA82bCC5b, recovering the Safe's owners' signatures for every guarded transaction. The row's claim holds: the placed transaction 0xaf9652738 (block 26,350,264) succeeded using 108,026 of its sender's 110,051 gas (2,025 spare), its access list is empty so the first recovered owner is cold, and the Safe's own checkSignatures plus the guard's two recoveries put at least three recoveries on the path (threshold 2 + the guard's), the first cold one costing 3,100 more under EIP-8151 - above the 2,025 spare - with all three owners' code empty so recoveries still succeed and pay the added price. PQ-18, LOW: whoever sends the Safe transaction fixes it by re-estimating the limit; the card stays a candidate because no replay run exists for the transaction, so 'more gas fixes it' rests on the all-gas ecrecover calls in the guard's and mastercopy's bytecode (the author's eth_call bisect put the least passing gas 845 above what the transaction used). The observer's own migration notice is named in ruled_out as a separate issue. Refuter agreed with no objections (24 re-run checks); reader settled from the sheet.
