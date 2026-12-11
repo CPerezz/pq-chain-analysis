@@ -2,9 +2,9 @@
 id: basetoken-c98a910e-minter-key
 format: 2
 title: Wrapped ILCOIN mints from one owner EOA a quantum attacker could forge
-status: candidate
-severity: MEDIUM
-justification: One EOA owner holds MINTER_ROLE and can mint 95,000,000 more under the 2,500,000,000 cap; the token cannot be upgraded.
+status: confirmed
+severity: LOW
+justification: One owner key holds the mint and the role admin and can move the mint in one transaction; the token cannot be upgraded.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -23,14 +23,12 @@ contract:
   upgradeable: "no"
   admin: "0x365eec11cd58e124e7437adf068935806e3e6aa2"
 value:
-  usd: 1700000
   whose: mixed
-  basis: market-cap
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Grant MINTER_ROLE to a contract that verifies post-quantum signatures, revoke the EOA, and move ownership to a PQ account.
+action: The owner grants MINTER_ROLE to a contract that verifies post-quantum signatures and revokes its own, in two transactions.
 evidence_level: source
 primitive: ecrecover
 checks:
@@ -123,24 +121,62 @@ checks:
   absent: true
   says: the token has no upgradeTo function
   for: [upgradeable, action]
+- id: decimals
+  call: '0xc98a910ede52e7d5308525845f19e17470dbccf7'
+  fn: decimals()(uint8)
+  is: 8
+  says: WILC has 8 decimals
+  for: [what, notes]
+- id: minter-admin
+  call: '0xc98a910ede52e7d5308525845f19e17470dbccf7'
+  fn: getRoleAdmin(bytes32)(bytes32)
+  args: ['0xf0887ba65ee2024ea881d91b74c2450ef19e1557f03bed3ea9f16b037cbe2dc9']
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the admin of MINTER_ROLE is DEFAULT_ADMIN_ROLE, which the owner holds
+  for: [justification, action, notes]
+- id: grant
+  source: '0xc98a910ede52e7d5308525845f19e17470dbccf7'
+  file: BaseToken.sol
+  line: 1780
+  has: 'require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: sender must be an admin to grant");'
+  says: a role's admin grants the role in one call, with no delay
+  for: [justification, action, notes]
+- id: revoke
+  source: '0xc98a910ede52e7d5308525845f19e17470dbccf7'
+  file: BaseToken.sol
+  line: 1795
+  has: 'require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: sender must be an admin to revoke");'
+  says: and revokes it in one call
+  for: [justification, action, notes]
+- id: owner-nonce
+  nonce: '0x365eec11cd58e124e7437adf068935806e3e6aa2'
+  min: 1
+  says: the owner key has sent transactions, so its public key is on chain
+  for: [what, justification, notes]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passed: mint is canMint onlyMinter (BaseToken.sol:1995), cap enforced at line 773, EOA owner holds MINTER and admin roles, 95M headroom, grant/revoke are single calls, LOW per step 3."
+  claims: "458db586d9275b46df615c0c9ae36c3e5c1487938a76055f68b21459a46ec503"
 related: []
 ---
 
 ## What happens
 
-Wrapped ILCOIN mints through MINTER_ROLE. The owner is an EOA with no code and holds MINTER_ROLE and DEFAULT_ADMIN_ROLE; the supply is capped at 2,500,000,000 and 2,405,000,000 is outstanding. A quantum attacker deriving the owner key mints the remaining 95,000,000 and can grant the role to others.
+Wrapped ILCOIN mints through MINTER_ROLE. One owner key, with no code, holds MINTER_ROLE and DEFAULT_ADMIN_ROLE; 2,405,000,000 of the 2,500,000,000 cap exist. A quantum attacker deriving it mints the other 95,000,000 and can grant the role. The owner moves the mint in one transaction.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xc98a910ede52e7d5308525845f19e17470dbccf7#code) is `canMint onlyMinter`, and minting is not finished.
 - [The owner](https://etherscan.io/address/0xc98a910ede52e7d5308525845f19e17470dbccf7) is 0x365eec11cd58e124e7437adf068935806e3e6aa2, an account with no code that holds both roles.
-- [WILC](https://etherscan.io/token/0xc98a910ede52e7d5308525845f19e17470dbccf7) has 2,405,000,000 tokens outstanding, an upper bound of about $1.7M at the 2026-12-11 market price, not funds held.
+- [WILC](https://etherscan.io/token/0xc98a910ede52e7d5308525845f19e17470dbccf7) has 2,405,000,000 tokens outstanding.
 
 ## Reviewer notes
 
@@ -153,12 +189,10 @@ Wrapped ILCOIN is a plain ERC20 at 0xc98a910e. mint(to,value) (BaseToken lines 1
 - Header facts read at block 26,590,000: no proxy, no upgrade function, owner 0x365eec11, name BaseToken.
 - Ruled out: a contract owner. owner() answers 0x365eec11 and eth_getCode there is empty at the block.
 - Ruled out: a closed or unlimited mint. mintingFinished() is false and the cap leaves 95M of headroom.
-- The value is a market cap: 2.405B WILC at about $0.0007074 on 2026-12-11, about $1.7M; the contract holds no ETH or priced tokens itself. The block price is not established.
-
-### Questions
-
-- What was WILC's price at the block? The card's market cap uses the 2026-12-11 market price, not a block price.
+- Value left empty: no price of WILC at the block was found (the Chainlink list has none, and CoinGecko and CoinLore give none for 2026-12-09), so no amount is stated.
+- Rated LOW by rubric step 3 (ruling on #1838): the owner, one known operator, moves the mint with a role grant and revoke (grant, revoke checks), in one transaction each, with no timelock (the owner has no code). The key has sent 3,621 transactions at the block (owner-nonce).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the owner and role calls, the cap and the supply.
+- 2026-12-11: #1862: second reading: rated LOW by rubric step 3 (ruling on #1838), the grant and revoke path and the key's public exposure backed by checks; the value dropped (no price at the block).

@@ -2,7 +2,7 @@
 id: channelmastercopy-b86da47e-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -568,6 +568,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need ECDSA sigs of both stored participants (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); exit needs a dispute; getChannelDispute is zero: live, no update path"
   claims: "3755e5dcfdc6bd3a7cf133295bba7dc9e598d3725cd34dc1506c0b3e528adb34"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both exits need the two stored participants' ECDSA signatures; no dispute stored, nothing exitable, 1,860.50 DAI held; the latest withdrawal's signatures recover to both; no upgrade path"
+  claims: "6abc88513a77584b315c56269447406969711cec05f1d81eb3388e0b5afa4b8f"
 related: []
 ---
 
@@ -597,13 +603,10 @@ The address is a 45-byte clone delegating to ChannelMastercopy 0xd105b6b4...0476
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (GAS, STATICCALL); the dossier lists no replay for this code.
 - Ruled out: value: the DAI is this address's own; the other clones were not read.
 - Ruled out: an unsigned way out or unseen asset: balanceOf checks cover every token it received (any other non-zero ones are unsolicited airdrops); the mastercopy has no owner or sweep selector.
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-- Who is owed the 1,860.50 DAI is set by the latest state both signed off chain, which the chain does not show; whether bob still holds a co-signed state or withdrawal that pays him is open, and so is whose money it is.
+- Ruled out: whose money: the split of the 1,860.50 DAI is set by the latest state both signed off chain, which the chain does not show, and whether bob still holds a co-signed state or withdrawal that pays him is not shown either; whose is left empty.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).

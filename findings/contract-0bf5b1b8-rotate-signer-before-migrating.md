@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: compare check jumps to 0x6e8, which reverts InvalidSignature, unless ecrecover equals adminWallet (slot 2); owner-guarded updateAdminWallet rewrites it; owner live (nonce 14), not paused"
   claims: "772a715d67f669b9af24b6a7c308d9918cfdc62640a60d6be7f70ba0513336d2"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode patterns, storage reads and a recent successful signed payment settle it: payments recover the stored admin wallet, updateAdminWallet is owner-only, and the path is open."
+  claims: "772a715d67f669b9af24b6a7c308d9918cfdc62640a60d6be7f70ba0513336d2"
 related: []
 ---
 

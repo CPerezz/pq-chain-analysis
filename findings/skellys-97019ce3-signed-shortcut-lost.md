@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Skellys.sol:52 requires check() (ECDSA.recover, line 103) to equal msg.sender, no 1271 selector; mintPublic (66-77) mints at the same price with no signature and publicStatus is true"
   claims: "912e3041678074d7754a4914e062148e76c8c15dc7339de011032b5c46cf0dcf"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source and chain reads settle it: the whitelist mint recovers to msg.sender with no ERC-1271 fallback, both sales are open, and the public mint takes no signature at the same price."
+  claims: "912e3041678074d7754a4914e062148e76c8c15dc7339de011032b5c46cf0dcf"
 related: []
 ---
 

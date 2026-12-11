@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "TheTwoBoys accepts a free mint only with an ECDSA signature from one stored key; if that key's account takes real code, mints stop.",
+  "how_bad": "INFORMATIONAL: the mint is dormant (no key, sale off) and breaks only if a key is set and its holder migrates to real code.",
+  "whose_money": "Nobody's: the address holds $0; at stake is only the ability of users to mint free NFTs.",
+  "what_can_the_team_do": "The owner replaces the key with setSignatureVerifier before that account moves to real code, if the mint is reopened."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "TheTwoBoys.sol 84-107: freeMint calls _froopyMint, which reverts at line 102 unless messageHash.recover(_signature) equals signatureVerifier, then mints to msg.sender", "checks": ["recover-line", "mint-line"]},
+  {"part": "what-2", "holds": true, "why": "signatureVerifier() is zero and saleState() is 0 at the block; setSignatureVerifier (206-211) and setSaleActive (214-216) are onlyOwner, not onlyProxy, so the live owner EOA (no code, nonce 1295) can call them on this address", "checks": ["verifier-zero", "sale-off", "owner-now", "owner-no-code", "owner-live"]},
+  {"part": "what-3", "holds": true, "why": "ECDSAUpgradeable 153-154 turns a zero ecrecover result into InvalidSignature and recover reverts (lines 88-90, 26-27); no ERC-1271 or code-size branch exists, so a key with real code makes every mint revert; a 7702 delegation still recovers", "checks": ["zero-signer-reverts", "no-1271", "no-1271-oz"]},
+  {"part": "evidence-1", "holds": true, "why": "line 102 as cited", "checks": ["recover-line"]},
+  {"part": "evidence-2", "holds": true, "why": "setSignatureVerifier is onlyOwner and writes signatureVerifier; owner is a live EOA", "checks": ["setter-line", "owner-now", "owner-live"]},
+  {"part": "title", "holds": true, "why": "the mint key is the only signer checked; it must be replaced before its account takes code", "checks": ["recover-line"]},
+  {"part": "justification", "holds": true, "why": "dormant (zero key, sale off), owner can set both, nothing breaks by itself", "checks": ["verifier-zero", "sale-off", "setter-line"]},
+  {"part": "severity", "holds": true, "why": "breaks only if a key holder moves its own account to code: migration notice, INFORMATIONAL", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17: one stored key the owner can replace", "checks": ["setter-line"]},
+  {"part": "action", "holds": true, "why": "setSignatureVerifier is callable by the owner directly on this address (no onlyProxy modifier)", "checks": ["setter-line", "owner-now"]},
+  {"part": "whose", "holds": true, "why": "the address holds no ETH", "checks": ["eth-zero"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector, plain or OZ-shifted; ECDSA library only", "checks": ["no-1271", "no-1271-oz"]},
+  "unused-implementation": {"result": "tried-holds", "note": "the address is a UUPS implementation (upgradeTo reverts 'must be called through delegatecall', proxiableUUID returns the 1967 slot), but it was initialized directly: owner set and one token minted, so it is used on its own and the owner can open its mint", "checks": ["onlyproxy", "uups-uuid", "owner-now", "supply-one"]},
+  "key-state": {"result": "tried-holds", "note": "the key is unset (zero), which the card states; with a zero key every recover either reverts or returns non-zero, so nobody mints now", "checks": ["verifier-zero", "zero-signer-reverts"]},
+  "setter": {"result": "tried-holds", "note": "setSignatureVerifier writes the checked variable, onlyOwner; owner is a live EOA", "checks": ["setter-line", "owner-now", "owner-no-code", "owner-live"]},
+  "path-closed": {"result": "tried-holds", "note": "sale off and key unset, but setSaleActive and setSignatureVerifier reopen it; supply 1 of 4,500, so the cap is not reached", "checks": ["reopen-line", "setter-line", "supply-one"]},
+  "direct-path": {"result": "tried-holds", "note": "users have no unsigned mint; only owner mints exist (ownerMint), and the card claims no direct path", "checks": ["mint-line"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the signature is checked once at mint and consumed; nobody holds a signature checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the verified source is this address's own (not a proxy: 1967 slot empty); the cited line is in it", "checks": ["recover-line", "slot-empty"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at this address, value $0 and not counted across copies", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "the check is in this contract; stakingController is zero and only receives stakes after a mint"},
+  "gas": {"result": "does-not-apply", "note": "no fixed gas amount: ECDSA uses the ecrecover builtin with all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "no gas constant around ecrecover, and the key is an EOA question only on migration; nothing fails with nobody migrating", "checks": ["zero-signer-reverts"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "recover-line", "source": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "file": "contracts/TheTwoBoys.sol", "line": 102, "has": "if(messageHash.recover(_signature) != signatureVerifier) revert UnrecognizeableHash();", "says": "the mint reverts unless the signature recovers to signatureVerifier"},
+  {"id": "mint-line", "source": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "file": "contracts/TheTwoBoys.sol", "lines": [84, 107], "has": "_froopyMint(_signature, 1, _nonce, MintType.PUBLIC_MINT, _toStake);", "says": "freeMint goes through the signed check"},
+  {"id": "setter-line", "source": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "file": "contracts/TheTwoBoys.sol", "lines": [206, 211], "has": "signatureVerifier = _signatureVerifier;", "says": "the owner replaces the key"},
+  {"id": "reopen-line", "source": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "file": "contracts/TheTwoBoys.sol", "lines": [214, 216], "has": "saleState = MintType.PUBLIC_MINT;", "says": "the owner reopens the sale"},
+  {"id": "zero-signer-reverts", "source": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "file": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol", "lines": [152, 154], "has": "return (address(0), RecoverError.InvalidSignature);", "says": "a zero ecrecover result is an error, which recover turns into a revert"},
+  {"id": "verifier-zero", "call": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "fn": "signatureVerifier()(address)", "args": [], "is": "0x0000000000000000000000000000000000000000", "says": "no key is set"},
+  {"id": "sale-off", "call": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "fn": "saleState()(uint8)", "args": [], "is": "0", "says": "the sale is inactive"},
+  {"id": "owner-now", "call": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "fn": "owner()(address)", "args": [], "is": "0x35f9158c7fce393f7ff100a03b0cdaaa79fc456b", "says": "the owner at the block"},
+  {"id": "owner-no-code", "code": "0x35f9158c7fce393f7ff100a03b0cdaaa79fc456b", "is": "empty", "says": "the owner is an EOA"},
+  {"id": "owner-live", "nonce": "0x35f9158c7fce393f7ff100a03b0cdaaa79fc456b", "min": 1295, "says": "the owner has sent 1,295 transactions"},
+  {"id": "supply-one", "call": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "fn": "totalSupply()(uint256)", "args": [], "is": "1", "says": "one token minted here: the address was initialized and used, far below the cap"},
+  {"id": "onlyproxy", "call": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "fn": "upgradeTo(address)()", "args": ["0x0000000000000000000000000000000000000001"], "from": "0x35f9158c7fce393f7ff100a03b0cdaaa79fc456b", "reverts_with": "Function must be called through delegatecall", "says": "this address is UUPS implementation code"},
+  {"id": "uups-uuid", "call": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "fn": "proxiableUUID()(bytes32)", "args": [], "is": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "says": "the address answers as a UUPS implementation"},
+  {"id": "slot-empty", "storage": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the address is not a proxy; its own code runs"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "no-1271", "selector": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "no-1271-oz", "bytecode": "0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131", "has": "0b135d3f", "absent": true, "says": "no shifted ERC-1271 selector"}
+ ]
+}
