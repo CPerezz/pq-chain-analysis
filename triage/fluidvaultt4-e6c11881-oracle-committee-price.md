@@ -4,7 +4,7 @@ format: 2
 title: "Fluid's cbBTC / USDT vault lends on reports a quantum computer could forge"
 status: candidate
 severity: MEDIUM
-justification: "A forged BTC / USD report sets the price, letting a borrower take more debt; a governance vote can switch the oracle."
+justification: "A forged BTC / USD report moves the price (down 90%, up 100% in a stubbed run); a governance vote can switch the oracle."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -173,6 +173,60 @@ checks:
   says: "the Liquidity proxy's admin is that timelock"
   for: [notes]
 
+- id: feed1-round
+  call: "0xf4030086522a5beea4988f8ca5b36dbc97bee88c"
+  fn: "latestRoundData()(uint80,int256,uint256,uint256,uint80)"
+  is: [129127208515966888994, 4833247056015, 1796908004, 1796908019, 129127208515966888994]
+  says: "the BTC / USD proxy's latest answer is 4,833,247,056,015 at the block"
+  for: [notes]
+- id: rate-real
+  call: "0x612d2e3198a5ce0c25094ddba59c95b770d5da86"
+  fn: "getExchangeRateOperate()(uint256)"
+  is: 265265867508663490617342211
+  says: "the oracle's operate rate is 0.2653 at the block (1e27 scale)"
+  for: [what, notes]
+- id: rate-tenth
+  call: "0x612d2e3198a5ce0c25094ddba59c95b770d5da86"
+  fn: "getExchangeRateOperate()(uint256)"
+  override: {"0xf4030086522a5beea4988f8ca5b36dbc97bee88c": {"code": "0x60a0600c60003960a06000f30000000000000000000000000000000000000000000000070000000000006c22000000000000000000000000000000000000000000000000000000708865bb41000000000000000000000000000000000000000000000000000000006b1aa3e4000000000000000000000000000000000000000000000000000000006b1aa3f30000000000000000000000000000000000000000000000070000000000006c22"}}
+  is: 26526586573740114112143391
+  says: "with the BTC / USD proxy stubbed to answer a tenth of the real answer, the operate rate is 0.0265"
+  for: [what, justification, notes]
+- id: rate-half
+  call: "0x612d2e3198a5ce0c25094ddba59c95b770d5da86"
+  fn: "getExchangeRateOperate()(uint256)"
+  override: {"0xf4030086522a5beea4988f8ca5b36dbc97bee88c": {"code": "0x60a0600c60003960a06000f30000000000000000000000000000000000000000000000070000000000006c2200000000000000000000000000000000000000000000000000000232a9fca847000000000000000000000000000000000000000000000000000000006b1aa3e4000000000000000000000000000000000000000000000000000000006b1aa3f30000000000000000000000000000000000000000000000070000000000006c22"}}
+  is: 132632933754331745308671105
+  says: "with the BTC / USD proxy stubbed to answer half the real answer, the operate rate is 0.1326"
+  for: [what, justification, notes]
+- id: rate-double
+  call: "0x612d2e3198a5ce0c25094ddba59c95b770d5da86"
+  fn: "getExchangeRateOperate()(uint256)"
+  override: {"0xf4030086522a5beea4988f8ca5b36dbc97bee88c": {"code": "0x60a0600c60003960a06000f30000000000000000000000000000000000000000000000070000000000006c22000000000000000000000000000000000000000000000000000008caa7f2a11e000000000000000000000000000000000000000000000000000000006b1aa3e4000000000000000000000000000000000000000000000000000000006b1aa3f30000000000000000000000000000000000000000000000070000000000006c22"}}
+  is: 530531735017326981234684423
+  says: "with the BTC / USD proxy stubbed to answer twice the real answer, the operate rate is 0.5305"
+  for: [what, justification, notes]
+- id: rate-ten
+  call: "0x612d2e3198a5ce0c25094ddba59c95b770d5da86"
+  fn: "getExchangeRateOperate()(uint256)"
+  override: {"0xf4030086522a5beea4988f8ca5b36dbc97bee88c": {"code": "0x60a0600c60003960a06000f30000000000000000000000000000000000000000000000070000000000006c2200000000000000000000000000000000000000000000000000002bf547bd2596000000000000000000000000000000000000000000000000000000006b1aa3e4000000000000000000000000000000000000000000000000000000006b1aa3f30000000000000000000000000000000000000000000000070000000000006c22"}}
+  is: 135599588616567685617822439
+  says: "with the BTC / USD proxy stubbed to answer ten times the real answer, the operate rate is 0.1356"
+  for: [what, justification, notes]
+- id: fx-team-global
+  call: "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
+  fn: "isGlobalAuth(address)(bool)"
+  args: ["0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e"]
+  is: false
+  says: "Fluid's team multisig 0x4f6f977a holds no global auth"
+  for: [notes]
+- id: fx-team-vault
+  call: "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
+  fn: "isVaultAuth(address,address)(bool)"
+  args: ["0xe6c11881fa562e1553ac3877d3a2306e84c237ef", "0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e"]
+  is: false
+  says: "nor an auth on this vault"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26241-0c96-7246-b52e-e3d612eddbb8"
   date: 2026-12-11
@@ -184,7 +238,7 @@ related: []
 
 ## What happens
 
-Fluid's cbBTC / USDT vault lends a debt position against a cbBTC / USDT collateral position at its oracle's price. The oracle converts the pool's reserves with Chainlink's BTC / USD and USDT / USD reports, signed by node keys with ECDSA; a forged report lets a borrower over-borrow.
+Fluid's cbBTC / USDT vault lends a debt position against a cbBTC / USDT collateral position at its oracle's price. The oracle converts the pool's reserves with Chainlink's BTC / USD and USDT / USD reports, signed by node keys with ECDSA. Stubbed, its rate fell up to 90% and rose up to 100%.
 
 ## Evidence
 
@@ -198,17 +252,18 @@ Fluid's cbBTC / USDT vault lends a debt position against a cbBTC / USDT collater
 
 The vault is a FluidVaultT4: its collateral and debt are both positions in the cbBTC / USDT DEX pool (0xd0810e5cf08dcde266ecebef40cad806c7768d72). The oracle is not stored: vaultVariables2 bits 92-121 hold a 30-bit nonce (readFromStorage(1)), and the operate implementation 0xa87c5bc0c948389148867bdf089792eb31e6f8c4 computes the oracle with AddressCalcs.addressCalc(DEPLOYER_CONTRACT, nonce) at mainOperate.sol line 400. The deployer is FluidContractFactory 0x4ec7b668baf70d4a4b0fc7941a7708a07b6d45be; nonce 111 gives 0x612d2e3198a5ce0c25094ddba59c95b770d5da86, whose infoName is CBBTC/USDT dbtSh. per 1 colSh. The collateral-factor check is line 434; the borrow is paid out of the debt pool at vaultT4/mainOperate.sol line 59. The oracle is DexSmartT4CLOracle: its conversion price is _getChainlinkExchangeRate() (conversionPriceCL.sol line 33) over BTC / USD 0xf4030086522a5beea4988f8ca5b36dbc97bee88c (aggregator 0x4a3411ac), USDT / USD 0x3e7d1eab13ad0104d2750b8863b489d65364e32d (aggregator 0x9c41663b), each read with latestRoundData and no bound of its own (chainlinkOracleImpl.sol line 150). Each aggregator needs f + 1 signatures (OCR2Aggregator.sol line 665), recovered with ecrecover (line 677). The admin module 0x644e0b92ef00847184acb0679d2f116d1fa66659 can set another nonce through updateOracle (adminModule line 162), reached only through the factory's global auth, the InstaTimelock 0x2386dc45added673317ef068992f19421b481f4c (isGlobalAuth true).
 
+Stubbed run: each stubbed rate check calls getExchangeRateOperate at the block with the BTC / USD proxy's code replaced (state override) by a stub returning the real round with the answer times a factor (0x60a0600c60003960a06000f3, then five words). The USDT / USD feed stays real. The rate does not cancel and is not monotone: up to +100%, down to -90%.
+
 ### Checks
 
-- The oracle address is not stored: it was derived from the deployer and the 30-bit nonce, and the derived address's infoName names this vault's pair. No check binds the vault to it directly.
+- The oracle address is derived from the deployer and the nonce; its infoName names this vault's pair. No check binds the vault to it directly.
 - The vault holds $0 at block 26,600,000; deposits sit in the DEX and the Liquidity layer, so the exposure is what it has lent out.
-- Who can fix it: the admin module sets another nonce through updateOracle (line 162), reached only through the factory's global auth, Fluid's InstaTimelock 0x2386dc45. Rated MEDIUM: the fix is a governance vote.
-- Not a proxy; it delegatecalls fixed operate and admin implementations, so config-only is stated with the updateOracle and factory-auth checks.
+- Rated MEDIUM: the fix is a governance vote (updateOracle, factory global auth). The team multisig 0x4f6f977a holds no global auth and no auth on this vault.
+- Not a proxy: fixed operate and admin implementations; config-only rests on the updateOracle and factory-auth checks.
 
 ### Questions
 
-- A forged price moves the rate: getExchangeRateOperate at the block is 0.2653; with the BTC / USD proxy's code replaced by a stub answering the real answer times a factor it is 0.1× 0.0265, 0.5× 0.1326, 2× 0.5305, 10× 0.1356. No check re-runs such a call, so how to record it is open on the task.
-- Does a Fluid team multisig hold an auth that can change this vault's oracle nonce?
+- Is the path live? Read the vault's operate path and the Liquidity layer's pause and limits for it.
 
 ### History
 
@@ -216,3 +271,4 @@ The vault is a FluidVaultT4: its collateral and debt are both positions in the c
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM (a governance timelock changes the oracle).
 - 2026-12-11: checked by casparschwa (Claude): kept a candidate; whether a forged price moves the rate is narrowed to a question.
 - 2026-12-11: #1669: forged-price rates read (casparschwa, Claude).
+- 2026-12-11: #1730: stubbed rates re-run with `override`; team auth read (CPerezz, Claude).

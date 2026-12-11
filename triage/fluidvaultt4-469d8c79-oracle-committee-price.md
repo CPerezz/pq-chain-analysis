@@ -4,7 +4,7 @@ format: 2
 title: "Fluid's USDC / ETH vault lends on reports a quantum computer could forge"
 status: candidate
 severity: MEDIUM
-justification: "A forged USDC / ETH report sets the price, letting a borrower take more debt; a governance vote can switch the oracle."
+justification: "A forged USDC / ETH report moves the price (down 90%, up 4% in a stubbed run); a governance vote can switch the oracle."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -147,6 +147,67 @@ checks:
   says: "the Liquidity proxy's admin is that timelock"
   for: [notes]
 
+- id: feed1-round
+  call: "0x986b5e1e1755e3c2440e960477f25201b0a8bbd4"
+  fn: "latestRoundData()(uint80,int256,uint256,uint256,uint80)"
+  is: [92233720368547766109, 677328446135702, 1796906500, 1796906531, 92233720368547766109]
+  says: "the USDC / ETH proxy's latest answer is 677,328,446,135,702 at the block"
+  for: [notes]
+- id: rate-real
+  call: "0x317155c3eddb9ae57097d98b2954cb6cc7f38f6d"
+  fn: "getExchangeRateOperate()(uint256)"
+  is: 288762340001055094235068368
+  says: "the oracle's operate rate is 0.2888 at the block (1e27 scale)"
+  for: [what, notes]
+- id: rate-tenth
+  call: "0x317155c3eddb9ae57097d98b2954cb6cc7f38f6d"
+  fn: "getExchangeRateOperate()(uint256)"
+  override: {"0x986b5e1e1755e3c2440e960477f25201b0a8bbd4": {"code": "0x60a0600c60003960a06000f30000000000000000000000000000000000000000000000050000000000001f5d00000000000000000000000000000000000000000000000000003d9a48248fc2000000000000000000000000000000000000000000000000000000006b1a9e04000000000000000000000000000000000000000000000000000000006b1a9e230000000000000000000000000000000000000000000000050000000000001f5d"}}
+  is: 38300773587304273613715255
+  says: "with the USDC / ETH proxy stubbed to answer a tenth of the real answer, the operate rate is 0.0383"
+  for: [what, justification, notes]
+- id: rate-half
+  call: "0x317155c3eddb9ae57097d98b2954cb6cc7f38f6d"
+  fn: "getExchangeRateOperate()(uint256)"
+  override: {"0x986b5e1e1755e3c2440e960477f25201b0a8bbd4": {"code": "0x60a0600c60003960a06000f30000000000000000000000000000000000000000000000050000000000001f5d0000000000000000000000000000000000000000000000000001340368b6cecb000000000000000000000000000000000000000000000000000000006b1a9e04000000000000000000000000000000000000000000000000000000006b1a9e230000000000000000000000000000000000000000000000050000000000001f5d"}}
+  is: 191503867936524398447756977
+  says: "with the USDC / ETH proxy stubbed to answer half the real answer, the operate rate is 0.1915"
+  for: [what, justification, notes]
+- id: rate-double
+  call: "0x317155c3eddb9ae57097d98b2954cb6cc7f38f6d"
+  fn: "getExchangeRateOperate()(uint256)"
+  override: {"0x986b5e1e1755e3c2440e960477f25201b0a8bbd4": {"code": "0x60a0600c60003960a06000f30000000000000000000000000000000000000000000000050000000000001f5d0000000000000000000000000000000000000000000000000004d00da2db3b2c000000000000000000000000000000000000000000000000000000006b1a9e04000000000000000000000000000000000000000000000000000000006b1a9e230000000000000000000000000000000000000000000000050000000000001f5d"}}
+  is: 147103145645032732899638892
+  says: "with the USDC / ETH proxy stubbed to answer twice the real answer, the operate rate is 0.1471"
+  for: [what, justification, notes]
+- id: rate-ten
+  call: "0x317155c3eddb9ae57097d98b2954cb6cc7f38f6d"
+  fn: "getExchangeRateOperate()(uint256)"
+  override: {"0x986b5e1e1755e3c2440e960477f25201b0a8bbd4": {"code": "0x60a0600c60003960a06000f30000000000000000000000000000000000000000000000050000000000001f5d000000000000000000000000000000000000000000000000001810442e4827dc000000000000000000000000000000000000000000000000000000006b1a9e04000000000000000000000000000000000000000000000000000000006b1a9e230000000000000000000000000000000000000000000000050000000000001f5d"}}
+  is: 29420629129006533126351364
+  says: "with the USDC / ETH proxy stubbed to answer ten times the real answer, the operate rate is 0.0294"
+  for: [what, justification, notes]
+- id: rate-up
+  call: "0x317155c3eddb9ae57097d98b2954cb6cc7f38f6d"
+  fn: "getExchangeRateOperate()(uint256)"
+  override: {"0x986b5e1e1755e3c2440e960477f25201b0a8bbd4": {"code": "0x60a0600c60003960a06000f30000000000000000000000000000000000000000000000050000000000001f5d00000000000000000000000000000000000000000000000000022a6c89490dd3000000000000000000000000000000000000000000000000000000006b1a9e04000000000000000000000000000000000000000000000000000000006b1a9e230000000000000000000000000000000000000000000000050000000000001f5d"}}
+  is: 299770787103391949949272380
+  says: "with the USDC / ETH proxy stubbed to answer 90% of the real answer, the operate rate is 0.2998"
+  for: [what, justification, notes]
+- id: fx-team-global
+  call: "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
+  fn: "isGlobalAuth(address)(bool)"
+  args: ["0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e"]
+  is: false
+  says: "Fluid's team multisig 0x4f6f977a holds no global auth"
+  for: [notes]
+- id: fx-team-vault
+  call: "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
+  fn: "isVaultAuth(address,address)(bool)"
+  args: ["0x469d8c7990b9072eef05d6349224621a71176213", "0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e"]
+  is: false
+  says: "nor an auth on this vault"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26241-0c96-7246-b52e-e3d612eddbb8"
   date: 2026-12-11
@@ -158,7 +219,7 @@ related: []
 
 ## What happens
 
-Fluid's USDC / ETH vault lends a debt position against a USDC / ETH collateral position at its oracle's price. The oracle converts the pool's reserves with Chainlink's USDC / ETH report, signed by node keys with ECDSA; a forged report lets a borrower over-borrow.
+Fluid's USDC / ETH vault lends a debt position against a USDC / ETH collateral position at its oracle's price. The oracle converts the pool's reserves with Chainlink's USDC / ETH report, signed by node keys with ECDSA. Stubbed, its rate fell up to 90% and rose up to 4%.
 
 ## Evidence
 
@@ -172,17 +233,18 @@ Fluid's USDC / ETH vault lends a debt position against a USDC / ETH collateral p
 
 The vault is a FluidVaultT4: its collateral and debt are both positions in the USDC / ETH DEX pool (0x836951eb21f3df98273517b7249dceff270d34bf). The oracle is not stored: vaultVariables2 bits 92-121 hold a 30-bit nonce (readFromStorage(1)), and the operate implementation 0x5d37e6556837a99a0a319088f028e97a3e53d6ef computes the oracle with AddressCalcs.addressCalc(DEPLOYER_CONTRACT, nonce) at mainOperate.sol line 400. The deployer is FluidContractFactory 0x4ec7b668baf70d4a4b0fc7941a7708a07b6d45be; nonce 410 gives 0x317155c3eddb9ae57097d98b2954cb6cc7f38f6d, whose infoName is USDC/ETH dbtSh. per 1 colSh. The collateral-factor check is line 434; the borrow is paid out of the debt pool at vaultT4/mainOperate.sol line 59. The oracle is DexSmartT4CLOracle: its conversion price is _getChainlinkExchangeRate() (conversionPriceCL.sol line 33) over USDC / ETH 0x986b5e1e1755e3c2440e960477f25201b0a8bbd4 (aggregator 0x26ae9b951f84e6c28f58a92133c30e312d42e0fe), each read with latestRoundData and no bound of its own (chainlinkOracleImpl.sol line 150). Each aggregator needs f + 1 signatures (OCR2Aggregator.sol line 665), recovered with ecrecover (line 677). The admin module 0x644e0b92ef00847184acb0679d2f116d1fa66659 can set another nonce through updateOracle (adminModule line 162), reached only through the factory's global auth, the InstaTimelock 0x2386dc45added673317ef068992f19421b481f4c (isGlobalAuth true).
 
+Stubbed run: each stubbed rate check calls getExchangeRateOperate at the block with the USDC / ETH proxy's code replaced (state override) by a stub returning the real round with the answer times a factor (0x60a0600c60003960a06000f3, then five words). The rate does not cancel and is not monotone: up to +4%, down to -90%.
+
 ### Checks
 
-- The oracle address is not stored: it was derived from the deployer and the 30-bit nonce, and the derived address's infoName names this vault's pair. No check binds the vault to it directly.
+- The oracle address is derived from the deployer and the nonce; its infoName names this vault's pair. No check binds the vault to it directly.
 - The vault holds $0 at block 26,600,000; deposits sit in the DEX and the Liquidity layer, so the exposure is what it has lent out.
-- Who can fix it: the admin module sets another nonce through updateOracle (line 162), reached only through the factory's global auth, Fluid's InstaTimelock 0x2386dc45. Rated MEDIUM: the fix is a governance vote.
-- Not a proxy; it delegatecalls fixed operate and admin implementations, so config-only is stated with the updateOracle and factory-auth checks.
+- Rated MEDIUM: the fix is a governance vote (updateOracle, factory global auth). The team multisig 0x4f6f977a holds no global auth and no auth on this vault.
+- Not a proxy: fixed operate and admin implementations; config-only rests on the updateOracle and factory-auth checks.
 
 ### Questions
 
-- A forged price moves the rate: getExchangeRateOperate at the block is 0.2888; with the USDC / ETH proxy's code replaced by a stub answering the real answer times a factor it is 0.1× 0.0383, 0.5× 0.1915, 2× 0.1471, 10× 0.0294. No check re-runs such a call, so how to record it is open on the task.
-- Does a Fluid team multisig hold an auth that can change this vault's oracle nonce?
+- Is the path live? Read the vault's operate path and the Liquidity layer's pause and limits for it.
 
 ### History
 
@@ -190,3 +252,4 @@ The vault is a FluidVaultT4: its collateral and debt are both positions in the U
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM (a governance timelock changes the oracle).
 - 2026-12-11: checked by casparschwa (Claude): kept a candidate; whether a forged price moves the rate is narrowed to a question.
 - 2026-12-11: #1669: forged-price rates read (casparschwa, Claude).
+- 2026-12-11: #1730: stubbed rates re-run with `override`; team auth read (CPerezz, Claude).
