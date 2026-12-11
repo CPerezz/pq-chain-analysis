@@ -43,10 +43,22 @@ checks:
 - id: not-local
   bytecode: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
   has: 63d7b6e8b2
-  absent: 'true'
+  absent: true
   says: the signed function is not in the contract's own dispatcher
   for:
   - what
+- id: module-no-1271
+  bytecode: '0xb4ea1188df710cbcc3a6ced49c674345fb0d21f4'
+  has: 1626ba7e
+  absent: true
+  says: the module that recovers the signers holds no ERC-1271 selector
+  for: [notes]
+- id: module-no-1271-shift
+  bytecode: '0xb4ea1188df710cbcc3a6ced49c674345fb0d21f4'
+  has: 630b135d3f60e11b
+  absent: true
+  says: nor is that selector built by a shift
+  for: [notes]
 - id: signed-1
   bytecode: '0xb4ea1188df710cbcc3a6ced49c674345fb0d21f4'
   has: 63d7b6e8b2
@@ -177,7 +189,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2633e-06a3-75ad-983c-ed17f7faef1c, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the decompiled module recovers two signers with ECDSA and pays USDC from the pool, the node re-ran the door and pool reads, and the module holds no ERC-1271 selector literal or shifted"
+  claims: "dfed6361211975df1cfa07cd8f3ed2812f4e64046b55fc20c2bacabb14f6f9a5"
 related: []
 ---
 
@@ -199,17 +217,18 @@ Main 0x2f0f844c delegatecalls a hardcoded immutable module 0xb4ea1188. Payout 0x
 
 ### Checks
 
-- not a proxy (a DELEGATECALL or upgrade selector is present); EIP-1967/1822/beacon/ZeppelinOS slots empty; not an EIP-1167 clone; upgradeable left empty. Not verified; value at the block $0; no isValidSignature selector.
+- not a proxy (a DELEGATECALL or upgrade selector is present); EIP-1967/1822/beacon/ZeppelinOS slots empty; not an EIP-1167 clone; upgradeable left empty; value at the block $0; no isValidSignature selector in the recovering module, literal or built by a shift.
 - slot 0x29 at 0x4e0d-0x4e3c: keccak(key . 0x29) is read, then set to 1 if clear — a used-digest set, not a role grant.
 
 ### History
 
-- 2026-12-10: traced for #1122 by skylenet. Payout 0xd7b6e8b2 pays USDC from the pool's balance (the module runs by delegatecall) to an address read from the claim record; the signed payload carries no recipient, and claims are opened by the caller without a signature. Corrected the mechanism: slot 0x29 is the used-digest set, not the role table. Both signatures passed on a fork with test keys and a status-1 claim; the call then stopped at the door per-account gate, so no transfer ran.
-- 2026-12-10: narrowed for #1122 by skylenet: request 0x8334986a needs an account the pool knows (none at the block) and checks both signatures against the DOOR contract's keys.
+- 2026-12-10: traced for #1122 by skylenet. Payout 0xd7b6e8b2 pays USDC from the pool's balance to an address read from the claim record, not the signed payload; claims are opened by the caller without a signature. Corrected: slot 0x29 is the used-digest set, not the role table. Both signatures passed on a fork with test keys; the call stopped at the door's per-account gate, so no transfer ran.
+- 2026-12-10: narrowed for #1122: request 0x8334986a needs an account the pool knows (none at the block) and checks both signatures against the DOOR's keys.
 - 2026-12-10: read for #1040 by skylenet: only deployer setup so far; no token moved.
+- 2026-12-11: `absent` made boolean; module no-1271 checks added; clean at the block (task #1649).
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
 
 ### Questions
 
-- How much a payout may release on a claim: it pays the claimant recorded when the claim was opened, within a cap stored in the claim and the signed amounts, and only the DOOR keys' signatures and the door's per-account entry stop it. Whether forged DOOR signatures let a claimant draw more than the operator would approve (pooled funds lost) or only what the claim already allows is for the team to say; severity, impact and action stay empty until then.
+- How much a payout may release on a claim: it pays the recorded claimant, within a cap stored in the claim and the signed amounts, gated only by the DOOR keys' signatures and the door's per-account entry. Whether forged DOOR signatures let a claimant draw more than the operator would approve, or only what the claim already allows, is for the team to say; severity, impact and action stay empty until then.

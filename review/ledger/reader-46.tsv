@@ -605,3 +605,51 @@ at	key	who	step	outcome	detail
 2026-12-10T14:12:08Z	signed-shortcut-lost|0x8baed26c83ab539ed22946bb37c32b3711b5fc55	reader-46	file	re-rated	findings/unicorngovernor-8baed26c-signed-shortcut-lost.md
 2026-12-10T14:12:08Z	signed-shortcut-lost|0xd909c5862cdb164adb949d92622082f0092efc3d	reader-46	file	re-rated	findings/interestprotocoltoken-d909c586-signed-shortcut-lost.md
 2026-12-10T14:12:08Z	signer-upgrade-only|0xe5737bad730fce4ef0a5de95a817f4df267c5d4a	reader-46	file	removed	findings/e5737bad-signer-upgrade-only.md
+2026-12-10T14:23:52Z	7702-own-key-only|0x049fef0c603b9b787f085c192f8e70e3537174b4	reader-46	take		
+2026-12-10T14:23:52Z	rotate-signer-before-migrating|0x064637bed5cceffd4b0adfb9f130a3597e26669a	reader-46	take		
+2026-12-10T14:23:52Z	rotate-signer-before-migrating|0x2f79bf79a2f63aaf33fccbb3f181a9e57ebe5ea8	reader-46	take		
+2026-12-10T14:23:52Z	rotate-signer-before-migrating|0x478d8868496b504d28189e2290c7e1fccc846e1c	reader-46	take		
+2026-12-10T14:23:52Z	rotate-signer-before-migrating|0x50a5f6d96045a6004634a4905b098c56b43eab37	reader-46	take		
+2026-12-10T14:23:52Z	rotate-signer-before-migrating|0x616babeb6f2a763380c2e6e76732dcf879620c0f	reader-46	take		
+2026-12-10T14:23:52Z	rotate-signer-before-migrating|0x7f15e7c3dff596291727f1ba46e98d5de0697e3d	reader-46	take		
+2026-12-10T14:23:52Z	rotate-signer-before-migrating|0xd006f6792b2a272dda979f3f0e5c046cae204c8f	reader-46	take		
+2026-12-10T14:23:52Z	signed-shortcut-lost|0x286ea118a17ed323e24d5ff8a3b0406a79975908	reader-46	take		
+2026-12-10T14:23:52Z	signed-shortcut-lost|0xf921798598877baf6808b944413d9a4d6ee15087	reader-46	take		
+2026-12-10T14:24:40Z	7702-own-key-only|0x049fef0c603b9b787f085c192f8e70e3537174b4	a46q-049fef0c	author	question	question
+2026-12-10T14:24:40Z	rotate-signer-before-migrating|0x478d8868496b504d28189e2290c7e1fccc846e1c	a46q-478d8868	author	question	question
+2026-12-10T14:24:42Z	rotate-signer-before-migrating|0x50a5f6d96045a6004634a4905b098c56b43eab37	a46q-50a5f6d9	author	question	question
+2026-12-10T14:24:42Z	rotate-signer-before-migrating|0x616babeb6f2a763380c2e6e76732dcf879620c0f	a46q-616babeb	author	question	question
+2026-12-10T14:24:42Z	rotate-signer-before-migrating|0x7f15e7c3dff596291727f1ba46e98d5de0697e3d	a46q-7f15e7c3	author	question	question
+2026-12-10T14:24:42Z	rotate-signer-before-migrating|0xd006f6792b2a272dda979f3f0e5c046cae204c8f	a46q-d006f679	author	question	question
+2026-12-10T14:25:31Z	rotate-signer-before-migrating|0x2f79bf79a2f63aaf33fccbb3f181a9e57ebe5ea8	a46q-2f79bf79	author	question	question
+2026-12-10T14:25:31Z	signed-shortcut-lost|0x286ea118a17ed323e24d5ff8a3b0406a79975908	a46q-286ea118	author	question	question
+2026-12-10T14:25:35Z	7702-own-key-only|0x049fef0c603b9b787f085c192f8e70e3537174b4	r46q-049fef0c	refuter	agree	
+2026-12-10T14:25:35Z	rotate-signer-before-migrating|0x064637bed5cceffd4b0adfb9f130a3597e26669a	a46q-064637be	author	question	question
+2026-12-10T14:25:36Z	rotate-signer-before-migrating|0x478d8868496b504d28189e2290c7e1fccc846e1c	r46q-478d8868	refuter	agree	
+2026-12-10T14:25:36Z	signed-shortcut-lost|0xf921798598877baf6808b944413d9a4d6ee15087	a46q-f9217985	author	question	question
+2026-12-10T14:26:16Z	rotate-signer-before-migrating|0x50a5f6d96045a6004634a4905b098c56b43eab37	r46q-50a5f6d9	refuter	agree	
+2026-12-10T14:26:16Z	rotate-signer-before-migrating|0x7f15e7c3dff596291727f1ba46e98d5de0697e3d	r46q-7f15e7c3	refuter	agree	
+2026-12-10T14:26:20Z	rotate-signer-before-migrating|0x616babeb6f2a763380c2e6e76732dcf879620c0f	r46q-616babeb	refuter	agree	
+2026-12-10T14:26:20Z	rotate-signer-before-migrating|0xd006f6792b2a272dda979f3f0e5c046cae204c8f	r46q-d006f679	refuter	agree	
+2026-12-10T14:26:20Z	signed-shortcut-lost|0x286ea118a17ed323e24d5ff8a3b0406a79975908	r46q-286ea118	refuter	agree	
+2026-12-10T14:26:20Z	signed-shortcut-lost|0xf921798598877baf6808b944413d9a4d6ee15087	r46q-f9217985	refuter	agree	
+2026-12-10T14:26:21Z	7702-own-key-only|0x049fef0c603b9b787f085c192f8e70e3537174b4	reader-46	reader	question	Not settled here; released unsettled.
+2026-12-10T14:26:23Z	rotate-signer-before-migrating|0x478d8868496b504d28189e2290c7e1fccc846e1c	reader-46	reader	question	Not settled here; released unsettled.
+2026-12-10T14:26:45Z	rotate-signer-before-migrating|0x50a5f6d96045a6004634a4905b098c56b43eab37	reader-46	reader	question	Not settled here; released unsettled.
+2026-12-10T14:26:46Z	rotate-signer-before-migrating|0x7f15e7c3dff596291727f1ba46e98d5de0697e3d	reader-46	reader	question	Not settled here; released unsettled.
+2026-12-10T14:26:58Z	rotate-signer-before-migrating|0x064637bed5cceffd4b0adfb9f130a3597e26669a	r46q-064637be	refuter	agree	
+2026-12-10T14:26:58Z	rotate-signer-before-migrating|0x2f79bf79a2f63aaf33fccbb3f181a9e57ebe5ea8	r46q-2f79bf79	refuter	agree	
+2026-12-10T14:27:14Z	rotate-signer-before-migrating|0xd006f6792b2a272dda979f3f0e5c046cae204c8f	reader-46	reader	question	Not settled here; released unsettled.
+2026-12-10T14:27:16Z	rotate-signer-before-migrating|0x616babeb6f2a763380c2e6e76732dcf879620c0f	reader-46	reader	question	Not settled here; released unsettled.
+2026-12-10T14:27:17Z	signed-shortcut-lost|0xf921798598877baf6808b944413d9a4d6ee15087	reader-46	reader	question	Not settled here; released unsettled.
+2026-12-10T14:27:18Z	signed-shortcut-lost|0x286ea118a17ed323e24d5ff8a3b0406a79975908	reader-46	reader	question	Not settled here; released unsettled.
+2026-12-10T14:27:45Z	rotate-signer-before-migrating|0x064637bed5cceffd4b0adfb9f130a3597e26669a	reader-46	reader	question	Not settled here; released unsettled.
+2026-12-10T14:27:46Z	rotate-signer-before-migrating|0x2f79bf79a2f63aaf33fccbb3f181a9e57ebe5ea8	reader-46	reader	question	Not settled here; released unsettled.
+2026-12-10T15:43:41Z	rotate-signer-before-migrating|0xbec1ea298acc598e9b4e82b6b37f758fd5f6cfb9	reader-46	take		
+2026-12-10T15:50:23Z	7702-own-key-only|0x000000004b69db9ea50328fe5bbf0237b0e457e2	a46q-00004b69	author	question	question
+2026-12-10T15:50:40Z	7702-own-key-only|0x000000004b69db9ea50328fe5bbf0237b0e457e2	r46q-00004b69	refuter	agree	
+2026-12-10T15:50:51Z	7702-own-key-only|0x000000004b69db9ea50328fe5bbf0237b0e457e2	reader-46	reader	question	Not settled here; released unsettled.
+2026-12-10T15:51:11Z	rotate-signer-before-migrating|0xbec1ea298acc598e9b4e82b6b37f758fd5f6cfb9	a46-bec1ea29	author	finding	candidate INFORMATIONAL PQ-17 as contract-bec1ea29-rotate-signer-before-migrating
+2026-12-10T15:54:36Z	rotate-signer-before-migrating|0xbec1ea298acc598e9b4e82b6b37f758fd5f6cfb9	r46-bec1ea29	refuter	agree	
+2026-12-10T15:55:36Z	rotate-signer-before-migrating|0xbec1ea298acc598e9b4e82b6b37f758fd5f6cfb9	reader-46	reader	re-rated	EIP-1967 proxy (copy in use of 0xa611c608, unverified bridge code) that releases token and ETH withdrawals only on ECDSA signatures from its signer set, with no ERC-1271 path; at the block the set is the owner's key 0x4f29b3d3 (no code) alone, threshold 1. Re-rated LOW to INFORMATIONAL, PQ-17 (migration notice): withdrawals stop only if that key's account takes real code, and the owner, checked by caller, can add a new signer or upgrade first; the signer can already void a signed withdrawal with addHash, so migrating adds nothing for its holders. Fix: addSigners with a new key and remove the old one before migrating. Holds about 2.2 LINK and 5,600 SHIB. project left empty (strings match Rarimo's evm-bridge-contracts, a lead only). Refuter agrees; no corrections.
+2026-12-10T15:56:54Z	rotate-signer-before-migrating|0xbec1ea298acc598e9b4e82b6b37f758fd5f6cfb9	reader-46	file	re-rated	findings/contract-bec1ea29-rotate-signer-before-migrating.md

@@ -17,10 +17,10 @@ contract:
   label:
   code: bytecode
   code_url: https://etherscan.io/address/0x3b76db8a7c0e4f9f0e0fdea5d62ba221ca716894#code
-  proxy_of:
+  proxy_of: "0x3b76db8a7c0e4f9f0e0fdea5d62ba221ca716894"
   copies: 1
   family: "0x03c98b0943b6dd18c9470b6bbbce31f1fc90a252375e39259b3f19ee49d329f3"
-  upgradeable:
+  upgradeable: "no"
   admin: "0x02b5133649219ca056f7283f91189e2a92d67950"
 value:
   usd: 0
@@ -38,6 +38,11 @@ checks:
   has: "2eb38ae0"
   says: the code dispatches its retired getter beside the deposit registry state
   for: [what, evidence-1]
+- id: clone-shape
+  bytecode: "0x32314cb5d9d2facd281722d1b357cfa85ac090f6"
+  has: "363d3d373d3d3d363d733b76db8a7c0e4f9f0e0fdea5d62ba221ca7168945af43d82803e903d91602b57fd5bf3"
+  says: the address is an EIP-1167 clone that delegatecalls 0x3b76db8a, with the module's immutable arguments packed after the proxy stub
+  for: [proxy_of, upgradeable]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
@@ -60,13 +65,19 @@ This deposit registry marks withdrawals as processed on attestor signatures besi
 
 ### Mechanism
 
-A standalone unverified module (no proxy). Its ABI resolves MAX_ATTESTORS, isDepositProcessed, isNonceUsed, a domain separator, an owner and a retired flag; the code carries the ecrecover precompile call. The attestor set and its setter were not resolved.
+An EIP-1167 clone of 0x3b76db8a with 0x02b51336 appended (the header's admin), so proxy_of names 0x3b76db8a and nothing can upgrade it. Its entry 0xea307ff2 has no caller check: it recovers a signature (staticcall to the ecrecover precompile at pc 0x1fe4) and asks the registry 0xbd933922 isAttestor(recovered) (pc 0x1982), then sets a flag in slot 0. The registry's attestor setters are owner-only. The deposit-marking path the title names was not reached in the run.
 
 ### Checks
 
 - Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
-- Questions: the compare target of the recovery, and the guard on the entry that reaches it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: read the clone shape, the attestor state and the ERC-1271 delegation at the block; the compare target is the attestor set, and the path is live as far as its read guards go. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
+- 2026-12-11: rebased on #1563's reading; this reading takes the clone shape (proxy_of); the attestor reads are not used, since 0xbd933922 is the registry.
+
+### Questions
+
+- Which entry marks a deposit processed, and does it rest on isAttestor alone (any one attestor) or on a threshold? 0xea307ff2 sets slot 0's flag; whether that is the retired flag is not decoded.

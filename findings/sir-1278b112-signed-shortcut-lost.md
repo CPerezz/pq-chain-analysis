@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SIR deployment in use (verified): permit (Staker.sol line 227) accepts only the owner's ECDSA recovery, no ERC-1271, deadline its only guard; approve works directly (lines 144-145). Initialized wit..."
   claims: "790d3fec7f7a6196bc1fa7f23a2f26e9d662eada9ef2003b06101d592aa84e4c"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SIR: permit recovers with ecrecover and requires the owner, while approve is direct; the token is in use with its Vault (22 vaults) and 166 million SIR."
+  claims: "790d3fec7f7a6196bc1fa7f23a2f26e9d662eada9ef2003b06101d592aa84e4c"
 related: []
 ---
 
