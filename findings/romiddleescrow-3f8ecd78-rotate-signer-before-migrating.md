@@ -2,7 +2,7 @@
 id: romiddleescrow-3f8ecd78-rotate-signer-before-migrating
 format: 2
 title: "Escrow funding stops if the order signer's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the order signer's account takes real code; the owner can replace it after a delay."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fund (RoMiddleEscrow.sol:264) requires ECDSA.recover == stored orderSigner, a plain key; applyParam (547-553) after TIMELOCK replaces it; matches PQ-17, no other funding path."
+  claims: "55aa76c514cfad054627217a3f40c3dcabcf069fa9f07f1dc399b5d4a0a65521"
 related: [romiddleescrow-4618783b-rotate-signer-before-migrating]
 ---
 

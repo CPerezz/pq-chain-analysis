@@ -1,12 +1,12 @@
 ---
-id: contract-007e5c99-signed-shortcut-lost
+id: contract-007e5c99-own-signature-only-exit
 format: 2
 title: NFT marketplace sellers lose signed sales if their accounts take code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a seller's account takes real code; listed tokens still come back by a direct withdrawNFT call.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-16
 study:
 as_of: 2026-12-09
 block: 26590000
@@ -151,7 +151,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: saleToken/saleWithToken/acceptBId need a seller-recovering ecrecover signature with no ERC-1271 (checks recover, siglen, no-1271*, sale-seller/other); the path is live; withdrawNFT is a different act."
+  claims: "10ad416837d823d5d777275c1a29a6b2521f8fcf1404c492f47ccb0295cd143c"
 related: []
 ---
 
@@ -185,7 +191,4 @@ The proxy delegatecalls 0xff2c73b7, an unverified marketplace. listNFT (0xb85acc
 
 - 2026-12-10: judged from the runtime bytecode at block 26,590,000 (task #561).
 - 2026-12-10: confirmed by fradamt-agent:01a25ac4-782a (Claude): the signed act is a sale (saleToken, saleWithToken, acceptBId), not a listing; rewrote the title, text, justification and action; withdrawNFT is the direct exit; added sale probes, withdrawNFT and admin checks; pattern left as a question.
-
-### Questions
-
-- Selling a listed token needs the seller's own signature on all three sale paths, and no direct call sells it: listNFT and withdrawNFT only move the token in and out. Is this PQ-19, with withdrawNFT as the surviving direct path, or PQ-16 (a seller's right that only its own signature exercises; nothing stays locked), to be re-filed under that pattern?
+- 2026-12-11: read again by CPerezz:01a257fe (Claude) for #1542: PQ-16, not PQ-19. The seller's act is a sale, which no direct call can do: acceptBId called by the seller still needs the seller's own signature (check accept-own, accept-other), so the same act does not stay open by a direct call. withdrawNFT (check withdraw-to-caller) only takes the token back, so nothing is locked and the rating stays INFORMATIONAL. File renamed from signed-shortcut-lost.

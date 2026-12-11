@@ -2,7 +2,7 @@
 id: erc721lazypayableclaim-d5455d23-rotate-signer-before-migrating
 format: 2
 title: "Signature mints stop if a claim's signing address takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if a claim's signing address takes real code; the collection's admin can update it."
 category: migration-notice
@@ -59,7 +59,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LazyPayableClaimCore.sol:269-270 requires the recovered signer to equal the claim signingAddress; updateClaim (ERC721LazyPayableClaimCore.sol:111-148) lets the creator admin rewrite it."
+  claims: "868f72826cdd8ab5ca20d319315a5389bdb7afc5f7e0bd473a692297e485155d"
 related: []
 ---
 

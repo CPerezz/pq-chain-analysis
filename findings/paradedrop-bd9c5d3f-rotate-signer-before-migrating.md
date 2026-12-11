@@ -2,7 +2,7 @@
 id: paradedrop-bd9c5d3f-rotate-signer-before-migrating
 format: 2
 title: Allowlist mints need a stage signer the owner must keep rotating
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if a stage signer's account takes real code; the owner sets the stages and their signers."
 category: migration-notice
@@ -69,7 +69,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA.recover must equal the stage signer (ParadeDrop.sol:318); onlyOwner updateMintSchedule (374) sets signers; no ERC-1271; dormant state stated and checked."
+  claims: "8e06871ec9058aebf7258d826f4219eb4f67088031245ecc04e39a6273b9265b"
 related: []
 ---
 

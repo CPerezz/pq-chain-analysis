@@ -2,7 +2,7 @@
 id: gem721mintv2-1d5976d8-rotate-signer-before-migrating
 format: 2
 title: Open-edition mints stop if the settings signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the settings signer's account takes real code; the owner can update the settings."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: purchase recovers each signature and requires s.signer (GEM721MintV2.sol:118); only the owner's updateSettings (175-176) replaces it, and the signer has empty code."
+  claims: "cfc5387d103521bee1607382dad30ad887b11a4f3aeae548463d9362a06d700c"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: zeroni-acb69ec8-rotate-signer-before-migrating
 format: 2
 title: "Voucher mints stop if the drop's voucher signer takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the voucher signer's account takes real code; the owner can set another."
 category: migration-notice
@@ -69,7 +69,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validVoucher (Zeroni.sol:273-274) compares ECDSA.tryRecover to the stored voucherSigner, a plain key at the block; setVoucherSigner (316-319) is onlyOwner, so PQ-17 fits."
+  claims: "66063eab2d7533c3175428653051607e59385193308ea317083be6f64270e7b9"
 related: []
 ---
 

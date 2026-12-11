@@ -2,7 +2,7 @@
 id: danclubpass-7a2b83b8-rotate-signer-before-migrating
 format: 2
 title: "Pass claims stop if the owner's signing account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the owner's account takes real code; ownership can move to a fresh key."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimWithVoucher requires signer == owner (DanClubPass.sol:497) via ecrecover; transferOwnership/acceptOwnership (177-195) rotates it; owner is a plain key at the block."
+  claims: "9bdba69bf8d352e8e5812113f3caff62d8d7c276e461956738b1e022d426a4c8"
 related: []
 ---
 

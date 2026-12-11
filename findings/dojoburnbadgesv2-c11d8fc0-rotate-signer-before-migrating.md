@@ -2,7 +2,7 @@
 id: dojoburnbadgesv2-c11d8fc0-rotate-signer-before-migrating
 format: 2
 title: "Burn-badge vouchers stop if their signer's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the signer's account takes real code; the owner can set another signer."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recordVoucher requires ECDSA.tryRecover == stored signer (lines 184-185); onlyOwner setSigner (164) rotates; signer 0x7ef9...6013 is code-empty; no ERC-1271 path."
+  claims: "76ae8e5a8b2fafca373dbd663397b06fb928e103f9b2034e7e4da1565d9fd121"
 related: []
 ---
 

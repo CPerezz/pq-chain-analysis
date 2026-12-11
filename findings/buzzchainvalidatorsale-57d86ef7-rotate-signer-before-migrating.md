@@ -2,7 +2,7 @@
 id: buzzchainvalidatorsale-57d86ef7-rotate-signer-before-migrating
 format: 2
 title: Discounted validator purchases stop if the voucher signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the discount signer's account takes real code; an admin can set another signer."
 category: migration-notice
@@ -70,7 +70,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidVoucher (src/BuzzchainValidatorSale.sol:190-192) requires ECDSA recovery equal to discountSigner, a plain key; setDiscountSigner (202) is admin-only, no ERC-1271 path."
+  claims: "be7ee2e2193e815913b3981e2e5dab0efe27e5d688cec74a25d0c458cedfd97a"
 related: []
 ---
 

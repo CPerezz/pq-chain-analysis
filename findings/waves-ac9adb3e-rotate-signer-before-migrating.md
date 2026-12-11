@@ -2,7 +2,7 @@
 id: waves-ac9adb3e-rotate-signer-before-migrating
 format: 2
 title: "Snapshot stores stop if the attestor's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the attestor's account takes real code; the owner can set another attestor."
 category: migration-notice
@@ -63,7 +63,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setSnapshot (Waves.sol:400) calls _checkVoucher, which requires ECDSA.recover == attestor (362-365); setAttestor (618) is onlyOwner and no voucher-free store path exists."
+  claims: "4ca9ba04264d074b5726613d859644dbe1768543f3f05e88c0c4e81977323a3a"
 related: []
 ---
 
