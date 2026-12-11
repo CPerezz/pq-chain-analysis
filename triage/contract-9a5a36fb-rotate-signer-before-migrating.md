@@ -1,7 +1,7 @@
 ---
 id: contract-9a5a36fb-rotate-signer-before-migrating
 format: 2
-title: Claim distributor's signed claims stop if its signer's account moves to code
+title: Batch sender's signed sends stop if its signer's account moves to code
 status: candidate
 severity: INFORMATIONAL
 justification: Nothing breaks unless the signer's account takes real code, and the same key owns and can rotate the signer.
@@ -68,6 +68,11 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: caller-funds
+  bytecode: "0x9a5a36fb5ec1e21bdd6223cc9aa2de9e5feb1639"
+  has: 63d505accf60e01b85523360048601523060248601
+  says: the send path calls permit with the caller as owner and this contract as spender, so the caller's tokens fund the send
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -79,9 +84,7 @@ related: []
 
 ## What happens
 
-This claim distributor pays signed, nonce-tracked claims recovered against its stored `signer`. If the signer's
-account takes real code, the recovery fails and claims stop; the signer is also the owner, so the rotation and the
-owner rescues die with it unless a new signer is set first.
+This unverified batch sender lets a caller send its own tokens or ETH to a list of recipients only with a nonce-bound signature that must recover to the stored signer. If the signer's account takes real code, sends stop; the signer is also the owner, so it must set a new signer first.
 
 ## Evidence
 
@@ -93,13 +96,7 @@ owner rescues die with it unless a new signer is set first.
 
 ### Mechanism
 
-The dispatch table decodes to the same functions as the family card `contract-4a1af4fb-rotate-signer-before-migrating`
-(`signer()`, `setSigner(address)`, `owner()`, `transferOwnership(address)`, `renounceOwnership()`,
-`isNonceUsed(uint256)`, `usedNonces(uint256)`, `recoverTokens(address,address,uint256)`, `recoverNative(address,uint256)`,
-`MAX_RECIPIENTS()`), a recompiled deployment of the same claim distributor with a different code hash. The signed flow
-hashes a personal-sign prefix over the claim, recovers with ecrecover and requires the signer read from slot 2,
-consuming a per-claim nonce, then pays the recipients. Under EIP-8151 the signer's EIP-7702 delegation still recovers;
-replacing the delegation with real code stops claims and, with owner the same key, every rescue path.
+The dispatch decodes to `signer()`, `setSigner(address)`, `owner()`, `transferOwnership(address)`, `renounceOwnership()`, `isNonceUsed(uint256)`, `usedNonces(uint256)`, `recoverTokens(address,address,uint256)`, `recoverNative(address,uint256)` and `MAX_RECIPIENTS()`, plus unnamed selectors. The send function optionally calls the token's permit with the caller as owner and this contract as spender, hashes a personal-sign message over the send, recovers it with ecrecover and requires the signer read from slot 2, consumes a nonce, then pulls each amount from the caller with transferFrom (or forwards the ETH sent) to the recipients, at most MAX_RECIPIENTS. The contract holds nothing between sends. The signer has no function that makes a send for a caller, and recoverTokens and recoverNative only rescue the contract's own balance, a different act, so there is no direct twin. Under EIP-8151 the signer's EIP-7702 delegation still recovers; real code would stop sends and, with the owner the same key, setSigner.
 
 ### Checks
 
@@ -117,3 +114,4 @@ replacing the delegation with real code stops claims and, with owner the same ke
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #536, rows 401 to 500).
+- 2026-12-11: second reading from source and bytecode (task #1637).

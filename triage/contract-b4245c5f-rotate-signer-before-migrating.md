@@ -77,6 +77,27 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: owner1-code
+  code: "0xe70c0a1f37ce6ed4421a6f2b87ee47d5f11f11c0"
+  is: empty
+  says: the first owner is a plain key
+  for: [notes]
+- id: owner2-code
+  code: "0x293a101c65a367263141e0f354f1c6fcd190cef3"
+  is: empty
+  says: the second owner is a plain key
+  for: [notes]
+- id: owner3-code
+  code: "0xe04ee68a5f902eeaec32c93d001e26d8ca6a3d23"
+  is: empty
+  says: the third owner is a plain key
+  for: [notes]
+- id: high
+  call: "0xb4245c5f812eba6b41435af5846dc5f5f7e2ea2e"
+  fn: highThreshold()(uint256)
+  is: 2
+  says: the higher threshold is also two, so every signed call needs two owners
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -88,9 +109,7 @@ related: []
 
 ## What happens
 
-This multi-owner wallet executes when two of its three owners sign (thresholds both 2), and answers ERC-1271 for
-what it holds. A migrated owner's key stops counting; the other two can swap that owner out, but two migrations
-without a swap leave no execute able to gather the threshold again.
+This unverified multi-owner wallet runs calls and answers ERC-1271 only when two of its three owners sign; both thresholds are 2. A migrated owner's key stops counting; the other two can swap it out, but two migrations without a swap leave the wallet unable to act.
 
 ## Evidence
 
@@ -102,14 +121,7 @@ without a swap leave no execute able to gather the threshold again.
 
 ### Mechanism
 
-The dispatch decodes to `execute(address,uint256,bytes,uint256,bytes[])` (target, value, data, nonce, signatures),
-`isValidSignature`, `isOwner`, `getOwners`, `ownerCount`, `standardThreshold`/`highThreshold` (both 2 at the block),
-`MAX_OWNERS`/`MIN_OWNERS` (5/3), `SWAP_OWNER_TYPEHASH`, `ADD_OWNER_TYPEHASH`, `EXECUTE_TYPEHASH`, `nonce()`,
-`genesisAnchor()` and the ERC-165/721/1155 receiver hooks. `execute` recovers each signature with ecrecover and counts
-the owners it matches until the threshold is met; a migrated owner's key is not recovered, so it contributes nothing.
-With 3 owners and threshold 2, one migrated owner is swapped out by the other two (a signed owner change); two
-migrations leave one key against threshold 2 and the wallet stops. Under EIP-8151 an EIP-7702 delegation still
-recovers. The wallet holds nothing at the block.
+The dispatch decodes to `execute(address,uint256,bytes,uint256,bytes[])`, `isValidSignature`, `isOwner`, `getOwners`, `ownerCount`, `standardThreshold`, `highThreshold`, `MAX_OWNERS`/`MIN_OWNERS` (5/3), `SWAP_OWNER_TYPEHASH`, `ADD_OWNER_TYPEHASH`, `EXECUTE_TYPEHASH`, `nonce()` and the receiver hooks. execute recovers each signature with ecrecover and counts matching owners up to the threshold. The runtime has no CALLER opcode outside its metadata, so no owner can act by a direct call: there is no direct twin, and owner changes are signed too. Both thresholds read 2, so which calls need the higher one does not change the outcome. The wallet holds nothing at the block.
 
 ### Checks
 
@@ -126,9 +138,4 @@ recovers. The wallet holds nothing at the block.
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #536, rows 401 to 500).
-
-### Questions
-
-- When does `highThreshold` apply instead of the standard one (which calls need it)? The bytecode was not resolved
-  that far.
-- What the wallet is for (the genesisAnchor value and its app) was not established.
+- 2026-12-11: second reading from source and bytecode (task #1637).
