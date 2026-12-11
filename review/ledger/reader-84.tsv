@@ -117,3 +117,43 @@ at	key	who	step	outcome	detail
 2026-12-11T13:44:49Z	rotate-signer-before-migrating|0x4539f7898f0d78b0eaf96cce86df78f178ab904f	reader-84	file	removed	findings/blank-4539f789-rotate-signer-before-migrating.md
 2026-12-11T13:44:49Z	rotate-signer-before-migrating|0x488b3bdceb2a8c254ea43dec6590f9154739dc2f	reader-84	file	re-rated	findings/unicornclub-488b3bdc-rotate-signer-before-migrating.md
 2026-12-11T13:44:49Z	rotate-signer-before-migrating|0x48f8d651a692e436988061424e1cd9789d802142	reader-84	file	re-rated	findings/satsfunfactory-48f8d651-rotate-signer-before-migrating.md
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0x56e245db19a77175008d780509fa991f785c1366	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0x6197042f048122b60b644fc263e7b49fe40e00ef	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0x688c91412f079cd6c9aeaa637b75dadd86febeef	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0x6fad52bb2fbdff41755492c64b08317ff53213a2	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0x80e8fc2cd3c7aba04b6f5ff5c5c574d01ffef931	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0x816f7eeeb3a0103b6e2e1db7f48f37ffac71bde0	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0x85fbc426381c95cbbc3909bb9f866b454dd9262f	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0x88eb0e6a38a8ea9a291697cf2420efba6ee0ccf9	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0x94b447babc7e4c445ed241ca8e52c547275fd27e	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0x9596477b46f6503e4a72822445e402983ba87966	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0x9703796ade9091a9337defdbd30266a784d6c3ac	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0xa1aec5a5aa0f4a69a40049ffbcd02ba185c38520	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0xa5a3450cb304fbb4293ef97b1a944d9e13bac586	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0xabac47f93ff8fdc5c8cb5c455f6f65f6e35973d7	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0xae21fef5e74b7ec887704023ec13f412983eb304	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0xb2f484cad3eab76e26d51a00d093dc6a7db84ccc	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0xb453ba76d9ca952115e9e32ca069c96e846c5d9d	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0xb645f43266969ff209dd2962fbcb0ad9f54109fe	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0xb92f8839482d06c24bb0da6aa3ce756a15dfc9ee	reader-84	take		
+2026-12-11T19:49:20Z	rotate-signer-before-migrating|0xbb4e5e06479eacbfd008221d389f23b9a93eb2ce	reader-84	take		
+2026-12-11T19:51:26Z	rotate-signer-before-migrating|0x032eb6f50a9c9c85ac453a580d7bf3ce3d929e2b	reader-84	reopen		rewriting the question note so the next reader can pick it up
+2026-12-11T19:51:29Z	rotate-signer-before-migrating|0x032eb6f50a9c9c85ac453a580d7bf3ce3d929e2b	reader-84	reader	question	Question: which signer does the signed path compare the recovered address with, and which function replaces it? Unverified code with no decompiled source; no check within the gateway's reach shows either. To settle: verified or decompiled source, or the role-grant logs. The dossier lists 8 calls in 90 days, none showing a recovery.
+2026-12-11T19:51:47Z	rotate-signer-before-migrating|0x10429e96ba1ac539984dbda826210cc64c0d2cfa	reader-84	reopen		rewriting the question note so the next reader can pick it up
+2026-12-11T19:51:49Z	rotate-signer-before-migrating|0x10429e96ba1ac539984dbda826210cc64c0d2cfa	reader-84	reader	question	Question: what do the signed functions compare the recovered address with, and who may call setOperators? Unverified code, no decompiled source. Lead from the refuter, not backed by a check: ECDSA.recover then a lookup in a stored operator mapping; the default admin role is held by a contract (0xe3dab53d…). To settle: verified or decompiled source, or the role-grant logs.
+2026-12-11T19:51:52Z	rotate-signer-before-migrating|0x471c2dcd83e39da0daab28542c9fc70e91ffd8f8	reader-84	reopen		rewriting the question note so the next reader can pick it up
+2026-12-11T19:51:56Z	rotate-signer-before-migrating|0x471c2dcd83e39da0daab28542c9fc70e91ffd8f8	reader-84	reader	question	Question: what does the signed function (selector 0xc497052c) do, and is the recovered signer tested against a role? Unverified code, decoding attempts failed. To settle: verified or decompiled source or a replay of one of the address's real calls, and the RoleGranted/RoleRevoked logs from block 25,852,850 to 26,438,999 (beyond the gateway's log window).
+2026-12-11T19:51:59Z	rotate-signer-before-migrating|0x0f854dd4d3b2908a5e65911264a23f3bfebcb2d9	reader-84	reopen		rewriting the question note so the next reader can pick it up
+2026-12-11T19:52:03Z	rotate-signer-before-migrating|0x0f854dd4d3b2908a5e65911264a23f3bfebcb2d9	reader-84	reader	question	Question: does setRoles replace the signing oracle, and can settle run with a valid signature? Unverified code. Read: not paused; the oracle account has no code and has sent no transaction; setRoles succeeds from the owner and reverts NotOwner for another caller. To settle: verified or decompiled source, or a replay of a signed settle.
+2026-12-11T19:52:05Z	rotate-signer-before-migrating|0x2c50cdea5ac296741bb87358b2005018ee172cfa	reader-84	reopen		rewriting the question note so the next reader can pick it up
+2026-12-11T19:52:05Z	rotate-signer-before-migrating|0x9703796ade9091a9337defdbd30266a784d6c3ac	a-9703796a	author	not-affected	not-affected
+2026-12-11T19:52:08Z	rotate-signer-before-migrating|0x2c50cdea5ac296741bb87358b2005018ee172cfa	reader-84	reader	question	Question: can the signed free-mint function (snapshotFreeMint) still run? Its guards (cap, window, replay) have no getters and the implementation (0xa0e4…) is unverified with no decompile. Read: paused() is false. To settle: verified or decompiled source.
+2026-12-11T19:52:08Z	rotate-signer-before-migrating|0x816f7eeeb3a0103b6e2e1db7f48f37ffac71bde0	a-816f7eee	author	not-affected	not-affected
+2026-12-11T19:52:09Z	rotate-signer-before-migrating|0x04471c1a8d9e89017191672b59115c07a446bd6a	reader-84	reopen		rewriting the question note so the next reader can pick it up
+2026-12-11T19:52:14Z	rotate-signer-before-migrating|0x04471c1a8d9e89017191672b59115c07a446bd6a	reader-84	reader	question	Question: what do the stake and unstake functions require, and can the signed path run? Implementation (0xf434…4215) is unverified; limitStake() reads 0 but its meaning is unknown (names come from a 4byte lookup only). To settle: verified or decompiled source and who holds the admin key.
+2026-12-11T19:52:19Z	rotate-signer-before-migrating|0x474b348e3d07022b02f9f9e1feb10c30b27cd355	reader-84	reopen		rewriting the question note so the next reader can pick it up
+2026-12-11T19:52:21Z	rotate-signer-before-migrating|0xae21fef5e74b7ec887704023ec13f412983eb304	a-ae21fef5	author	not-affected	not-affected
+2026-12-11T19:52:25Z	rotate-signer-before-migrating|0x474b348e3d07022b02f9f9e1feb10c30b27cd355	reader-84	reader	question	Question: does the paymaster compare a recovered ECDSA signature with its stored signer? Unverified code; the published replay (transaction 0x89a8…4399) was not re-run and a tx check proves only that a transaction succeeded. Read: paused() is false. To settle: a replay that runs, or verified or decompiled source.
+2026-12-11T19:52:27Z	rotate-signer-before-migrating|0x1400769af2cc353f74a982a449521a0a5a367d7d	reader-84	reopen		rewriting the question note so the next reader can pick it up
+2026-12-11T19:52:29Z	rotate-signer-before-migrating|0x1400769af2cc353f74a982a449521a0a5a367d7d	reader-84	reader	question	Question: does the voucher mint reach the ecrecover call, and what guards that path? Unverified code. Read: the voucher signer is unset and the mint reverts 'allowlist closed', so dormant as read; the owner can set a signer. To settle: verified or decompiled source.
+2026-12-11T19:52:34Z	rotate-signer-before-migrating|0x94b447babc7e4c445ed241ca8e52c547275fd27e	a-94b447ba	author	finding	candidate INFORMATIONAL PQ-17 as recoverymanager-94b447ba-rotate-signer-before-migrating
