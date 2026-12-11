@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the account's 23-byte delegation runs logic whose authorizeFactory recovers the signer and requires it to equal ADDRESS, with no ERC-1271 entry point, and execute stays gated on the stored factory; the card states that the factory keeps its power."
   claims: "40471a3397ce24e4774a6d00659546f572f8c8f45a54d038e4bfa0544ba1c31d"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: the account is an EOA (nonce 2) with a 23-byte EIP-7702 delegation to the 2,977-byte logic, whose authorizeFactory recovers with ecrecover, rejects a zero answer and requires the result to equal the account itself (a foreign signature at the current nonce reverts), only the stored factory can execute for it, and no ERC-1271 entry point exists."
+  claims: "40471a3397ce24e4774a6d00659546f572f8c8f45a54d038e4bfa0544ba1c31d"
 related: []
 ---
 
