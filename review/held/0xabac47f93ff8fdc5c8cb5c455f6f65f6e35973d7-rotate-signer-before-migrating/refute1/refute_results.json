@@ -1,0 +1,26 @@
+[
+ {
+  "id": "att",
+  "says": "attestor is the stored key",
+  "status": "ok",
+  "found": "0xd2473cda71dfcd7a584252cbaf177f3da9ef6b4a"
+ },
+ {
+  "id": "sel",
+  "says": "ERC-1271 selector pushed in code",
+  "status": "ok",
+  "found": "present in 11,700 bytes"
+ },
+ {
+  "id": "setsel",
+  "says": "setter exists",
+  "status": "ok",
+  "found": "0xf5770b1f present"
+ },
+ {
+  "id": "dc",
+  "says": "the other staticcalls go to a fixed named address (DATACHAIN token)",
+  "status": "ok",
+  "found": "present in 11,700 bytes"
+ }
+]

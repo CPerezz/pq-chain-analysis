@@ -1,0 +1,172 @@
+{
+ "cold_read": {
+  "what_is_wrong": "multiSend accepts only ECDSA signatures from one stored signer; real code on that account breaks it",
+  "how_bad": "INFORMATIONAL notice",
+  "whose_money": "the operator's: the contract holds $0 and a batch only pulls from treasuries that approved it; no user funds at stake",
+  "what_can_the_team_do": "owner calls setSignerAddress first"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "line 248-250 ECDSA.recover compared to signerAddress",
+   "checks": []
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "setSignerAddress onlyOwner line 336; zero/same rejected",
+   "checks": []
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "multiSendOperatorMap gate line 208; getter empty, array and map kept in sync by _addAddress/_removeAddress",
+   "checks": []
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "link to multiSend source",
+   "checks": []
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "names the contract and the signer-rotation notice; matches code",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "signed batches stop passing if the signer takes real code; owner can replace it (setSignerAddress onlyOwner)",
+   "checks": []
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "migration notice needs holder to move signer to code: INFORMATIONAL",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 notice: breaks only if holder moves signer to code",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setSignerAddress exists",
+   "checks": []
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "operator/treasury allowance; contract holds $0",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "SignatureChecker is imported but multiSend calls ECDSA.recover only; selector 1626ba7e absent",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "n/a, a notice on a direct, verified, non-proxy contract"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "signer 0x1108.. has no code, nonce 0; code compares with signerAddress",
+   "checks": [
+    "signer-empty"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "owner is a live EOA (nonce 12), Ownable2Step, setSignerAddress onlyOwner",
+   "checks": [
+    "owner-is"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "operator list empty but owner can add one (addMultiSendOperator onlyOwner); card says dormant",
+   "checks": [
+    "ops-empty"
+   ]
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "n/a, a notice on a direct, verified, non-proxy contract"
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "n/a, a notice on a direct, verified, non-proxy contract"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "n/a, a notice on a direct, verified, non-proxy contract"
+  },
+  "wrong-code": {
+   "result": "does-not-apply",
+   "note": "n/a, a notice on a direct, verified, non-proxy contract"
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "n/a, a notice on a direct, verified, non-proxy contract"
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "n/a, a notice on a direct, verified, non-proxy contract"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "n/a, a notice on a direct, verified, non-proxy contract"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "ECDSA.recover from OZ with an EOA signer, no fixed gas; nothing fails unless the signer migrates; no ERC-1271 path",
+   "checks": [
+    "no-1271"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "no-1271",
+   "bytecode": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "ERC-1271 selector absent"
+  },
+  {
+   "id": "signer-empty",
+   "code": "0x11084c82563abcbbfa14f739b0cca72cd5d356cb",
+   "is": "empty",
+   "says": "signer has no code"
+  },
+  {
+   "id": "owner-is",
+   "call": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d",
+   "fn": "owner()(address)",
+   "args": [],
+   "is": "0x0Cb401073876352fd3D23ED05F3DD74b4E649A33",
+   "says": "owner is the EOA"
+  },
+  {
+   "id": "ops-empty",
+   "call": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d",
+   "fn": "getMultiSendOperators()(address[])",
+   "args": [],
+   "is": [],
+   "says": "no operator"
+  }
+ ]
+}

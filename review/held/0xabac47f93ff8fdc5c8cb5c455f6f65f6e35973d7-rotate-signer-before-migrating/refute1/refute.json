@@ -1,0 +1,166 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card",
+  "how_bad": "n/a",
+  "whose_money": "n/a",
+  "what_can_the_team_do": "n/a"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Bytecode: slot 3 attestor is read, EXTCODESIZE (0x29c1) nonzero jumps to the ERC-1271 isValidSignature staticcall (0x2a10); ecrecover (0x2b9c) is reached only from the zero-code branch (0x2a86 JUMP to 0x2a87); a single ecrecover site exists",
+   "checks": [
+    "sel",
+    "att"
+   ]
+  },
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Disassembly: attestor (slot 3) with code goes to isValidSignature; ecrecover only for code-less attestor; one ecrecover site, no delegatecall",
+   "checks": [
+    "sel",
+    "att"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "code-size branch confirmed in disassembly; selector present as PUSH32",
+   "checks": [
+    "sel"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "address is used itself (8 txs in 90d), not an implementation"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "attestor in slot 3 is 0xd247..6b4a, which has no code; if it ever gets code, the 1271 branch takes over",
+   "checks": [
+    "att"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setAttestor selector present; irrelevant since either state is handled",
+   "checks": [
+    "setsel"
+   ]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "removal rests on the code-size branch, not on a closed path"
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "removal verdict"
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "no stored signature checked later; signature checked in the same call"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "removal verdict"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "disassembly done on cast code of this address at the pinned block, not a template",
+   "checks": [
+    "sel"
+   ]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "holds no value"
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "no delegatecall (scan.codes delegatecalls 0); one ecrecover site",
+   "checks": []
+  },
+  "gas": {
+   "result": "tried-holds",
+   "note": "ecrecover staticcall passes GAS (all gas), no constant",
+   "checks": []
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "ecrecover forwards all gas; no fixed amount",
+   "checks": []
+  },
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier shows recoveries of 0xd247 which has no code, so ecrecover path works today and with 8151 (EOA); nothing breaks unless attestor takes code, then 1271 is used",
+   "checks": [
+    "att"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: n_ec 1, delegatecalls 0, target_unknown 0",
+   "checks": [
+    "dc"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the other staticcalls go to 0x0b44..5a54 (DATACHAIN), a fixed token, not a signature check",
+   "checks": [
+    "dc"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty, no proxy points here",
+   "checks": []
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "sel reads the PUSH32 selector at the pinned block; I also traced the branch in the disassembly",
+   "checks": [
+    "sel"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "attestor can be reset by setAttestor but both states (EOA or code) are handled",
+   "checks": [
+    "setsel"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "att",
+   "call": "0xabac47f93ff8fdc5c8cb5c455f6f65f6e35973d7",
+   "fn": "attestor()(address)",
+   "is": "0xd2473cda71dfcd7a584252cbaf177f3da9ef6b4a",
+   "says": "attestor is the stored key"
+  },
+  {
+   "id": "sel",
+   "bytecode": "0xabac47f93ff8fdc5c8cb5c455f6f65f6e35973d7",
+   "has": "7f1626ba7e00000000000000000000000000000000000000000000000000000000",
+   "says": "ERC-1271 selector pushed in code"
+  },
+  {
+   "id": "setsel",
+   "selector": "0xabac47f93ff8fdc5c8cb5c455f6f65f6e35973d7",
+   "fn": "setAttestor(address)",
+   "says": "setter exists"
+  },
+  {
+   "id": "dc",
+   "bytecode": "0xabac47f93ff8fdc5c8cb5c455f6f65f6e35973d7",
+   "has": "0b44547be0a0df5dcd5327de8ea73680517c5a54",
+   "says": "the other staticcalls go to a fixed named address (DATACHAIN token)"
+  }
+ ]
+}
