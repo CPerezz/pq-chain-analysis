@@ -1,0 +1,51 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The Vote-escrowed UB token lets a holder delegate its votes by a signature (delegateBySig) or by a direct delegate call; under EIP-8151 a holder whose account takes real code can no longer use the signed form.",
+  "how_bad": "INFORMATIONAL: a migration notice; only a way of signing is lost, the direct delegate call keeps the same right.",
+  "whose_money": "No money moves through this path; the contract holds $0 and what is at stake is the holders' delegation of votes.",
+  "what_can_the_team_do": "Tell holders who will move their accounts to code to delegate with delegate() instead of delegateBySig."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Disassembly of implementation 0xe5bd4b88 (code hash 0x555b69d3..., matches the dossier): dispatcher has delegateBySig (0xc3cda520 -> 0x21c6) and delegate (0x5c19a95c -> 0x1446); UUPS upgradeToAndCall and proxiableUUID are present; the signed path checks only expiry (TIMESTAMP > expiry reverts at 0x21f4) and the signer's nonce (0x3c66), with no pause or other flag; the proxy is initialised (name read)", "checks": ["c-impl", "c-name", "c-sel-dbs", "c-sel-delegate", "c-uups", "c-expiry", "c-no-pause"]},
+  {"part": "what-2", "holds": true, "why": "delegateBySig builds the EIP-712 Delegation digest, recovers with OpenZeppelin tryRecover (STATICCALL to address 1 forwarding all gas, zero result -> error, then throw at 0x455a) and passes the recovered signer to _delegate at 0x3931; a holder with real code recovers to nothing and the call reverts; no ERC-1271 call exists; a 7702-delegated EOA still recovers", "checks": ["c-recover-zero", "c-sig-path", "c-no-1271", "c-no-1271-legacy"]},
+  {"part": "evidence-1", "holds": true, "why": "The recovered address is the delegator (0x2272 jumps to _delegate 0x3931 with it) and delegate() passes CALLER to the same routine (0x1462); no isValidSignature selector", "checks": ["c-sig-path", "c-direct", "c-no-1271"]},
+  {"part": "title", "holds": true, "why": "The token is named Vote-escrowed UB and the lost path is delegateBySig, for holders whose accounts take real code", "checks": ["c-name", "c-sel-dbs"]},
+  {"part": "justification", "holds": true, "why": "delegate(address) reaches the same _delegate routine with msg.sender, with no extra guard, so a holder with code keeps the right by a direct call", "checks": ["c-direct", "c-sig-path"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if a holder moves its own account to code; nothing fails under EIP-8151 with nobody acting (ecrecover gets all gas), so INFORMATIONAL", "checks": ["c-recover-zero"]},
+  {"part": "pattern", "holds": true, "why": "PQ-19: a signed shortcut lost while the direct call keeps working; the signature is executed at once, not held and rechecked later by another party", "checks": ["c-direct"]},
+  {"part": "action", "holds": true, "why": "delegate(address) exists and uses the caller; the advice to use it instead of delegateBySig is correct and sufficient", "checks": ["c-sel-delegate", "c-direct"]},
+  {"part": "whose", "holds": true, "why": "The proxy holds no ETH; delegation moves votes, not funds", "checks": ["c-eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "Neither ERC-1271 selector is in the implementation, and the only recovery is OZ tryRecover with a zero check; no code-size branch on the signed path", "checks": ["c-no-1271", "c-no-1271-legacy", "c-recover-zero"]},
+  "unused-implementation": {"result": "tried-holds", "note": "The card is about the proxy 0x7a65dd82, which is initialised (name returns Vote-escrowed UB) and points at 0xe5bd4b88; 26 calls in 90 days", "checks": ["c-impl", "c-name"]},
+  "key-state": {"result": "does-not-apply", "note": "No stored key: the signer is any token holder, recovered per call"},
+  "setter": {"result": "tried-holds", "note": "The card's remedy is delegate(address), which exists and calls _delegate with CALLER at 0x1462 with no other guard", "checks": ["c-direct", "c-sel-delegate"]},
+  "path-closed": {"result": "tried-holds", "note": "Signed path is live: its only guards are the per-signature expiry and the signer's nonce; no paused() or other flag is read on the way to _delegate (0x21c6 -> 0x3bbf digest -> 0x3c4e recover -> 0x3c66 nonce -> 0x3931)", "checks": ["c-expiry", "c-no-pause", "c-sig-path"]},
+  "direct-path": {"result": "tried-holds", "note": "delegate(address) exists and reaches the same _delegate routine with the caller", "checks": ["c-direct", "c-sel-delegate"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "delegateBySig is executed once by whoever submits it; no other party holds the signature as a claim that the contract checks later"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding; the card is a notice"},
+  "wrong-code": {"result": "tried-holds", "note": "The selectors and bytecode checked are in the implementation the proxy slot names at the block, whose code hash matches the dossier", "checks": ["c-impl", "c-sig-path"]},
+  "value-whose": {"result": "tried-holds", "note": "Card shows $0 for this address only; the proxy holds no ETH", "checks": ["c-eth"]},
+  "children": {"result": "does-not-apply", "note": "The signature is checked in this implementation itself (one STATICCALL to address 1); the 3 delegatecalls are the UUPS upgrade path"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; the recovery forwards all gas (GAS before STATICCALL)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The only ecrecover forwards all gas, so the 6,100-gas price breaks nothing; only a holder with real code loses the path", "checks": ["c-recover-zero"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "c-impl", "storage": "0x7a65dd8256124c1c3ea8c3b90ac2411a04dd9353", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0xe5bd4b8802ce25c696537c5af7b92d150dbf4a91", "says": "the proxy runs implementation 0xe5bd4b88"},
+  {"id": "c-name", "call": "0x7a65dd8256124c1c3ea8c3b90ac2411a04dd9353", "fn": "name()(string)", "is": "Vote-escrowed UB", "says": "the proxy is initialised as Vote-escrowed UB"},
+  {"id": "c-sel-dbs", "selector": "0xe5bd4b8802ce25c696537c5af7b92d150dbf4a91", "fn": "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)", "says": "delegateBySig is in the implementation"},
+  {"id": "c-sel-delegate", "selector": "0xe5bd4b8802ce25c696537c5af7b92d150dbf4a91", "fn": "delegate(address)", "says": "delegate is in the implementation"},
+  {"id": "c-uups", "selector": "0xe5bd4b8802ce25c696537c5af7b92d150dbf4a91", "fn": "upgradeToAndCall(address,bytes)", "says": "the implementation is UUPS-upgradeable"},
+  {"id": "c-expiry", "bytecode": "0xe5bd4b8802ce25c696537c5af7b92d150dbf4a91", "has": "83421161227b57", "says": "delegateBySig reverts when block.timestamp is past expiry (its only flag-like guard)"},
+  {"id": "c-no-pause", "selector": "0xe5bd4b8802ce25c696537c5af7b92d150dbf4a91", "fn": "paused()", "absent": true, "says": "no pause flag"},
+  {"id": "c-recover-zero", "bytecode": "0xe5bd4b8802ce25c696537c5af7b92d150dbf4a91", "has": "60015afa15611204575f516001600160a01b0381161561452757", "says": "ecrecover at address 1 with all gas, and a zero result is treated as an invalid signature"},
+  {"id": "c-sig-path", "bytecode": "0xe5bd4b8802ce25c696537c5af7b92d150dbf4a91", "has": "5b61393156", "says": "delegateBySig jumps to _delegate at 0x3931 with the recovered signer"},
+  {"id": "c-direct", "bytecode": "0xe5bd4b8802ce25c696537c5af7b92d150dbf4a91", "has": "5b3361393156", "says": "delegate(address) calls _delegate at 0x3931 with the caller"},
+  {"id": "c-no-1271", "selector": "0xe5bd4b8802ce25c696537c5af7b92d150dbf4a91", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 call"},
+  {"id": "c-no-1271-legacy", "selector": "0xe5bd4b8802ce25c696537c5af7b92d150dbf4a91", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "no legacy ERC-1271 call"},
+  {"id": "c-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x7a65dd8256124c1c3ea8c3b90ac2411a04dd9353"], "is": "0", "says": "the proxy holds no ETH"}
+ ]
+}

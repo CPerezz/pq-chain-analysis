@@ -508,8 +508,10 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
 
 
 def verify_file(path: Path, ctx: dict) -> list[tuple[str, str, str]]:
-    head, body = build.split(path, build.Problems())
-    if head is None or head.get("format") != 2:
+    head, body = build.split(path, p := build.Problems())
+    if head is None:
+        return [("format", FAIL, p[0].split(": ", 1)[1] if p else "no YAML header")]
+    if head.get("format") != 2:
         return [("format", FAIL, "not a format 2 finding")]
     if not isinstance(head.get("block"), int) or not isinstance((head.get("contract") or {}).get("address"), str):
         return [("header", FAIL, "needs block and contract.address")]
