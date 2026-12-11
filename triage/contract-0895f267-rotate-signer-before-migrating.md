@@ -1,10 +1,10 @@
 ---
 id: contract-0895f267-rotate-signer-before-migrating
 format: 2
-title: Attestation registry's issuer signatures stop if an issuer takes code
+title: Registry's signed entry may stop if its trusted signer takes code
 status: candidate
 severity: INFORMATIONAL
-justification: Issuer signatures are compared with stored issuers, and a role-gated setter can replace them before any migration.
+justification: A migration notice at most; whose key the signed entry trusts, and in which order it checks, is not yet decoded.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Re-key an issuer with setTokenIssuer, or keep issuer accounts as plain keys, before any issuer migrates.
+action:
 evidence_level: bytecode
 checks:
 - id: ecrecover
@@ -41,13 +41,18 @@ checks:
 - id: issuer-setter
   selector: "0x0895f267471ca654795cf2d341cda888538ae483"
   fn: setTokenIssuer(address,address)
-  says: the code stores a signer per token, replaceable later
-  for: [what, action]
+  says: the code has a role-gated setter that writes two contract-wide addresses (the token registry and one more), not a signer per token
+  for: [notes]
 - id: attest
   selector: "0x0895f267471ca654795cf2d341cda888538ae483"
   fn: attest(bytes32,uint8,uint64,bytes32,bytes32,string)
-  says: the code takes attestations as split v, r, s signatures with an expiry, beside signature errors and per-user nonces
-  for: [what]
+  says: the code has attest, which does not reach the ecrecover call; the signed entry is 0x513a5051
+  for: [notes]
+- id: signed-entry
+  bytecode: "0x0895f267471ca654795cf2d341cda888538ae483"
+  has: 63513a5051
+  says: the code dispatches 0x513a5051(uint256,uint64,uint256,uint256,uint256,bytes), which reaches the ecrecover call
+  for: [what, evidence-1]
 - id: admin
   call: "0x0895f267471ca654795cf2d341cda888538ae483"
   fn: defaultAdmin()(address)
@@ -60,7 +65,7 @@ checks:
   from: "0x000000000000000000000000000000000000c0de"
   reverts_with: "0xe2517d3f"
   says: a simulated setTokenIssuer from a non-role caller reverts with AccessControlUnauthorizedAccount
-  for: [action, justification]
+  for: [notes]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L432
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -80,18 +85,18 @@ related: []
 
 ## What happens
 
-An unverified attestation registry stores a signer per token and verifies signed attestations (v, r, s with expiry and per-user nonces) with the ecrecover precompile against stored values.
+An unverified registry of entities, instruments and attestations recovers a signature with the ecrecover precompile in one state-changing function, 0x513a5051. Which address the recovered signer must match, and whether a signer with code is asked through ERC-1271 first, is not yet decoded.
 
 ## Evidence
 
-- The [code](https://etherscan.io/address/0x0895f267471ca654795cf2d341cda888538ae483#code) carries `setTokenIssuer(address,address)`, `attest(bytes32,uint8,uint64,bytes32,bytes32,string)`, `registerEntity`, `revokeEntity` and an ecrecover callsite.
+- The [code](https://etherscan.io/address/0x0895f267471ca654795cf2d341cda888538ae483#code) carries `setTokenIssuer(address,address)`, `registerEntity`, `revokeEntity`, an ecrecover callsite and the signed entry 0x513a5051.
 - `defaultAdmin()` reads 0x14eb1b35…7889, a Safe proxy, and a simulated setTokenIssuer from a non-role caller reverts with AccessControlUnauthorizedAccount at block 26,590,000 ([the account](https://etherscan.io/address/0x0895f267471ca654795cf2d341cda888538ae483)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-The contract is a legal/issuer registry for tokens: entities register (registerEntity, getEntity, entityStatus with revocation), instruments link to entities (LINK_INSTRUMENT_TYPEHASH, getInstrument), and attestations carry legal-opinion-style evidence (MissingEvidence, MissingLegalOpinion, InvalidLevel). AccessControl roles: DEFAULT_ADMIN_ROLE, PAUSER_ROLE, REVOKER_ROLE, VERIFIER_ROLE; OZ Ownable2Step-style default-admin delay setters beside them. setTokenIssuer(address,address) stores the signing key per token; attest(...) verifies a split signature with expiry and nonces over an EIP-712 domain. The recovered signer's exact match target is not decoded from bytecode, but the sweep's eq_storage flag and the issuer-per-token shape agree on a stored-value comparison. Under EIP-8151 an issuer's account with real code stops verifying.
+The contract is a legal/issuer registry for tokens: entities register (registerEntity, getEntity, entityStatus with revocation), instruments link to entities (LINK_INSTRUMENT_TYPEHASH, getInstrument), and attestations carry legal-opinion-style evidence (MissingEvidence, MissingLegalOpinion, InvalidLevel). AccessControl roles: DEFAULT_ADMIN_ROLE, PAUSER_ROLE, REVOKER_ROLE, VERIFIER_ROLE; OZ Ownable2Step-style default-admin delay setters beside them. setTokenIssuer(address,address) writes two contract-wide addresses (slot 18, read by tokenRegistry(), and slot 19), not a key per token. Read from bytecode: attest does not reach the ecrecover call. Only 0x513a5051(uint256,uint64,uint256,uint256,uint256,bytes) and the view 0x73ca3238(uint256,bytes,bytes,uint256) do; 0x513a5051 also writes per-user nonces (slot 6). An outgoing ERC-1271-shaped call (code offset 14424) sits on the same path.
 
 ### Checks
 
@@ -103,7 +108,8 @@ The contract is a legal/issuer registry for tokens: entities register (registerE
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
+- 2026-12-11: second reading on #1553: setTokenIssuer is not a per-token signer and attest does not recover; the signed entry is 0x513a5051; question narrowed.
 
 ### Questions
 
-- Which stored value the recovered attestation signer must match, and whether any token issuer is set at the block.
+- In 0x513a5051, which address must the recovered signer equal: a stored role or issuer, or a user named in the call (then PQ-16, PQ-19 or PQ-21, not PQ-17)? And does the ERC-1271 call at code offset 14424 run before ECDSA for a signer with code (then not affected)?
