@@ -2,7 +2,7 @@
 id: snpbridgereleasevault-02e60f97-validator-seals
 format: 2
 title: SNP release vault pays deposits on headers sealed by 3 of 4 fixed ECDSA keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged validator keys claim all its SNPAD; the keys are fixed, so the fix is a new vault its company deploys.
 category: quantum-exposure
@@ -304,7 +304,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2639a-307f-7309-abd8-a6f530e1b1f2, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3 of 4 immutable validators seal headers by ecrecover (BridgeProofVerifier.sol 210-236); claims pay any proven deposit; conflictUntil 0 and SNPAD held: live"
+  claims: "2c7f2db2d50ab6dd99c975892d511f07b13bbcbac6239ba34c9afc6acd638188"
 related: []
 ---
 
