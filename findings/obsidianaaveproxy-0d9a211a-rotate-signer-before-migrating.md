@@ -2,7 +2,7 @@
 id: obsidianaaveproxy-0d9a211a-rotate-signer-before-migrating
 format: 2
 title: ObsidianAaveProxy's signed fee discounts stop if its fee signer moves to code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A migrated fee signer's quotes stop recovering and users pay the default fee; the owner can rotate the signer.
 category: migration-notice
@@ -57,13 +57,13 @@ checks:
   line: 167
   has: "function setFeeSigner(address signer) external onlyOwner"
   says: the proxy's owner replaces the fee signer at once
-  for: [action, justification]
+  for: [action, justification, evidence-2]
 - id: default
   call: "0x0d9a211aba11d3cd025dfbd88ec37ec944d50087"
   fn: defaultFeeBps()(uint256)
   is: 20
   says: the default fee the user pays when no valid quote is presented, so opening stays possible
-  for: [notes]
+  for: [notes, evidence-2]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L18
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -97,7 +97,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a262bb-b3d0-77d0-994e-34ffee468924, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _openFee requires recovered == feeSigner for a quote (ObsidianProxyBase.sol:224); loop open to any caller (line 144), default fee 20 bps, not paused"
+  claims: "a1bd96b2484bf028a69b0a0a523da00b62c7ab7f74ef79d9d108350aabea4004"
 related: []
 ---
 

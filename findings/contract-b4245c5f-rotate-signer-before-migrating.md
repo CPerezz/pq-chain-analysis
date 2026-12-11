@@ -2,7 +2,7 @@
 id: contract-b4245c5f-rotate-signer-before-migrating
 format: 2
 title: Multi-owner wallet's executes stop when enough owners move to code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Executes need two owner signatures; the other owners can swap a migrated owner out.
 category: migration-notice
@@ -68,7 +68,7 @@ checks:
   selector: "0xb4245c5f812eba6b41435af5846dc5f5f7e2ea2e"
   fn: SWAP_OWNER_TYPEHASH()
   says: the code has a signed owner-swap, so the remaining owners can replace a migrated one
-  for: [action, justification]
+  for: [action, justification, evidence-2]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L21
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -103,7 +103,19 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a262bb-b3d0-77d0-994e-34ffee468924, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute counts ecrecover'd owners to threshold 2 (both thresholds read 2); three plain-key owners; no CALLER path, so no direct twin"
+  claims: "892ae92c5f319c9359388f836c489aa3cec720ff93124557993a69d412fed7d9"
+- who: "casparschwa:T-01a262bb-b3d0-77d0-994e-34ffee468924, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute counts ecrecover'd owners to threshold 2 (both thresholds read 2); three plain-key owners; no CALLER path, so no direct twin"
+  claims: "4a58f6aa0b28ef4831815e491791a33bb4219641afa5ef22ae1fb301247336cf"
 related: []
 ---
 

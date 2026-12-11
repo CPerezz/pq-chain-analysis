@@ -2,7 +2,7 @@
 id: unibridgevault-abd636b0-rotate-signer-before-migrating
 format: 2
 title: UniBridgeVault's signed payouts stop if its approver takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The approver's key also owns the vault and pays users directly with withdrawFor, so a migration locks nothing.
 category: migration-notice
@@ -91,7 +91,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a262bb-b3d0-77d0-994e-34ffee468924, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw requires recover == approver (line 103); approver == owner, whose withdrawFor (129-131) pays a user directly: PQ-19, nothing locked"
+  claims: "ccc9d0fc605ab278dd7137c444a293faa466afd0fd62a3aa128d809700fc80f0"
 related: []
 ---
 

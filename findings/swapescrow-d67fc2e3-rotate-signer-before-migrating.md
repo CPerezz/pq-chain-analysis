@@ -2,7 +2,7 @@
 id: swapescrow-d67fc2e3-rotate-signer-before-migrating
 format: 2
 title: SwapEscrow stops opening deposit orders if its quote signer moves to code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the quote signer's account moves to code, and the owner can rotate it at once.
 category: migration-notice
@@ -64,14 +64,14 @@ checks:
   line: 138
   has: "function setQuoteSigner(address quoteSigner_) external onlyOwner"
   says: the owner replaces the quote signer at once
-  for: [action, justification]
+  for: [action, justification, evidence-2]
 - id: refund
   source: "0xd67fc2e33d73838a381b0c7fd16fe60189564d74"
   file: src/SwapEscrow.sol
   lines: [107, 117]
   has: "function refund(bytes32 orderId) external nonReentrant"
   says: the owner, or a refunder once refundAt passes, refunds an opened order without any signature
-  for: [what, notes]
+  for: [what, notes, evidence-2]
 - id: upgradeable
   source: "0xd67fc2e33d73838a381b0c7fd16fe60189564d74"
   file: src/SwapEscrow.sol
@@ -92,7 +92,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a262bb-b3d0-77d0-994e-34ffee468924, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _open requires tryRecover == quoteSigner (SwapEscrow.sol:230-231); not paused; setQuoteSigner owner-only; no direct open without a quote"
+  claims: "eb945e331147f71b448b97ae7b657ad5433524660a9d94ec37b27ea5ff18c924"
 related: []
 ---
 
