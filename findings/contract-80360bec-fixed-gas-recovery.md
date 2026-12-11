@@ -2,7 +2,7 @@
 id: contract-80360bec-fixed-gas-recovery
 format: 2
 title: Wallet gives signature recovery a fixed 3,072 gas; transfers fail at EIP-8151
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas and the code has no upgrade path, so no fix comes without a
   new wallet.
@@ -174,6 +174,34 @@ checks:
   for:
   - what
   - evidence-2
+- id: tok-85e07636
+  call: '0x85e076361cc813a908ff672f9bad1541474402b2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  is: '287434786'
+  says: the wallet holds 2,874,347.86 of the earlier TEL token
+  for:
+  - what
+  - notes
+- id: tok-525fc44c
+  call: '0x525fc44cbe181c1108c209091b5eec5a5028190d'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  is: '40000'
+  says: the wallet holds 40000 raw units of an unsolicited airdrop token
+  for:
+  - notes
+- id: tok-d3597a23
+  call: '0xd3597a23737a48a29f8560525699267213a41af7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x80360bec257b311f143a27e064c7fc6bd0404cd4'
+  is: '1000000000000000000'
+  says: the wallet holds 1000000000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -200,12 +228,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; both payout paths recover two stored keys with no code, the wallet holds 2,872,222.86 TEL and no owner, pause or upgrade exists."
   claims: "07ea71784dd63dee69e85ac2c3e848d4776a0b6481b87352999732951698cc2f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas check shows a fixed 3,072-gas recovery call ending in INVALID; dispatch has no owner or sweep exit; level-3 keys set without code, signed call in 2025; both TEL tokens read"
+  claims: "1a7af21a17202e127d2563d8393a23436f2b1c96606556485f58e40bdd3834d3"
 related: []
 ---
 
 ## What happens
 
-This wallet pays out only when two stored keys sign, and gives the recovery precompile a fixed 3,072 gas per signature; two keys are set and nothing pauses it. Under EIP-8151 a recovery costs at least 3,200 gas, so every transfer fails; it holds 2,872,222 TEL and no ETH, and nothing can leave.
+This wallet pays out only when two stored keys sign, giving the recovery precompile a fixed 3,072 gas per signature; its keys are set. Under EIP-8151 a recovery costs at least 3,200 gas, so every transfer fails, and its 2,872,222 TEL and 2,874,347 of the earlier TEL token can never leave.
 
 ## Evidence
 
@@ -216,18 +250,17 @@ This wallet pays out only when two stored keys sign, and gives the recovery prec
 
 ### Mechanism
 
-Runtime of 1,041 bytes, unverified, the same code hash as the filed copy 0xfd1e02b4. The subroutine at 0xa2 writes (hash, v+27, r, s) to memory and runs STATICCALL(gas 0x0c00, 0x01), then ISZERO ISZERO JUMPI, else INVALID: a failed precompile call reverts the whole transaction. 0x9d55b53f (send ETH with data) and 0xf063042d (send tokens) both recover two signatures: the first recovered address must have a non-zero value at the storage slot equal to the address, the second must hold 3. Then a replay counter in slot 0 must grow and the signed expiry must not have passed; both come from the signed message. The ETH payout CALL and the token transfer CALL forward all gas. The key-changing functions 0x7065cb48, 0x173825d9 and 0x7fb372b0 require msg.sender to be the wallet itself, so they run only through the same signed path. The last two functions are views; any other call, including a plain ETH transfer, hits STOP and succeeds. No DELEGATECALL, SELFDESTRUCT or proxy slot appears, so the 3,072 gas cannot change. Under EIP-8151 a recovery costs 3,200 (warm) or 6,100 (cold) gas, above 3,072, for every signer, so every payout and every key change reverts and nothing leaves.
+Runtime of 1,041 bytes, unverified, the same code hash as the filed copy 0xfd1e02b4. The subroutine at 0xa2 runs STATICCALL(gas 0x0c00, 0x01), then ISZERO ISZERO JUMPI, else INVALID: a failed precompile call reverts the whole transaction. 0x9d55b53f (send ETH with data) and 0xf063042d (send tokens) both recover two signatures: the first recovered address must have a non-zero value at the storage slot equal to the address, the second must hold 3. Then a replay counter in slot 0 must grow and the signed expiry must not have passed; both come from the signed message. The ETH payout CALL and the token transfer CALL forward all gas. The three key-changing functions require msg.sender to be the wallet, so they run only through the signed path. The last two functions are views; any other call, including a plain ETH transfer, hits STOP and succeeds. Under EIP-8151 a recovery costs 3,200 (warm) or 6,100 (cold) gas, above 3,072, for every signer, so every payout and every key change reverts and nothing leaves.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
 - Ruled out: an update path: the dispatcher lists seven functions and stops otherwise (no owner, pause or upgrade entry point), key changes need the wallet itself as caller, the EIP-1967 slot is empty and the disassembly has no DELEGATECALL or SELFDESTRUCT.
 - Ruled out: another exit for funds: both payout functions go through the two recoveries; no owner-only or unsigned withdrawal exists.
-- Ruled out: a 2,300-gas exit: the ETH payout CALL forwards all gas.
-- Ruled out: the board's earlier $4,208: the wallet holds 2,872,222.86 TEL, unpriced, and 0 ETH, so its value reads $0.
-- Ruled out: other copies: this card covers this address only.
-- Ruled out: a migration notice: the failure needs nobody to migrate, since the fixed gas is below the new price for every signer. A copy's transfer (0x790e85fa…) fails under EIP-8151 in the study's replay record, but the dossier lists no replay for this row, so the card does not cite it.
+- Ruled out: the board's earlier $4,208: the wallet holds 2,872,222.86 TEL and 2,874,347.86 of the earlier TEL token, both unpriced, and 0 ETH, so its value reads $0.
+- Ruled out: a migration notice: the failure needs nobody to migrate, since the fixed gas is below the new price for every signer. A copy's transfer fails in the study's replay record; it is not cited for this row.
 - Ruled out: a closed or dormant signed path: the last signed call (block 22,544,793) recovers 0x329f73ce and 0x3876295c, both stored with value 3 and without code at the block, so either can sign first and the second check needs value 3; the path has no pause, flag or window, only a replay counter and an expiry the signers set, so it is live.
+- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### History
 
@@ -235,3 +268,4 @@ Runtime of 1,041 bytes, unverified, the same code hash as the filed copy 0xfd1e0
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (DeepSeek); the fixed gas and the absent update path hold.
 - 2026-12-11: corrected after lane reader-66's finding (#1764): it holds 2,872,222.86 TEL, not nothing; the balance check was added. The rating stands.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; it also holds 2,874,347.86 of the earlier TEL token, now named; status back to candidate until a reader of another model family checks it again.
