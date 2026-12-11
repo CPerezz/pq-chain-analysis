@@ -2,7 +2,7 @@
 id: fluidvaultt1-e6214008-oracle-committee-price
 format: 2
 title: "Fluid's sUSDai / GHO vault lends on reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged low Chainlink reports pass uncapped, letting liquidators take healthy positions; a governance vote can fix it."
 category: quantum-exposure
