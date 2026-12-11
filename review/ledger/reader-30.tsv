@@ -561,3 +561,4 @@ at	key	who	step	outcome	detail
 2026-12-10T19:57:19Z	rotate-signer-before-migrating|0x4ceb65c4f5b70d2afef97ffdd6c3bc1337f64697	reader-30	file	removed	findings/4ceb65c4-rotate-signer-before-migrating.md
 2026-12-10T19:57:19Z	rotate-signer-before-migrating|0xc1c3039eb11fc1558879c5a25d77adc875d9cc98	reader-30	file	removed	findings/c1c3039e-rotate-signer-before-migrating.md
 2026-12-10T19:57:19Z	signed-shortcut-lost|0x2b22318792d6dbb7914840fa5eee7a6089588327	reader-30	file	removed	findings/uniwartokenimpl-2b223187-signed-shortcut-lost.md
+2026-12-10T22:08:30Z	signed-shortcut-lost|0xa4282798c2199a1c58843088297265acd748168c	reader-30	add		The proxy that runs OMDAOLLC_V4 implementation 0xc037dfc6 (removed as never initialized): the review's copies_at_block data lists it with the EIP-1967 implementation slot; its own state needs its own reading.
