@@ -2,7 +2,7 @@
 id: lendfactory-bfbaff7a-rotate-signer-before-migrating
 format: 2
 title: Lend factory's investments stop if its backend signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Investing needs the stored backend signer's signature; the diamond owner can re-key it before any migration.
 category: migration-notice
@@ -82,6 +82,90 @@ checks:
   has: LibDiamond.enforceIsContractOwner();
   says: only the diamond owner changes the facets, which makes the diamond upgradeable
   for: [upgradeable, notes]
+- id: cut-owner-live
+  call: "0xbfbaff7afe2bea4fd130c4965b6eb28bd1da4061"
+  data: "0x1f931c1c00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xc11f4c91a201461a22eee735e7ef6f07cdececbf"
+  is: "0x"
+  says: an empty diamondCut from the diamond owner succeeds at the block, so the upgrade path runs
+  for: [upgradeable, notes]
+- id: cut-guard
+  call: "0xbfbaff7afe2bea4fd130c4965b6eb28bd1da4061"
+  data: "0x1f931c1c00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x990034107683ee4396d8b0d21fbe6c71d4c14dd2"
+  reverts_with: "LibDiamond: Must be contract owner"
+  says: a diamondCut from any other account reverts with the owner guard
+  for: [upgradeable, notes]
+- id: admin-route
+  call: "0xbfbaff7afe2bea4fd130c4965b6eb28bd1da4061"
+  fn: facetAddress(bytes4)(address)
+  args: ["0x898cdb86"]
+  is: "0x732c8f8406364d93fb76f0e2e2e0fd8fd48a4643"
+  says: the diamond routes updateBackendSigner to the Admin facet
+  for: [notes]
+- id: sweep-route
+  call: "0xbfbaff7afe2bea4fd130c4965b6eb28bd1da4061"
+  fn: facetAddress(bytes4)(address)
+  args: ["0x7b656209"]
+  is: "0x732c8f8406364d93fb76f0e2e2e0fd8fd48a4643"
+  says: the diamond routes withdrawUsdc to the Admin facet
+  for: [notes]
+- id: sweep-owner
+  source: "0x732c8f8406364d93fb76f0e2e2e0fd8fd48a4643"
+  file: Admin.sol
+  lines: [189, 190]
+  has: function withdrawUsdc(uint256 id, address destination) external { LibDiamond.enforceIsContractOwner();
+  says: only the diamond owner can call withdrawUsdc
+  for: [notes]
+- id: sweep-eurc
+  source: "0x732c8f8406364d93fb76f0e2e2e0fd8fd48a4643"
+  file: Admin.sol
+  lines: [212, 216]
+  has: require(s.eurc.transfer(destination, eurcAmount), Events.TransferFailed());
+  says: withdrawUsdc sweeps an operation's outstanding USDC and EURC to the destination the owner picks
+  for: [notes]
+- id: usdc-balance
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xbfbaff7afe2bea4fd130c4965b6eb28bd1da4061"]
+  is: "0"
+  says: the diamond's USDC balance at the block
+  for: [notes]
+- id: oplend1-balance
+  call: "0x8733d688edc07a036c1457fde2d1c7f8351aaf91"
+  fn: balanceOf(address)(uint256)
+  args: ["0xbfbaff7afe2bea4fd130c4965b6eb28bd1da4061"]
+  is: "0"
+  says: the diamond's opLEND-1 balance at the block
+  for: [notes]
+- id: oplend2-balance
+  call: "0x35aa0e6b72a57965eef2dde4025f2bc73fd3d6be"
+  fn: balanceOf(address)(uint256)
+  args: ["0xbfbaff7afe2bea4fd130c4965b6eb28bd1da4061"]
+  is: "0"
+  says: the diamond's opLEND-2 balance at the block
+  for: [notes]
+- id: eurc-balance
+  call: "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c"
+  fn: balanceOf(address)(uint256)
+  args: ["0xbfbaff7afe2bea4fd130c4965b6eb28bd1da4061"]
+  is: "1000000"
+  says: the diamond holds 1 EURC (6 decimals) at the block
+  for: [notes]
+- id: dede-balance
+  call: "0x94f31ac896c9823d81cf9c2c93feceed4923218f"
+  fn: balanceOf(address)(uint256)
+  args: ["0xbfbaff7afe2bea4fd130c4965b6eb28bd1da4061"]
+  is: "10000000000000000"
+  says: the diamond holds 10,000 DEDE (12 decimals) at the block
+  for: [notes]
+- id: eth-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0xbfbaff7afe2bea4fd130c4965b6eb28bd1da4061"]
+  is: "0"
+  says: the diamond holds no ETH
+  for: [notes]
 - id: invest-facet
   call: "0xbfbaff7afe2bea4fd130c4965b6eb28bd1da4061"
   fn: facetAddress(bytes4)(address)
@@ -163,7 +247,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-ran ok at block 26,590,000: dormant invest path on a plain-key signer, owner-only re-key and live diamondCut, received tokens read with 0 priced held"
+  claims: "96e53c12d837e4fb6e0c56a16844f3892cafae47ba139ceb02becda360d78dfd"
 related: []
 ---
 
@@ -185,10 +275,12 @@ The diamond (LendFactory) routes invest and investEur to the Invest facet 0x07f1
 ### Checks
 
 - The signed investment path is dormant: operations 1 to 4 have sold all their shares, so invest reverts at line 29 (isOpFinished). The diamond owner, a Safe needing two approvals, reopens it with a new operation, and can change any facet (diamondCut, owner only).
+- The upgrade path runs: an empty diamondCut from the owner Safe succeeds at the block and from any other account reverts with the owner guard; the diamond routes updateBackendSigner and withdrawUsdc to the Admin facet (checked 2026-12-11).
 - voidNonce stays live but only burns nonces; nothing moves through it.
 - The per-operation lend tokens keep their own whitelist signers; they are other contracts.
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- Holdings at block 26,590,000: 0 ETH and no priced tokens, $0. The diamond has received USDC (280 transfers), opLEND-1 (46), opLEND-2 (2), EURC (8) and DEDE (2); at the block it still holds 1 EURC and 10,000 DEDE — unpriced dust the owner's withdrawUsdc can sweep — and 0 of the rest (checked 2026-12-11).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000, moved from the Admin facet entry admin-732c8f84 (#1553).
+- 2026-12-11: checked by parithosh:01a25fd0-9680 (GLM): diamondCut runs live from the owner (empty cut succeeds, non-owner reverts); routing to the Admin facet re-read; holdings enumerated from transfers and read at the block — 0 priced tokens, 1 EURC and 10,000 DEDE dust.

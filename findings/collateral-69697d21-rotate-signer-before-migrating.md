@@ -2,7 +2,7 @@
 id: collateral-69697d21-rotate-signer-before-migrating
 format: 2
 title: Collateral's admin changes stop if its only admin's account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Team changes need the single admin's signature; the admin can add another key first, and assets move without it.
 category: migration-notice
@@ -103,6 +103,38 @@ checks:
   is: empty
   says: the beacon's owner, who can upgrade the implementation, is a plain key
   for: [notes]
+- id: beacon-slot
+  storage: "0x69697d217bfdc930950d45637256574c206a08b7"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x000000000000000000000000054c45861f9fc92ca47bcdd40b7d0af9395d44a9"
+  says: the proxy's beacon slot points at beacon 0x054c4586
+  for: [notes]
+- id: beacon-impl
+  call: "0x054c45861f9fc92ca47bcdd40b7d0af9395d44a9"
+  fn: implementation()(address)
+  is: "0x7781cad37bd00c3004cc44ae709229662723b467"
+  says: the beacon's implementation is the Collateral code this card cites
+  for: [notes]
+- id: beacon-owner-live
+  call: "0x054c45861f9fc92ca47bcdd40b7d0af9395d44a9"
+  fn: owner()(address)
+  is: "0x21ebc2f23a91fd7eb8406cdce2fd653de280b5fc"
+  says: the beacon's owner() at the block, the account that can upgrade the implementation
+  for: [notes]
+- id: usdt-balance
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: balanceOf(address)(uint256)
+  args: ["0x69697d217bfdc930950d45637256574c206a08b7"]
+  is: "0"
+  says: the proxy's USDT balance at the block
+  for: [notes]
+- id: eth-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x69697d217bfdc930950d45637256574c206a08b7"]
+  is: "0"
+  says: the proxy holds no ETH
+  for: [notes]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L423
   says: the post-snapshot bytecode sweep found the implementation comparing an ecrecover result with a stored address
@@ -120,7 +152,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-ran ok at block 26,590,000: one 7702 admin behind ECDSA-first checks, coordinator withdrawal bypass read, beacon wiring and zero balances confirmed"
+  claims: "3706961e84085d9a39c5a6935292be9d2db6d15c2ff7998bcadffa91b936c53b"
 related: []
 ---
 
@@ -143,9 +181,10 @@ The beacon proxy runs Collateral 0x7781cad3. _verifyAdminSignatures (line 555) c
 
 - One admin, threshold 1, an EIP-7702-delegated account, which still signs today. The coordinator is that same account, so assets move without signatures.
 - Ruled out: a locked balance. The withdrawals the coordinator calls take no signature.
-- The beacon's owner, a plain key, can upgrade the implementation.
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- The proxy's beacon slot points at beacon 0x054c4586; its implementation() is the Collateral code this card cites and its owner() is 0x21ebc2f2, a plain key (checked 2026-12-11).
+- Holdings at block 26,590,000: 0 ETH and no priced tokens, $0. XATU shows one incoming token, USDT: 2 transfers totaling 45,505 USDT; the balance is 0 at the block (checked 2026-12-11).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000, moved from the implementation entry collateral-7781cad3 (#1553).
+- 2026-12-11: checked by parithosh:01a25fd0-9680 (GLM): beacon wiring re-read through the proxy's beacon slot, implementation and owner; holdings enumerated from transfers and read at the block — 0 ETH, 0 USDT.
