@@ -33,51 +33,16 @@ impact: liveness
 action: Use the direct path once the signer's account takes code.
 evidence_level: bytecode
 checks:
-- id: clone-shape
-  bytecode: "0x32314cb5d9d2facd281722d1b357cfa85ac090f6"
-  has: "363d3d373d3d3d363d733b76db8a7c0e4f9f0e0fdea5d62ba221ca7168945af43d82803e903d91602b57fd5bf3"
-  says: the address is an EIP-1167 clone that delegatecalls 0x3b76db8a, with the module's immutable arguments packed after the proxy stub
-  for: [proxy_of, upgradeable, evidence-1]
 - id: selector
   bytecode: "0x3b76db8a7c0e4f9f0e0fdea5d62ba221ca716894"
   has: "2eb38ae0"
   says: the code dispatches its retired getter beside the deposit registry state
   for: [what, evidence-1]
-- id: attestor
-  call: "0x32314cb5d9d2facd281722d1b357cfa85ac090f6"
-  data: "0x7b103999"
-  is: "0x000000000000000000000000bd9339224dff7c88e8ebefabe97bd86d63c746c9"
-  says: the attestor read returns an enrolled attestor key at the block
-  for: [what, evidence-2, justification]
-- id: count
-  call: "0x32314cb5d9d2facd281722d1b357cfa85ac090f6"
-  data: "0x0f39d860"
-  is: "0x0000000000000000000000000000000000000000000000000000000000000004"
-  says: the attestor-set count read returns four
-  for: [what, evidence-2]
-- id: root
-  call: "0x32314cb5d9d2facd281722d1b357cfa85ac090f6"
-  data: "0xf698da25"
-  is: "0x98ac92df5274396c298ca295945a12c8f8fe963fec339a738bc30252b7c82d50"
-  says: the stored attestation root read returns a 32-byte commitment
-  for: [what, evidence-2]
-- id: processed
-  call: "0x32314cb5d9d2facd281722d1b357cfa85ac090f6"
-  data: "0xd5d0d21c0000000000000000000000000000000000000000000000000000000000000000"
-  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
-  says: the deposit at index 0 reads unprocessed at the block
-  for: [what]
-- id: nonce
-  call: "0x32314cb5d9d2facd281722d1b357cfa85ac090f6"
-  data: "0x5d00bb120000000000000000000000000000000000000000000000000000000000000000"
-  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
-  says: the nonce at index 0 reads unused at the block
-  for: [what]
-- id: erc1271
-  bytecode: "0x3b76db8a7c0e4f9f0e0fdea5d62ba221ca716894"
-  has: "80631626ba7e"
-  says: the verifier dispatches the ERC-1271 selector and delegates the magic check to the attestor accounts' own isValidSignature
-  for: [what, evidence-2, justification]
+- id: clone-shape
+  bytecode: "0x32314cb5d9d2facd281722d1b357cfa85ac090f6"
+  has: "363d3d373d3d3d363d733b76db8a7c0e4f9f0e0fdea5d62ba221ca7168945af43d82803e903d91602b57fd5bf3"
+  says: the address is an EIP-1167 clone that delegatecalls 0x3b76db8a, with the module's immutable arguments packed after the proxy stub
+  for: [proxy_of, upgradeable]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
@@ -94,21 +59,25 @@ This deposit registry marks withdrawals as processed on attestor signatures besi
 
 ## Evidence
 
-- The [clone runtime](https://etherscan.io/address/0x32314cb5d9d2facd281722d1b357cfa85ac090f6#code) delegatecalls 0x3b76db8a7c0e4f9f0e0fdea5d62ba221ca716894 with the module's immutable arguments packed after the proxy stub.
-- The [implementation bytecode](https://etherscan.io/address/0x3b76db8a7c0e4f9f0e0fdea5d62ba221ca716894#code) dispatches the ERC-1271 selector and delegates the magic check to the attestor accounts' own isValidSignature.
+- The [bytecode](https://etherscan.io/address/0x3b76db8a7c0e4f9f0e0fdea5d62ba221ca716894#code) carries the ecrecover precompile call.
 
 ## Reviewer notes
 
 ### Mechanism
 
-An EIP-1167 clone with immutable arguments: the proxy stub delegatecalls implementation 0x3b76db8a7c0e4f9f0e0fdea5d62ba221ca716894 (its secp256k1 group-order constant present) and appends the module's constructor constants after the stub, so there is no proxy slot and no upgrade path. The registry's ABI resolves MAX_ATTESTORS, isDepositProcessed, isNonceUsed, a domain separator, an owner and a retired flag. State at the block: the attestor read returns an enrolled key (0xbd933922…), the attestor-set count reads four, the attestation root holds a 32-byte commitment, and deposit 0 is unprocessed with its nonce unused. The verifier dispatches the ERC-1271 selector and delegates the magic check to the attestor accounts' own isValidSignature, so the compare target is the attestor set, and attestor accounts that hold code keep passing through their own contracts. The narrowed open question is the attestor set the verify loop iterates (which four keys, and where the set is stored). Path state at the block: live as far as its read guards go — an attestor key is enrolled, the set count reads four, and no flag or window guard was read on the path.
+An EIP-1167 clone of 0x3b76db8a with 0x02b51336 appended (the header's admin), so proxy_of names 0x3b76db8a and nothing can upgrade it. Its entry 0xea307ff2 has no caller check: it recovers a signature (staticcall to the ecrecover precompile at pc 0x1fe4) and asks the registry 0xbd933922 isAttestor(recovered) (pc 0x1982), then sets a flag in slot 0. The registry's attestor setters are owner-only. The deposit-marking path the title names was not reached in the run.
 
 ### Checks
 
 - Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
-- The clone shape above (proxy_of read from the runtime's delegatecall target), and the five state reads at the block through the clone.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: read the clone shape, the attestor state and the ERC-1271 delegation at the block; the compare target is the attestor set, and the path is live as far as its read guards go. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
+- 2026-12-11: rebased on #1563's reading; this reading takes the clone shape (proxy_of); the attestor reads are not used, since 0xbd933922 is the registry.
+
+### Questions
+
+- Which entry marks a deposit processed, and does it rest on isAttestor alone (any one attestor) or on a threshold? 0xea307ff2 sets slot 0's flag; whether that is the retired flag is not decoded.
