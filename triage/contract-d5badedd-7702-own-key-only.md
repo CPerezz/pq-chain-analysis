@@ -129,3 +129,9 @@ The address is an EOA delegating to unverified 0xb86f1388. Its only function, 0x
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-11: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): re-read every claim at block 26,590,000 from the delegate's disassembly and the replayed claim call; the signature gate, deadline and recipient checks hold as claimed.
+- 2026-12-11: returned to candidate; a check cannot settle it.
+
+### Questions
+
+- Not settled here; released unsettled.
