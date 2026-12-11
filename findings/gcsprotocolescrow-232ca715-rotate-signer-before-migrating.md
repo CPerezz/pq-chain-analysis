@@ -2,7 +2,7 @@
 id: gcsprotocolescrow-232ca715-rotate-signer-before-migrating
 format: 2
 title: Escrow's backend signature stops verifying if its signer's account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the signer's account takes real code, and the owner re-keys the signer at once.
 category: migration-notice
@@ -78,18 +78,30 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: live
+  call: "0x232ca715bf910548a04ced5422895d15260c9638"
+  fn: paused()(bool)
+  is: false
+  says: the escrow is not paused at the block, so new orders can be funded
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a262bb-b3d0-77d0-994e-34ffee468924, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fundEscrow requires recovered == backendSigner (GCSProtocolEscrowEVM.sol:230-231); updateRoles is onlyOwner; paused() false and both keys are plain at the block"
+  claims: "053d76364cadb166473963544d39cbd5ee695be778754367c9efd5a76e705b54"
 related: []
 ---
 
 ## What happens
 
-A verified escrow for a commerce protocol gates every new order on an EIP-712 backend authorization that must recover to the stored backendSigner, a plain key at the block.
+A verified escrow for a commerce protocol opens every new order only with a backend authorization that must recover to the stored backendSigner, a plain key. Orders are open at the block. If that key's account takes real code, new orders fail until the owner sets a new signer.
 
 ## Evidence
 
@@ -100,19 +112,15 @@ A verified escrow for a commerce protocol gates every new order on an EIP-712 ba
 
 ### Mechanism
 
-GCSProtocolEscrow v2 holds sellers' deposits per order. fundEscrow binds order id, seller, buyer, token, amounts, fee and deadline in an EIP-712 struct hash, recovers the backend signature with OZ ECDSA, and requires the recovered address to equal the stored `backendSigner` (the sweep's eq_storage). Release and refund paths run through the owner, the dispute agent and the emergency safe wallet, not through the signer. The backend signer and the owner are both plain keys at the block; updateRoles (onlyOwner) replaces the signer. Under EIP-8151 the signer's account taking real code stops recovery, so new orders fail until re-keyed.
+fundEscrow (lines 198-231, whenNotPaused) binds order id, seller, buyer, token, amounts, fee and deadline in an EIP-712 struct hash, recovers it with OZ ECDSA 5.6 and requires the stored `backendSigner`. updateRoles (lines 578-585, onlyOwner) replaces it. The backend signer has no function of its own that opens an order, so there is no direct twin. Release, refund and dispute paths of orders already funded run through the buyer, the owner, the dispute agent and the safe wallet, not through the signer, so funded orders are not locked.
 
 ### Checks
 
-- Sourcify full match; the constructor sets all five roles non-zero at deployment
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0 (no open order at the block)
-- paused() reads false at the block
+- backendSigner, its code (empty), the owner's code (empty) and paused() (false) read at block 26,590,000.
+- Sourcify exact match; value 0.00 ETH + 0 priced tokens = $0 (no open order at the block).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from verified source (task #536, rows 421 to 500).
-
-### Questions
-
-- Who operates the backend signer key, and whether orders were opened after the block.
+- 2026-12-11: confirmed from verified source and reads at block 26,590,000 (task #1554).
