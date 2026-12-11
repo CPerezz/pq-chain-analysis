@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintFromShadow requires trustedSigner[ECDSA.recover] (SidusItems.sol:86-87); onlyOwner setTrustedSigner (127-129); live owner; supply 0-1 under 1,000 cap at block"
   claims: "9d4354635219df36f0d7ce06baec7bf2c4131dc987e78d97ce66d09f4e49d0ea"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover and trusted re-read: mintFromShadow accepts only a trusted signer's ECDSA signature, onlyOwner setTrustedSigner replaces it, a signer without code is set; all checks matched"
+  claims: "9d4354635219df36f0d7ce06baec7bf2c4131dc987e78d97ce66d09f4e49d0ea"
 related: []
 ---
 

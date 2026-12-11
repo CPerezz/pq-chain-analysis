@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint requires ECDSA.recover == signer or oldSigner (ViaEarlyUser.sol:1571-1573); owner-only setSigner (1532-1534) replaces it; owner live (nonce 155)"
   claims: "151a6fad490cd15cf9956ab3c11535c2381c8e96da51a4e4411bbd622cdfd376"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover and compare re-read: mint accepts only the stored signer or oldSigner by ECDSA, the live owner's setSigner replaces it; dormant since 2022 as the card says, all checks matched"
+  claims: "151a6fad490cd15cf9956ab3c11535c2381c8e96da51a4e4411bbd622cdfd376"
 related: []
 ---
 

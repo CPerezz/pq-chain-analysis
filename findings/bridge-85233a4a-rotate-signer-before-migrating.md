@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: relay signatures counted only for round relays (Bridge.sol:252-254, 410-416); roundSubmitter-only forceRoundRelays (267-276); round 4 rotten, dormant state stated"
   claims: "ffd4f7cc2c92656481af1326397a4900b1f7082cabab01a54b975b0de17b107f"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: count re-read: signatures count only for unbanned round relays over plain ECDSA; round 4 rotten (TTL 2026-03-15) and the live roundSubmitter without code reopens it, all checks matched"
+  claims: "ffd4f7cc2c92656481af1326397a4900b1f7082cabab01a54b975b0de17b107f"
 related: []
 ---
 
