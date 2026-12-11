@@ -244,7 +244,7 @@ Stubbed run: each stubbed rate check calls getExchangeRateOperate at the block w
 
 ### Questions
 
-- Is the vault's path live? Its positions and limits at the DEX and the Liquidity layer were not read.
+- Is the path live? Read the vault's operate path and the Liquidity layer's pause and limits for it.
 
 ### History
 
