@@ -1,0 +1,26 @@
+[
+ {
+  "id": "init-off",
+  "says": "initialized is max",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "owner-unset",
+  "says": "no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer-unset",
+  "says": "no signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "proxy-impl",
+  "says": "proxy points here",
+  "status": "ok",
+  "found": "0x000000000000000000000000816f7eeeb3a0103b6e2e1db7f48f37ffac71bde0"
+ }
+]

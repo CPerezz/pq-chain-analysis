@@ -1,0 +1,44 @@
+[
+ {
+  "id": "no-1271",
+  "says": "ERC-1271 selector not in the code",
+  "status": "ok",
+  "found": "absent in 9,553 bytes"
+ },
+ {
+  "id": "owner-live",
+  "says": "owner is nonzero",
+  "status": "ok",
+  "found": "0x15fabe24bdaecedf75bd5c0a47bcd84d37d7c6cb"
+ },
+ {
+  "id": "slot",
+  "says": "stored signer",
+  "status": "ok",
+  "found": "0x000000000000000000000000dc90586e77086e3a236ad5145df7b4bd7f628067"
+ },
+ {
+  "id": "active",
+  "says": "mint switch on",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "no-direct",
+  "says": "no public unsigned mint function",
+  "status": "ok",
+  "found": "0xa0712d68 absent"
+ },
+ {
+  "id": "is-contract",
+  "says": "the address runs its own code",
+  "status": "ok",
+  "found": "contract, 9,553 bytes"
+ },
+ {
+  "id": "signer-empty",
+  "says": "signer has no code today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

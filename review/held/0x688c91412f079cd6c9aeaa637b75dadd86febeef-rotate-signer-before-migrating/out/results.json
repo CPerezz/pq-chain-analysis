@@ -1,0 +1,74 @@
+[
+ {
+  "id": "mint",
+  "says": "freeMint requires the mint switch, room under the cap, an unclaimed caller and a valid signature",
+  "status": "ok",
+  "found": "/contracts/CouncilStone.sol lines 88-102: function freeMint(bytes calldata signature) external nonReentrant { require(freeMintActivated, \"CouncilStone: Mint not a"
+ },
+ {
+  "id": "recover",
+  "says": "the stored signer is compared with the address recovered by ECDSA from the signature",
+  "status": "ok",
+  "found": "/contracts/CouncilStone.sol lines 128-130: return signerAddress == messageHash.toEthSignedMessageHash().recover(signature);"
+ },
+ {
+  "id": "setter",
+  "says": "the owner can replace the stored signer",
+  "status": "ok",
+  "found": "/contracts/CouncilStone.sol lines 77-83: function setSignerAddress(address _newAddress) external onlyOwner { require( _newAddress != address(0), \"CouncilStone: T"
+ },
+ {
+  "id": "active",
+  "says": "the free mint switch is on",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "supply",
+  "says": "305 stones are minted",
+  "status": "ok",
+  "found": "305"
+ },
+ {
+  "id": "cap",
+  "says": "the cap is 340",
+  "status": "ok",
+  "found": "340"
+ },
+ {
+  "id": "signer-slot",
+  "says": "the stored signer is 0xdc90586e77086e3a236ad5145df7b4bd7f628067",
+  "status": "ok",
+  "found": "0x000000000000000000000000dc90586e77086e3a236ad5145df7b4bd7f628067"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is 0x15fabE24bdAeCeDf75Bd5c0a47bcD84D37d7c6CB",
+  "status": "ok",
+  "found": "0x15fabe24bdaecedf75bd5c0a47bcd84d37d7c6cb"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "other-reverts",
+  "says": "a non-owner cannot call the setter",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ }
+]

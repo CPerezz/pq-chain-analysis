@@ -1,0 +1,179 @@
+{
+  "verdict": "finding",
+  "pattern": "PQ-17",
+  "issue": "rotate-signer-before-migrating",
+  "severity": "INFORMATIONAL",
+  "impact": "liveness",
+  "evidence_level": "bytecode",
+  "title": "Payment quote signer must rotate its key before its account takes real code",
+  "justification": {
+    "text": "Quotes work until the signer's account takes real code; the owner can replace the key first.",
+    "checks": [
+      "stored",
+      "setter",
+      "setter-other"
+    ]
+  },
+  "whose": {
+    "value": "operator",
+    "checks": [
+      "owner",
+      "setter"
+    ]
+  },
+  "action": {
+    "text": "Call the quote-signer setter with a new key before the current signer's account takes real code.",
+    "checks": [
+      "setter",
+      "setter-other",
+      "owner"
+    ]
+  },
+  "what": [
+    {
+      "text": "A payment function accepts a quote only if it is signed by the stored quote-signer key.",
+      "checks": [
+        "refuse",
+        "accept"
+      ]
+    },
+    {
+      "text": "The signer has no code and has sent nothing.",
+      "checks": [
+        "scode",
+        "snonce"
+      ]
+    },
+    {
+      "text": "The owner can replace the key; if the signer's account takes real code, quotes stop counting. An EIP-7702 delegation keeps working.",
+      "checks": [
+        "setter",
+        "setter-other",
+        "owner"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "text": "[Contract bytecode](https://etherscan.io/address/0x85fbc426381c95cbbc3909bb9f866b454dd9262f#code): a quote signed by the stored key passes the check; the same quote by another key reverts.",
+      "checks": [
+        "refuse",
+        "accept"
+      ]
+    }
+  ],
+  "facts": {},
+  "mechanism": "refuse and accept: the same signed quote reverts while the stored signer is another key and gets past the signature check once the stored signer is that key (slot 5 overridden). stored shows the signer in slot 5; setter and setter-other show the owner-only replacement.",
+  "ruled_out": [
+    "Live at the block: accept reaches the token transfer, so the allowed-token, expiry and already-paid guards pass for the tested quote (token ok: allowed, unpaid).",
+    "No pause function: selector paused() absent (nopause)."
+  ],
+  "questions": [],
+  "checks": [
+    {
+      "id": "stored",
+      "call": "0x85fbc426381c95cbbc3909bb9f866b454dd9262f",
+      "fn": "quoteSigner()(address)",
+      "is": "0xd1c46c402b2e0ba07cc33057ae8115ed14dbd7f2",
+      "says": "the stored quote signer"
+    },
+    {
+      "id": "stslot",
+      "storage": "0x85fbc426381c95cbbc3909bb9f866b454dd9262f",
+      "slot": 5,
+      "is": "0xd1c46c402b2e0ba07cc33057ae8115ed14dbd7f2",
+      "says": "slot 5 holds the quote signer"
+    },
+    {
+      "id": "refuse",
+      "call": "0x85fbc426381c95cbbc3909bb9f866b454dd9262f",
+      "fn": "pay(bytes32,address,uint256,uint256,bytes)",
+      "args": [
+        "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        1000000,
+        4000000000,
+        "0xcc07fc707552f0d7a487d5980d04b5c804b45019456ac0c6b921680eb50825ae5f008f8d0145fd75f52937e0f82efcf46c2bc88bb828d9312ab72f0c7dd7109f1b"
+      ],
+      "from": "0x1111111111111111111111111111111111111111",
+      "says": "a quote signed by another key is refused with this revert data",
+      "reverts_with": "0xf8618030"
+    },
+    {
+      "id": "accept",
+      "call": "0x85fbc426381c95cbbc3909bb9f866b454dd9262f",
+      "fn": "pay(bytes32,address,uint256,uint256,bytes)",
+      "args": [
+        "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        1000000,
+        4000000000,
+        "0xcc07fc707552f0d7a487d5980d04b5c804b45019456ac0c6b921680eb50825ae5f008f8d0145fd75f52937e0f82efcf46c2bc88bb828d9312ab72f0c7dd7109f1b"
+      ],
+      "from": "0x1111111111111111111111111111111111111111",
+      "says": "with the signer slot set to the quote's key, the call gets past the signature check and fails later at the token transfer",
+      "reverts_with": "ERC20: transfer amount exceeds allowance",
+      "override": {
+        "0x85fbc426381c95cbbc3909bb9f866b454dd9262f": {
+          "stateDiff": {
+            "0x0000000000000000000000000000000000000000000000000000000000000005": "0x0000000000000000000000009017918fdcb0b7e4261dfd6f8f4c3bc37e47fdee"
+          }
+        }
+      }
+    },
+    {
+      "id": "scode",
+      "code": "0xd1c46c402b2e0ba07cc33057ae8115ed14dbd7f2",
+      "is": "empty",
+      "says": "the signer account has no code"
+    },
+    {
+      "id": "snonce",
+      "nonce": "0xd1c46c402b2e0ba07cc33057ae8115ed14dbd7f2",
+      "is": 0,
+      "says": "the signer has sent no transaction"
+    },
+    {
+      "id": "owner",
+      "call": "0x85fbc426381c95cbbc3909bb9f866b454dd9262f",
+      "fn": "owner()(address)",
+      "is": "0x469d827f979833c993f68d80ad8fe8d7bb29273e",
+      "says": "the owner"
+    },
+    {
+      "id": "ocode",
+      "code": "0x469d827f979833c993f68d80ad8fe8d7bb29273e",
+      "is": "empty",
+      "says": "the owner account has no code"
+    },
+    {
+      "id": "setter",
+      "call": "0x85fbc426381c95cbbc3909bb9f866b454dd9262f",
+      "fn": "setQuoteSigner(address)()",
+      "args": [
+        "0x2222222222222222222222222222222222222222"
+      ],
+      "from": "0x469d827f979833c993f68d80ad8fe8d7bb29273e",
+      "is": [],
+      "says": "the owner can call the setter"
+    },
+    {
+      "id": "setter-other",
+      "call": "0x85fbc426381c95cbbc3909bb9f866b454dd9262f",
+      "fn": "setQuoteSigner(address)()",
+      "args": [
+        "0x2222222222222222222222222222222222222222"
+      ],
+      "from": "0x2222222222222222222222222222222222222222",
+      "reverts_with": "0x118cdaa7",
+      "says": "another address is refused"
+    },
+    {
+      "id": "nopause",
+      "selector": "0x85fbc426381c95cbbc3909bb9f866b454dd9262f",
+      "fn": "paused()",
+      "absent": true,
+      "says": "no paused() function"
+    }
+  ]
+}

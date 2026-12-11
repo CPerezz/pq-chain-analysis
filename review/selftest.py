@@ -28,6 +28,7 @@ def scratch() -> None:
     """A temporary work folder and database for every tool, so nothing here touches a reader's clone."""
     work = Path(tempfile.mkdtemp(prefix="review-selftest-"))
     R.WORK = S.WORK = work
+    R.HELD = work / "held"  # save() keeps settled-but-unfiled rows here; never the clone's review/held/
     c = sqlite3.connect(work / "state.db")
     c.executescript(R.SCHEMA)
     c.close()
@@ -368,12 +369,48 @@ def copy_question():
         assert state(key) == expected, f"{name}: row is {state(key)}, expected {expected}"
 
 
+def redone_recipe_needs_a_new_stamp():
+    """A card recipe's row that is reopened or requeued loses the recipe's stamp: settling it trusted again waits for a
+    recipe to stamp it again, so a reader's redo never settles on the old stamp with no refuter (#1415)."""
+    stale = []
+    for how in ("reopen", "requeue"):
+        key = row(f"selftest-restamp-{how}")
+        out = S.out_dir(key)
+        (out / "draft.json").write_text(json.dumps({"verdict": "finding"}))
+        (out / "finding.md").write_text("a scratch card")
+        (out / "stamped.json").write_text(json.dumps({"recipe": "signer"}))
+        settle(key, "trusted", "a scratch recipe card")
+        assert state(key) == ("settled", "trusted"), state(key)
+        if how == "reopen":
+            T.reopen(key, WHO, "a scratch reopen")
+        else:
+            held = R.HELD / R.key_dir(key) / "out" / "stamped.json"  # the copy save() keeps for a fresh clone
+            held.parent.mkdir(parents=True, exist_ok=True)
+            held.write_text(json.dumps({"recipe": "signer"}))
+            R.cmd_requeue(R.argparse.Namespace(keys=key, who=WHO, note="a scratch requeue"))
+            if held.exists():
+                stale.append("requeue: the held copy of the stamp survives, so a fresh clone's load restores it")
+            R.db().execute("UPDATE rows SET state = 'taken', who = ? WHERE key = ?", (WHO, key))  # a reader takes it again
+        try:
+            settle(key, "trusted", "a scratch redo")
+        except SystemExit:
+            pass
+        if state(key) != ("taken", None):
+            stale.append(f"{how}: settled {state(key)} on the old recipe stamp")
+            continue
+        (out / "stamped.json").write_text(json.dumps({"recipe": "signer"}))
+        settle(key, "trusted", "stamped again")
+        assert state(key) == ("settled", "trusted"), f"{how}: a new stamp leaves the row {state(key)}"
+    assert not stale, "; ".join(stale)
+
+
 def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
-                 file_keeps_a_card_it_just_wrote, removal_by_recipe, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question):
+                 file_keeps_a_card_it_just_wrote, removal_by_recipe, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
+                 redone_recipe_needs_a_new_stamp):
         try:
             test()
             print(f"ok    {test.__name__}")

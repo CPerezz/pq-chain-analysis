@@ -241,6 +241,14 @@ checks:
   reverts_with: 'DineToken: setup ended'
   says: the token's setup has ended, so even its setup role cannot change the minter
   for: [notes]
+- id: set-minter-only
+  call: '0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c'
+  fn: setMinter(address)()
+  args: ['0x000000000000000000000000000000000000beef']
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'DineToken: not setup'
+  says: and no other caller may change the minter either
+  for: [notes]
 - id: setup-locked
   call: '0x93b48d3299e5484fc5f73950dfeac25eeed0cbfe'
   fn: locked()(bool)
@@ -306,7 +314,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover-only settle/close (recover, no-1271), payee-only close and no refund or earlier expiry before expiry (stubbed calls) settle it; it says DINE has no supply and liveness is open"
   claims: "6a67ecbca040ac7769f4a8e85032ee5319f81e5bf002b822e4b26cd0eac5fcfa"
-related: []
+related: [contract-67586010-voucher-voided-by-migration]
 ---
 
 ## What happens
@@ -322,23 +330,23 @@ Rent's channels pay a payee against a voucher the payer signs; settle and close 
 
 ### Mechanism
 
-The proxy 0x86b1a2e2 delegatecalls 0x082c2006 (EIP-1967 slot). A payer funds a channel to a payee with fund (0x0af6ce85): a DINE deposit and an expiry, which the payer cannot bring forward. The payee calls settle (0x1c8cbdc9) or close (0x579f5b62) with the payer's address, an amount and a 65-byte voucher; both rebuild the EIP-712 digest of (payee, channel epoch, amount) (voucherDigest, 0x820cf183), recover it with ecrecover and require the payer. close also returns the rest to the payer. Both refuse once the expiry has passed; refund (0x5e30b8a6) then returns the deposit to the payer, called by anyone, and refuses before. So the payee relies on the voucher until expiry, and only a payer that migrates can void it in that time. No branch reads the signer's code size or calls ERC-1271. The proxy's admin 0x42166ee1 is a contract whose key 0x594aa03b (no code, no transaction sent) announces an upgrade (announce, 0xecec5a55); after a 12-hour delay carryOut (0x71c69668) calls the proxy's upgradeToAndCall. Its right has not ended.
+The proxy 0x86b1a2e2 delegatecalls 0x082c2006. A payer funds a channel to a payee with fund (0x0af6ce85): a DINE deposit and an expiry it cannot bring forward. The payee calls settle (0x1c8cbdc9) or close (0x579f5b62) with the payer's address, an amount and a voucher; both rebuild the EIP-712 digest of (payee, channel epoch, amount), recover it with ecrecover and require the payer. Both refuse once the expiry has passed; refund (0x5e30b8a6) then returns the deposit to the payer, called by anyone, and refuses before. So the payee relies on the voucher until expiry, and only a migrating payer can void it in that time. No branch reads the signer's code size or calls ERC-1271. The proxy's admin 0x42166ee1 is a contract whose key 0x594aa03b (no code, no transaction sent) announces an upgrade; after a 12-hour delay its carryOut calls the proxy's upgradeToAndCall, and the right has not ended.
 
 ### Checks
 
-- Header facts at block 26,590,000; row 429 of the post-snapshot proxy rows (#524), family 0x6d24f3c6.
-- Channel paths: run as calls at the block with one funded channel stubbed into storage.
-- State: the channels' token is DINE 0xe1ee4f0b, with no supply at the block; only its minter contract 0x77ecf412 can mint. The token's setup has ended (its setup contract 0x93b48d32 is locked and has no owner), so the minter cannot be replaced; the token and the minter are proxies of the admin 0x42166ee1, whose key can upgrade them. The minter (code 0x4f456314) refuses hours not credited and has recorded no credit; its totals book is 0xe8f8071c.
-- Not covered: other signatures the contract checks (fund signatures, bills and receipts in claims); this card is about vouchers.
-- Rating: PQ-15, as the payer cannot take the deposit back before expiry; a live upgrade path makes it LOW (AGENTS.md, protocol-change rubric); the key has sent no transaction and is presumed live.
+- Header facts at block 26,590,000; row 429 of the post-snapshot proxy rows (#524).
+- Channel paths: calls at the block with a funded channel stubbed in.
+- State: the channels' token is DINE 0xe1ee4f0b, with no supply at the block; only its minter contract 0x77ecf412 can mint, through mint(address,uint256,uint256). The token's setup has ended (its setup contract 0x93b48d32 is locked and has no owner) and setMinter reverts for every other caller, so the minter cannot be replaced; the token and the minter are proxies of the admin 0x42166ee1, whose key can upgrade them. The minter refuses hours not credited and has recorded no credit; its totals book is 0xe8f8071c, and the hour-credit entry is the open question.
+- Not covered: fund signatures, bills and receipts; this card is about vouchers.
+- Rating: PQ-15; the payer cannot take the deposit back before expiry, and the live upgrade path makes it LOW; the key is presumed live.
 
 ### Questions
 
-Whether the minter 0x77ecf412 can mint DINE at the block, and on what conditions: which function mints, who credits an hour (its totals book 0xe8f8071c, through which contracts and signers), and whether that path is open.
+Who can make the minter 0x77ecf412 credit an hour, through its totals book 0xe8f8071c, and whether that path is open at the block. The token's mint is open only to the minter and the minter cannot be replaced; whether an hour can be credited today is what decides whether DINE can exist without an upgrade.
 
 ### History
 
 - 2026-12-10: judged from the runtime bytecode at block 26,590,000 (task #561).
 - 2026-12-11: checked by parithosh:01a257b2-5531 (task #1527): re-rated MEDIUM to LOW (step 2, a live key can upgrade); mechanism's proxy and admin corrected; dormant state added.
-- 2026-12-11: checked by parithosh:01a25a43-beea (task #1856): refund only after expiry and close by the payee settled with stubbed calls, so PQ-15 and LOW stand; voucher digest fields corrected.
-- 2026-12-11: parithosh:01a25a43-beea (task #1856), after the reader's rejection: expiry stubs moved before the block time; the dormant claim withdrawn and the minter's guards made a question; back to candidate.
+- 2026-12-11: checked by parithosh:01a25a43-beea (task #1856): refund only after expiry and close by the payee settled with stubbed calls, so PQ-15 and LOW stand; after the reader's rejection the expiry stubs moved before the block time, the dormant claim withdrawn and the minter's guards made a question; back to candidate.
+- 2026-12-11: checked by parithosh:01a25b36-9d47 (task #1926): setMinter checked to refuse every caller but the setup role; the question narrowed to the hour-credit path.

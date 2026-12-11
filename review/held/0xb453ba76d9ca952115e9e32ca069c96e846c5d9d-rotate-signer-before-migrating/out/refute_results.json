@@ -1,0 +1,26 @@
+[
+ {
+  "id": "no-1271",
+  "says": "ERC-1271 selector absent",
+  "status": "ok",
+  "found": "absent in 9,776 bytes"
+ },
+ {
+  "id": "signer-empty",
+  "says": "signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-is",
+  "says": "owner is the EOA",
+  "status": "ok",
+  "found": "0x0cb401073876352fd3d23ed05f3dd74b4e649a33"
+ },
+ {
+  "id": "ops-empty",
+  "says": "no operator",
+  "status": "ok",
+  "found": "()"
+ }
+]

@@ -1,0 +1,37 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "FoxConnect signer must rotate its key before its account takes real code",
+ "justification": {"text": "Signed batches stop passing if the signer's account takes real code; the owner can replace the signer first.", "checks": ["recover", "compare", "setter", "setter-owner", "setter-other"]},
+ "whose": null,
+ "action": {"text": "Replace the signer with setSignerAddress before the signer's account takes real code; an EIP-7702 delegation keeps working.", "checks": ["setter", "setter-owner", "setter-other"]},
+ "what": [
+  {"text": "FoxConnect runs a signed batch token transfer only if the signature recovers, with ECDSA, to the stored signer.", "checks": ["recover", "compare", "signer"]},
+  {"text": "A signer whose account takes real code stops matching. The owner can replace the signer.", "checks": ["compare", "setter", "setter-owner", "setter-other"]},
+  {"text": "At the block no batch operator is listed, so the path is dormant until the owner adds one.", "checks": ["ops-empty", "ops-gate", "add-op-owner"]}
+ ],
+ "evidence": [
+  {"text": "[multiSend](https://etherscan.io/address/0xb453ba76d9ca952115e9e32ca069c96e846c5d9d#code) recovers the signature and requires it to equal the stored signer.", "checks": ["recover", "compare"]}
+ ],
+ "facts": {},
+ "mechanism": "recover and compare: the batch function recovers the signature and requires the stored signer. setter, setter-owner, setter-other: only the owner replaces the signer. signer-code and signer-nonce: the signer account has no code and has sent no transaction. ops-gate, ops-empty, add-op-owner: the batch function needs a listed operator caller; none is listed; the owner can add one.",
+ "ruled_out": ["ERC-1271 path: recover uses the plain ECDSA recovery and the compare is on the recovered address (recover, compare).", "A signer set only in the constructor: setter shows a replacement function."],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "source": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d", "file": "FoxConnect.sol", "line": 248, "has": "address signer = ECDSA.recover(hash, _v, _r, _s);", "says": "the signature is recovered with ECDSA"},
+  {"id": "compare", "source": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d", "file": "FoxConnect.sol", "line": 250, "has": "require(signer == signerAddress,", "says": "the recovered address must equal the stored signer"},
+  {"id": "setter", "source": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d", "file": "FoxConnect.sol", "line": 336, "has": "function setSignerAddress(address _signerAddress) public onlyOwner", "says": "the signer is replaced by an owner-only function"},
+  {"id": "setter-owner", "call": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d", "fn": "setSignerAddress(address)()", "args": ["0x00000000000000000000000000000000000000a1"], "from": "0x0Cb401073876352fd3D23ED05F3DD74b4E649A33", "is": [], "says": "a call from the owner account succeeds"},
+  {"id": "setter-other", "call": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d", "fn": "setSignerAddress(address)()", "args": ["0x00000000000000000000000000000000000000a1"], "from": "0x00000000000000000000000000000000000000b2", "reverts_with": "0x118cdaa700000000000000000000000000000000000000000000000000000000000000b2", "says": "a call from another address reverts"},
+  {"id": "signer", "call": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d", "fn": "getSignerAddress()(address)", "args": [], "is": "0x11084c82563aBcbbfA14F739b0CcA72cd5D356CB", "says": "the stored signer"},
+  {"id": "ops-gate", "source": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d", "file": "FoxConnect.sol", "line": 208, "has": "multiSendOperatorMap[msg.sender],", "says": "the batch function needs a listed operator as caller"},
+  {"id": "ops-empty", "call": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d", "fn": "getMultiSendOperators()(address[])", "args": [], "is": [], "says": "no batch operator is listed"},
+  {"id": "add-op-owner", "call": "0xb453ba76d9ca952115e9e32ca069c96e846c5d9d", "fn": "addMultiSendOperator(address)()", "args": ["0x00000000000000000000000000000000000000a1"], "from": "0x0Cb401073876352fd3D23ED05F3DD74b4E649A33", "is": [], "says": "the owner can add an operator"},
+  {"id": "signer-code", "code": "0x11084c82563abcbbfa14f739b0cca72cd5d356cb", "is": "empty", "says": "the signer account has no code"},
+  {"id": "signer-nonce", "nonce": "0x11084c82563abcbbfa14f739b0cca72cd5d356cb", "is": 0, "says": "the signer has sent no transaction"}
+ ]
+}

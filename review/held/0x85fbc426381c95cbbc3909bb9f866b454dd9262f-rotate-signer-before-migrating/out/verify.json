@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "pay (src/PaymentGateway.sol:75-86) requires ECDSA signer == quoteSigner; owner-only setQuoteSigner (117); live at block (accept check passes guards); code verified (Sourcify).",
+ "notes": [
+  "1",
+  ")"
+ ],
+ "claims": "2f9cb35042db209238b614a4900993373c35d633f3df5d42736101f52047852e",
+ "model": "another model, from --prepare",
+ "at": "2026-12-11T20:26:55Z"
+}

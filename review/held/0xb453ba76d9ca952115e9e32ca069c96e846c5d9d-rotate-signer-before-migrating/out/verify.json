@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "multiSend (FoxConnect.sol:248-250) requires ECDSA.recover == signerAddress; setSignerAddress is onlyOwner; no operator listed (dormant); no ERC-1271 or timed exit in source.",
+ "notes": [
+  "1",
+  ")"
+ ],
+ "claims": "311a8043725ea0b7ebbc3e47bba762ea0d3c92af46af4e315b51fd6d918789d2",
+ "model": "another model, from --prepare",
+ "at": "2026-12-11T20:26:55Z"
+}
