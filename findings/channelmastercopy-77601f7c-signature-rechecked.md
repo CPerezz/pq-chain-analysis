@@ -323,6 +323,7 @@ checks:
   is: 0
   says: alice deposited no USDC through depositAlice
   for:
+  - evidence-2
   - notes
 sources:
 - study: eip-8151-impact
@@ -344,23 +345,29 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: no transaction ever called the channel and nothing co-signed is recorded; every exit needs both fresh ECDSA signatures, so a migration only stops the holders' own future act"
   claims: "75d4342c4289780fc6a2a0966ed13d3b0ada5daa7132c12b0e4046ba24d26116"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; no dispute, withdrawal or deposit is recorded and no state was ever stored, so only the holder's own act is lost."
+  claims: "c755337c14e5d7df036f596f34ad6f2c0cdb6c80df937e6b28dc3b24fda4956d"
 related: []
 ---
 
 ## What happens
 
-This channel holds 3,000 USDC and pays out only on both participants' ECDSA signatures. No transaction has ever called it and nothing co-signed is recorded. Each must co-sign a withdrawal before migrating; a participant that migrates first can no longer sign.
+This channel holds 3,000 USDC and pays out only on both participants' ECDSA signatures. No dispute, withdrawal or deposit is recorded, so nothing co-signed is on record. Each must co-sign a withdrawal before migrating; a participant that migrates first can no longer sign.
 
 ## Evidence
 
 - [withdraw and disputeChannel](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) need both participants' ECDSA signatures; an account with real code is never asked itself.
-- The [channel](https://etherscan.io/address/0x77601f7c9d324442a36af975a73414e18e7fd50b) holds 3,000 USDC and has paid out none; no transaction has ever called it, so no dispute or withdrawal is recorded, and both participants are accounts without code.
+- The [channel](https://etherscan.io/address/0x77601f7c9d324442a36af975a73414e18e7fd50b) holds 3,000 USDC and has paid out none; no dispute, withdrawal or deposit is recorded, and both participants are accounts without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot 2) are set once in setup and never replaced. withdraw and disputeChannel require checkSignature for both: ECDSA.recover of a prefixed digest compared with the stored address, with no ERC-1271 branch; ECDSA reverts on a zero result. exit pays only amounts registered by defundChannel or defundTransfer, which need a state stored by disputeChannel and its defund phase. At the block slots 3 to 8 and getChannelDispute are zero (no dispute ever stored), getDefundNonce(USDC) and both exitable amounts are 0, getTotalTransferred(USDC) is 0, and the channel holds 3,000.0001 USDC, which the code counts as bob's deposits. Under EIP-8151 a participant whose account has real code recovers to nothing, so it can no longer co-sign a fresh state or withdrawal; nothing co-signed is recorded on chain — no state was ever stored, and a withdrawal is executed in the call that presents it — so no signature another party can still present is voided, and both must sign afresh to move the USDC.
+A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot 2) are set once in setup and never replaced. withdraw and disputeChannel require checkSignature for both: ECDSA.recover of a prefixed digest compared with the stored address, with no ERC-1271 branch; ECDSA reverts on a zero result. exit pays only amounts registered by defundChannel or defundTransfer, which need a state stored by disputeChannel and its defund phase. At the block slots 3 to 8 and getChannelDispute are zero (no dispute ever stored), getDefundNonce(USDC) and both exitable amounts are 0, getTotalTransferred(USDC) is 0, and the channel holds 3,000.0001 USDC, which the code counts as bob's deposits. Under EIP-8151 a participant whose account has real code recovers to nothing, so it can no longer co-sign a fresh state or withdrawal; nothing co-signed is recorded on chain (no state was ever stored, and a withdrawal executes in the call that presents it), so no signature another party can still present is voided, and both must sign afresh.
 
 ### Checks
 
@@ -370,8 +377,8 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - Ruled out: An unused implementation: this clone has its own parties and USDC; the mastercopy refuses direct calls.
 - Ruled out: A failure with nobody migrating: the recovery forwards all gas; no replay is recorded for this code.
 - Ruled out: Whose money: the code counts the 3,000.0001 USDC as bob's deposits, but the split is set by states signed off chain and who holds the keys is not shown, so whose is left empty.
-- Ruled out: Use: Etherscan's transaction list (a lead) shows no external transaction to this address up to the block; alice's nonce is 187 and bob's 0. alice is also alice of the channel 0x0885…1ae7, a separate card.
-- Ruled out: a newer co-signed state or an unexecuted withdrawal: no state was ever stored and a withdrawal is executed in the call that presents it; no transaction has ever called the channel, so nothing co-signed is recorded.
+- Ruled out: use: alice's nonce is 187 and bob's 0; nothing it stores shows a call beyond setup. alice is also alice of the channel 0x0885…1ae7, a separate card.
+- Ruled out: a newer co-signed state or an unexecuted withdrawal: no state was ever stored and a withdrawal is executed in the call that presents it, so nothing co-signed is recorded on chain.
 - Ruled out: The other copies are other channels with their own state; none was read for this card.
 
 ### History
@@ -379,3 +386,4 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: no transaction ever called the channel and nothing co-signed is recorded, so no signature another party can still present is voided; only the holder's own act is lost. Confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-11: objection settled: the card no longer says no transaction ever called it (no check backs it); the rating rests on the state read. The rating stands.

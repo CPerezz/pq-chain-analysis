@@ -2,7 +2,7 @@
 id: contract-726b6c15-fixed-gas-recovery
 format: 2
 title: Wallet gives signature recovery a fixed 3,072 gas; it cannot act after EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas; no upgrade path exists, so no fix comes without a new wallet.
 category: breaks-at-activation
@@ -247,6 +247,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: gas check shows a fixed 3,072-gas recovery call ending in INVALID; dispatch shows no owner or sweep exit; both level-3 keys set, path stated live; tel and tok-85e07636 read"
   claims: "a320f4ee9e2bc1b9d485e1b81841f1856507848da4e7d365f6978cd19188b975"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed 3,072-gas recovery that reverts on failure, with no owner or upgrade path; both stored keys live and both TEL balances read at 2 decimals."
+  claims: "c9a631696299dabcbe571c288f0b9a524d7c3742cd054fa319444b48a6c8f1bd"
 related: []
 ---
 
@@ -282,4 +288,4 @@ Runtime 1,041 bytes, unverified, same code hash as the filed card's wallet. The 
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
 - 2026-12-11: corrected after lane reader-66's finding (#1764): the wallet holds 1,362,743.85 TEL at the block, not nothing; the TEL balance check was added and the text fixed. The rating stands.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; it also holds 1,362,743.85 of the earlier TEL token, now named; status back to candidate until a reader of another model family checks it again.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; it also holds 1,362,743.85 of the earlier TEL token, now named; checked again and confirmed by another model family (DeepSeek).

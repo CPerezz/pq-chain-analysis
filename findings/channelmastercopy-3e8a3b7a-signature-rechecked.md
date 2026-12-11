@@ -2,7 +2,7 @@
 id: channelmastercopy-3e8a3b7a-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -613,6 +613,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw 92-99, CMCAdjudicator 351-358); node: 6,222.38 USDT, 3,444.30 MANA, 50.47 DAI held, no dispute, both keys codeless"
   claims: "93a51f9b55876cb875b9defe87e7c2f66ec9490bc9fc653d430c6b94f25b3824"
+- who: "skylenet:T-01a26539-eecd-71bf-a9a1-6366c9a4b260, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures, no dispute is open, and 6,222.38 USDT, 3,444.30 MANA and 50.47 DAI read at their decimals."
+  claims: "8f77aa88381b2ce112f4093acbcb34171e88611eedf2d13b4bd2c4472a427d5d"
 related: []
 ---
 
@@ -642,13 +648,9 @@ The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105b6b4…
 - Ruled out: whose money: alice deposited 185.94 USDT and 787.62 MANA through depositAlice; the rest came by plain transfer, counted as bob's. The split is set by the latest state signed off chain, so whose is left empty.
 - Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
-### Questions
-
-- A reader of another model family checks it again: rule #1764's checks came after #1797 and #1846 confirmed it.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM); the 50.47 DAI added to the named holdings.
-- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; it also holds 50.47 DAI, now named; candidate until another family checks it again.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; it also holds 50.47 DAI, now named; confirmed again by another family (DeepSeek).
