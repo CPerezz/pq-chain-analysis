@@ -2,7 +2,7 @@
 id: crosschainbridge-r2-c437df90-consensus-key
 format: 2
 title: CrossChainBridge R2 pays withdrawals on its consensus key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the consensus key drains deposits once unpaused; the fix is an upgrade by the proxy admin.
 category: quantum-exposure
@@ -97,12 +97,137 @@ checks:
   - action
   - justification
   - evidence-3
+- id: held-1
+  call: '0xe95a203b1a91a908f9b9ce46459d101078c2c3cb'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  is: 0
+  says: 'The bridge holds none of the ankrETH token it once received'
+  for:
+  - what
+  - notes
+- id: held-2
+  call: '0xd01ef7c0a5d8c432fc2d1a85c66cf2327362e5c6'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  is: 0
+  says: 'The bridge holds none of the aETHb token it once received'
+  for:
+  - what
+  - notes
+- id: held-3
+  call: '0x8290333cef9e6d528dd5618fb97a76f268f3edd4'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  is: 0
+  says: 'The bridge holds none of the ANKR token it once received'
+  for:
+  - what
+  - notes
+- id: held-4
+  call: '0x99534ef705df1fff4e4bd7bbaaf9b0dff038ebfe'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  is: 0
+  says: 'The bridge holds none of the aPOLb token it once received'
+  for:
+  - what
+  - notes
+- id: held-5
+  call: '0x26dcfbfa8bc267b250432c01c982eaf81cc5480c'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  is: 0
+  says: 'The bridge holds none of the ankrPOL token it once received'
+  for:
+  - what
+  - notes
+- id: admin-code
+  code: '0x6a4ae724394147117832879f5f5c88608f448ad9'
+  is: contract
+  says: 'The proxy admin is a contract'
+  for:
+  - notes
+- id: admin-owner
+  call: '0x6a4ae724394147117832879f5f5c88608f448ad9'
+  fn: owner()(address)
+  is: '0xa3464e1b86ee6941a600f9f69c61a47322af918f'
+  says: 'The proxy admin is owned by 0xa3464e1b'
+  for:
+  - notes
+- id: admin-owner-code
+  code: '0xa3464e1b86ee6941a600f9f69c61a47322af918f'
+  is: contract
+  says: 'The proxy admin owner is a contract'
+  for:
+  - notes
+- id: spam-1
+  call: '0x5807dac5cc59f02dfa88154de7f9f2174c263814'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  is: 98127
+  says: 'The bridge holds 98127 base units of an unsolicited token it received'
+  for:
+  - what
+  - notes
+- id: spam-2
+  call: '0x635701cc5fe41fe8abd02aa74beb02e3540e9bb2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  is: 9283
+  says: 'The bridge holds 9283 base units of an unsolicited token it received'
+  for:
+  - what
+  - notes
+- id: spam-3
+  call: '0x98d1c76831c0abea30e3dac8628bd72d6b0e3dd2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  is: 100
+  says: 'The bridge holds 100 base units of an unsolicited token it received'
+  for:
+  - what
+  - notes
+- id: spam-4
+  call: '0x5e0717ece6654c012c7bace8625b680152883676'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  is: 0
+  says: 'The bridge holds 0 base units of an unsolicited token it received'
+  for:
+  - what
+  - notes
+- id: spam-5
+  call: '0xe094b50cdd6f85cbd331dafb6e40735ae547d7f1'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  is: 0
+  says: 'The bridge holds 0 base units of an unsolicited token it received'
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card matches source and state: paused upgradeable bridge on one ECDSA consensus key; balances of all ten tokens it received read; no owner withdrawal; MEDIUM by step 3"
+  claims: "80d1d01f5d7ab77a29ac3e9651335fa8b79864f69e5b7308784d3d8d4333acb5"
 related: []
 ---
 
@@ -130,6 +255,7 @@ deposit pulls users' ETH or tokens into the bridge. withdraw (project:/contracts
 - Sourcify/Blockscout for 0xc437df90b37c1db6657339e31bfe54627f0e7181: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout for 0x85ea08796eb66820379039cab034722e69e4e16c: verified, name CrossChainBridge_R2
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+- balanceOf(bridge) at block 26,600,000 is 0 for the five Ankr tokens XATU transfer logs show it received (ankrETH, aETHb, ANKR, aPOLb, ankrPOL); of the five unsolicited tokens it received, it keeps 98,127, 9,283 and 100 base units of three advertising tokens and none of the other two. No owner function moves tokens out; the proxy admin, 0x6a4ae724, is a contract owned by the contract 0xa3464e1b.
 - paused() and value $0 at block 26,600,000; funds deposited after an unpause are exposed the same way.
 - changeConsensus installs another ECDSA key; it does not end the exposure.
 - Project left empty: no check names the team.
@@ -137,3 +263,4 @@ deposit pulls users' ETH or tokens into the bridge. withdraw (project:/contracts
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: confirmed by parithosh:01a257b2-46d3; "holds about nothing" re-checked with balanceOf on every token it received.

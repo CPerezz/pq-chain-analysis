@@ -2,7 +2,7 @@
 id: ethbridge-3ac315c8-signer-key
 format: 2
 title: ETHBridge mints bridged tokens on its signer key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the signer key mints unbacked bridged tokens that dilute holders; the fix is a new bridge.
 category: quantum-exposure
@@ -74,6 +74,7 @@ checks:
   says: port-out burns the user's tokens rather than holding them
   for:
   - what
+  - evidence-3
 - id: mint
   source: '0x3ac315c8b725a15af035141b9aaf383518c684ab'
   file: contracts/ETHBridge.sol
@@ -102,12 +103,32 @@ checks:
   says: The bridge holds 0 ETH at the block
   for:
   - notes
+- id: no-proxy
+  storage: '0x3ac315c8b725a15af035141b9aaf383518c684ab'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: 'The EIP-1967 implementation slot is empty, so the address is not a proxy'
+  for:
+  - action
+- id: no-upgrade
+  selector: '0x3ac315c8b725a15af035141b9aaf383518c684ab'
+  fn: upgradeTo(address)
+  absent: true
+  says: 'The code has no upgrade function, so a fix is a new deployment'
+  for:
+  - action
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
+  claims: "0b5602a55a54758287d7df90da62416f8c72c14f132d6563b2a6ee53ef0d3218"
 related: []
 ---
 
@@ -136,9 +157,11 @@ portTo (contracts/ETHBridge.sol 40-48) burns the user's tokens (46) on a pair th
 - Sourcify/Blockscout for 0x3ac315c8b725a15af035141b9aaf383518c684ab: verified, name ETHBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - The mint target is whatever pair the owner registers (addToken, 90-93).
+- XATU transfer logs show no ERC-20 ever sent to the bridge: it burns and mints, holding nothing by design.
 - changeSigner installs another ECDSA key; it does not end the exposure.
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: confirmed by parithosh:01a257b2-46d3; holdings re-checked against its transfer history, correct as filed.

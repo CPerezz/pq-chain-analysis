@@ -2,7 +2,7 @@
 id: ethbnbbridge-e9af960a-signer-key
 format: 2
 title: EthBnbBridge pays token withdrawals on its signer key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the signer key drains the pooled deposits; the fix is a new bridge the signer sweeps the pool to.
 category: quantum-exposure
@@ -91,6 +91,7 @@ checks:
   for:
   - whose
   - what
+  - evidence-3
 - id: pay
   source: '0xe9af960a0a52653489916a27b2d593542d34a2f6'
   file: EthBridge.sol
@@ -126,7 +127,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
+  claims: "9958137aea09bdd6197c072618e8b008e0d2017c74785c366b42d276db83d3c9"
 related: []
 ---
 
@@ -154,10 +161,11 @@ depositToken (EthBridge.sol 111-115) pulls the token the constructor sets (102, 
 - owner() and admin() at block 26,600,000: no answer
 - Sourcify/Blockscout for 0xe9af960a0a52653489916a27b2d593542d34a2f6: verified, name EthBnbBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- The pool holds about 921,749 of its token at block 26,600,000; the token is unpriced, so value.usd stays 0.
+- The pool holds about 921,749 of its token at block 26,600,000; the token is unpriced, so value.usd stays 0. XATU transfer logs show no other token sent to it.
 - changeSigner installs another ECDSA key; it does not end the exposure.
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: confirmed by parithosh:01a257b2-46d3; holdings and the signer's withdrawTokens sweep re-checked, correct as filed.

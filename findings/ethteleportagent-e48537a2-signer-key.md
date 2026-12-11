@@ -2,7 +2,7 @@
 id: ethteleportagent-e48537a2-signer-key
 format: 2
 title: EthTeleportAgent pays and mints on its oracle key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the oracle key unfreezes the locked tokens and mints unbacked wrapped ones; the fix is a new agent.
 category: quantum-exposure
@@ -84,6 +84,7 @@ checks:
   for:
   - whose
   - what
+  - evidence-3
 - id: pay
   source: '0xe48537a24c42b7a9ddc67beea9e95b44f8515417'
   file: EthTeleportAgent.sol
@@ -112,18 +113,53 @@ checks:
   for:
   - action
   - notes
+- id: held-1
+  call: '0xdd2a36ae937bc134ea694d77fc7e2e36f5d86de0'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe48537a24c42b7a9ddc67beea9e95b44f8515417'
+  is: 91609914844029946960000000
+  says: 'The agent holds about 91,609,915 of the token 0xdd2a36ae at the block'
+  for:
+  - what
+  - notes
+- id: held-2
+  call: '0xe16fcd560313a735fbf254773db81e7b21785cfe'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe48537a24c42b7a9ddc67beea9e95b44f8515417'
+  is: 25000000000000000000000000
+  says: 'The agent holds 25,000,000 of the token 0xe16fcd56 at the block'
+  for:
+  - what
+  - notes
+- id: held-3
+  call: '0xe082d80f7e44be96849133b07b8d39b380d8ffa1'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe48537a24c42b7a9ddc67beea9e95b44f8515417'
+  is: 400000000000000000000000000000
+  says: 'The agent holds 400,000,000,000 of the token 0xe082d80f at the block'
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
+  claims: "76964385a32ebbda1093971e48795fa4035cea04499df414ef0234ac0bf79881"
 related: []
 ---
 
 ## What happens
 
-The agent holds tokens locked for teleport and pays them out, or mints wrapped tokens, on its oracle key's ECDSA signature. Forging the oracle key drains the locked tokens and mints unbacked wrapped ones.
+The agent holds tokens locked for teleport and pays them out, or mints wrapped tokens, on its oracle key's ECDSA signature. It holds about 117 million of two tokens now, which have no on-chain price. Forging the oracle key drains the locked tokens and mints unbacked wrapped ones.
 
 ## Evidence
 
@@ -135,7 +171,7 @@ The agent holds tokens locked for teleport and pays them out, or mints wrapped t
 
 ### Mechanism
 
-teleportStart (EthTeleportAgent.sol 584-630) locks the user's original tokens in the agent (600) or burns the wrapped ones (618), forwarding the fee to feeOwner (591). teleportFinish (665-701) is open to any caller holding the oracle's signature: _verify (786-812) recovers it with ecrecover (812) and requires the stored signOwner (0xa2ac222c, a plain account) (790); _teleportFinish (703-748) then unfreezes the original token to the recipient (723) or mints the wrapped one (737), refusing a replayed teleport id (717). setSignOwner (466-471) is onlyOwner and installs another ECDSA key. The owner-only teleportFinish overload (636-657) needs no signature and can move any held balance out — the way to fund a new agent. At block 26,600,000 the agent holds no ETH and has seen one call in 90 days. The code is immutable: no proxy, no upgrade selector. Rated MEDIUM (exposure rubric, step 3): a new deployment, the owner acting.
+teleportStart (EthTeleportAgent.sol 584-630) locks the user's original tokens in the agent (600) or burns the wrapped ones (618), forwarding the fee to feeOwner (591). teleportFinish (665-701) is open to any caller holding the oracle's signature: _verify (786-812) recovers it with ecrecover (812) and requires the stored signOwner (0xa2ac222c, a plain account) (790); _teleportFinish (703-748) then unfreezes the original token to the recipient (723) or mints the wrapped one (737), refusing a replayed teleport id (717). setSignOwner (466-471) is onlyOwner and installs another ECDSA key. The owner-only teleportFinish overload (636-657) needs no signature and can move any held balance out — the way to fund a new agent. At block 26,600,000 the agent holds no ETH, about 91,609,915 of 0xdd2a36ae and 25,000,000 of 0xe16fcd56 (both named Weld Money), and 400,000,000,000 of a test token, 0xe082d80f; none is priced, so value.usd stays 0. The code is immutable: no proxy, no upgrade selector. Rated MEDIUM (exposure rubric, step 3): a new deployment, the owner acting.
 
 ### Checks
 
@@ -145,10 +181,11 @@ teleportStart (EthTeleportAgent.sol 584-630) locks the user's original tokens in
 - owner() at block 26,600,000: 0xe97f919722226076442bd53a8c19825d179a5985
 - Sourcify/Blockscout for 0xe48537a24c42b7a9ddc67beea9e95b44f8515417: verified, name EthTeleportAgent
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Holds about $0 at block 26,600,000; tokens locked later are exposed the same way.
+- Holds no ETH and no priced token at block 26,600,000; balanceOf on the three tokens XATU transfer logs show sent to it gives the amounts above.
 - setSignOwner installs another ECDSA key; it does not end the exposure.
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the holdings (about 117 million of two unpriced tokens, not about $0); the owner's exit re-checked.

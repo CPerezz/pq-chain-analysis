@@ -2,7 +2,7 @@
 id: ectrollbridge-7138a876-signer-key
 format: 2
 title: ECTrollBridge pays deposits on its signer key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the signer key drains the pooled deposits once withdraw is on; the fix is a new bridge.
 category: quantum-exposure
@@ -119,6 +119,7 @@ checks:
   for:
   - whose
   - what
+  - evidence-3
 - id: pay
   source: '0x7138a87697d75e7014bcf9b6985f2ca053afeab4'
   file: ECTrollBridge.sol
@@ -171,7 +172,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
+  claims: "635ebc54b7f527350890dd96a6636b1aef9c32ccfb6e79a675d94f42b372960e"
 related: []
 ---
 
@@ -199,10 +206,11 @@ deposit (ECTrollBridge.sol 149-157) pulls the token the constructor sets (116, 0
 - owner() at block 26,600,000: 0xd4afb7e4b3fc6c47077cf3f10aa502a58ded667f
 - Sourcify/Blockscout for 0x7138a87697d75e7014bcf9b6985f2ca053afeab4: verified, name ECTrollBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- The pool holds about 110,000,001 of its token at block 26,600,000; the token is unpriced, so value.usd stays 0.
+- The pool holds about 110,000,001 of its token at block 26,600,000; the token is unpriced, so value.usd stays 0. XATU transfer logs show no other token sent to it.
 - setSigner installs another ECDSA key; it does not end the exposure. setStatus only opens or shuts withdraw.
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: confirmed by parithosh:01a257b2-46d3; holdings and the owner's claimFee exit re-checked, correct as filed.
