@@ -322,6 +322,25 @@ def text2(p: Problems, w: str, f: dict, key: str, lo: int, hi: int, required: bo
     return v
 
 
+def check_shape(c: dict) -> str | None:
+    """What is wrong with a check's fields, or None: one kind, the kind's required fields, no field it does not have,
+    and `absent` true or false. tools/verify.py would ignore a misspelt field or any other `absent`, and pass on `has`."""
+    if not isinstance(c, dict):
+        return "a check must be a mapping"
+    kinds = [k for k in CHECK_KINDS if k in c]
+    if len(kinds) != 1:
+        return f"needs exactly one of {list(CHECK_KINDS)}"
+    kind = kinds[0]
+    need, may = CHECK_KINDS[kind]
+    unknown = set(c) - need - may - CHECK_COMMON - {kind}
+    if need - set(c) or unknown:
+        return (f"a {kind} check needs {sorted(need)} and may have {sorted(may)}, beside {sorted(CHECK_COMMON)}"
+                + (f"; unknown: {sorted(unknown)}" if unknown else ""))
+    if "absent" in c and not (isinstance(c["absent"], bool) or c["absent"] in ("true", "false")):  # Loader reads true as "true"
+        return "absent must be true or false; give the byte sequence in `has`, one check per sequence"
+    return None
+
+
 def check_checks(p: Problems, w: str, checks, final: bool, parts: list[str]) -> None:
     """The shape of `checks` (tools/verify.py runs them), and that every part of the card is named by one."""
     if checks is None:
@@ -334,14 +353,12 @@ def check_checks(p: Problems, w: str, checks, final: bool, parts: list[str]) -> 
     ids, named = set(), set()
     for i, c in enumerate(checks):
         cw = f"{w} checks[{i}]"
+        if (bad := check_shape(c)) is not None:
+            p.add(cw, bad)
         kinds = [k for k in CHECK_KINDS if k in c]
         if len(kinds) != 1:
-            p.add(cw, f"needs exactly one of {list(CHECK_KINDS)}")
             continue
         kind = kinds[0]
-        need, may = CHECK_KINDS[kind]
-        if need - set(c) or set(c) - need - may - CHECK_COMMON - {kind}:
-            p.add(cw, f"a {kind} check needs {sorted(need)} and may have {sorted(may)}, beside {sorted(CHECK_COMMON)}")
         if not isinstance(c.get("id"), str) or not CHECK_ID.match(c["id"]) or c["id"] in ids:
             p.add(cw, "id must be a short lowercase name, used once")
         ids.add(c.get("id"))
@@ -717,6 +734,12 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
          {"change": (ed, f'  storage: "{ed_addr}"', f"  storage: {ed_addr}")}, "must be a lowercase 0x address, quoted"),
         ("a check of no known kind", {"change": (ed, f'  selector: "{ed_addr}"', f'  selektor: "{ed_addr}"')}, "needs exactly one of"),
         ("a source check without a line", {"change": (ed, "  line: 256\n", "")}, "a source check needs"),
+        ("a check with a misspelt field", {"change": (ed, "  fn: upgradeTo(address)\n  absent: true", "  fn: upgradeTo(address)\n  absnt: true")},
+         "unknown: ['absnt']"),
+        *[(f"absent as {what}", {"change": (ed, "  fn: upgradeTo(address)\n  absent: true", f"  fn: upgradeTo(address)\n  absent: {value}")},
+           "absent must be true or false")
+          for what, value in (("a hex string", "'0x1626ba7e'"), ("bare hex", "1626ba7e"), ("a number", "1"), ("a list", "['0x1626ba7e']"))],
+        ("absent: false", {"change": (ed, "  fn: upgradeTo(address)\n  absent: true", "  fn: upgradeTo(address)\n  absent: false")}, None),
         ("a study without Limits", {"change": (study, "## Limits", "## Caveats")}, "sections must be"),
         ("a study whose code link has no commit", {"change": (study, "/tree/0123456789abcdef0123456789abcdef01234567", "/tree/main")},
          "full commit hash"),

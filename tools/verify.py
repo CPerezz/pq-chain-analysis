@@ -158,6 +158,8 @@ def tx_outcome(tx: dict, receipt: dict, c: dict) -> tuple[str, str]:
 
 def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
     """(ok | FAIL | skip, what was found) for one entry of `checks`."""
+    if (bad := build.check_shape(c)) is not None:
+        return FAIL, f"the check is malformed: {bad}"
     kind = next(k for k in build.CHECK_KINDS if k in c)
     target, at = c[kind], hex(c.get("at") or block)
     if kind in ("code", "bytecode", "selector"):
@@ -473,7 +475,8 @@ def verify_file(path: Path, ctx: dict) -> list[tuple[str, str, str]]:
         return [("header", FAIL, "needs block and contract.address")]
     out = [] if ctx.get("no_facts") or ctx.get("no_node") else check_facts(head, ctx)
     for c in head.get("checks") or []:
-        if ctx.get("no_node") and next((k for k in build.CHECK_KINDS if k in c), None) not in ("source", "ref"):
+        if (ctx.get("no_node") and build.check_shape(c) is None  # a malformed check fails without a node too (run_check)
+                and next(k for k in build.CHECK_KINDS if k in c) not in ("source", "ref")):
             out.append((f"check {c.get('id')} ({c.get('says')})", SKIP, "not run: no node (the gate re-runs it)"))
             continue
         try:
@@ -535,6 +538,14 @@ def selftest() -> int:
             got = [s for _, s in rows(says, what, **more)]
             if got != want:
                 wrong.append(f"{says!r} / {what!r}: {got}, expected {want}")
+        # bytecode checks on code that has 0x6080 and lacks the ERC-1271 selector: a malformed check fails (#1648)
+        nf.rpc = lambda method, params: "0x6080604052"
+        for more, want in [({"has": "1626ba7e", "absent": True}, OK), ({"has": "6080", "absent": True}, FAIL),
+                           ({"has": "6080"}, OK), ({"has": "6080", "absent": "0x1626ba7e"}, FAIL), ({"has": "1626ba7e", "absent": "true"}, OK),
+                           ({"has": "6080", "absent": ["0x1626ba7e"]}, FAIL), ({"has": "6080", "absnt": True}, FAIL)]:
+            got = run_check({"id": "x", "bytecode": tok, **more, "says": "the code has no ERC-1271 selector", "for": ["what"]}, 1, {})[0]
+            if got != want:
+                wrong.append(f"bytecode check {more}: {got}, expected {want}")
     finally:
         nf.rpc = old
     print("\n".join(wrong) if wrong else "verify selftest passed")
