@@ -1,0 +1,195 @@
+{
+  "cold_read": {
+    "what_is_wrong": "The checker accepts only ECDSA signatures from the one registry-listed attester; if that account takes real code it stops recovering and answers return 5.",
+    "how_bad": "Informational notice; fixable by the owner through a 48h-delayed attester change.",
+    "whose_money": "None held by the checker; it is a stateless helper.",
+    "what_can_the_team_do": "Registry owner proposes a new attester, waits 48h, executes, then removes the old key."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "AttestationChecker.sol line 55-56: tryRecover then registry.isAttester, else return 5",
+      "checks": [
+        "no-1271"
+      ]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "attesterCount is 1 and the recovered signer is listed, has no code, nonce 0",
+      "checks": [
+        "count",
+        "signer-code"
+      ]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "no other path in the checker; code-bearing signer fails ECDSA recovery under the change",
+      "checks": [
+        "no-1271"
+      ]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "line 55-56 of the verified source",
+      "checks": []
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "proposeAttester/executeAttester with 48h timelock, owner live",
+      "checks": [
+        "owner-live"
+      ]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "proposeAttester is onlyOwner, executeAttester permissionless after eta; last attester cannot be removed, so add first then remove, as the card says",
+      "checks": [
+        "owner-live"
+      ]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "breaks only if the signer moves to code; INFORMATIONAL per rules",
+      "checks": []
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "PQ-17 signer notice fits",
+      "checks": []
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "names the checker and the signer rotation needed before it takes real code; matches source lines 55-56",
+      "checks": []
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "no 1271 selector in the checker code, only ECDSA.tryRecover",
+      "checks": [
+        "no-1271"
+      ]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "not a proxy, facts proxy_of null; stateless helper used by calls (8 txs in 90 days)"
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "the recovered signer is listed and has no code",
+      "checks": [
+        "signer-code",
+        "signer-attester"
+      ]
+    },
+    "setter": {
+      "result": "tried-holds",
+      "note": "owner live (nonce 28, 7702-delegated EOA, msg.sender still works); setter does what the card says",
+      "checks": [
+        "owner-live"
+      ]
+    },
+    "path-closed": {
+      "result": "does-not-apply",
+      "note": "check is open: registry lists a signer, 8 recent calls"
+    },
+    "direct-path": {
+      "result": "does-not-apply",
+      "note": "the checker has only check(); no unsigned alternative"
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "stateless helper; signatures are checked at call time by the consumer, nothing held by third parties relies on it"
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "card is a notice, not PQ-15"
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "verified source matches the address; facts show name AttestationChecker",
+      "checks": [
+        "reg"
+      ]
+    },
+    "value-whose": {
+      "result": "does-not-apply",
+      "note": "the card holds $0 and claims no value"
+    },
+    "children": {
+      "result": "tried-holds",
+      "note": "checker calls only the registry isAttester, which is a mapping lookup",
+      "checks": [
+        "signer-attester"
+      ]
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "no fixed gas in the checker; ECDSA is the OpenZeppelin library using the precompile with all gas"
+    },
+    "breaks-by-itself": {
+      "result": "tried-holds",
+      "note": "signer has no code, so nothing fails under the change without the signer migrating",
+      "checks": [
+        "signer-code"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "no-1271",
+      "bytecode": "0x88eb0e6a38a8ea9a291697cf2420efba6ee0ccf9",
+      "has": "1626ba7e",
+      "absent": true,
+      "says": "no ERC-1271 selector in the checker"
+    },
+    {
+      "id": "count",
+      "call": "0x25576e455a87b92836ea901e89e6b26e59306be9",
+      "fn": "attesterCount()(uint256)",
+      "is": "1",
+      "says": "one attester"
+    },
+    {
+      "id": "signer-code",
+      "code": "0x5598aa9146215bc13eb26f2c692ad1461fd32982",
+      "is": "empty",
+      "says": "signer has no code"
+    },
+    {
+      "id": "signer-attester",
+      "call": "0x25576e455a87b92836ea901e89e6b26e59306be9",
+      "fn": "isAttester(address)(bool)",
+      "args": [
+        "0x5598aa9146215bc13eb26f2c692ad1461fd32982"
+      ],
+      "is": "true",
+      "says": "signer is listed"
+    },
+    {
+      "id": "reg",
+      "call": "0x88eb0e6a38a8ea9a291697cf2420efba6ee0ccf9",
+      "fn": "registry()(address)",
+      "is": "0x25576e455a87b92836ea901e89e6b26e59306be9",
+      "says": "registry address"
+    },
+    {
+      "id": "owner-live",
+      "nonce": "0x3c587eff6c96eacf7e3dcc2cff6416161386e48c",
+      "min": 1,
+      "says": "the registry owner has sent transactions"
+    }
+  ]
+}

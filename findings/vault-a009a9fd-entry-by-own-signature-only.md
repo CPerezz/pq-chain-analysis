@@ -185,7 +185,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: request check recovers by ECDSA against the named user, no 1271; step 6: live, deposit guards end at expiry (expiry-guard, line 227), no pause"
   claims: "c1aa2974f46f5f7f23bb49fda048c7117af2ec9e8f069b84d7c908b4c015906a"
-related: [vault-a009a9fd-sender-gas-limits]
+related: [vault-a009a9fd-sender-gas-limits, vault-86b60e81-entry-by-own-signature-only]
 ---
 
 ## What happens

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "stored",
+  "says": "the stored quote signer",
+  "status": "ok",
+  "found": "0xd1c46c402b2e0ba07cc33057ae8115ed14dbd7f2"
+ },
+ {
+  "id": "stslot",
+  "says": "slot 5 holds the quote signer",
+  "status": "ok",
+  "found": "0x000000000000000000000000d1c46c402b2e0ba07cc33057ae8115ed14dbd7f2"
+ },
+ {
+  "id": "refuse",
+  "says": "a quote signed by another key is refused with this revert data",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf8618030'})"
+ },
+ {
+  "id": "accept",
+  "says": "with the signer slot set to the quote's key, the call gets past the signature check and fails later at the token transfer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds allowance', 'data': '0x08c379a000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "scode",
+  "says": "the signer account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "snonce",
+  "says": "the signer has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0x469d827f979833c993f68d80ad8fe8d7bb29273e"
+ },
+ {
+  "id": "ocode",
+  "says": "the owner account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "setter",
+  "says": "the owner can call the setter",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "setter-other",
+  "says": "another address is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa70000000000000000000000002222222222222222222222222222222222222222'})"
+ },
+ {
+  "id": "nopause",
+  "says": "no paused() function",
+  "status": "ok",
+  "found": "0x5c975abb absent"
+ }
+]

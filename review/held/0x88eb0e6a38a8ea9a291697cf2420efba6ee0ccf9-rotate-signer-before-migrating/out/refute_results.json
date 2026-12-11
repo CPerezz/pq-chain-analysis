@@ -1,0 +1,38 @@
+[
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the checker",
+  "status": "ok",
+  "found": "absent in 2,125 bytes"
+ },
+ {
+  "id": "count",
+  "says": "one attester",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "signer-code",
+  "says": "signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-attester",
+  "says": "signer is listed",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "reg",
+  "says": "registry address",
+  "status": "ok",
+  "found": "0x25576e455a87b92836ea901e89e6b26e59306be9"
+ },
+ {
+  "id": "owner-live",
+  "says": "the registry owner has sent transactions",
+  "status": "ok",
+  "found": "28"
+ }
+]
