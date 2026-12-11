@@ -229,6 +229,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Clone of TokenERC721: signed mint needs the one MINTER_ROLE holder, who is also sole admin and can grant the role to another key; live (no pause/cap). Checks back each part. PQ-17 INFORMATIONAL."
   claims: "70dd2e49ebe1d5511df0573bf838f938a700cb1fcc63fe6df70fd327e8f87dc8"
+- who: "skylenet:T-01a26367-058b-7167-81c3-51dffd5c23e5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signed mint recovers by ECDSA to the one MINTER_ROLE holder (recover, match, minter), who is also the sole admin and can grantRole another key (grant, role-admin); the minter holds a 7702 delegation (minter-code)"
+  claims: "70dd2e49ebe1d5511df0573bf838f938a700cb1fcc63fe6df70fd327e8f87dc8"
 related: []
 ---
 
