@@ -42,7 +42,7 @@ one class:
   runs without a new signature, including a timer started before the migration), the signed path is closed for good
   (no function and no live key can open it again), or the code is not in use at this address. For that last one,
   name the address that does run the code (an EIP-1967 or beacon proxy, a diamond, a contract that delegatecalls
-  it), so the finding moves there: `review/data/runs.tsv.gz` lists them only for code deployed before block
+  it), or say the search found none, so the finding moves there or the removal stands: `review/data/runs.tsv.gz` lists them only for code deployed before block
   26,438,999, and for later code only a search of storage writes, embedding code and traces finds them (#1565,
   #1652: 7 of 8 implementations removed as unused in #1634 and #1635 ran behind such an address). Without that
   search, do not reject on this ground: say in the reason that the search is needed. A card that only
