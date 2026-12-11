@@ -2,7 +2,7 @@
 id: contract-2acb0f14-fixed-gas-recovery
 format: 2
 title: Wallet's fixed 3,072-gas signature check locks its TEL under EIP-8151
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas and the wallet has no upgrade path, so only a new wallet fixes
   it.
@@ -187,6 +187,24 @@ checks:
   for:
   - action
   - justification
+- id: tok-85e07636
+  call: '0x85e076361cc813a908ff672f9bad1541474402b2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2acb0f14a36013ef381e3ba921c297fbc01d96a8'
+  is: '102300000'
+  says: the wallet holds 1,023,000.00 of the earlier TEL token
+  for:
+  - notes
+- id: tok-d3597a23
+  call: '0xd3597a23737a48a29f8560525699267213a41af7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2acb0f14a36013ef381e3ba921c297fbc01d96a8'
+  is: '1000000000000000000'
+  says: the wallet holds 1000000000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -207,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; both value paths recover two stored keys with no code, and no owner, pause or upgrade exists."
   claims: "8d9e024855c88246bf7b5613893fd7c951b95093ef371f6b8aa8144b8d417e5e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode check gas shows STATICCALL(0x0c00, 0x01) then INVALID; dispatch shows no owner or sweep exit; keys k1/k2 at 3 with no code, so the path is live; TEL balances read"
+  claims: "1a7d6ae4599fe3512d38c9420d1ba1764308686493814cdc647c00e8d3d3418b"
 related: []
 ---
 
@@ -235,9 +259,11 @@ Runtime of 1,041 bytes, unverified, the same code as the filed card's wallet. Th
 - Ruled out: a closed path: two keys of level 3 are stored and have no code, and the nonce and expiry are chosen by the signers.
 - Ruled out: ETH held: the wallet holds 0 ETH at the block; what is locked is its tokens.
 - Ruled out: other copies: 17,653 addresses run this code; this card covers this address only.
+- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; no claim changed; status back to candidate until a reader of another model family checks it again.
