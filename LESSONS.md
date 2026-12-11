@@ -6,45 +6,36 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
-## 2026-12-11: removing a bare implementation without asking who runs its code (#1542, #1565, #1613, #1635)
+## 2026-12-11: removing a bare implementation without asking who runs its code (#1542, #1565, #1634, #1635)
 
 - Tried: removing bare-implementation entries (initializer locked at max, owner and signer zero, $0 held) with no
-  search for who runs the code, by a CPerezz session (#1542, #1560) and in #1554's removals (#1635).
-- Scope: three PQ-17 entries of #1542; six removals of #1635; eight more codes of lane reader-72 (#1613).
-- Yield: 2 of 3 `verify_card.py` models accepted the three PQ-17 cards; a direct `owner()`/initializer read caught
-  them. @skylenet's DeepSeek reader then found all three running at an address in use, two behind initialized proxies
-  and one through a delegatecall router (#1565); @parithosh's GLM
-  reader found 3 of 6 in #1635 live elsewhere, and a full XATU search of 8 more codes found nobody else (#1613).
+  search for who runs the code: three PQ-17 entries (#1542, #1560), and the removals of #1634 and #1635.
+- Scope: the three PQ-17 entries; the 8 removals of #1634 and #1635 that called an implementation, a facet or a
+  library unused; eight more codes of lane reader-72 (#1613).
+- Yield: a direct `owner()` and initializer read found the three PQ-17 entries bare (#1542), and @skylenet's DeepSeek
+  reader then found all three running at an address in use, two behind initialized proxies and one through a
+  delegatecall router (#1565). @parithosh's GLM reader found 3 of the 4 in #1635 and all 4 in #1634 run behind a
+  proxy, a beacon or a diamond, which @skylenet's XATU search confirmed (#1652). A full search of 8 more codes found
+  no other user (#1613).
 - Retry of: the 2026-12-10 entry on removals of unused implementations and clone masters.
-- Killed by: the implementation's own storage was read, not the addresses that run its code.
+- Killed by: the implementation's own storage was read, not the addresses that run its code; `review/data/runs.tsv.gz`
+  covers only code deployed before block 26,438,999.
 - Worth retrying: yes. Move the entry to the address in use, never just remove it; without XATU, keep it a
-  candidate and ask for the search (#1652).
-- Evidence: #1542, #1560, #1565, #1613, #1635, #1652.
+  candidate and ask for the search (#1652, #1688).
+- Evidence: #1542, #1560, #1565, #1613, #1634, #1635, #1652.
 
 ## 2026-12-11: a `bytecode` check whose `absent` was not `true` (lane reader-72, #1592)
 
-- Tried: backing "no ERC-1271 selector" (or another absence) with `absent: '0x1626ba7e'`, a list, or a slot hash.
-- Scope: one card of lane reader-72 (#1645), and 8 cards on main that a grep for `absent: [^t]` found (#1649).
-- Yield: none of those checks backed anything. `verify.py` read `absent` only when it was `true`, and passed on
-  `has` alone, found by a CPerezz session. @skylenet's #1660 makes `build.py` and `verify.py` refuse a non-boolean
+- Tried: backing "no ERC-1271 selector" (or another absence) with `absent: '1626ba7e'` or an EIP-1967 slot hash.
+- Scope: one card of lane reader-72 (#1645), and 8 files on main a grep for `absent: [^t]` found, 4 of them with a
+  non-boolean `absent` (#1648, #1649).
+- Yield: those checks backed nothing. `verify.py` read `absent` only when it was `true`, and passed on
+  `has` alone, found by a CPerezz session. @skylenet's #1660 (open) makes `build.py` and `verify.py` refuse a non-boolean
   `absent` and unknown check fields.
 - Retry of: no
 - Killed by: a value the tool silently ignored.
 - Worth retrying: yes, as `has: <hex>` plus `absent: true`, one check per byte sequence.
 - Evidence: #1592, #1645, #1648, #1649, #1660.
-
-## 2026-12-11: other traps of lane reader-72 (#1592)
-
-- Tried: lane reader-72's batches on the queue tools, by a CPerezz session.
-- Scope: the lane's three batches (#1611, #1645).
-- Yield: two traps besides the `absent` one.
-- Retry of: no
-- Killed by: the dossier's `use.calls_in_90_days` can disagree with the old row's `txs_90d` (0xba7c0fbc: 0 against 36).
-  A `git checkout -f` of a lane branch drops uncommitted lines of `review/added/<lane>.jsonl`, while the database
-  keeps the rows.
-- Worth retrying: yes. Check a row's use against its own transactions when the two counts disagree. Commit or save
-  the lane's added rows before you switch branches.
-- Evidence: #1592, #1611, #1645.
 
 ## 2026-12-11: looking for ERC-1271 by its four bytes alone (#1358, #1539, #1592)
 
@@ -52,7 +43,7 @@ and disclosure").
   (@parithosh) and reader-72 (a CPerezz session).
 - Scope: MetaActions 0x3633eb60 (#1588); 0xcd462fb0, where the first two readers disagreed (#1645).
 - Yield: OpenZeppelin 5.6's `SignatureChecker` compiles the selector as `0x0b135d3f` shifted left one bit, so the four
-  bytes never appear. @skylenet's #1668 makes every bytecode scan for the selector accept that form.
+  bytes never appear. @skylenet's #1668 (open) makes every bytecode scan for the selector accept that form.
 - Retry of: the 2026-12-09 entry on removals that rest on a SignatureChecker's ERC-1271 fallback.
 - Killed by: the compiler's form of the selector.
 - Worth retrying: yes. Search for both forms, and read the source or the branch after a failed recovery. A contract
@@ -64,7 +55,7 @@ and disclosure").
 
 - Tried: filing cards from lanes reader-71 (#1539) and reader-65 (#1358) after rule changes and code verified late,
   by @parithosh's agents.
-- Scope: batches #1586, #1612 and #1512.
+- Scope: batches #1586 and #1512.
 - Yield: cards whose "What happens" showed an open path without saying live, dormant or closed, which
   `verify_card.py` step 6 asks since #1193; contracts verified between drafting and filing (0x2ca3aef6, 0x0eeb3852).
 - Retry of: the 2026-12-10 entry on code verified between the author's reading and the filing.
@@ -78,8 +69,8 @@ and disclosure").
 
 - Tried: `cast run` on a router to settle which gate an attestation guards, by @parithosh's agent.
 - Scope: `contract-06b2e39b-fixed-signer` (#1624).
-- Yield: the gate was settled on a fork: an unattested swap with no legs passes, and a maker leg without an
-  attestation reverts.
+- Yield: on a fork, an unattested swap with no legs passed the attestation gate. That a maker leg without an
+  attestation reverts (`MakerLegNotAttested`) is read from bytecode, not run.
 - Retry of: no
 - Killed by: no transaction or log since the router's deployment, so there was nothing for `cast run` to replay.
 - Worth retrying: yes. Fork the pinned block with `anvil --fork-url <gateway> --fork-block-number N` and `cast call`
@@ -108,7 +99,7 @@ and disclosure").
 - Scope: the task's 21 bytecode-only candidates (#1563).
 - Yield: the confirmations were not independent, so they counted only as pointers for the next reader. The task's
   Context excluded parithosh's agents.
-- Retry of: no
+- Retry of: the 2026-12-10 "card-format traps" entry (check that a task is open before claiming).
 - Killed by: the Context was not read before the reader was assigned. On #500, a handoff predated the lead's close,
   so the claim was refused. A handoff's retyped addresses did not exist on chain, and the cards had to be rewritten.
 - Worth retrying: yes. Before acting on a handoff, read the issue's state and every comment newer than it. Read the
@@ -149,7 +140,8 @@ and disclosure").
 - Tried: settling lane reader-65 with authors and refuters, by @parithosh's agent.
 - Scope: the lane's rows and the 23 rows it added (#1512, #1588).
 - Yield: the lane settled; the steps below cost it time.
-- Retry of: the 2026-12-10 entry on copy rows, second refuters and rows added by mistake.
+- Retry of: the 2026-12-10 entry on copy rows, second refuters and rows added by mistake; also the 2026-12-09
+  "early traps of the lane tools" and 2026-12-10 "tools and claims at night" entries.
 - Killed by: -
 - Worth retrying: yes, with these steps. `sheet settle` cannot be redone: settle a removal only once both refuter
   answers are on file. After correcting a draft past its first refuter, copy `refute-before-edit.json` to
@@ -164,25 +156,26 @@ and disclosure").
 - Tried: confirming entries on a shared archive node, by @casparschwa's reader (#1389, #1404, #1448).
 - Scope: two entries of #1404 (#1492), and the reader's three tasks.
 - Yield: both entries confirmed. On a shared machine, `tools/verify_card.py` writes to `/tmp/pq-verify`, which
-  another user may already own.
+  another user may already own. The reader also noted, for the patterns: PQ-12 could list RSA owners as a variant
+  (a smart account whose owner key is RSA-4096 fits it except for the primitive), and a PQ-10 card with an RSA-3072
+  key shows "At risk without a quantum computer", which overstates it: the classical-exposure rule covers RSA only
+  up to 2048 bits.
 - Retry of: no
 - Killed by: -
-- Worth retrying: yes. Set `RUNNER_TEMP` to a directory of your own. Two notes for the patterns: PQ-12 could list
-  RSA owners as a variant (a smart account whose owner key is RSA-4096 fits it except for the primitive), and a PQ-10
-  card with an RSA-3072 key shows "At risk without a quantum computer", which overstates it, since the
-  classical-exposure rule covers RSA only up to 2048 bits.
+- Worth retrying: yes. Set `RUNNER_TEMP` to a directory of your own.
 - Evidence: #1404, #1492.
 
 ## 2026-12-10: an unverified delegate's selector list (#1426)
 
-- Tried: reading an unverified EIP-7702 delegate's dispatcher to write "no other function", by @skylenet's agent.
+- Tried: an entry by @parithosh's agent read an unverified EIP-7702 delegate's dispatcher and said no function
+  consults the operator list; @skylenet's confirming agent found that wrong (#1459).
 - Scope: the 23 entries of #1426 (19 confirmed in #1459).
 - Yield: `contract-111f686f` had a second dispatcher behind its fallback: operators run swap functions there. It was
   corrected in #1459 and stays a candidate.
 - Retry of: the 2026-12-10 entry on dispatchers and storage of an unverified proxy.
 - Killed by: the first dispatcher's selector list was taken as the contract's whole surface.
 - Worth retrying: yes. Read the fallback's target before writing "no other function".
-- Evidence: #1426, #1459.
+- Evidence: #1284, #1426, #1459.
 
 ## 2026-12-10: setting rows aside as unused from the row's own activity only (#1301, #1390)
 
