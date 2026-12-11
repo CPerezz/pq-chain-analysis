@@ -2,7 +2,7 @@
 id: ethbridge-f50783cf-signer-key
 format: 2
 title: ETHBridge pays any token out on its signer key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the signer key drains whatever is deposited; the fix is the key signing it to a new bridge.
 category: quantum-exposure
@@ -75,6 +75,7 @@ checks:
   for:
   - whose
   - what
+  - evidence-3
 - id: pay
   source: '0xf50783cff2b7e880ce58588c849ea06b7a1e478b'
   file: browser/ETHBridge.sol
@@ -93,18 +94,48 @@ checks:
   says: The bridge holds 0 ETH at the block
   for:
   - notes
+- id: holding
+  call: '0x3b4f7cb9e60362a49dd04eb0091a374d340e3efd'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xf50783cff2b7e880ce58588c849ea06b7a1e478b'
+  is: 501429792816013548899415455
+  says: 'The bridge holds about 501,429,793 of the token 0x3b4f7cb9 at the block'
+  for:
+  - what
+  - notes
+- id: no-proxy
+  storage: '0xf50783cff2b7e880ce58588c849ea06b7a1e478b'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: 'The EIP-1967 implementation slot is empty, so the address is not a proxy'
+  for:
+  - action
+- id: no-upgrade
+  selector: '0xf50783cff2b7e880ce58588c849ea06b7a1e478b'
+  fn: upgradeTo(address)
+  absent: true
+  says: 'The code has no upgrade function, so a fix is a new deployment'
+  for:
+  - action
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
+  claims: "1174d4fc00bd21be462e7655400472b342382cba78c6570ccd0db821c2d6d681"
 related: []
 ---
 
 ## What happens
 
-The bridge pays any token out to a caller on its signer key's ECDSA signature; deposits pull any token in. It holds about $0 now. Forging the signer key drains whatever is deposited.
+The bridge pays any token out to a caller on its signer key's ECDSA signature; deposits pull any token in. It holds about 501 million of one token now, which has no on-chain price. Forging the signer key drains whatever is deposited.
 
 ## Evidence
 
@@ -116,7 +147,7 @@ The bridge pays any token out to a caller on its signer key's ECDSA signature; d
 
 ### Mechanism
 
-transit (browser/ETHBridge.sol 793-797) pulls any token the depositor names (795). withdraw (799-815) is open to any caller: it refuses a reused withdraw id (800), recovers the signature over (chainId, this, token, amount, sender, withdrawId) with ECDSA (810) and requires the stored signer (0x4a626229, a plain account — the same account as owner()), then pays the caller (812). changeSigner (817-819) is onlyOwner and installs another ECDSA key. The signer can move any deposited token out by signing a withdrawal naming a recipient it chooses — the way to fund a new deployment. At block 26,600,000 the bridge holds no ETH — its token pool is whatever deposits left, and the value tool prices none — and has seen no calls in 90 days. The code is immutable: no proxy, no upgrade selector. Rated MEDIUM (exposure rubric, step 3): a new deployment, the signer key's holder acting.
+transit (browser/ETHBridge.sol 793-797) pulls any token the depositor names (795). withdraw (799-815) is open to any caller: it refuses a reused withdraw id (800), recovers the signature over (chainId, this, token, amount, sender, withdrawId) with ECDSA (810) and requires the stored signer (0x4a626229, a plain account — the same account as owner()), then pays the caller (812). changeSigner (817-819) is onlyOwner and installs another ECDSA key. The signer can move any deposited token out by signing a withdrawal naming a recipient it chooses — the way to fund a new deployment. At block 26,600,000 the bridge holds no ETH and about 501,429,793 of the token 0x3b4f7cb9 (unpriced, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector. Rated MEDIUM (exposure rubric, step 3): a new deployment, the signer key's holder acting.
 
 ### Checks
 
@@ -126,10 +157,11 @@ transit (browser/ETHBridge.sol 793-797) pulls any token the depositor names (795
 - owner() at block 26,600,000: 0x4a6262296754d9b7bee1596c1ab578d67decb782
 - Sourcify/Blockscout for 0xf50783cff2b7e880ce58588c849ea06b7a1e478b: verified, name ETHBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Holds about $0 at block 26,600,000 (no ETH, no priced tokens); tokens deposited later are exposed the same way.
+- Holds no ETH and no priced token at block 26,600,000; balanceOf gives about 501,429,793 of 0x3b4f7cb9, the only token XATU transfer logs show sent to it. The contract has no owner withdrawal; the signer's own signed withdrawals are the exit.
 - changeSigner installs another ECDSA key; it does not end the exposure.
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the holdings (about 501 million of an unpriced token, not about $0).

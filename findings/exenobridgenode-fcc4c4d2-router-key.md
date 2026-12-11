@@ -2,7 +2,7 @@
 id: exenobridgenode-fcc4c4d2-router-key
 format: 2
 title: ExenoBridgeNode pays and mints on its router key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the router key mints, unfreezes and releases once unpaused; the fix is a new node the owner funds.
 category: quantum-exposure
@@ -119,6 +119,7 @@ checks:
   for:
   - whose
   - what
+  - evidence-3
 - id: mint
   source: '0xfcc4c4d24ada106cf7ac8b7a6efec610619c5016'
   file: ExenoBridgeNode.sol
@@ -180,7 +181,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
+  claims: "4c6831dd076206a25b747306e9aa60838c8d123c57906c16eecd29fcf3f613ca"
 related: []
 ---
 
@@ -208,6 +215,7 @@ deposit (ExenoBridgeNode.sol 1750-1788) validates a router-signed payload (_veri
 - owner() at block 26,600,000: 0xa190d367c57f35eb50327803599e5d139b98a045
 - Sourcify/Blockscout for 0xfcc4c4d24ada106cf7ac8b7a6efec610619c5016: verified, name ExenoBridgeNode
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+- XATU transfer logs show EXN as the only token ever sent to the node, and it holds none of it.
 - Paused and empty at block 26,600,000; deposits after unpause are exposed the same way.
 - setRouter installs another ECDSA key; it does not end the exposure.
 - Project left empty: no check names the team.
@@ -215,3 +223,4 @@ deposit (ExenoBridgeNode.sol 1750-1788) validates a router-signed payload (_veri
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: confirmed by parithosh:01a257b2-46d3; holdings and the owner's release exit re-checked, correct as filed.

@@ -2,7 +2,7 @@
 id: duckbridge-aad2458f-signer-key
 format: 2
 title: DuckBridge pays token claims on its verify key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the verify key drains deposits at the daily cap; the fix is the key signing them to a new bridge.
 category: quantum-exposure
@@ -121,6 +121,7 @@ checks:
   for:
   - whose
   - what
+  - evidence-3
 - id: pay
   source: '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
   file: DuckBridge.sol
@@ -166,18 +167,131 @@ checks:
   for:
   - justification
   - action
+- id: add-token
+  source: '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  file: DuckBridge.sol
+  lines: [919, 933]
+  has: 'tokenAdded[_tokenAddress] = true;'
+  says: 'addToken lets the owner register more tokens'
+  for:
+  - what
+  - notes
+- id: totm
+  call: '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  fn: tokenList(uint256)(address,bool,bool,uint256,uint256,uint256,uint256,uint256,uint256)
+  args:
+  - 4
+  is:
+  - '0x6ff1bfa14a57594a5874b37ff6ac5efbd9f9599a'
+  - true
+  - false
+  - 2025402492914547054304
+  - 0
+  - 0
+  - 0
+  - 400000000000000000000000
+  - 1675246799
+  says: 'The token at index 4 is 0x6ff1bfa1, registered and live, with 2,025.4 in recorded fees, at the block'
+  for:
+  - what
+  - notes
+- id: totm-held
+  call: '0x6ff1bfa14a57594a5874b37ff6ac5efbd9f9599a'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  is: 165524502658898785588
+  says: 'The bridge holds 165.52 of the token at index 4 at the block'
+  for:
+  - what
+  - notes
+- id: fees
+  source: '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  file: DuckBridge.sol
+  lines: [906, 914]
+  has: 'IERC20(tokenData.tokenAddress).safeTransfer(msg.sender, toTransfer);'
+  says: 'withdrawFees pays the whole recorded fee of a token to the owner'
+  for:
+  - notes
+- id: emergency
+  source: '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  file: DuckBridge.sol
+  line: 951
+  has: 'require(!tokenAdded[_tokenAddress], "cannot withdraw from existing token");'
+  says: 'emergencyWithdraw refuses registered tokens'
+  for:
+  - notes
+- id: idx9-empty
+  call: '0x5f0366c9962193fa774cdce9602195593b49f23c'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  is: 0
+  says: 'The bridge holds none of the token at index 9'
+  for:
+  - notes
+- id: idx6-empty
+  call: '0x33840024177a7daca3468912363bed8b425015c5'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  is: 0
+  says: 'The bridge holds none of the token at index 6'
+  for:
+  - notes
+- id: idx7-empty
+  call: '0x26ff6d16549a00ba8b36ce3159b5277e6e798d18'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  is: 0
+  says: 'The bridge holds none of the token at index 7'
+  for:
+  - notes
+- id: idx3-empty
+  call: '0x4ee438be38f8682abb089f2bfea48851c5e71eaf'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  is: 0
+  says: 'The bridge holds none of the token at index 3'
+  for:
+  - notes
+- id: idx5-empty
+  call: '0x957891c11616d3e0b0a76a76fb42724c382e0ef3'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  is: 0
+  says: 'The bridge holds none of the token at index 5'
+  for:
+  - notes
+- id: fees-revert
+  call: '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  data: '0x5e318e070000000000000000000000000000000000000000000000000000000000000004'
+  from: '0xd408edf30ddeddea353accb987198129e95b9207'
+  reverts_with: 'ERC20: transfer amount exceeds balance'
+  says: 'withdrawFees(4) from the owner reverts at the block'
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
+  claims: "f7633e0aeb936abb4fb8446d9328991e14dea592388565dc5fd15d790688aca0"
 related: []
 ---
 
 ## What happens
 
-The bridge holds two tokens' deposits and pays cross-chain claims on its verify key's ECDSA signature, within a daily per-token cap when one is set. It is empty now. Forging the verify key drains whatever is deposited.
+The bridge holds deposits of the tokens its owner registers and pays cross-chain claims on its verify key's ECDSA signature, within a daily per-token cap when one is set. It holds 165.5 of one now, which has no on-chain price. Forging the verify key drains whatever is deposited.
 
 ## Evidence
 
@@ -189,7 +303,7 @@ The bridge holds two tokens' deposits and pays cross-chain claims on its verify 
 
 ### Mechanism
 
-transferRequest (DuckBridge.sol 821-838) pulls one of the two tokens the constructor registers (786-809) from the user (834). transferReceipt (841-871) is open to any caller: it refuses a replayed claim, requires the token live (857), recovers the signature over (tokenIndex, from, to, amount, chainId, index, this) with ecrecover (1036) and requires the stored verifyAddress (0x29c3321c, a plain account), then pays the named recipient from the pool (866) within the daily per-token cap when one is set (861-864; the token at index 1 has none, the token at index 2 about 327,701 a day). updateVerifyAddress (873-876) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds no token of either kind and no ETH, and has seen no calls in 90 days. The code is not a proxy: the EIP-1967 slots are empty (the one DELEGATECALL in the code is the OpenZeppelin Address library's) and there is no upgrade selector. The pool's only exit is verify-signed claims (withdrawFees pays collected fees to the owner; emergencyWithdraw refuses registered tokens), so the fix is a new deployment the verify key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the verify key's holder acting.
+transferRequest (DuckBridge.sol 821-838) pulls a registered token from the user (834): the constructor registers two (786-809) and addToken (919-933) lets the owner add more; at block 26,600,000 indices 1 to 9 hold eight distinct tokens. transferReceipt (841-871) is open to any caller: it refuses a replayed claim, requires the token live (857), recovers the signature over (tokenIndex, from, to, amount, chainId, index, this) with ecrecover (1036) and requires the stored verifyAddress (0x29c3321c, a plain account), then pays the named recipient from the pool (866) within the daily per-token cap when one is set (861-864; the token at index 1 has none, the token at index 2 about 327,701 a day). updateVerifyAddress (873-876) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds no ETH and 165.52 of the token at index 4, 0x6ff1bfa1 (live, unpriced, so value.usd stays 0), and none of the other registered tokens. The code is not a proxy: the EIP-1967 slots are empty (the one DELEGATECALL in the code is the OpenZeppelin Address library's) and there is no upgrade selector. The pool's only exit is verify-signed claims (withdrawFees, 906-914, pays a token's whole recorded fee to the owner, and for index 4 the recorded 2,025.4 exceeds the 165.52 held, so it reverts; emergencyWithdraw refuses registered tokens, 951), so the fix is a new deployment the verify key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the verify key's holder acting.
 
 ### Checks
 
@@ -199,10 +313,11 @@ transferRequest (DuckBridge.sol 821-838) pulls one of the two tokens the constru
 - owner() at block 26,600,000: 0xd408edf30ddeddea353accb987198129e95b9207
 - Sourcify/Blockscout for 0xaad2458f2a279accd9f6d11fb991369f83a47b07: verified, name DuckBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- The bridge holds none of either registered token and no ETH at block 26,600,000; tokens deposited later are exposed the same way.
+- balanceOf(bridge) at block 26,600,000 for each of the eight tokens XATU transfer logs show it received, all registered: 165.52 of 0x6ff1bfa1 (index 4), 0 of the seven others.
 - updateVerifyAddress installs another ECDSA key; it does not end the exposure.
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the tokens (the owner registers more than two, eight now) and the holdings (165.5 of one, not empty).

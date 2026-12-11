@@ -2,7 +2,7 @@
 id: ethereumbridge-64e6adb9-signer-key
 format: 2
 title: EthereumBridge mints DAPPUSE on its bridge key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the bridge key mints unbacked DAPPUSE to the cap and dilutes holders; the fix is a new bridge.
 category: quantum-exposure
@@ -114,12 +114,40 @@ checks:
   for:
   - what
   - notes
+- id: burn
+  source: '0x64e6adb9dcb0455df01c16552a1e7cbdb2730962'
+  file: contract/ethereumBridge.sol
+  lines: [63, 65]
+  has: '_burn(msg.sender, amount);'
+  says: 'burnTokens burns the callers tokens'
+  for:
+  - evidence-3
+- id: no-proxy
+  storage: '0x64e6adb9dcb0455df01c16552a1e7cbdb2730962'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: 'The EIP-1967 implementation slot is empty, so the address is not a proxy'
+  for:
+  - action
+- id: no-upgrade
+  selector: '0x64e6adb9dcb0455df01c16552a1e7cbdb2730962'
+  fn: upgradeTo(address)
+  absent: true
+  says: 'The code has no upgrade function, so a fix is a new deployment'
+  for:
+  - action
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
+  claims: "24bfb9399431a1f020d7da0e422da6720c337108f2f78792d0d907d441ca91a5"
 related: []
 ---
 
@@ -149,8 +177,10 @@ mintTokens (contract/ethereumBridge.sol 46-61) is open to any caller while not p
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Cap 10,000,000 DAPPUSE, 101,000 minted at block 26,600,000; setMaxMintable can reopen the headroom.
 - updateBridgeSigner installs another ECDSA key; it does not end the exposure.
+- XATU transfer logs show no ERC-20 ever sent to the bridge: it mints and burns, holding nothing by design.
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: confirmed by parithosh:01a257b2-46d3; holdings re-checked against its transfer history, correct as filed.

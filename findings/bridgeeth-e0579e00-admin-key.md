@@ -2,7 +2,7 @@
 id: bridgeeth-e0579e00-admin-key
 format: 2
 title: BridgeEth mints on its admin key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the admin key mints unbacked bridged tokens; immutable, so the fix is a new bridge the owner moves users to.
 category: quantum-exposure
@@ -52,6 +52,7 @@ checks:
   for:
   - justification
   - notes
+  - evidence-3
 - id: signer
   call: '0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80'
   fn: admin()(address)
@@ -101,12 +102,49 @@ checks:
   for:
   - what
   - evidence-2
+- id: token
+  call: '0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80'
+  fn: token()(address)
+  is: '0x01d9fb3a09e5b34282edb1f13b7eccb2efc2907c'
+  says: 'The bridge mints and burns the token 0x01d9fb3a'
+  for:
+  - notes
+- id: holding
+  call: '0x01d9fb3a09e5b34282edb1f13b7eccb2efc2907c'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80'
+  is: 0
+  says: 'The bridge holds none of its token at the block'
+  for:
+  - what
+  - notes
+- id: no-proxy
+  storage: '0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: 'The EIP-1967 implementation slot is empty, so the address is not a proxy'
+  for:
+  - action
+- id: no-upgrade
+  selector: '0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80'
+  fn: upgradeTo(address)
+  absent: true
+  says: 'The code has no upgrade function, so a fix is a new deployment'
+  for:
+  - action
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
+  claims: "9ba63e7601565e9843ab615c2a558af38c1f6abed6ba158b1515222869678bcb"
 related: []
 ---
 
@@ -134,6 +172,7 @@ mint (contracts/BridgeEth.sol 34-63) is open to any caller: it recovers the sign
 - owner() at block 26,600,000: 0xbd132b0a0a82906cbfac226eaebb87297bac4509
 - Sourcify/Blockscout for 0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80: verified, name BridgeEth
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+- balanceOf(bridge) on its token at block 26,600,000: 0; XATU transfer logs show no token ever sent to it, and it has no owner withdrawal (it mints and burns, holding nothing by design).
 - paused() true and value $0 at block 26,600,000; the exposure is the unbacked minting once unpaused.
 - setAdmin installs another ECDSA key; it does not end the exposure.
 - Project left empty: no check names the team.
@@ -141,3 +180,4 @@ mint (contracts/BridgeEth.sol 34-63) is open to any caller: it recovers the sign
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: confirmed by parithosh:01a257b2-46d3; "holds nothing" re-checked with balanceOf and the transfer logs.
