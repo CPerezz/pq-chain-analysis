@@ -2,7 +2,7 @@
 id: multiproverservicemanager-e5445838-operator-bls-bn254
 format: 2
 title: "MultiProver service manager trusts BN254 operator signatures quantum can forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged operator keys change only this contract's records; a proxy upgrade can replace the check."
 category: classical-exposure
@@ -117,7 +117,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a262bb-a804-7019-8993-34a5de3c62ed, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: confirmState stores only a metadata hash after checkSignatures (BN254 pairing) and emits an event; the proxy admin owner can upgrade"
+  claims: "fe05d3d1bfa1e3751c621417ee62dcb62ed89a6570672acc92ce416a4df77aa5"
 related: []
 ---
 
