@@ -1,0 +1,98 @@
+[
+ {
+  "id": "code",
+  "says": "this address runs 9,894 bytes of contract code at the block",
+  "status": "ok",
+  "found": "contract, 9,894 bytes"
+ },
+ {
+  "id": "signer-nocode",
+  "says": "the account used in the test calls has no code at the block, so the code it sees is the test's",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "erc1271sel",
+  "says": "the deployed code carries the ERC-1271 check's selector",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "verifier",
+  "says": "a signer with code is not refused: the check goes on to ask it",
+  "status": "ok",
+  "found": "contracts/src/tea/SignatureVerifier.sol lines 8-24: function isValidSignature(address signer, bytes32 digest, bytes memory signature) internal view returns (bool valid, add"
+ },
+ {
+  "id": "verifier1271",
+  "says": "the signer's account is asked with the full signature and only the magic value is accepted",
+  "status": "ok",
+  "found": "contracts/src/tea/SignatureVerifier.sol lines 19-23: try IERC1271(signer).isValidSignature(digest, signature) returns (bytes4 magicValue) { return (magicValue == IERC1271.is"
+ },
+ {
+  "id": "ecdsa-len",
+  "says": "a signature that is not 65 bytes gives an error, not a revert, so a long signature reaches the account",
+  "status": "ok",
+  "found": "../node_modules/@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 55-71: function tryRecover(bytes32 hash, bytes memory signature) internal pure returns (address, RecoverError) { if (signature."
+ },
+ {
+  "id": "ecdsa-zero",
+  "says": "a recovery that gives nothing is an error the code handles, not a revert",
+  "status": "ok",
+  "found": "../node_modules/@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 139-142: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "sig-transfer",
+  "says": "transferWithAuthorization hands the full signature to the shared check",
+  "status": "ok",
+  "found": "contracts/src/tea/EIP3009WithERC1271.sol lines 45-55: function transferWithAuthorization( address from, address to, uint256 value, uint256 validAfter, uint256 validBefore, by"
+ },
+ {
+  "id": "sig-receive",
+  "says": "receiveWithAuthorization uses the same check",
+  "status": "ok",
+  "found": "contracts/src/tea/EIP3009WithERC1271.sol lines 71-85: function receiveWithAuthorization( address from, address to, uint256 value, uint256 validAfter, uint256 validBefore, byt"
+ },
+ {
+  "id": "sig-erc3009",
+  "says": "the EIP-3009 path checks the signature against the named authorizer",
+  "status": "ok",
+  "found": "contracts/src/tea/EIP3009WithERC1271.sol lines 146-158: _authorizationStates[from][nonce] = true; bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(typehash, from, to, val"
+ },
+ {
+  "id": "sig-cancel",
+  "says": "the cancellation checks the signature against the named authorizer",
+  "status": "ok",
+  "found": "contracts/src/tea/EIP3009WithERC1271.sol lines 105-116: _authorizationStates[authorizer][nonce] = true; bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(CANCEL_AUTHORIZAT"
+ },
+ {
+  "id": "sig-permit",
+  "says": "the permit checks the signature against the named owner",
+  "status": "ok",
+  "found": "contracts/src/tea/HTEAXERC20.sol lines 133-141: uint256 currentNonce = _nonces[owner]++; bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(PERMIT_TYPEHASH, owner, "
+ },
+ {
+  "id": "call-1271",
+  "says": "a transfer authorised by an account with code that answers the ERC-1271 check goes through",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "call-wrong",
+  "says": "the same transfer is refused when the account's answer is not the magic value",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xa6acd333'})"
+ },
+ {
+  "id": "call-nocode",
+  "says": "with no code at the signer the same transfer is refused, so the test code is what made it pass",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0xa6acd333', 'code': 3})"
+ },
+ {
+  "id": "call-permit",
+  "says": "the permit goes through for an owner whose account answers the ERC-1271 check",
+  "status": "ok",
+  "found": ""
+ }
+]

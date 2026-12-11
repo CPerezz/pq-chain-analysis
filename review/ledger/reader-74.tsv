@@ -564,3 +564,17 @@ at	key	who	step	outcome	detail
 2026-12-11T10:29:55Z	rotate-signer-before-migrating|0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131	reader-74	reader	re-rated	TheTwoBoys (verified): the free mint requires an ECDSA signature from signatureVerifier (line 102), OpenZeppelin ECDSA rejects a zero recovery, no ERC-1271 selector in either form. Dormant at the block (verifier zero, sale inactive, 1 of 4,500 minted), but the owner (no code, 1,295 transactions) can set a key and reopen the sale. UUPS implementation code, but initialized and used at its own address. Migration notice under PQ-17, INFORMATIONAL (re-rated from the study's LOW). The refuter agreed on every part.
 2026-12-11T10:30:19Z	rotate-signer-before-migrating|0x71923a93a1f4837e931d888c90a10de4e3678336	reader-74	author	finding	candidate INFORMATIONAL PQ-19 as kycregistry-71923a93-signed-shortcut-lost
 2026-12-11T10:30:32Z	rotate-signer-before-migrating|0x71923a93a1f4837e931d888c90a10de4e3678336	reader-74	reader	moved	Ondo KYCRegistry (verified): adds a user to a group on an ECDSA signature from the group's role holder (lines 100-101), or by the holder's direct addKYCAddresses (158-165); no ERC-1271 selector in either form. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL (from the study's LOW under rotate-signer). The refuter objected that every group read (0-20, 50, 100, 1000) is gated by role 0x00, held only by a Safe (threshold 3), so the signed path is dormant; I rewrote the title, what-2 and the action to say so and narrowed the question to groups not read. Stays a candidate for that question. project ondo-finance from the verified @author line.
+2026-12-11T11:54:25Z	rotate-signer-before-migrating|0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131	reader-74	file	re-rated	findings/thetwoboys-053172d4-rotate-signer-before-migrating.md
+2026-12-11T11:54:25Z	rotate-signer-before-migrating|0x71923a93a1f4837e931d888c90a10de4e3678336	reader-74	file	moved	findings/kycregistry-71923a93-signed-shortcut-lost.md
+2026-12-11T11:54:25Z	rotate-signer-before-migrating|0x9965e202f25a59d3f39a6100e03edf89fe8c33bd	reader-74	file	re-rated	findings/metamasksbt-9965e202-rotate-signer-before-migrating.md
+2026-12-11T11:57:10Z	rotate-signer-before-migrating|0x461a5e25b41395e15ac80a523e7edf763c908982	reader-74	take		
+2026-12-11T11:57:10Z	rotate-signer-before-migrating|0x7ead96a158e8062146e2ae8046b5228e028cdcdb	reader-74	take		
+2026-12-11T11:57:10Z	rotate-signer-before-migrating|0xb5bb4072bec6ffc6b1ef17f504989d989de8e857	reader-74	take		
+2026-12-11T11:57:10Z	rotate-signer-before-migrating|0xdd67892e722be69909d7c285db572852d5f8897c	reader-74	take		
+2026-12-11T11:57:10Z	signed-shortcut-lost|0xa004dd9439c2cf00794786c9662267bee6d9f723	reader-74	take		
+2026-12-11T11:57:10Z	signed-shortcut-lost|0xa0882c2d5df29233a092d2887a258c2b90e9b994	reader-74	take		
+2026-12-11T11:57:10Z	signed-shortcut-lost|0xd3043d66afe00344c115f7f81d18277c5c718ff8	reader-74	take		
+2026-12-11T11:57:10Z	signed-shortcut-lost|0xe6a8332a527d3fd655c68b21da09aae429969262	reader-74	take		
+2026-12-11T12:01:56Z	rotate-signer-before-migrating|0xdd67892e722be69909d7c285db572852d5f8897c	a-dd67892e	author	finding	confirmed INFORMATIONAL PQ-17 as scholarz-dd67892e-rotate-signer-before-migrating
+2026-12-11T12:04:46Z	rotate-signer-before-migrating|0xdd67892e722be69909d7c285db572852d5f8897c	r-dd67892e	refuter	agree	
+2026-12-11T12:11:45Z	rotate-signer-before-migrating|0x461a5e25b41395e15ac80a523e7edf763c908982	a-461a5e25	author	finding	candidate INFORMATIONAL PQ-17 as contract-461a5e25-rotate-signer-before-migrating

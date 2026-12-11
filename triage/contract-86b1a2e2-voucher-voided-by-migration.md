@@ -57,7 +57,7 @@ checks:
 - id: voucher-sel
   selector: '0x082c20063b72a848cdddbbf7b5d47a2dd3df6afc'
   fn: voucherDigest(address,uint256,uint256)
-  says: the voucher is an EIP-712 digest of the channel, amount and nonce
+  says: the voucher is an EIP-712 digest of the payee, the channel's epoch and the amount
   for: [what, evidence-1]
 - id: no-1271
   bytecode: '0x082c20063b72a848cdddbbf7b5d47a2dd3df6afc'
@@ -161,6 +161,133 @@ checks:
   reverts_with: 'DineToken: not minter'
   says: only that minter can create DINE
   for: [what]
+- id: settle-pays
+  call: '0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10'
+  data: '0x1c8cbdc9000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266000000000000000000000000000000000000000000000001a055690d9db800000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004149d301b104f3a973d19805615693e92897004716dc42344027e59b50b890822830242f093e02c9233aac07511d562b0446351bf5a7ef6fc415b0e01578189ccf1b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x70997970c51812dc3a010c7d01b50e0d17dc79c8'
+  override: {"0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x00000000713fb300000000000000000000000000000000056bc75e2d63100000"}}, "0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c": {"stateDiff": {"0xfc02702d20b28754ab59cde6fac8add49201edbf547b8479074797cda0a5d3da": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
+  is: '0x'
+  says: with a funded channel stubbed in, the payee's settle with the payer's voucher for 30 DINE succeeds
+  for: [what, evidence-2]
+- id: bad-signer
+  call: '0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10'
+  data: '0x1c8cbdc9000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266000000000000000000000000000000000000000000000001a055690d9db80000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000410594766dbfbc6c6097a93317143ff170dfe717e7c4454d7e95f37480221730da32a711ddd3107cd6998867f9089bf784727d26893d56c14167e36ec194ca73c21c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x70997970c51812dc3a010c7d01b50e0d17dc79c8'
+  override: {"0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x00000000713fb300000000000000000000000000000000056bc75e2d63100000"}}, "0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c": {"stateDiff": {"0xfc02702d20b28754ab59cde6fac8add49201edbf547b8479074797cda0a5d3da": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
+  reverts_with: 'Rent: bad voucher'
+  says: the same voucher signed by any key other than the payer's is refused
+  for: [what, evidence-1]
+- id: close-payee
+  call: '0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10'
+  data: '0x579f5b62000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266000000000000000000000000000000000000000000000001a055690d9db800000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004149d301b104f3a973d19805615693e92897004716dc42344027e59b50b890822830242f093e02c9233aac07511d562b0446351bf5a7ef6fc415b0e01578189ccf1b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x70997970c51812dc3a010c7d01b50e0d17dc79c8'
+  override: {"0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x00000000713fb300000000000000000000000000000000056bc75e2d63100000"}}, "0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c": {"stateDiff": {"0xfc02702d20b28754ab59cde6fac8add49201edbf547b8479074797cda0a5d3da": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
+  is: '0x'
+  says: the payee closes the channel with the payer's voucher alone
+  for: [what, notes]
+- id: close-payer
+  call: '0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10'
+  data: '0x579f5b6200000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000001a055690d9db800000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004149d301b104f3a973d19805615693e92897004716dc42344027e59b50b890822830242f093e02c9233aac07511d562b0446351bf5a7ef6fc415b0e01578189ccf1b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266'
+  override: {"0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x00000000713fb300000000000000000000000000000000056bc75e2d63100000"}}, "0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c": {"stateDiff": {"0xfc02702d20b28754ab59cde6fac8add49201edbf547b8479074797cda0a5d3da": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
+  reverts_with: 'Rent: not open'
+  says: the payer cannot close it, as close takes the caller as the payee
+  for: [notes]
+- id: refund-early
+  call: '0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10'
+  data: '0x5e30b8a6000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
+  from: '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266'
+  override: {"0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x00000000713fb300000000000000000000000000000000056bc75e2d63100000"}}, "0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c": {"stateDiff": {"0xfc02702d20b28754ab59cde6fac8add49201edbf547b8479074797cda0a5d3da": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
+  reverts_with: 'Rent: not expired'
+  says: before expiry the payer cannot take the deposit back with refund
+  for: [what, justification]
+- id: refund-early-any
+  call: '0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10'
+  data: '0x5e30b8a6000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
+  from: '0x000000000000000000000000000000000000dead'
+  override: {"0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x00000000713fb300000000000000000000000000000000056bc75e2d63100000"}}, "0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c": {"stateDiff": {"0xfc02702d20b28754ab59cde6fac8add49201edbf547b8479074797cda0a5d3da": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
+  reverts_with: 'Rent: not expired'
+  says: nor can anyone else
+  for: [what, notes]
+- id: no-shorten
+  call: '0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10'
+  data: '0x0af6ce8500000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b18d6f0'
+  from: '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266'
+  override: {"0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x00000000713fb300000000000000000000000000000000056bc75e2d63100000"}}, "0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c": {"stateDiff": {"0xfc02702d20b28754ab59cde6fac8add49201edbf547b8479074797cda0a5d3da": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
+  reverts_with: 'Rent: bad expiry'
+  says: the payer cannot move the expiry earlier with fund
+  for: [what, notes]
+- id: settle-expired
+  call: '0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10'
+  data: '0x1c8cbdc9000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266000000000000000000000000000000000000000000000001a055690d9db800000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004149d301b104f3a973d19805615693e92897004716dc42344027e59b50b890822830242f093e02c9233aac07511d562b0446351bf5a7ef6fc415b0e01578189ccf1b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x70997970c51812dc3a010c7d01b50e0d17dc79c8'
+  override: {"0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x000000006b0cc900000000000000000000000000000000056bc75e2d63100000"}}, "0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c": {"stateDiff": {"0xfc02702d20b28754ab59cde6fac8add49201edbf547b8479074797cda0a5d3da": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
+  reverts_with: 'Rent: expired'
+  says: with the stubbed expiry before the block time, the voucher no longer pays
+  for: [notes]
+- id: refund-after
+  call: '0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10'
+  data: '0x5e30b8a6000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
+  from: '0x000000000000000000000000000000000000dead'
+  override: {"0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x000000006b0cc900000000000000000000000000000000056bc75e2d63100000"}}, "0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c": {"stateDiff": {"0xfc02702d20b28754ab59cde6fac8add49201edbf547b8479074797cda0a5d3da": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
+  is: '0x'
+  says: with the stubbed expiry before the block time, anyone can refund the deposit to the payer
+  for: [notes]
+- id: setup-ended
+  call: '0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c'
+  fn: setMinter(address)()
+  args: ['0x000000000000000000000000000000000000beef']
+  from: '0x93b48d3299e5484fc5f73950dfeac25eeed0cbfe'
+  reverts_with: 'DineToken: setup ended'
+  says: the token's setup has ended, so even its setup role cannot change the minter
+  for: [notes]
+- id: setup-locked
+  call: '0x93b48d3299e5484fc5f73950dfeac25eeed0cbfe'
+  fn: locked()(bool)
+  is: true
+  says: the setup contract is locked
+  for: [notes]
+- id: setup-no-owner
+  call: '0x93b48d3299e5484fc5f73950dfeac25eeed0cbfe'
+  fn: owner()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: and has no owner
+  for: [notes]
+- id: token-admin
+  storage: '0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x00000000000000000000000042166ee1e6bf0e65fe47a0cff1c330d07c1b740c'
+  says: the DINE token is a proxy of the same admin 0x42166ee1
+  for: [notes]
+- id: minter-admin
+  storage: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x00000000000000000000000042166ee1e6bf0e65fe47a0cff1c330d07c1b740c'
+  says: and so is the minter
+  for: [notes]
+- id: minter-impl
+  storage: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000004f456314107c809d8fa50360846f5fa10ef14b59'
+  says: the minter runs the code 0x4f456314
+  for: [notes]
+- id: minter-hour-guard
+  bytecode: '0x4f456314107c809d8fa50360846f5fa10ef14b59'
+  has: '56616c756553746f72653a20686f7572206e6f74206372656469746564'
+  says: that code refuses an hour not credited (ValueStore hour not credited)
+  for: [notes]
+- id: minter-credits
+  call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
+  fn: creditCount()(uint256)
+  is: 0
+  says: the minter has recorded no credit at the block
+  for: [notes]
+- id: minter-totals
+  call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
+  fn: totals()(address)
+  is: '0xe8f8071cee02ca9b8d74b8e75a425c5b7f8fba1e'
+  says: its totals book is 0xe8f8071c
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0"
   date: 2026-12-10
@@ -173,12 +300,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show settle and close recover the voucher signer with ecrecover, no 1271; the admin's key (live, no code) can announce an upgrade; DINE supply 0 shows the path dormant."
   claims: "71222f9e3435cf935bec611f6cd498e26df0f378ff76e72d475fa9d6bc2bf87e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover-only settle/close (recover, no-1271), payee-only close and no refund or earlier expiry before expiry (stubbed calls) settle it; it says DINE has no supply and liveness is open"
+  claims: "6a67ecbca040ac7769f4a8e85032ee5319f81e5bf002b822e4b26cd0eac5fcfa"
 related: []
 ---
 
 ## What happens
 
-Rent's channels pay a payee against a voucher the payer signs; settle and close recover the signer with ecrecover. If the payer's account takes real code before settlement, the voucher fails and the payee is not paid. Dormant: its DINE token has no supply; only its minter contract can create it.
+Rent's channels pay a payee against a voucher the payer signs; settle and close check it with ecrecover only. The payer cannot reclaim the deposit before expiry, so if its account takes real code first, the payee is not paid. DINE has no supply; whether the path is live is open.
 
 ## Evidence
 
@@ -189,20 +322,23 @@ Rent's channels pay a payee against a voucher the payer signs; settle and close 
 
 ### Mechanism
 
-The proxy 0x86b1a2e2 delegatecalls 0x082c2006 (EIP-1967 slot). The channels hold a DINE balance per (payer, payee) in channelOf (0xe67ca677) and a bond. settle (0x1c8cbdc9) takes the payer, an amount and a 65-byte voucher, rebuilds the EIP-712 digest with voucherDigest (0x820cf183) and recovers it with the OZ ECDSA tryRecover; close (0x579f5b62) checks a signature the same way. No branch reads the signer's code size or calls ERC-1271. The proxy's admin 0x42166ee1 is a contract whose key 0x594aa03b (no code, no transaction sent) announces an upgrade (announce, 0xecec5a55); after a 12-hour delay carryOut (0x71c69668) calls the proxy's upgradeToAndCall. Its right has not ended.
+The proxy 0x86b1a2e2 delegatecalls 0x082c2006 (EIP-1967 slot). A payer funds a channel to a payee with fund (0x0af6ce85): a DINE deposit and an expiry, which the payer cannot bring forward. The payee calls settle (0x1c8cbdc9) or close (0x579f5b62) with the payer's address, an amount and a 65-byte voucher; both rebuild the EIP-712 digest of (payee, channel epoch, amount) (voucherDigest, 0x820cf183), recover it with ecrecover and require the payer. close also returns the rest to the payer. Both refuse once the expiry has passed; refund (0x5e30b8a6) then returns the deposit to the payer, called by anyone, and refuses before. So the payee relies on the voucher until expiry, and only a payer that migrates can void it in that time. No branch reads the signer's code size or calls ERC-1271. The proxy's admin 0x42166ee1 is a contract whose key 0x594aa03b (no code, no transaction sent) announces an upgrade (announce, 0xecec5a55); after a 12-hour delay carryOut (0x71c69668) calls the proxy's upgradeToAndCall. Its right has not ended.
 
 ### Checks
 
 - Header facts at block 26,590,000; row 429 of the post-snapshot proxy rows (#524), family 0x6d24f3c6.
-- Upgrade path: announce from the key returns the announcement id, any other caller gets NotKey(); carryOut without an announcement reverts "Repair: not announced" (read, not a check).
-- State: the channels' token is DINE 0xe1ee4f0b, with no supply at the block; only its minter contract 0x77ecf412 can mint. No event other than the proxy's deployment is logged by the channels (XATU logs, not a check).
-- Rating: PQ-15 with a live upgrade path is LOW (AGENTS.md, protocol-change rubric); the key has sent no transaction and is presumed live.
+- Channel paths: run as calls at the block with one funded channel stubbed into storage.
+- State: the channels' token is DINE 0xe1ee4f0b, with no supply at the block; only its minter contract 0x77ecf412 can mint. The token's setup has ended (its setup contract 0x93b48d32 is locked and has no owner), so the minter cannot be replaced; the token and the minter are proxies of the admin 0x42166ee1, whose key can upgrade them. The minter (code 0x4f456314) refuses hours not credited and has recorded no credit; its totals book is 0xe8f8071c.
+- Not covered: other signatures the contract checks (fund signatures, bills and receipts in claims); this card is about vouchers.
+- Rating: PQ-15, as the payer cannot take the deposit back before expiry; a live upgrade path makes it LOW (AGENTS.md, protocol-change rubric); the key has sent no transaction and is presumed live.
 
 ### Questions
 
-Whether refund (0x5e30b8a6) lets the payer take a funded channel's balance alone before its expiry, and who must sign close: if the payer can withdraw unilaterally while a voucher is outstanding, migrating adds nothing and this is a notice.
+Whether the minter 0x77ecf412 can mint DINE at the block, and on what conditions: which function mints, who credits an hour (its totals book 0xe8f8071c, through which contracts and signers), and whether that path is open.
 
 ### History
 
 - 2026-12-10: judged from the runtime bytecode at block 26,590,000 (task #561).
 - 2026-12-11: checked by parithosh:01a257b2-5531 (task #1527): re-rated MEDIUM to LOW (step 2, a live key can upgrade); mechanism's proxy and admin corrected; dormant state added.
+- 2026-12-11: checked by parithosh:01a25a43-beea (task #1856): refund only after expiry and close by the payee settled with stubbed calls, so PQ-15 and LOW stand; voucher digest fields corrected.
+- 2026-12-11: parithosh:01a25a43-beea (task #1856), after the reader's rejection: expiry stubs moved before the block time; the dormant claim withdrawn and the minter's guards made a question; back to candidate.

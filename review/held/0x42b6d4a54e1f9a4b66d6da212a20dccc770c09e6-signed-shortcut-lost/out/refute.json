@@ -1,0 +1,188 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The author says nothing is wrong here: the token's signed entry points accept ERC-1271, so an account with code keeps the signed path after EIP-8151.",
+  "how_bad": "Not affected at all, on the author's reading: the ECDSA recovery is only the first try, and the account's own ERC-1271 answer decides for a signer with code.",
+  "whose_money": "Nobody's: a holder's own authorisation is not lost, so no funds move or lock through this change.",
+  "what_can_the_team_do": "Nothing: the contract already asks the signer's account, so there is no fix to ship before the fork."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "SignatureVerifier.isValidSignature (lines 8-24) returns early only when the ECDSA recovery gave the signer; otherwise, for a signer with code, it asks IERC1271(signer).isValidSignature(digest, signature) and accepts only the magic value. All four signed entry points (transferWithAuthorization, receiveWithAuthorization, cancelAuthorization, permit) hand from/owner/authorizer plus the full signature to that one check. OpenZeppelin 4.9 tryRecover turns a non-65-byte signature and a zero recovery into errors, not reverts, and Solidity 0.8.23 clears the 32-byte ecrecover output area before the precompile call, so an empty EIP-8151 answer reads as address(0) and is again an error. I re-ran every decisive read at block 26,438,999 with my own signer, nonces and stub code: a real ECDSA signature goes through, and a signer whose account has code and answers the magic value goes through on all four entry points, while the same calls revert with EIP3009InvalidSignature (0xa6acd333) or ERC2612InvalidSigner when the signer has no code or answers another value. A 65-byte signature whose recovery fails (the shape EIP-8151 gives a signer with code) still reaches the account's own answer. The removal's conclusion holds.",
+   "checks": ["is-contract", "sv-branch", "sv-1271", "sv-magic", "ecdsa-len", "ecdsa-zero", "call-transfer-ecdsa", "call-transfer-1271", "call-transfer-wrong", "call-transfer-nocode", "call-transfer-65", "call-receive-1271", "call-cancel-1271", "call-permit-1271"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier holds no trace and no replay of any recovery by this address: scan.window is null, scan.recovered is empty, use.latest_transactions_traced is empty and every scan.families.*.replays list is empty. There are no real recoveries to look at, and the removal does not rest on a recovery never having happened: it rests on the code path, which the call checks show."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan of this code is complete and names its one recovery site (scan.codes: complete true, n_ec 1, ec_like_unknown 0, target_unknown 0, delegatecalls 0); the only computed-target call in the code is the ERC-1271 ask to the signer, which the source at SignatureVerifier.sol line 19 shows. There is no unnamed recovery call and no delegate-call.",
+   "checks": ["sv-1271", "sel-1271"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The signature checks are this contract's own inlined library; the dossier lists no dependents, and the token's only external call is the ERC-1271 callback to the signer. No other contract checks a signature on this one's behalf."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty and scan.proxy is null, so no proxy in the study's table points at this address; the EIP-1967 implementation and admin slots are both zero at the block, so this address is the token itself.",
+   "checks": ["is-contract", "not-proxy-impl", "not-proxy-admin"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-read the deciding source at the pinned block (SignatureVerifier lines 8-24, ECDSA lines 55-71 and 139-142) and re-ran the decisive calls myself, with a different signer (0x1556...), different nonces and my own stub code: a real ECDSA signature goes through; a signer with code answering the magic value goes through on transferWithAuthorization, receiveWithAuthorization, cancelAuthorization and permit; the same calls revert when the signer has no code or answers another value; a 65-byte signature whose recovery fails still reaches the account's answer. The reads say what the author says and are at block 26,438,999.",
+   "checks": ["sv-branch", "sv-1271", "sv-magic", "ecdsa-len", "ecdsa-zero", "call-transfer-ecdsa", "call-transfer-1271", "call-transfer-wrong", "call-transfer-nocode", "call-transfer-65", "call-receive-1271", "call-cancel-1271", "call-permit-1271"]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "The removal calls nothing closed or unset: the ERC-1271 branch is unconditional for any signer that has code, with no flag, pause, owner or setter that can turn it off."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "is-contract",
+   "code": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "is": "contract",
+   "bytes": 9894,
+   "says": "the address runs 9,894 bytes of contract code at the block: the token itself, not a proxy"
+  },
+  {
+   "id": "not-proxy-impl",
+   "storage": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the EIP-1967 implementation slot is zero: this address is not a proxy"
+  },
+  {
+   "id": "not-proxy-admin",
+   "storage": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the EIP-1967 admin slot is zero: this address is not a proxy"
+  },
+  {
+   "id": "sv-branch",
+   "source": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "file": "contracts/src/tea/SignatureVerifier.sol",
+   "lines": [15, 17],
+   "has": "if (signer.code.length == 0) { return (false, recovered); }",
+   "says": "a signer with code is not refused here: the check falls through to the ERC-1271 ask"
+  },
+  {
+   "id": "sv-1271",
+   "source": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "file": "contracts/src/tea/SignatureVerifier.sol",
+   "lines": [19, 23],
+   "has": "try IERC1271(signer).isValidSignature(digest, signature) returns (bytes4 magicValue)",
+   "says": "the signer's account is asked with the digest and the full signature"
+  },
+  {
+   "id": "sv-magic",
+   "source": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "file": "contracts/src/tea/SignatureVerifier.sol",
+   "lines": [19, 23],
+   "has": "return (magicValue == IERC1271.isValidSignature.selector, recovered);",
+   "says": "only the ERC-1271 magic value is accepted"
+  },
+  {
+   "id": "ecdsa-len",
+   "source": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "file": "node_modules/@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [55, 71],
+   "has": "return (address(0), RecoverError.InvalidSignatureLength);",
+   "says": "a signature that is not 65 bytes is an error, not a revert"
+  },
+  {
+   "id": "ecdsa-zero",
+   "source": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "file": "node_modules/@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+   "lines": [139, 142],
+   "has": "if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature); }",
+   "says": "a recovery that gives nothing is an error, not a revert"
+  },
+  {
+   "id": "sel-1271",
+   "selector": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "says": "the ERC-1271 selector is in the runtime code"
+  },
+  {
+   "id": "call-transfer-ecdsa",
+   "call": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "fn": "transferWithAuthorization(address,address,uint256,uint256,uint256,bytes32,bytes)()",
+   "args": ["0x155655aa595e905c92d4ea0903b43870235ebabc", "0x000000000000000000000000000000000000dead", 0, 0, "115792089237316195423570985008687907853269984665640564039457584007913129639935", "0x00000000000000000000000000000000000000000000000000000000c0ffee11", "0xb37a719ac2102e0dc68ee2f7849cb3c188f9d3a82ca317b574a6ad90476ce2b546bd0a7c250a53387a4d2204637434e9b91edd8d2260c90ff588a313c93490ba1c"],
+   "from": "0x155655aa595e905c92d4ea0903b43870235ebabc",
+   "is": "0x",
+   "says": "a real ECDSA signature by the named signer goes through: the ECDSA path works at the block"
+  },
+  {
+   "id": "call-transfer-1271",
+   "call": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "fn": "transferWithAuthorization(address,address,uint256,uint256,uint256,bytes32,bytes)()",
+   "args": ["0x155655aa595e905c92d4ea0903b43870235ebabc", "0x000000000000000000000000000000000000dead", 0, 0, "115792089237316195423570985008687907853269984665640564039457584007913129639935", "0x00000000000000000000000000000000000000000000000000000000c0ffee21", "0x01"],
+   "override": {"0x155655aa595e905c92d4ea0903b43870235ebabc": {"code": "0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3"}},
+   "is": "0x",
+   "says": "a transfer authorised by an account with code that answers the magic value goes through"
+  },
+  {
+   "id": "call-transfer-wrong",
+   "call": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "fn": "transferWithAuthorization(address,address,uint256,uint256,uint256,bytes32,bytes)()",
+   "args": ["0x155655aa595e905c92d4ea0903b43870235ebabc", "0x000000000000000000000000000000000000dead", 0, 0, "115792089237316195423570985008687907853269984665640564039457584007913129639935", "0x00000000000000000000000000000000000000000000000000000000c0ffee22", "0x01"],
+   "override": {"0x155655aa595e905c92d4ea0903b43870235ebabc": {"code": "0x7fdeadbeef0000000000000000000000000000000000000000000000000000000060005260206000f3"}},
+   "reverts_with": "0xa6acd333",
+   "says": "the same transfer is refused when the account's answer is not the magic value"
+  },
+  {
+   "id": "call-transfer-nocode",
+   "call": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "fn": "transferWithAuthorization(address,address,uint256,uint256,uint256,bytes32,bytes)()",
+   "args": ["0x155655aa595e905c92d4ea0903b43870235ebabc", "0x000000000000000000000000000000000000dead", 0, 0, "115792089237316195423570985008687907853269984665640564039457584007913129639935", "0x00000000000000000000000000000000000000000000000000000000c0ffee23", "0x01"],
+   "reverts_with": "0xa6acd333",
+   "says": "with no code at the signer the same transfer is refused, so it is the account's answer that made the other call pass"
+  },
+  {
+   "id": "call-transfer-65",
+   "call": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "fn": "transferWithAuthorization(address,address,uint256,uint256,uint256,bytes32,bytes)()",
+   "args": ["0x155655aa595e905c92d4ea0903b43870235ebabc", "0x000000000000000000000000000000000000dead", 0, 0, "115792089237316195423570985008687907853269984665640564039457584007913129639935", "0x00000000000000000000000000000000000000000000000000000000c0ffee31", "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b"],
+   "override": {"0x155655aa595e905c92d4ea0903b43870235ebabc": {"code": "0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3"}},
+   "is": "0x",
+   "says": "a 65-byte signature whose recovery gives nothing, the shape EIP-8151 gives a signer with code, still reaches the account's own answer"
+  },
+  {
+   "id": "call-receive-1271",
+   "call": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "fn": "receiveWithAuthorization(address,address,uint256,uint256,uint256,bytes32,bytes)()",
+   "args": ["0x155655aa595e905c92d4ea0903b43870235ebabc", "0x000000000000000000000000000000000000dead", 0, 0, "115792089237316195423570985008687907853269984665640564039457584007913129639935", "0x00000000000000000000000000000000000000000000000000000000c0ffee41", "0x01"],
+   "from": "0x000000000000000000000000000000000000dead",
+   "override": {"0x155655aa595e905c92d4ea0903b43870235ebabc": {"code": "0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3"}},
+   "is": "0x",
+   "says": "receiveWithAuthorization also goes through for a signer with code that answers the magic value"
+  },
+  {
+   "id": "call-cancel-1271",
+   "call": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "fn": "cancelAuthorization(address,bytes32,bytes)()",
+   "args": ["0x155655aa595e905c92d4ea0903b43870235ebabc", "0x00000000000000000000000000000000000000000000000000000000c0ffee51", "0x01"],
+   "override": {"0x155655aa595e905c92d4ea0903b43870235ebabc": {"code": "0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3"}},
+   "is": "0x",
+   "says": "the cancellation also goes through for a signer with code that answers the magic value"
+  },
+  {
+   "id": "call-permit-1271",
+   "call": "0x42b6d4a54e1f9a4b66d6da212a20dccc770c09e6",
+   "fn": "permit(address,address,uint256,uint256,bytes)()",
+   "args": ["0x155655aa595e905c92d4ea0903b43870235ebabc", "0x000000000000000000000000000000000000dead", 0, "115792089237316195423570985008687907853269984665640564039457584007913129639935", "0x01"],
+   "override": {"0x155655aa595e905c92d4ea0903b43870235ebabc": {"code": "0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3"}},
+   "is": "0x",
+   "says": "the permit also goes through for an owner whose account has code and answers the magic value"
+  }
+ ]
+}
