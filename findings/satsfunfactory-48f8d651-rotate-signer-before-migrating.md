@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover/signercode/signer/owner/setter/paused checks back the signer path, onlyOwner replace and not-paused state; the 7702-keeps-working and fails-on-real-code claims restate rules.md's PQ-17/EIP-8151 definition, not a contract-specific fact"
   claims: "99cfa4c8c02bad349e0579d245d634d648af2f5c441d9f774dc8ef54417cf0c4"
+- who: "skylenet:T-01a266fe-6c55-75a3-b8e8-e50629ea4193, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: launch requires ECDSA.recover(quoteDigest, signerSig) == signer (558) and setSigner is owner-only (303); paused is false and pair 0xe98e... is enabled at the block, so the signed path is live."
+  claims: "99cfa4c8c02bad349e0579d245d634d648af2f5c441d9f774dc8ef54417cf0c4"
 related: []
 ---
 

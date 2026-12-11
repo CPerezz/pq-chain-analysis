@@ -337,6 +337,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: depositFor needs ECDSA recover == _signer (WhitelistedPoolVerifier.sol:21, SDAOLaunchpad.sol:276); owner-only setSigner; all 20 pools ended May 2023; path stated closed."
   claims: "8acf9d38e4ead8d1ba4fe20bef8def3b9dd56cf2f163069cced93ac5c86c0512"
+- who: "skylenet:T-01a266fe-6c55-75a3-b8e8-e50629ea4193, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: depositFor requires an ECDSA whitelist signature (WhitelistedPoolVerifier.sol:21, SDAOLaunchpad.sol:276); setSigner is owner-only; all 20 deposit windows ended, so the path is dormant but reopenable."
+  claims: "8acf9d38e4ead8d1ba4fe20bef8def3b9dd56cf2f163069cced93ac5c86c0512"
 related: []
 ---
 

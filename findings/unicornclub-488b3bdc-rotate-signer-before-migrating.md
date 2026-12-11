@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint/ogMint (UnicornClub.sol:80,99) require recovered signer == stored signer; sale is PUBLIC (enum index 3, line 35), owner-only setPresaleOn/setOgOn reopen them, setSigner rotates."
   claims: "9423c8404e7c62392eb595d8c2a138a6284cffa41e41c49a561e98a9500f6e01"
+- who: "skylenet:T-01a266fe-6c55-75a3-b8e8-e50629ea4193, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint and ogMint recover against the stored signer (80, 99); setSigner is owner-only (152), no ERC-1271; sale is public, so the signed paths are dormant and the owner can reopen them."
+  claims: "9423c8404e7c62392eb595d8c2a138a6284cffa41e41c49a561e98a9500f6e01"
 related: []
 ---
 
