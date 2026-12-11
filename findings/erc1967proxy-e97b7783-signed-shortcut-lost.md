@@ -149,7 +149,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-e97b7783, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-71, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: XEBB Token proxy (unverified implementation): permit and delegateBySig ECDSA-only and live; direct
+    approve and delegate work; owner can upgrade. PQ-19 INFORMATIONAL candidate. Refuter agreed.'
+- who: "reader-71"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: XEBB proxy (unverified implementation): permit and delegateBySig ECDSA-only and live; direct calls work; owner can upgrade. Call checks; stays candidate. PQ-19 INFORMATIONAL."
+  claims: "8cc830507a00e522c046994cff5cd5a93433087e4b136086682094cfdfdd72c1"
 related: []
 ---
 
