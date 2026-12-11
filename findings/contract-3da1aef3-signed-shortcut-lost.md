@@ -2,7 +2,7 @@
 id: contract-3da1aef3-signed-shortcut-lost
 format: 2
 title: Signed prices here are dormant; a future price signer must stay without code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a price signer the owner sets takes real code; none is set at the block.
 category: migration-notice
