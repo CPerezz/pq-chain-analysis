@@ -2,7 +2,7 @@
 id: wrappedzano-db85f668-minter-key
 format: 2
 title: Wrapped Zano mints from one owner EOA a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: One owner key mints without a cap; that key can hand ownership to a post-quantum account in one call, a setting.
 category: quantum-exposure
@@ -111,7 +111,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2645d-81c3-725d-a24c-f8d2f90d018c, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is onlyOwner with a bare _mint (3_Ballot.sol 13-15); owner() is a code-less account with nonce 1353; transferOwnership (Ownable.sol 61-64) moves it; no cap or flag in the source"
+  claims: "89d6c4e006421dfe9b1fbacb22d4d08760a21d9a49e76bff216cd60afb81ee0a"
 related: []
 ---
 
