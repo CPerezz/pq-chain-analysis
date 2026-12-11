@@ -2,9 +2,9 @@
 id: wchainbridge-db5f8ab7-signer-signatures
 format: 2
 title: WChain bridge mints wrapped WCO on three of four signers' ECDSA keys
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: Three forged signer keys mint unbacked wrapped WCO; no upgrade, so a new bridge holders move to is the fix.
+justification: Three forged signer keys mint unbacked wrapped WCO; no upgrade, so a new token and bridge holders move to is the fix.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a bridge that checks post-quantum signer signatures and move the wrapped token's minting to it.
+action: Deploy a new wrapped token and bridge that check post-quantum signatures, and move holders to them.
 evidence_level: source
 checks:
 - id: recover
@@ -122,18 +122,42 @@ checks:
   for:
   - evidence-3
   - justification
+- id: tokenowner
+  source: '0xdb5f8ab72a9dd68cbc19da1fca783052e50fa53d'
+  file: contracts/WrappedWcoToken.sol
+  line: 6
+  has: address public immutable owner;
+  says: the wrapped token's owner cannot change
+  for:
+  - action
+  - justification
+  - notes
+- id: tokenownerisbridge
+  call: '0xc79574dff58e51d012da4bd2fb9e4b0806f6b374'
+  fn: owner()(address)
+  is: '0xdb5f8ab72a9dd68cbc19da1fca783052e50fa53d'
+  says: the wrapped token's owner is this bridge
+  for:
+  - action
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-75f5-7758-8658-351f94a2aa31, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks settle it: Bridge.sol:92/196/201 recover a 3-of-4 ecrecover signer quorum and mint wco_token to msg.sender; token mint is bridge-only with immutable owner"
+  claims: "9ecc62e7ebb341148a065610db1abaf4331695fa4edae4c70a476ddc4c937d9a"
 related: []
 ---
 
 ## What happens
 
-This bridge mints wrapped WCO to a caller when more than two thirds of its signers, three of four, sign the mint with ECDSA; holders burn it here to bridge back. A quantum attacker who derives three signer keys can mint any amount of wrapped WCO to itself and bridge it back.
+This bridge mints wrapped WCO to a caller when more than two thirds of its signers, three of four, sign the mint with ECDSA; holders burn it here, also with the quorum, to bridge back. A quantum attacker who derives three signer keys can mint any amount of wrapped WCO to itself and bridge it back.
 
 ## Evidence
 
@@ -145,7 +169,7 @@ This bridge mints wrapped WCO to a caller when more than two thirds of its signe
 
 ### Mechanism
 
-mint (Bridge.sol 187-205) requires more than (2n/3) signatures, the next nonce for the caller, then getValidSignerCount (88-): each (v,r,s) recovered with ecrecover (92), counted once if a stored signer (93); with more than 2n/3 valid (196) it mints wco_token to msg.sender (201). burn (167-185) needs the same quorum and burns. Four signers are stored, so three are needed; the wrapped token accepts mint from the bridge. addSigner and removeSigner (151-160) are onlyOwner; the contract inherits only Ownable2Step. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new bridge.
+mint (Bridge.sol 187-205) requires more than (2n/3) signatures, the next nonce for the caller, then getValidSignerCount (88-): each (v,r,s) recovered with ecrecover (92), counted once if a stored signer (93); with more than 2n/3 valid (196) it mints wco_token to msg.sender (201). burn (167-185) needs the same quorum and burns. Four signers are stored, so three are needed; the wrapped token accepts mint from the bridge. addSigner and removeSigner (151-160) are onlyOwner; the contract inherits only Ownable2Step. The wrapped token's owner is immutable and is this bridge, so minting cannot move to another bridge; the owner can stop minting only by removing signers, which also stops burn. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new token and bridge that holders move to.
 
 ### Checks
 
@@ -160,3 +184,4 @@ mint (Bridge.sol 187-205) requires more than (2n/3) signatures, the next nonce f
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked by a second reader (task #1578): action corrected (the wrapped token's owner is immutable, so the fix is a new token and bridge); MEDIUM kept, confirmed.

@@ -99,6 +99,21 @@ checks:
   for:
   - evidence-3
   - justification
+- id: maskbridge
+  call: '0xff4245b8fd43f75476608a94768ebb29bb678c2c'
+  fn: bridgeContract()(address)
+  is: '0x505d87246304e528424b1cb02744550ba004ec5c'
+  says: Yokai Masks 0xff4245b8 lets only 0x505d8724 mint from a bridge
+  for:
+  - what
+- id: maskmint
+  source: '0xff4245b8fd43f75476608a94768ebb29bb678c2c'
+  file: contracts/YokaiMasksEthereum.sol
+  line: 128
+  has: require(msg.sender == bridgeContract, "Not bridge");
+  says: mintMaskFromBridge accepts only the stored bridge
+  for:
+  - what
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
@@ -110,7 +125,7 @@ related: []
 
 ## What happens
 
-Users lock Yokai Masks NFTs here to bridge them, and claimMask sends a locked mask to its caller when one stored signer signs the caller, mask and nonce with ECDSA. A quantum attacker who derives the signer key can sign claims for every locked mask. It holds none today.
+claimMask sends a locked Yokai Mask to its caller when one stored signer signs the caller, mask and nonce with ECDSA. It holds none and cannot mint, since the masks mint only for another bridge. A quantum attacker with the signer key could claim only masks locked here later.
 
 ## Evidence
 
@@ -122,7 +137,7 @@ Users lock Yokai Masks NFTs here to bridge them, and claimMask sends a locked ma
 
 ### Mechanism
 
-claimMask (YokaiEthereumBridge.sol) hashes caller, mask index and nonce, requires recoverSigner (ecrecover, line 113) to equal signerAddress (78) and an unused nonce, then transfers the mask from the bridge to the caller (87) when the bridge holds it. sendMaskToBridge (65) locks users' masks. setSigner (142) is onlyOwner; there is no upgrade. It holds no mask at the block, so the path is live with nothing to take today. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new bridge.
+claimMask (YokaiEthereumBridge.sol) hashes caller, mask index and nonce, requires recoverSigner (ecrecover, line 113) to equal signerAddress (78) and an unused nonce, then transfers the mask from the bridge to the caller (87) when the bridge holds it. sendMaskToBridge (65) locks users' masks. setSigner (142) is onlyOwner; there is no upgrade. It holds no mask at the block. Its mint branch (89) calls mintMaskFromBridge, which Yokai Masks 0xff4245b8 accepts only from its bridgeContract, the other bridge 0x505d8724, so a claim here can only hand out masks locked here, and sendMaskToBridge (65) itself needs the signer's signature (60). Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new bridge.
 
 ### Checks
 
@@ -137,3 +152,8 @@ claimMask (YokaiEthereumBridge.sol) hashes caller, mask index and nonce, require
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: second reader (task #1578): it holds nothing and cannot mint (the masks name the other bridge as minter); kept a candidate with the question below.
+
+### Questions
+
+- Is this an older copy no longer in use? It holds no mask, the masks contract mints only for bridge 0x505d8724, and masks enter only with the signer's signature. If the signer no longer signs for it, the address is a retired copy and not affected; if it does, it stays a MEDIUM PQ-4 card with nothing held today.

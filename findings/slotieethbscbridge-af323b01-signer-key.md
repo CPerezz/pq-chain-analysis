@@ -2,9 +2,9 @@
 id: slotieethbscbridge-af323b01-signer-key
 format: 2
 title: Slotie WATTS bridge mints claimable WATTS on one signer's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: One forged signer key mints claimable WATTS at will; no upgrade, so the owner must repoint the token to a new bridge.
+justification: One forged signer key mints claimable WATTS at will; no upgrade, so WATTS's admin must give minting to a new bridge.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin: "0x197f307de4a57608aa63a471c943a2fe15268834"
 value:
   usd: 0
@@ -146,12 +146,30 @@ checks:
   for:
   - evidence-3
   - justification
+  - upgradeable
+- id: wattsadmin
+  call: '0x5058b77cbd029f56a11bd56326519e3ec0081cd0'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0x197f307de4a57608aa63a471c943a2fe15268834'
+  is: true
+  says: the bridge's owner holds WATTS's admin role, so it can move the minter role to another bridge
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-75f5-7758-8658-351f94a2aa31, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim settles: source lines 102-114 show ECDSA.recover against the stored signer gating watts.mintClaimable, and the node reads the bridge unpaused with the minter role live at the block."
+  claims: "ffa6d238ee2c10822658e242b346f252bced1db17bf13413bb9e968ba138f471"
 related: []
 ---
 
@@ -169,7 +187,7 @@ This bridge mints claimable WATTS to a user when one stored signer signs the use
 
 ### Mechanism
 
-receiveWatts (SlotieEthBscBridge.sol 79-81, whenNotPaused) and operatorReceivewatts call _handleReceive (100-108): refuse a used random id, require verifySignature (110-115: ECDSA over the eth-signed hash of user, amount and id, equal to signer), then watts.mintClaimable(user, amount). bridgeWatts (70-77) burns holders' WATTS. setSigner (58), pause (62) and setWattsAddress are onlyOwner; the contract inherits Ownable and Pausable, with no upgrade. At the block the bridge is not paused, and WATTS accepts mintClaimable from it and refuses another caller. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is moving the mint right to a new bridge.
+receiveWatts (SlotieEthBscBridge.sol 79-81, whenNotPaused) and operatorReceivewatts call _handleReceive (100-108): refuse a used random id, require verifySignature (110-115: ECDSA over the eth-signed hash of user, amount and id, equal to signer), then watts.mintClaimable(user, amount). bridgeWatts (70-77) burns holders' WATTS. setSigner (58), pause (62) and setWattsAddress are onlyOwner; the contract inherits Ownable and Pausable, with no upgrade. At the block the bridge is not paused, and WATTS accepts mintClaimable from it and refuses another caller. The bridge's owner holds WATTS's admin role, so it can revoke this bridge's minter role and grant it to a new bridge. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is moving the mint right to a new bridge.
 
 ### Checks
 
@@ -184,3 +202,4 @@ receiveWatts (SlotieEthBscBridge.sol 79-81, whenNotPaused) and operatorReceivewa
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked by a second reader (task #1578): upgradeable set to no from the source, WATTS admin role read for the fix; MEDIUM kept, confirmed.

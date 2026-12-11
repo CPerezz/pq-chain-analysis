@@ -2,7 +2,7 @@
 id: tearbridge-e01bcf35-oracle-key
 format: 2
 title: TEARBridge pays out its token on one oracle key's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged oracle key pays out the token users locked; no upgrade, so the owner must move funds and redeploy.
 category: quantum-exposure
@@ -103,12 +103,32 @@ checks:
   for:
   - evidence-3
   - justification
+- id: tokensymbol
+  call: '0x299a1503e88433c0fd1bd68625c25c5a703eb64f'
+  fn: symbol()(string)
+  is: TEAR
+  says: the bridge's token 0x299a1503e88433c0fd1bd68625c25c5a703eb64f is TEAR
+  for:
+  - what
+- id: token
+  call: '0xe01bcf35f80b626a4346b5ce6e1df4f58197b759'
+  fn: tokenAddress()(address)
+  is: '0x299a1503e88433c0fd1bd68625c25c5a703eb64f'
+  says: the token the bridge pays out is 0x299a1503e88433c0fd1bd68625c25c5a703eb64f
+  for:
+  - what
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-75f5-7758-8658-351f94a2aa31, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim recovers with ECDSA against stored oracleAddress (TEARBridge.sol:81) then pays the token (86); swap locks users' tokens (53); no upgrade; paused false and oracle set, path live"
+  claims: "1cc60ca955550bcc161fe392df1de0e6a7d131729cff0438bf700545306b278b"
 related: []
 ---
 
@@ -141,3 +161,4 @@ claim (TEARBridge.sol 70-90, whenNotPaused, nonce window per recipient) hashes r
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked by a second reader (task #1578): token named from the chain; MEDIUM kept, confirmed.
