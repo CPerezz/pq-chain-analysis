@@ -3,8 +3,8 @@ id: fiattokenv2-2-72dfb2e4-minter-key
 format: 2
 title: Circle's cirBTC mints from one EOA minter a quantum attacker could forge
 status: confirmed
-severity: MEDIUM
-justification: One EOA minter minted in the window; the owner, masterMinter and proxy admin are keys, and a PQ verifier is not built.
+severity: LOW
+justification: One EOA minter minted in the window; the masterMinter's owner can grant and revoke the mint role, so one key fixes it.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -54,14 +54,14 @@ checks:
   lines: [326, 330]
   has: onlyMasterMinter
   says: the masterMinter configures minters and their allowances
-  for: [what, action]
+  for: [what, justification, action]
 - id: remove
   source: '0x43506849d7c04f9138d1a2050bbf3a0c054402dd'
   file: /Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-eurc-mainnet-eth/contracts/v1/FiatTokenV1.sol
   lines: [343, 346]
   has: onlyMasterMinter
   says: the masterMinter removes a minter
-  for: [action]
+  for: [justification, action]
 - id: update-master
   source: '0x43506849d7c04f9138d1a2050bbf3a0c054402dd'
   file: /Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-eurc-mainnet-eth/contracts/v1/FiatTokenV1.sol
@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: EOA minter live with a 1,186.65 cirBTC allowance, minted in the window, not paused; owner, masterMinter owner and ZeppelinOS admin are codeless keys."
   claims: "bd8cbcbd0f6758069b2d2b16949c687c692ffda3f15795532dcb84102ed174b0"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: EOA minter live with a 1,186.65 cirBTC allowance, minted in the window, not paused; the masterMinter's owner alone grants and revokes the mint role."
+  claims: "1c48e51d9ee543276e3f4ee573b965bddb4cc9f5a46e14b532246cc70f4a304d"
 related: []
 ---
 
@@ -241,7 +247,7 @@ Circle's cirBTC mints through configured minters up to an allowance. One minter 
 
 ### Mechanism
 
-cirBTC is a FiatTokenProxy at 0x72dfb2e4 whose ZeppelinOS implementation slot holds FiatTokenV2_2 0x43506849. mint(to,amount) (FiatTokenV1 lines 121-127) requires onlyMinters and caps the amount at minterAllowed[msg.sender] (lines 132-135). At the block, 0x7c4ffcf6acb55aa3e3dbb6d0867a6e95c881e26b is a minter, has no code, and its allowance is 1,186.65109339 cirBTC. The mint transaction 0x1eecc96c called the token directly (tx.to is the proxy) and emitted a Transfer from the zero address to 0x55fe002a. configureMinter and removeMinter (lines 326-352) are onlyMasterMinter; masterMinter() is the contract 0xc0cc159c, whose owner is the EOA 0x51834d9b. The token owner 0xd5015499, an EOA, can replace the masterMinter (line 380), and the ZeppelinOS admin 0xc9cee9ef, also an EOA, can upgrade the proxy (AdminUpgradeabilityProxy line 107). So four keys control minting and the code; a fix needs a new minter contract plus key migrations.
+cirBTC is a FiatTokenProxy at 0x72dfb2e4 whose ZeppelinOS implementation slot holds FiatTokenV2_2 0x43506849. mint(to,amount) (FiatTokenV1 lines 121-127) requires onlyMinters and caps the amount at minterAllowed[msg.sender] (lines 132-135). At the block, 0x7c4ffcf6acb55aa3e3dbb6d0867a6e95c881e26b is a minter, has no code, and its allowance is 1,186.65109339 cirBTC. The mint transaction 0x1eecc96c called the token directly (tx.to is the proxy) and emitted a Transfer from the zero address to 0x55fe002a. configureMinter and removeMinter (lines 326-352) are onlyMasterMinter; masterMinter() is the contract 0xc0cc159c, whose owner is the EOA 0x51834d9b. The token owner 0xd5015499, an EOA, can replace the masterMinter (line 380), and the ZeppelinOS admin 0xc9cee9ef, also an EOA, can upgrade the proxy (AdminUpgradeabilityProxy line 107). So four keys control minting and the code. The masterMinter's owner alone can grant and revoke the mint role, so one key can move the mint; a fix needs a new minter contract plus key migrations.
 
 ### Checks
 
@@ -255,3 +261,4 @@ cirBTC is a FiatTokenProxy at 0x72dfb2e4 whose ZeppelinOS implementation slot ho
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the minter, owner and masterMinter calls, and the mint transaction.
 - 2026-12-11: confirmed by parithosh:01a25b38-d1bd; backed the not-paused and holds-nothing sentences with call checks (paused, rescuer, the ETH balance) and read the rescue path (unarmed at the block).
+- 2026-12-11: re-rated MEDIUM to LOW per the lead's ruling on #1838: step 3, one known operator changing a setting — the masterMinter's owner grants and revokes the mint role (precedent tectonicvalidator-78fdede8).

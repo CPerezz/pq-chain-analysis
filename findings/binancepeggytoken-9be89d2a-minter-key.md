@@ -3,8 +3,8 @@ id: binancepeggytoken-9be89d2a-minter-key
 format: 2
 title: Binance's BBTC mints from one owner EOA a quantum attacker could forge
 status: confirmed
-severity: MEDIUM
-justification: One EOA owner can mint and has not finished minting; the token is upgradeable, so a fix needs an upgrade or a PQ owner.
+severity: LOW
+justification: One EOA owner can mint and has not finished minting; the owner can transfer ownership, so one key moves the mint.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -257,6 +257,13 @@ checks:
   has: 'function reclaimToken(ERC20Basic _token) external onlyOwner'
   says: reclaimToken lets the owner sweep any token the contract holds to itself
   for: [notes]
+- id: transfer-ownership
+  source: '0x9f344834752cb3a8c54c3ddcd41da4042b10d0b9'
+  file: BinancePeggyToken.sol
+  lines: [338, 339]
+  has: 'function transferOwnership(address _newOwner) public onlyOwner {'
+  says: the owner can hand ownership, and with it the mint, to any account
+  for: [justification]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
@@ -269,6 +276,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: codeless owner EOA mints (mintingFinished false), codeless admin can upgrade; the scan-covered holdings and the onlyOwner reclaimToken sweep are read."
   claims: "0ee6bf2b0c7e0c24827370aab86fedc7178a2ae1800644bfd1707d6112bbfa61"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: codeless owner EOA mints (mintingFinished false) and can transferOwnership to any account; holdings and the reclaimToken sweep are read."
+  claims: "59b735f0b934b71919fccbe9319c22c83e7375289a1ca7200124986314847484"
 related: []
 ---
 
@@ -286,7 +299,7 @@ BBTC is Binance's wrapped BTC. Its mint accepts calls only from the owner, and t
 
 ### Mechanism
 
-BBTC is a ZeppelinOS AdminUpgradeabilityProxy at 0x9be89d2a whose implementation slot holds BinancePeggyToken 0x9f344834. mint(to,amount) (BinancePeggyToken lines 383-397) carries hasMintPermission, which requires msg.sender == owner (lines 372-375), and canMint, which reads mintingFinished (line 364). owner() at the block is 0xd183f2bbf8b28d9fec8367cb06fe72b88778c86b, an account with no code; mintingFinished() is false. The proxy admin slot holds 0x6a0b3611, also an account with no code, and AdminUpgradeabilityProxy.upgradeTo is ifAdmin (line 262). So one secp256k1 key mints without a cap and a second key can replace the implementation. A quantum attacker needs the owner's public key, which is known because the address has sent transactions. No mint appears in the 90-day window, but the path is open and the owner has not finished minting.
+BBTC is a ZeppelinOS AdminUpgradeabilityProxy at 0x9be89d2a whose implementation slot holds BinancePeggyToken 0x9f344834. mint(to,amount) (BinancePeggyToken lines 383-397) carries hasMintPermission, which requires msg.sender == owner (lines 372-375), and canMint, which reads mintingFinished (line 364). owner() at the block is 0xd183f2bbf8b28d9fec8367cb06fe72b88778c86b, an account with no code; mintingFinished() is false. The proxy admin slot holds 0x6a0b3611, also an account with no code, and AdminUpgradeabilityProxy.upgradeTo is ifAdmin (line 262). So one secp256k1 key mints without a cap and a second key can replace the implementation. transferOwnership (lines 338-339) lets the owner hand ownership, and with it the mint, to any account. A quantum attacker needs the owner's public key, which is known because the address has sent transactions. No mint appears in the 90-day window, but the path is open and the owner has not finished minting.
 
 ### Checks
 
@@ -300,3 +313,4 @@ BBTC is a ZeppelinOS AdminUpgradeabilityProxy at 0x9be89d2a whose implementation
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the owner and admin calls, and the supply.
 - 2026-12-11: confirmed by parithosh:01a25b38-d1bd; corrected the holdings sentence (the contract holds 158.64 USDC and other priced dust, not nothing) and backed it with balanceOf reads of every token the transfer scan shows received, the ETH balance, and the exit (reclaimToken).
+- 2026-12-11: re-rated MEDIUM to LOW per the lead's ruling on #1838: step 3, one known operator changing a setting — the owner's transferOwnership moves the mint (precedent tectonicvalidator-78fdede8).

@@ -300,3 +300,4 @@ Wrapped BESC is a plain ERC20 at 0x94b89226. mint(to,amount) (BESCWrappedETH lin
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the backend call and code, and the mint transaction.
 - 2026-12-11: confirmed by parithosh:01a25b38-d1bd; backed the held value with balanceOf reads of every token the transfer scan shows received and the ETH balance, read the exits (manualSend), and closed the value question.
+- 2026-12-11: the lead's ruling on #1838 rates single-key minters LOW where one owner or role admin can move the mint; this card keeps MEDIUM because the backend is fixed in the constructor with no setter and the token is not upgradeable, so the fix is a new deployment that holders move to.

@@ -3,8 +3,8 @@ id: token-8bb97a61-minter-key
 format: 2
 title: NexusBTC mints from one owner EOA a quantum attacker could forge
 status: confirmed
-severity: MEDIUM
-justification: One EOA is both owner and minter and can mint without a cap; a fix needs a new minter contract and a PQ owner.
+severity: LOW
+justification: One EOA is both owner and minter and can mint without a cap; the owner can set any minter, so one key moves the mint.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -40,7 +40,7 @@ checks:
   lines: [84, 90]
   has: function setMinter(address newMinter) public onlyOwner {
   says: the owner can set any minter
-  for: [what, action]
+  for: [what, justification, action]
 - id: only-minter
   source: '0x2f4aac198df6351b4827adb0a4e1431b0ce50929'
   file: contracts/Token.sol
@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: one codeless EOA is both owner and minter with no cap, not paused; the ProxyAdmin's own owner is a separate codeless EOA; holdings and exits are read."
   claims: "97388b9efe75b39e12c7cec13ec7e72623a312bf477c5e17826ade4ce57525fe"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: one codeless EOA is both owner and minter with no cap, not paused, and setMinter lets the owner move the mint to any account; the proxy admin's owner is a separate key."
+  claims: "9abdee692df0b16e5fd9d3582e79a09b0b5d8041a8a25a0cba612079c2cbcb75"
 related: []
 ---
 
@@ -189,3 +195,4 @@ NexusBTC is a TransparentUpgradeableProxy at 0x8bb97a61 whose implementation slo
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the owner and minter calls, and the supply.
 - 2026-12-11: confirmed by parithosh:01a25b38-d1bd; backed the holds-nothing sentence with call checks (the ETH balance, no token received in the transfer scan), read the owner's reclaimToken sweep, and read the proxy admin's owner and its own code.
+- 2026-12-11: re-rated MEDIUM to LOW per the lead's ruling on #1838: step 3, one known operator changing a setting — the owner's setMinter moves the mint (precedent tectonicvalidator-78fdede8).
