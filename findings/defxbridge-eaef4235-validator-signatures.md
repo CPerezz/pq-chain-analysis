@@ -2,7 +2,7 @@
 id: defxbridge-eaef4235-validator-signatures
 format: 2
 title: DefX bridge pays withdrawals on its three hot validators' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the three hot keys pays out users' deposits; the fix is an upgrade by the owner Safe.
 category: quantum-exposure
@@ -163,7 +163,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyValidatorQuorom counts each hot validator once until two thirds of power; finalizeWithdrawal pays after the window; owner Safe can upgrade"
+  claims: "aa20e9d89e99f30f61426f26e5205a98b416a0e7e02dbcf2eb525092781c354b"
 related: []
 ---
 

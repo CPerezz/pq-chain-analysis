@@ -2,7 +2,7 @@
 id: crosschain-0bbc02ef-node-signatures
 format: 2
 title: Crosschain bridge pays withdrawals on ten of twelve nodes' signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging ten node keys defeats the withdrawal check; the fix is an upgrade by the proxy admin.
 category: quantum-exposure
@@ -122,7 +122,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeToken needs more than signNum 9 of 12 unique node ecrecover signatures, plus the trader caller; proxy admin can upgrade"
+  claims: "1ca75ef2cb4854bcf2c23b44e1e8f1271a632b821227c1a3bb3fc6a4123c2e0a"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: bridge-8189902e-signer-quorum
 format: 2
 title: Bridge releases or mints assets on four of five signers' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging four signer keys releases held assets and mints wrapped ones; the fix is an upgrade by the owner.
 category: quantum-exposure
@@ -84,6 +84,7 @@ checks:
   is: false
   says: signers mode is off, so the owner acts without signatures
   for:
+  - notes
   - evidence-3
   - justification
 - id: owner
@@ -114,15 +115,39 @@ checks:
   has: _checkOwnerOrSignatures(functionData_, signatures_);
   says: an upgrade needs the owner, with signers mode off
   for:
+  - notes
   - evidence-3
   - justification
   - action
+- id: not-stopped
+  source: '0xfbe4f5c6c464291d830bb4aa682525ebdfb73800'
+  file: contracts/bridge/Bridge.sol
+  line: 258
+  has: 'require(!paused(), "Bridge: operations are not allowed while paused");'
+  says: the withdraw functions run only while the bridge is not paused
+  for:
+  - what
+  - notes
+- id: unpaused
+  call: '0x8189902e045dfaf100c4d1c7459d81126136aea0'
+  fn: paused()(bool)
+  is: false
+  says: the bridge is not paused, so withdrawals run
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _checkSignatures recovers ECDSA, needs 4 distinct stored signers; withdrawERC20 pays or mints, bridge not paused; owner alone can upgrade with signers mode off"
+  claims: "3440368147dabf367edc84569842106e09be6f17899335c85a2a8b86109faf8a"
 related: []
 ---
 
@@ -158,3 +183,4 @@ withdrawERC20, withdrawERC721, withdrawERC1155 and withdrawNative (Bridge.sol 12
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1576 against verified source; added the pause read on the withdraw path and linked the notes to their checks.
