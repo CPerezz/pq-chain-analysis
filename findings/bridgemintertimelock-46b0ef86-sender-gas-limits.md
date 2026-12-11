@@ -172,14 +172,14 @@ checks:
   ok: true
   says: the study's replay of the copy's bridge call reproduces its receipt today
   for:
-  - evidence-3
+  - notes
 - id: r-8151
   replay: '0x941486a3ef00ca5525d0a4b75beff01949e8b83b31b2bcaf79e7c30b06f774f0'
   run: eip8151
   ok: false
   says: under EIP-8151 that bridge call fails at the same limit
   for:
-  - evidence-3
+  - notes
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: EIP-8151 makes a cold successful recovery cost 3,100 gas more, 200 more warm
@@ -218,18 +218,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified timelock: two real bridge calls carry 135 and 748 gas of margin (limits 107,563 and 91,072; least that passes 107,428 and 90,324) against the 6,200 two cold recoveries add, so they fail as sent; dormant because the token's issuer moved, and the token's owner Safe can set it back. LOW PQ-18, candidate."
   claims: "7359bc0149c0aebf5e6e02f23bbc03ee737ab58e43d39bd0deeb70247ee080a1"
+- who: "skylenet:T-01a2610a-6145-744e-8049-cb395887034f, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The corrected card claims only what its checks show: bridge recovers the approver's and notary's signatures with a plain ecrecover given all gas (lines 118-119, 176) and mints at line 122; the token's issuer is another contract at the block, so a mint from here reverts, while the token's owner (2-of-3 Safe 0x50E4) can call setIssuer and reopen it; the cited call to this address set a 107,563 limit, and its two recoveries are what that limit has to cover under the change. The eth_call bisect margins and the copy's replay no longer appear in What happens or Evidence, so no displayed claim rests on a read nobody can re-run, and the open question keeps it a candidate."
+  claims: "70e67e487aebc01a35f405262500fbed2320067db2a4447c9f7c8a6a9e1bae55"
 related: []
 ---
 
 ## What happens
 
-This timelock mints a bridged amount once its approver and notary sign, recovering each with ecrecover. The token's issuer is another contract now, so a bridge call reverts at the mint. If it mints again, limits of 135 and 748 gas above the least that passes run out: the change adds 6,200.
+This timelock mints a bridged amount once its approver and notary sign, recovering each with ecrecover. The token's issuer is another contract now, so a bridge call reverts at the mint. If it mints again, each call costs 6,200 gas more, and the limits its callers set were chosen before the change.
 
 ## Evidence
 
 - [bridge](https://etherscan.io/address/0x46b0ef8603fda297f16dc80742af4796dd747fa5#code) recovers the approver's and the notary's signatures with ecrecover, each given all the gas left, then mints to the address named in the call.
-- [A bridge call](https://etherscan.io/tx/0x0e3cf91078cda32ec3aea9f754900e41ab44e76dbf7ec32bf3fe6bcb6252a852) sent to this address set a 107,563 limit, 135 above the least that passes.
-- [A bridge call to a copy of this code](https://etherscan.io/tx/0x941486a3ef00ca5525d0a4b75beff01949e8b83b31b2bcaf79e7c30b06f774f0), at the same 107,563 limit, fails replayed under the change.
+- [A bridge call](https://etherscan.io/tx/0x0e3cf91078cda32ec3aea9f754900e41ab44e76dbf7ec32bf3fe6bcb6252a852) sent to this address set a 107,563 limit, and its two recoveries are what the limit has to cover.
 
 ## Reviewer notes
 
