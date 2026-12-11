@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs ok; the trusted key is one a live party can replace, so a PQ-17 INFORMATIONAL notice"
   claims: "df1e1151067f604ea74cdcc13f45e32689852c637ceeaf7cf0859e7a35d5e31e"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: the run needs the slot-1 signer's ecrecover with no ERC-1271 path, and the live owner (nonce 109) replaces it with setSigner"
+  claims: "df1e1151067f604ea74cdcc13f45e32689852c637ceeaf7cf0859e7a35d5e31e"
 related: []
 ---
 
