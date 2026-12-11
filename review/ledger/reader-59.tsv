@@ -2487,3 +2487,25 @@ at	key	who	step	outcome	detail
 2026-12-11T02:30:37Z	signed-shortcut-lost|0x9ed5175aecb6653c1bdaa19793c16fd74fbeeb37	reader-59	file	re-rated	findings/stablepool-9ed5175a-signed-shortcut-lost.md
 2026-12-11T02:30:37Z	signed-shortcut-lost|0xa15a48b3f9dc110ccf0faa6cb9d6b6be0befce33	reader-59	file	removed	
 2026-12-11T02:30:37Z	signed-shortcut-lost|0xbe8159cdf0e0c271242b104ce2f80bf4b03055f4	reader-59	file	re-rated	findings/contract-be8159cd-signed-shortcut-lost.md
+2026-12-11T02:45:12Z	rotate-signer-before-migrating|0xf6f4a30eef7cf51ed4ee1415fb3bfdaf3694b0d2	reader-59	take		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	take		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0x001791385cd8d8b3703aaa2ecc233a2421b8a511	reader-59	release		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	take		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0x006a641635e9fbafa41bf08389b8861a342f9fc4	reader-59	release		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	take		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0x1507e7f9fb51d3709795677c3d1ce7f9ca3d6434	reader-59	release		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	take		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0x378e9efa7395a502327d4550b4564fa977d02537	reader-59	release		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	take		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0xb6612f3f1576a1df57309c55201dc5f03ac57639	reader-59	release		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0xc8efd5909026c22508912ffdc1948c0cdf73f627	reader-59	take		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0xc8efd5909026c22508912ffdc1948c0cdf73f627	reader-59	release		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	take		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0xea95e4636badc00881f8f73a0623b0fe8627b6da	reader-59	release		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	take		
+2026-12-11T02:45:12Z	signed-shortcut-lost|0xf6f0111ff93f4c44e10613eb1677ce3175561588	reader-59	release		
+2026-12-11T02:50:31Z	rotate-signer-before-migrating|0xf6f4a30eef7cf51ed4ee1415fb3bfdaf3694b0d2	a-f6f4a30e	author	finding	confirmed INFORMATIONAL PQ-17 as servicemanager-f6f4a30e-rotate-signer-before-migrating
+2026-12-11T02:55:13Z	rotate-signer-before-migrating|0xf6f4a30eef7cf51ed4ee1415fb3bfdaf3694b0d2	r-f6f4a30e	refuter	agree	
+2026-12-11T02:55:42Z	rotate-signer-before-migrating|0xf6f4a30eef7cf51ed4ee1415fb3bfdaf3694b0d2	reader-59	author	finding	confirmed INFORMATIONAL PQ-17 as servicemanager-f6f4a30e-rotate-signer-before-migrating
+2026-12-11T02:55:43Z	rotate-signer-before-migrating|0xf6f4a30eef7cf51ed4ee1415fb3bfdaf3694b0d2	reader-59	reader	re-rated	Migration notice: Predicate ServiceManager's validateSignatures checks operator attestations by ECDSA only; the key can rotate itself (rotatePredicateSigningKey) or the 2-of-4 owner Safe can override it. Live: Nest's policy needs one signature from a registered key that approved deposits days before the block; Nest not paused, stake threshold 0 (refuter's reads, added to the notes). Not a duplicate of the PQ-5 card, now linked in related. LOW to INFORMATIONAL; refuter agrees.
+2026-12-11T03:12:20Z	rotate-signer-before-migrating|0xf6f4a30eef7cf51ed4ee1415fb3bfdaf3694b0d2	reader-59	file	re-rated	findings/servicemanager-f6f4a30e-rotate-signer-before-migrating.md
