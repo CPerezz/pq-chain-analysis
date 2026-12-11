@@ -251,3 +251,28 @@ at	key	who	step	outcome	detail
 2026-12-11T17:11:07Z	sender-gas-limits|0xbbae9cc87ae22e88b657dce2fc526885c1807599	reader-67	file	removed	findings/rewardvault-bbae9cc8-sender-gas-limits.md
 2026-12-11T17:13:07Z	7702-own-key-only|0x780d5819fe00baa1f2fa4ac47e2dcee67c42e184	reader-67	file	re-rated	findings/contract-780d5819-7702-own-key-only.md
 2026-12-11T17:15:08Z	rotate-signer-before-migrating|0xc3a5d5023b9f7b0aebe9dd49b9b4d02c6877061f	reader-67	file	re-rated	findings/tycoon-c3a5d502-rotate-signer-before-migrating.md
+2026-12-11T17:28:41Z	entry-by-own-signature-only|0xb81b4377bef32837551ca5ef1e61cd5678567cc7	reader-67	take		
+2026-12-11T17:28:41Z	fixed-signer|0x2c6f01799fa9db1e7f2797e5ba892b72b865571d	reader-67	take		
+2026-12-11T17:28:41Z	rotate-signer-before-migrating|0x00000000b55a1126458841cc756e565c50759484	reader-67	take		
+2026-12-11T17:28:41Z	rotate-signer-before-migrating|0x2bd938cf96430b7b0879f76b010b589aeec2127c	reader-67	take		
+2026-12-11T17:28:41Z	rotate-signer-before-migrating|0x87aced3c18ae7e0d5b00913d3384ec80c816cf89	reader-67	take		
+2026-12-11T17:28:41Z	rotate-signer-before-migrating|0xa6794dec66df7d8b69752956df1b28ca93f77cd7	reader-67	take		
+2026-12-11T17:28:41Z	rotate-signer-before-migrating|0xbaf948657daf4315098644c9b7c880146174ff4e	reader-67	take		
+2026-12-11T17:28:41Z	rotate-signer-before-migrating|0xbdd3e80c97d443314bee0af74c903863f7dc319d	reader-67	take		
+2026-12-11T17:28:41Z	rotate-signer-before-migrating|0xccccccccc9507ce17987409cc8c598733ba9b670	reader-67	take		
+2026-12-11T17:28:41Z	sender-gas-limits|0x0f11d0d1671519683bd48abf3dbe779e300941cd	reader-67	take		
+2026-12-11T17:28:41Z	sender-gas-limits|0x3aa07cd56d3e46c7b8613681dc2734cf17f267d0	reader-67	take		
+2026-12-11T17:28:41Z	signed-shortcut-lost|0x0290b74980c051eb46b84b1236645444e77da0e9	reader-67	take		
+2026-12-11T17:28:41Z	signed-shortcut-lost|0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27	reader-67	take		
+2026-12-11T17:28:41Z	signed-shortcut-lost|0x34713d215b51325188fe1e4d4128be6e8aaa87ce	reader-67	take		
+2026-12-11T17:28:41Z	signed-shortcut-lost|0x4579b300c7fae87ddcdc9b98c6ae89201ebcee1c	reader-67	take		
+2026-12-11T17:38:39Z	rotate-signer-before-migrating|0x2bd938cf96430b7b0879f76b010b589aeec2127c	a-2bd938cf	author	finding	confirmed INFORMATIONAL PQ-17 as fairxyzpolygonzkevm-2bd938cf-signer-upgrade-only
+2026-12-11T17:43:00Z	rotate-signer-before-migrating|0xccccccccc9507ce17987409cc8c598733ba9b670	a-cccccccc	author	finding	confirmed INFORMATIONAL PQ-17 as coin-cccccccc-rotate-signer-before-migrating
+2026-12-11T17:56:08Z	rotate-signer-before-migrating|0x2bd938cf96430b7b0879f76b010b589aeec2127c	r-2bd938cf	refuter	agree	
+2026-12-11T17:58:45Z	rotate-signer-before-migrating|0xccccccccc9507ce17987409cc8c598733ba9b670	r-cccccccc	refuter	agree	
+2026-12-11T18:00:34Z	rotate-signer-before-migrating|0x2bd938cf96430b7b0879f76b010b589aeec2127c	reader-67	reader	moved	Fair.xyz's signed mint checks a signature against an internal constant signer (lines 84-85) that no setter replaces: only _authorizeUpgrade (onlyOwner, owner a live EOA with nonce 422) can, so the old root issue is wrong: signer-upgrade-only, PQ-17, INFORMATIONAL (was LOW). Dormant, not closed: all three stages ended (viewCurrentStage reverts SaleNotActive) but setStages from the owner accepts a new stage; merkleMint still mints on an allowlist stage without a signature. Refuter agreed; no corrections. Checked with verify_card.py (accept).
+2026-12-11T18:00:46Z	rotate-signer-before-migrating|0xccccccccc9507ce17987409cc8c598733ba9b670	reader-67	reader	re-rated	Coin's signature-gated mint compares a recovery with one stored signer, which setSigner (onlyOwner, owner a live EOA with nonce 186) replaces, so the key holder rotates before its account takes real code. Re-rated LOW to INFORMATIONAL (migration notice, PQ-17). Dormant, not closed: mintEnd passed and a mint reverts MintClosed, but setMintEnd is onlyOwner; the owner's unsigned adminMint stays open, which the card says. Refuter agreed; no corrections. Checked with verify_card.py (accept).
+2026-12-11T18:16:21Z	signed-shortcut-lost|0x34713d215b51325188fe1e4d4128be6e8aaa87ce	a-34713d21	author	finding	confirmed INFORMATIONAL PQ-19 as aidollaralphausbd-34713d21-signed-shortcut-lost
+2026-12-11T18:18:38Z	signed-shortcut-lost|0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27	a-02e60f97	author	finding	confirmed INFORMATIONAL PQ-19 as snpbridgereleasevault-02e60f97-signed-shortcut-lost
+2026-12-11T18:39:47Z	signed-shortcut-lost|0x34713d215b51325188fe1e4d4128be6e8aaa87ce	r-34713d21	refuter	agree	
+2026-12-11T18:40:43Z	signed-shortcut-lost|0x34713d215b51325188fe1e4d4128be6e8aaa87ce	reader-67	reader	re-rated	AIDollarAlphaUSBD's permit recovers with ecrecover and compares with the holder named in the call, with no ERC-1271 dispatch (its own isValidateSignature is a manager-only view), beside a direct approve that stays open. A holder loses only the signed way, and only by moving its own account to real code: re-rated LOW to INFORMATIONAL (migration notice, PQ-19). Live at the block (a fresh permit succeeds; no pause, role or switch on the path). This address holds no USBD and no ETH; the six other copies are their own rows. Refuter agreed; no corrections. Checked with verify_card.py (accept).
