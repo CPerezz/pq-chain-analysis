@@ -241,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that re-ran ok at the block, on verified source. The mechanism holds: executeMint and executeBurn both pass through _checkMultiSignatures (mint, burn), which requires at least the stored threshold of distinct executors, each in the stored set (member) and each signature's ecrecover equal to the executor named for it (ecdsa); the stored set is three accounts, threshold two, active since the initialization value 1 (execs, thr). The rotation path is open: updateExecutors installs a new set signed by the current executors, effective 1.5 to 5 days later (rotate), no second set exists so no rotation is pending (nonext), and the admin can upgrade the UUPS implementation (upgrade, admin). The migration-notice condition (step 6) is stated through guards at the block: all three executor accounts hold no code (execeoa1-3), a real execution of the bridge succeeded (exetx, tokenname pins Merlin BTC), so nothing breaks until an executor's account takes real code - then that signature stops counting and the other two can rotate the set; a delegation still recovers. whose is empty by design: the card says what the bridge does to minted and deposited tokens without attributing holdings."
   claims: "f8a0f9732a2e886b29838271f48978fb984b3e16ce792bfb2067a74bacc1e7db"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint and executeBurn recover each signature with ecrecover against the stored executor set, three codeless accounts with threshold two and no pending rotation, and updateExecutors plus the admin upgrade keep the path fixable."
+  claims: "f8a0f9732a2e886b29838271f48978fb984b3e16ce792bfb2067a74bacc1e7db"
 related: []
 ---
 

@@ -205,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim's checks re-ran ok at the block; the stored signer is still a codeless EOA and the payout allowance stands, so the signed buy path is open though idle."
   claims: "da634c404106a729cd41ee35ff0e53fc0c174eb507eb8b77d56a25105a814f9e"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buy requires ECDSA.recover to equal the one stored signer (buy-badsig, signer-slot, high-s), setSignAddress is owner-only and replaces it, no ERC-1271 selector in any form is in the code, and the payout allowance and owner account are live at the block."
+  claims: "da634c404106a729cd41ee35ff0e53fc0c174eb507eb8b77d56a25105a814f9e"
 related: []
 ---
 
