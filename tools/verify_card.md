@@ -59,6 +59,12 @@ one class:
   whatever its pattern or wording. A different issue at the same address is not a duplicate, nor is a card for
   another address that runs the same code: each address gets its own card.
 - sensitive: it describes a fault usable today, unrelated to quantum computers or a protocol change. Give no detail.
+The card's header facts (`contract.*`, `value.*`, `activity.*`, `copies`) and the Reviewer-notes line "Header
+facts: this address alone, at block N; K addresses run this code" are read by the tools (`new_finding.py`,
+`verify.py`'s facts check, the dossier) and re-checked by `verify.py` and CI: they are not the author's claims,
+and are never grounds for `unproven`. A sentence of What happens, Evidence or the justification that restates
+one of those numbers still needs its own check: `contract.copies: 54` as a header fact is the tools' read, but
+"54 addresses run this code" in Evidence needs a check of its own.
 Never reject over severity, rating, relevance, wording or missing optional information: those are notes. A
 candidate may leave fields empty and keep open questions: judge what it states.
 
