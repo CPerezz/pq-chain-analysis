@@ -159,7 +159,7 @@ checks:
   line: 677
   has: "address signerAddress = ecrecover(h, uint8(rawVs[i])+27, rs[i], ss[i]);"
   says: "each node signature on a report is checked with ECDSA recovery"
-  for: [what, evidence-2]
+  for: [what, evidence-2, evidence-3]
 - id: hop-23f9
   source: "0x23f966de6c008601972a8057b5767f70e91cf66f"
   file: "contracts/oracle/contractRates/susds/main.sol"
@@ -167,6 +167,65 @@ checks:
   has: "contract SUSDSContractRate is FluidContractRate {"
   says: "the hop contract is sUSDS's share price"
   for: [what, notes]
+- id: fx-owner
+  call: "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
+  fn: "owner()(address)"
+  is: "0xb031913cb7ad81b8a4ba412b471c2da69bea410b"
+  says: "the vault factory's owner is the VaultFactoryOwner wrapper 0xb031913c"
+  for: [notes]
+- id: fx-gov-auth
+  source: "0xb031913cb7ad81b8a4ba412b471c2da69bea410b"
+  file: "ownerWrapper.sol"
+  line: 137
+  has: "function setGlobalAuth(address globalAuth_, bool allowed_) external onlyGovernance {"
+  says: "the wrapper grants factory auths only for governance"
+  for: [notes, justification]
+- id: fx-gov-spell
+  source: "0xb031913cb7ad81b8a4ba412b471c2da69bea410b"
+  file: "ownerWrapper.sol"
+  line: 152
+  has: "function spell(address target_, bytes memory data_) external onlyGovernance returns (bytes memory) {"
+  says: "and runs arbitrary calls only for governance"
+  for: [notes]
+- id: fx-team-global
+  call: "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
+  fn: "isGlobalAuth(address)(bool)"
+  args: ["0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e"]
+  is: false
+  says: "Fluid's team multisig 0x4f6f977a holds no global auth"
+  for: [notes, justification]
+- id: fx-team-vault
+  call: "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
+  fn: "isVaultAuth(address,address)(bool)"
+  args: ["0x258d4e760b08a6929ef23ab0dce5ce2837fe61a5", "0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e"]
+  is: false
+  says: "nor an auth on this vault"
+  for: [notes, justification]
+- id: fx-fee-auth
+  selector: "0xef363ba369bd2140c5371c973da9542c08ba9f9f"
+  fn: "updateOracle(address)"
+  absent: true
+  says: "the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch"
+  for: [notes]
+- id: ub-slot
+  call: "0x258d4e760b08a6929ef23ab0dce5ce2837fe61a5"
+  data: "0xb7791bf2"
+  is: "0x00000000000000000000000052aa899454998be5b000ad077a46bbe360f4e497000000000000000000000000324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d0000000000000000000000005ddf07980add152d518ae463269e1a97e93ee1a9000000000000000000000000bd6c8ee7cb9a13333e043c4d5fcf3ac125f7f890000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf000000000000000000000000a3931d71877c0e7a3148cb7eb4463524fec27fbd00000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000005665712334a6cd5c4420e4fbfbf777a12bad4b6cb599c88eddb329888a71aba44628e5024de98b800deddc6c8fed08100372277551494fb432a9670410e41744d69e1d3400272d2b2bdc6581daf086336c59a3feedd0c2d4d6b062da4573205c8e82228ca79193ee6ac80987de9c307f1f2130bc8be928a553906afbb276a29808"
+  says: "the vault's constants name its user borrow slot at the Liquidity layer, 0x82228ca7…"
+  for: [notes]
+- id: ub-paused-bit
+  source: "0x258d4e760b08a6929ef23ab0dce5ce2837fe61a5"
+  file: "contracts/libraries/liquiditySlotsLink.sol"
+  line: 86
+  has: "uint256 internal constant BITS_USER_BORROW_IS_PAUSED = 255;"
+  says: "bit 255 of a user borrow word is the Liquidity layer's pause flag"
+  for: [notes]
+- id: ub-word
+  storage: "0x52aa899454998be5b000ad077a46bbe360f4e497"
+  slot: "0x82228ca79193ee6ac80987de9c307f1f2130bc8be928a553906afbb276a29808"
+  is: "0x80000050000a00ffffff0004d1eba3f7038000000000003a419f00ae049b9401"
+  says: "this vault's user borrow word has bit 255 set: the Liquidity layer has paused its borrowing"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
@@ -196,17 +255,19 @@ The vault's operate path reads the oracle stored in vaultVariables2 (main.sol li
 
 - Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 0 sUSDS there against a borrow limit of about 19,661,095 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
+- No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
+- Path state: the Liquidity layer has paused this vault's borrowing (bit 255 of its user borrow word, check ub-word); the state of the oracle-read paths is open (Questions).
 - Bounded: nothing else checks the price; the vault's collateral factor is applied to the forged rate itself.
 - eth_getCode at block 26,600,000: 23,761 bytes
-- not a proxy: the EIP-1967 implementation slot is empty; the admin module it delegates to is fixed in its code (check admin-fixed), so upgradeable is config-only
-- Sourcify/Blockscout for 0x258d4e760b08a6929ef23ab0dce5ce2837fe61a5: verified, name FluidVaultT1
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+
 
 ### Questions
 
-- Does a Fluid team multisig hold a global or vault auth on the factory? Only the timelock was read; a multisig auth would make the fix one known operator's setting (LOW).
+- The Liquidity layer has paused this vault's borrowing. Which paths that read the oracle still move value while it is paused (a collateral withdrawal against existing debt, a liquidation), and which function and role can unpause it? Read the Liquidity layer's pause and operate source before stating live, dormant or closed.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-11: checked by casparschwa (Claude): the open question answered as in #1458 (no team multisig holds an auth that can switch the oracle), MEDIUM kept; the path's state is narrowed to a question.

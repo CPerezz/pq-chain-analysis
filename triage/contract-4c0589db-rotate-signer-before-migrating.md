@@ -38,6 +38,16 @@ checks:
   has: "a7fc7a07"
   says: the code dispatches addController, the setter of the stored controller keys
   for: [what, evidence-1]
+- id: claimtypehash
+  bytecode: "0xcebb4e0d289462e848cfef6233e3233b252f66e2"
+  has: "80636b0509b1"
+  says: the code dispatches the CLAIM_TYPEHASH getter beside the claim state
+  for: [what, evidence-1]
+- id: approvetypehash
+  bytecode: "0xcebb4e0d289462e848cfef6233e3233b252f66e2"
+  has: "8063c9f10f8c"
+  says: the code dispatches the APPROVE_TYPEHASH getter beside the approve state
+  for: [what, evidence-1]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
@@ -54,19 +64,20 @@ This token module pays claims against CLAIM_TYPEHASH vouchers of stored controll
 
 ## Evidence
 
-- The [bytecode](https://etherscan.io/address/0xcebb4e0d289462e848cfef6233e3233b252f66e2#code) carries the ecrecover precompile call.
+- The [implementation bytecode](https://etherscan.io/address/0xcebb4e0d289462e848cfef6233e3233b252f66e2#code) dispatches addController and the CLAIM_TYPEHASH and APPROVE_TYPEHASH getters.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A standalone unverified module (no proxy). Its ABI resolves CLAIM_TYPEHASH, APPROVE_TYPEHASH, addController, controllers, GRACE_PERIOD and STEALTH_SCHEME_ID; the code carries the ecrecover precompile call. The controller setter guard was not resolved.
+A UUPS proxy whose implementation 0xcebb4e0d289462e848cfef6233e3233b252f66e2 resolves CLAIM_TYPEHASH, APPROVE_TYPEHASH, addController, controllers, GRACE_PERIOD and STEALTH_SCHEME_ID. The claim path validates CLAIM_TYPEHASH vouchers against the stored controllers mapping: the recovered address is compared with the controller stored for the account the voucher names, and addController is the setter that re-keys it (the admin in the header is the setter's authority). The narrowed open question is the controllers() entry for the account a live claimWithSig voucher names. Path state at the block: live as far as its read guards go — the controller mapping and its addController setter are the stored re-key path, and no flag, cap or window guard was read on the claim path.
 
 ### Checks
 
 - Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
-- Questions: the compare target of the recovery, and the guard on the entry that reaches it.
+- The addController dispatch and the two typehash getters above sit in the implementation bytecode.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: read the typehash getters and the controller setter at the block; the compare target is the controllers mapping entry for the voucher's account. parithosh:01a25b36-9d47 (Zhipu (GLM)).

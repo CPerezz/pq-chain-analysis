@@ -1,0 +1,337 @@
+at	key	who	step	outcome	detail
+2026-12-11T02:43:28Z	7702-own-key-only|0x0314545bb008b00b02e04c8962b5212645cdcd69	reader-73	take		
+2026-12-11T02:43:28Z	7702-own-key-only|0x0d848fa26762789d5754910ae26199a91fabd0b8	reader-73	take		
+2026-12-11T02:43:28Z	7702-own-key-only|0x5773303a580ebb18179aae36dc36d29d4604469c	reader-73	take		
+2026-12-11T02:43:28Z	entry-by-own-signature-only|0x55166003fabbe07a97e66743e696f5e6cb9a300b	reader-73	take		
+2026-12-11T02:43:28Z	entry-by-own-signature-only|0x5773303a580ebb18179aae36dc36d29d4604469c	reader-73	take		
+2026-12-11T02:43:28Z	entry-by-own-signature-only|0x5f4811e122b4adbe2dc6f324e903483f813f4088	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x0527a522e186859dfdce6d62a2577e3dbbf8e8f3	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x0b1866692f2c4770c3fed4376090f4daec90c00e	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x0c00b43cc17bb5659909f247f9b3cf61fd745392	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x10aac939e544646d2c1a28d3bc59ae75568d212b	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x1120fef8d30bc4023efd178760fa8b779b4fac18	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x1d233d59705021b314e2322dc2ade17877e0836d	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x1df423d40fb156dc1d51b56164cee839f901aa97	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x1e725bcc09ad221d35af5adeda404fb2147b43fa	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x24f3c63328b19d30c37ff37c0284e81bda14ba74	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x2709c14d05415cf9f2ba140e9d02762c4843643c	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x2db78a7ce712ae4c5436d3d61676e613646f1e32	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x2dc16d7cff368b4362e91925b3a43cb20c690bd9	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x2dce3f7d9e17cbbb41abb25ebfd156f15b368447	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x3193d3244904c49842e43a603c34bc8dcff844c5	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x34f08f2a3f4a86531e9c4139fde571a62689afec	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x360ce3bce6f4235f72725f8a905c32c5434aecc6	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x4107873164d3f7ad5e22a186f70b6976183862ba	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x4150c6dd6b6a17fe533f77802e33fd3e321032a2	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x44f8d195e3fb4d6f8611748761dbfaef2eb1ae0e	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x4e50adfc953551286bbd7fee2b2b846d1d227394	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x68333987e2fe8ce6d7e4d072a604b3e9bd4b15ae	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x6d84f0831ffaf5ac1d811dc13540881d2862c539	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x75d2be781770befa5e939ddd9df657fd52fe1385	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x7e203c8c568cfbcad41658a51ec07c0af4af5735	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x8104e3ad430ea6d354d013a6789fdfc71e671c43	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x85233a4ac70ca03c8c8d95a073245e7a8064ccb5	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x91c7b17839e4a12d665b7c5d12230c4dd77b81e6	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x939390797882a3440554abc2c6ba6cc6b1368f64	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0x9b6db880376d0dbbcadea88f7c9bac253b2308c5	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xa4c92e381a1a57f3de945523f91ab89ebb2dc063	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xb802b54f8c8a16e68cf136bdd556d949710614e7	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xb817590ed93a79d596312608057f98b94f7036ec	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xba4961de8ba4a3754f3ed3fe8b05903dc794cde3	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xbf314cece0d111ac45d956b5b4d0a7759e1af1b7	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xc65345387a2d86e6adde339102da27241f0e00ed	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xc7b76846de3db54db45c8b5debcabff4b0834f78	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xcc04fce9df53c2c978dba7a3cab8deadcb62c68e	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xcd597eb99f10bc5f73af23f1b81e80bb0dc94d42	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xce8635e5d0a0d2e9b9b8919d3a5d82ee390cc3d6	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xcfc87f6579bac55cefd180165777abaa1847ffbd	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xd83c448854838d4f50b9df1fa1afafb1f5483fee	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xdeadab7c1324c0614e1512e3034bddd44f7fface	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xe149899af7afd120b34cd7e09d3cef72fd249650	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xe1bd5802406d41160aae5a2cd4943e5ba230bfff	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xe4462eb568e2dfbb5b0ca2d3dbb1a35c9aa98aad	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xe4638b681b9f5b4ae99cd783329bde66a50914b5	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xee1270ab435413396a050ee0758907e805eae607	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xf0eedcbe96e76ea4739b2edc951fff1fbfd6bd09	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xf39e0064942cb5ba0623381dda3056fede56df55	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xf3de3c0d654fda23dad170f0f320a92172509127	reader-73	take		
+2026-12-11T02:43:28Z	rotate-signer-before-migrating|0xf3fd6267266bf9b3e356bc5bda6bc05c0e213710	reader-73	take		
+2026-12-11T02:43:28Z	sender-gas-limits|0x494fda42a2dcc3005886a6f59f144bb000fc584b	reader-73	take		
+2026-12-11T02:43:28Z	sender-gas-limits|0x6f27b4c3307b79c6fc91349db8ae55ef87cac885	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x016ea66555f408c1b9e278bc7a7fe0dc69bbb930	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x06e4c7458400777f24d618ca07ee837f3939e374	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x099b2cff93432d13981897bc48cc412e949a1aa5	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x0b7f582492224fea76b91ae202c6bb56cd156406	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x0fa3e084b13f4385d1159a8d80f0b08666800c24	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x11b3f026db143322f9d576d6428885c4be5f815e	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x13fabb180cfdd8171bc733f3d486c7450ad589cf	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x14c1878bd3f989d0d2199c537ea1a6d3b5225d05	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x14e8865d1734de5ecc56a8b60ff188b19a2ebcae	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x1d8a639cdcd6b2511f2bb16011da21da82d44a8e	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x233cbc0109475b5a85da23b997105fc16b73e7fc	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x25a6d3384b18c15fc61bc513a7612906d550489f	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x2a3fbdd4e77f9be9da38f40640aa5f09ac0d7165	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x2e20fd963c2b2e5eb1498edf1ea69d2cf77f2e9a	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x39795344cbcc76cc3fb94b9d1b15c23c2070c66d	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x40a113d1ffec298a95969eca1d8a52261a10dc53	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x413ecce5d56204962090eef1dead4c0a247e289b	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x4670c8e0e7d845f274977ff663c79c81ffe41290	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x4872bb4803b8d50c0b4892dc593956904e5e9b12	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x49b6d97180685b2da2596b42126c160c827ad125	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x4df7d379b921b4fca0d77ba4bd12c539df2f6e02	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x580080a1a55da9082af823c634a4d4c6154bd660	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x5b3240b6be3e7487d61cd1afdfc7fe4fa1d81e64	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x60a083ad9b6b8b18970141e5bbf711cf0db67be2	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x7b70d421a2946a89a75864638b720278335c6039	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x7c13bc62e279a7c95aaf16b3c15922f19fcac214	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x8a7d723836f77a1a93d70f27e19c80fece420f03	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0x982be58c67689e0bab9e884c30e7a6e78e064c9d	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xb60c2019ddb48623ed1d134b2bb42f437c6a0202	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xb732473b9b1e56f8d1e68bc3fd8bb65e9a338e03	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xbcbeae3620b3280df67143ad7ec45d67c5a4355e	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xc82bbe41f2cf04e3a8efa18f7032bdd7f6d98a81	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xd3874da9a159c1cf2ccf2bce0bf11c6115549c19	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xd433a216266d998c557441ce722c13307be3597f	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xd48135b9473340683ae503556dbaee74cc12c460	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xd74200b38da4a65ddf1e21f7c9e14109393c4ae6	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xda161d0cfb4f836070e31fbf46bd771fae2f8e87	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xe3451fd6c9f259fdb065834c719f40b64dca09f0	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xf92c2898fd81865b991db3bbc3ce0eb00ccbba83	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xfb8424e027ed1c12e21e8d00f7445d5b8c98bc8b	reader-73	take		
+2026-12-11T02:43:28Z	signed-shortcut-lost|0xfe24554bdbbb567f0cf565ef9f099123b3c24c37	reader-73	take		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0x0c00b43cc17bb5659909f247f9b3cf61fd745392	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0x10aac939e544646d2c1a28d3bc59ae75568d212b	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0x1e725bcc09ad221d35af5adeda404fb2147b43fa	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0x34f08f2a3f4a86531e9c4139fde571a62689afec	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0x68333987e2fe8ce6d7e4d072a604b3e9bd4b15ae	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0x75d2be781770befa5e939ddd9df657fd52fe1385	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0x8104e3ad430ea6d354d013a6789fdfc71e671c43	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0x85233a4ac70ca03c8c8d95a073245e7a8064ccb5	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0xba4961de8ba4a3754f3ed3fe8b05903dc794cde3	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0xbf314cece0d111ac45d956b5b4d0a7759e1af1b7	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0xcd597eb99f10bc5f73af23f1b81e80bb0dc94d42	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0xce8635e5d0a0d2e9b9b8919d3a5d82ee390cc3d6	reader-73	release		
+2026-12-11T02:43:48Z	rotate-signer-before-migrating|0xf39e0064942cb5ba0623381dda3056fede56df55	reader-73	release		
+2026-12-11T02:43:48Z	signed-shortcut-lost|0x016ea66555f408c1b9e278bc7a7fe0dc69bbb930	reader-73	release		
+2026-12-11T02:43:48Z	signed-shortcut-lost|0x13fabb180cfdd8171bc733f3d486c7450ad589cf	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0x0527a522e186859dfdce6d62a2577e3dbbf8e8f3	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0x3193d3244904c49842e43a603c34bc8dcff844c5	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0x360ce3bce6f4235f72725f8a905c32c5434aecc6	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0x4e50adfc953551286bbd7fee2b2b846d1d227394	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0x6d84f0831ffaf5ac1d811dc13540881d2862c539	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0x7e203c8c568cfbcad41658a51ec07c0af4af5735	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0x9b6db880376d0dbbcadea88f7c9bac253b2308c5	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0xa4c92e381a1a57f3de945523f91ab89ebb2dc063	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0xb817590ed93a79d596312608057f98b94f7036ec	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0xcfc87f6579bac55cefd180165777abaa1847ffbd	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0xd83c448854838d4f50b9df1fa1afafb1f5483fee	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0xe149899af7afd120b34cd7e09d3cef72fd249650	reader-73	release		
+2026-12-11T02:43:49Z	rotate-signer-before-migrating|0xe4638b681b9f5b4ae99cd783329bde66a50914b5	reader-73	release		
+2026-12-11T02:43:49Z	signed-shortcut-lost|0x2a3fbdd4e77f9be9da38f40640aa5f09ac0d7165	reader-73	release		
+2026-12-11T02:43:49Z	signed-shortcut-lost|0x7c13bc62e279a7c95aaf16b3c15922f19fcac214	reader-73	release		
+2026-12-11T02:43:49Z	signed-shortcut-lost|0xfb8424e027ed1c12e21e8d00f7445d5b8c98bc8b	reader-73	release		
+2026-12-11T02:43:49Z	signed-shortcut-lost|0xfe24554bdbbb567f0cf565ef9f099123b3c24c37	reader-73	release		
+2026-12-11T02:43:50Z	rotate-signer-before-migrating|0x0b1866692f2c4770c3fed4376090f4daec90c00e	reader-73	release		
+2026-12-11T02:43:50Z	rotate-signer-before-migrating|0x91c7b17839e4a12d665b7c5d12230c4dd77b81e6	reader-73	release		
+2026-12-11T02:43:50Z	rotate-signer-before-migrating|0xb802b54f8c8a16e68cf136bdd556d949710614e7	reader-73	release		
+2026-12-11T02:43:50Z	rotate-signer-before-migrating|0xf3de3c0d654fda23dad170f0f320a92172509127	reader-73	release		
+2026-12-11T02:43:50Z	rotate-signer-before-migrating|0xf3fd6267266bf9b3e356bc5bda6bc05c0e213710	reader-73	release		
+2026-12-11T02:43:50Z	signed-shortcut-lost|0x099b2cff93432d13981897bc48cc412e949a1aa5	reader-73	release		
+2026-12-11T02:43:50Z	signed-shortcut-lost|0x11b3f026db143322f9d576d6428885c4be5f815e	reader-73	release		
+2026-12-11T02:43:50Z	signed-shortcut-lost|0x14e8865d1734de5ecc56a8b60ff188b19a2ebcae	reader-73	release		
+2026-12-11T02:43:50Z	signed-shortcut-lost|0x1d8a639cdcd6b2511f2bb16011da21da82d44a8e	reader-73	release		
+2026-12-11T02:43:50Z	signed-shortcut-lost|0x2e20fd963c2b2e5eb1498edf1ea69d2cf77f2e9a	reader-73	release		
+2026-12-11T02:43:50Z	signed-shortcut-lost|0x5b3240b6be3e7487d61cd1afdfc7fe4fa1d81e64	reader-73	release		
+2026-12-11T02:43:50Z	signed-shortcut-lost|0x7b70d421a2946a89a75864638b720278335c6039	reader-73	release		
+2026-12-11T02:43:50Z	signed-shortcut-lost|0x8a7d723836f77a1a93d70f27e19c80fece420f03	reader-73	release		
+2026-12-11T02:43:50Z	signed-shortcut-lost|0xb732473b9b1e56f8d1e68bc3fd8bb65e9a338e03	reader-73	release		
+2026-12-11T02:43:50Z	signed-shortcut-lost|0xc82bbe41f2cf04e3a8efa18f7032bdd7f6d98a81	reader-73	release		
+2026-12-11T02:43:51Z	rotate-signer-before-migrating|0xc7b76846de3db54db45c8b5debcabff4b0834f78	reader-73	release		
+2026-12-11T02:43:51Z	rotate-signer-before-migrating|0xcc04fce9df53c2c978dba7a3cab8deadcb62c68e	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0x06e4c7458400777f24d618ca07ee837f3939e374	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0x233cbc0109475b5a85da23b997105fc16b73e7fc	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0x40a113d1ffec298a95969eca1d8a52261a10dc53	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0x4670c8e0e7d845f274977ff663c79c81ffe41290	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0x49b6d97180685b2da2596b42126c160c827ad125	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0x580080a1a55da9082af823c634a4d4c6154bd660	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0x60a083ad9b6b8b18970141e5bbf711cf0db67be2	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0xbcbeae3620b3280df67143ad7ec45d67c5a4355e	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0xd3874da9a159c1cf2ccf2bce0bf11c6115549c19	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0xd433a216266d998c557441ce722c13307be3597f	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0xd48135b9473340683ae503556dbaee74cc12c460	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0xd74200b38da4a65ddf1e21f7c9e14109393c4ae6	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0xda161d0cfb4f836070e31fbf46bd771fae2f8e87	reader-73	release		
+2026-12-11T02:43:51Z	signed-shortcut-lost|0xe3451fd6c9f259fdb065834c719f40b64dca09f0	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0x1120fef8d30bc4023efd178760fa8b779b4fac18	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0x1d233d59705021b314e2322dc2ade17877e0836d	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0x1df423d40fb156dc1d51b56164cee839f901aa97	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0x24f3c63328b19d30c37ff37c0284e81bda14ba74	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0x2709c14d05415cf9f2ba140e9d02762c4843643c	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0x2db78a7ce712ae4c5436d3d61676e613646f1e32	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0x2dc16d7cff368b4362e91925b3a43cb20c690bd9	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0x4107873164d3f7ad5e22a186f70b6976183862ba	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0x4150c6dd6b6a17fe533f77802e33fd3e321032a2	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0xc65345387a2d86e6adde339102da27241f0e00ed	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0xdeadab7c1324c0614e1512e3034bddd44f7fface	reader-73	release		
+2026-12-11T02:43:52Z	rotate-signer-before-migrating|0xf0eedcbe96e76ea4739b2edc951fff1fbfd6bd09	reader-73	release		
+2026-12-11T02:43:52Z	signed-shortcut-lost|0x0b7f582492224fea76b91ae202c6bb56cd156406	reader-73	release		
+2026-12-11T02:43:52Z	signed-shortcut-lost|0x413ecce5d56204962090eef1dead4c0a247e289b	reader-73	release		
+2026-12-11T02:43:52Z	signed-shortcut-lost|0x4872bb4803b8d50c0b4892dc593956904e5e9b12	reader-73	release		
+2026-12-11T02:43:52Z	signed-shortcut-lost|0x4df7d379b921b4fca0d77ba4bd12c539df2f6e02	reader-73	release		
+2026-12-11T02:43:52Z	signed-shortcut-lost|0xf92c2898fd81865b991db3bbc3ce0eb00ccbba83	reader-73	release		
+2026-12-11T02:43:53Z	rotate-signer-before-migrating|0x2dce3f7d9e17cbbb41abb25ebfd156f15b368447	reader-73	release		
+2026-12-11T02:43:53Z	rotate-signer-before-migrating|0x44f8d195e3fb4d6f8611748761dbfaef2eb1ae0e	reader-73	release		
+2026-12-11T02:43:53Z	rotate-signer-before-migrating|0x939390797882a3440554abc2c6ba6cc6b1368f64	reader-73	release		
+2026-12-11T02:43:53Z	rotate-signer-before-migrating|0xe1bd5802406d41160aae5a2cd4943e5ba230bfff	reader-73	release		
+2026-12-11T02:43:53Z	rotate-signer-before-migrating|0xe4462eb568e2dfbb5b0ca2d3dbb1a35c9aa98aad	reader-73	release		
+2026-12-11T02:43:53Z	rotate-signer-before-migrating|0xee1270ab435413396a050ee0758907e805eae607	reader-73	release		
+2026-12-11T02:43:53Z	signed-shortcut-lost|0x0fa3e084b13f4385d1159a8d80f0b08666800c24	reader-73	release		
+2026-12-11T02:43:53Z	signed-shortcut-lost|0x14c1878bd3f989d0d2199c537ea1a6d3b5225d05	reader-73	release		
+2026-12-11T02:43:53Z	signed-shortcut-lost|0x25a6d3384b18c15fc61bc513a7612906d550489f	reader-73	release		
+2026-12-11T02:43:53Z	signed-shortcut-lost|0x39795344cbcc76cc3fb94b9d1b15c23c2070c66d	reader-73	release		
+2026-12-11T02:43:53Z	signed-shortcut-lost|0x982be58c67689e0bab9e884c30e7a6e78e064c9d	reader-73	release		
+2026-12-11T02:43:53Z	signed-shortcut-lost|0xb60c2019ddb48623ed1d134b2bb42f437c6a0202	reader-73	release		
+2026-12-11T02:48:29Z	7702-own-key-only|0x5773303a580ebb18179aae36dc36d29d4604469c	a-5773303a	author	finding	confirmed INFORMATIONAL PQ-20 as testclaim-5773303a-7702-own-key-only
+2026-12-11T02:48:46Z	7702-own-key-only|0x0d848fa26762789d5754910ae26199a91fabd0b8	a-0d848fa2	author	not-affected	not-affected
+2026-12-11T02:50:03Z	7702-own-key-only|0x0d848fa26762789d5754910ae26199a91fabd0b8	r-0d848fa2	refuter	unsure	The checks show one own-address comparison and two reverts; that all three signed functions compare with ADDRESS is not backed by a check.
+2026-12-11T02:51:38Z	7702-own-key-only|0x5773303a580ebb18179aae36dc36d29d4604469c	r-5773303a	refuter	agree	
+2026-12-11T02:51:58Z	7702-own-key-only|0x5773303a580ebb18179aae36dc36d29d4604469c	reader-73	reader	kept	testclaim is EIP-7702 rescue logic: its relay sweeps a delegated account's tokens on that account's own EIP-712 signature, and its isValidSignature accepts only signatures that recover to the account itself. PQ-20, INFORMATIONAL: nothing breaks under EIP-8151 unless an account runs this logic as real code (the relay requires an exact EIP-7702 delegation first). Kept as the author wrote it; the refuter agreed on every part, and I read the sheet's checks. The address's entry-by-own-signature-only row does not fit this code (nothing registers or admits an account) and is covered by this card.
+2026-12-11T02:51:59Z	7702-own-key-only|0x0d848fa26762789d5754910ae26199a91fabd0b8	reader-73	reader	question	Not settled here; released unsettled.
+2026-12-11T02:52:16Z	entry-by-own-signature-only|0x5773303a580ebb18179aae36dc36d29d4604469c	reader-73	reader	covered	by 7702-own-key-only|0x5773303a580ebb18179aae36dc36d29d4604469c. Same address as the 7702-own-key-only row, whose card covers it: testclaim registers or admits no account; its relay recovers the named account's own signature to move that account's tokens, which the PQ-20 card describes.
+2026-12-11T02:52:43Z	rotate-signer-before-migrating|0xba4961de8ba4a3754f3ed3fe8b05903dc794cde3	reader-73	author	not-affected	not-affected
+2026-12-11T02:52:44Z	rotate-signer-before-migrating|0xba4961de8ba4a3754f3ed3fe8b05903dc794cde3	reader-73	reader	removed	Removed by the locked recipe: Tally at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here. Nothing is held here. Its code runs at 0x5c8e1db0a5595f8f923bc8674229209c2cf01390 with that account's own state, which is a row of its own. Not used on its own, so not affected here. All 5 checks hold. No agent read this contract.
+2026-12-11T02:52:48Z	signed-shortcut-lost|0x49b6d97180685b2da2596b42126c160c827ad125	reader-73	author	not-affected	not-affected
+2026-12-11T02:52:48Z	signed-shortcut-lost|0x49b6d97180685b2da2596b42126c160c827ad125	reader-73	reader	removed	Removed by the locked recipe: AnchorageToken at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists and no owner is set at this address. Nothing is held here. Its code runs at 0xc803bc88957b86e289ebef6bd647c73f3905cc72 with that account's own state, which is a row of its own. Not used on its own, so not affected here. All 7 checks hold. No agent read this contract.
+2026-12-11T02:52:50Z	rotate-signer-before-migrating|0x2dce3f7d9e17cbbb41abb25ebfd156f15b368447	reader-73	author	not-affected	not-affected
+2026-12-11T02:52:51Z	rotate-signer-before-migrating|0x2dce3f7d9e17cbbb41abb25ebfd156f15b368447	reader-73	reader	removed	Removed by the locked recipe: CryptoartVault at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no owner is set at this address. Nothing is held here. Its code runs at 0x69927b032b0502f6edba5320b80bd6b50a81e654 with that account's own state, which is a row of its own. Not used on its own, so not affected here. All 6 checks hold. No agent read this contract.
+2026-12-11T02:52:52Z	rotate-signer-before-migrating|0x24f3c63328b19d30c37ff37c0284e81bda14ba74	reader-73	author	not-affected	not-affected
+2026-12-11T02:52:52Z	rotate-signer-before-migrating|0x24f3c63328b19d30c37ff37c0284e81bda14ba74	reader-73	reader	removed	Removed by the locked recipe: GORJSAccessPass at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here: no token exists and no owner is set at this address. Nothing is held here. Its code runs at 0xdb9d073439e5064312c60de43083071835d64998 with that account's own state, which is a row of its own. Not used on its own, so not affected here. All 8 checks hold. No agent read this contract.
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x0527a522e186859dfdce6d62a2577e3dbbf8e8f3	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x0b1866692f2c4770c3fed4376090f4daec90c00e	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x0c00b43cc17bb5659909f247f9b3cf61fd745392	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x10aac939e544646d2c1a28d3bc59ae75568d212b	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x1120fef8d30bc4023efd178760fa8b779b4fac18	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x1d233d59705021b314e2322dc2ade17877e0836d	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x1df423d40fb156dc1d51b56164cee839f901aa97	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x1e725bcc09ad221d35af5adeda404fb2147b43fa	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x2709c14d05415cf9f2ba140e9d02762c4843643c	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x2db78a7ce712ae4c5436d3d61676e613646f1e32	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x2dc16d7cff368b4362e91925b3a43cb20c690bd9	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x3193d3244904c49842e43a603c34bc8dcff844c5	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x34f08f2a3f4a86531e9c4139fde571a62689afec	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x360ce3bce6f4235f72725f8a905c32c5434aecc6	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x4107873164d3f7ad5e22a186f70b6976183862ba	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x4150c6dd6b6a17fe533f77802e33fd3e321032a2	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x44f8d195e3fb4d6f8611748761dbfaef2eb1ae0e	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x4e50adfc953551286bbd7fee2b2b846d1d227394	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x68333987e2fe8ce6d7e4d072a604b3e9bd4b15ae	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x6d84f0831ffaf5ac1d811dc13540881d2862c539	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x75d2be781770befa5e939ddd9df657fd52fe1385	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x7e203c8c568cfbcad41658a51ec07c0af4af5735	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x8104e3ad430ea6d354d013a6789fdfc71e671c43	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x85233a4ac70ca03c8c8d95a073245e7a8064ccb5	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x91c7b17839e4a12d665b7c5d12230c4dd77b81e6	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x939390797882a3440554abc2c6ba6cc6b1368f64	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0x9b6db880376d0dbbcadea88f7c9bac253b2308c5	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xa4c92e381a1a57f3de945523f91ab89ebb2dc063	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xb802b54f8c8a16e68cf136bdd556d949710614e7	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xb817590ed93a79d596312608057f98b94f7036ec	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xbf314cece0d111ac45d956b5b4d0a7759e1af1b7	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xc65345387a2d86e6adde339102da27241f0e00ed	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xc7b76846de3db54db45c8b5debcabff4b0834f78	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xcc04fce9df53c2c978dba7a3cab8deadcb62c68e	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xcd597eb99f10bc5f73af23f1b81e80bb0dc94d42	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xce8635e5d0a0d2e9b9b8919d3a5d82ee390cc3d6	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xcfc87f6579bac55cefd180165777abaa1847ffbd	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xd83c448854838d4f50b9df1fa1afafb1f5483fee	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xdeadab7c1324c0614e1512e3034bddd44f7fface	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xe149899af7afd120b34cd7e09d3cef72fd249650	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xe1bd5802406d41160aae5a2cd4943e5ba230bfff	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xe4462eb568e2dfbb5b0ca2d3dbb1a35c9aa98aad	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xe4638b681b9f5b4ae99cd783329bde66a50914b5	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xee1270ab435413396a050ee0758907e805eae607	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xf0eedcbe96e76ea4739b2edc951fff1fbfd6bd09	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xf39e0064942cb5ba0623381dda3056fede56df55	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xf3de3c0d654fda23dad170f0f320a92172509127	reader-73	take		
+2026-12-11T02:54:16Z	rotate-signer-before-migrating|0xf3fd6267266bf9b3e356bc5bda6bc05c0e213710	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x016ea66555f408c1b9e278bc7a7fe0dc69bbb930	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x06e4c7458400777f24d618ca07ee837f3939e374	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x099b2cff93432d13981897bc48cc412e949a1aa5	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x0b7f582492224fea76b91ae202c6bb56cd156406	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x0fa3e084b13f4385d1159a8d80f0b08666800c24	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x11b3f026db143322f9d576d6428885c4be5f815e	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x13fabb180cfdd8171bc733f3d486c7450ad589cf	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x14c1878bd3f989d0d2199c537ea1a6d3b5225d05	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x14e8865d1734de5ecc56a8b60ff188b19a2ebcae	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x1d8a639cdcd6b2511f2bb16011da21da82d44a8e	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x233cbc0109475b5a85da23b997105fc16b73e7fc	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x25a6d3384b18c15fc61bc513a7612906d550489f	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x2a3fbdd4e77f9be9da38f40640aa5f09ac0d7165	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x2e20fd963c2b2e5eb1498edf1ea69d2cf77f2e9a	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x39795344cbcc76cc3fb94b9d1b15c23c2070c66d	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x40a113d1ffec298a95969eca1d8a52261a10dc53	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x413ecce5d56204962090eef1dead4c0a247e289b	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x4670c8e0e7d845f274977ff663c79c81ffe41290	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x4872bb4803b8d50c0b4892dc593956904e5e9b12	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x4df7d379b921b4fca0d77ba4bd12c539df2f6e02	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x580080a1a55da9082af823c634a4d4c6154bd660	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x5b3240b6be3e7487d61cd1afdfc7fe4fa1d81e64	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x60a083ad9b6b8b18970141e5bbf711cf0db67be2	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x7b70d421a2946a89a75864638b720278335c6039	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x7c13bc62e279a7c95aaf16b3c15922f19fcac214	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x8a7d723836f77a1a93d70f27e19c80fece420f03	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0x982be58c67689e0bab9e884c30e7a6e78e064c9d	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xb60c2019ddb48623ed1d134b2bb42f437c6a0202	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xb732473b9b1e56f8d1e68bc3fd8bb65e9a338e03	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xbcbeae3620b3280df67143ad7ec45d67c5a4355e	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xc82bbe41f2cf04e3a8efa18f7032bdd7f6d98a81	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xd3874da9a159c1cf2ccf2bce0bf11c6115549c19	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xd433a216266d998c557441ce722c13307be3597f	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xd48135b9473340683ae503556dbaee74cc12c460	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xd74200b38da4a65ddf1e21f7c9e14109393c4ae6	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xda161d0cfb4f836070e31fbf46bd771fae2f8e87	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xe3451fd6c9f259fdb065834c719f40b64dca09f0	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xf92c2898fd81865b991db3bbc3ce0eb00ccbba83	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xfb8424e027ed1c12e21e8d00f7445d5b8c98bc8b	reader-73	take		
+2026-12-11T02:54:16Z	signed-shortcut-lost|0xfe24554bdbbb567f0cf565ef9f099123b3c24c37	reader-73	take		
+2026-12-11T02:54:55Z	entry-by-own-signature-only|0x5f4811e122b4adbe2dc6f324e903483f813f4088	a-5f4811e1	author	finding	confirmed INFORMATIONAL PQ-21 as debtswapexecutorv6-5f4811e1-entry-by-own-signature-only
+2026-12-11T02:56:25Z	entry-by-own-signature-only|0x5f4811e122b4adbe2dc6f324e903483f813f4088	r-5f4811e1	refuter	agree	
+2026-12-11T02:56:54Z	entry-by-own-signature-only|0x5f4811e122b4adbe2dc6f324e903483f813f4088	reader-73	reader	kept	DebtSwapExecutorV6 fills a user's Aave debt swap only on that user's own ECDSA order signature (lines 255-261), with no ERC-1271 path and no upgrade function. PQ-21, INFORMATIONAL: replays show the fill works under EIP-8151 and with an EIP-7702 delegation, and reverts only once the signer's account has real code. Fix: a new deployment with an ERC-1271 path, or the user signs before migrating. Kept as the author wrote it; the refuter agreed on every part.
+2026-12-11T02:58:30Z	sender-gas-limits|0x6f27b4c3307b79c6fc91349db8ae55ef87cac885	a-6f27b4c3	author	question	question
+2026-12-11T02:58:35Z	7702-own-key-only|0x0314545bb008b00b02e04c8962b5212645cdcd69	a-0314545b	author	finding	candidate INFORMATIONAL PQ-20 as contract-0314545b-7702-own-key-only
+2026-12-11T02:59:45Z	sender-gas-limits|0x6f27b4c3307b79c6fc91349db8ae55ef87cac885	r-6f27b4c3	refuter	agree	
+2026-12-11T03:00:05Z	sender-gas-limits|0x6f27b4c3307b79c6fc91349db8ae55ef87cac885	reader-73	reader	question	Question for the owners: the claim that a real swap (tx 0xa8eacbf8..., block 26,411,611) fails at its sender's gas limit under EIP-8151 rests on a replay that studies/eip-8151-impact/results/replays.tsv does not hold; the dossier's eip8151 run reverts near the 114,009 limit but no eip8151_more_gas run exists. The code fixes no gas amount (OpenZeppelin ECDSA forwards all gas), so it is not PQ-14. Settling needs that transaction's today, eip8151 and eip8151_more_gas replays. Author and refuter agree.
+2026-12-11T03:00:56Z	sender-gas-limits|0x494fda42a2dcc3005886a6f59f144bb000fc584b	a-494fda42	author	question	question
+2026-12-11T03:02:01Z	7702-own-key-only|0x0314545bb008b00b02e04c8962b5212645cdcd69	r-0314545b	refuter	disagree	facts/header Code: the card shows 'verified' CoinbaseSmartWallet 0x000100abaad02f1cfc8bbe32bd5a564817339e72, a stale EIP-1967 slot; the running code is the unverified delegate 0x1aa0a3b487a5420141210c7e77a081df62a1a4e2, so code should be bytecode with that address's page (and upgradeable should rest on re-delegation by the key, not the stale slot).
+2026-12-11T03:02:23Z	sender-gas-limits|0x494fda42a2dcc3005886a6f59f144bb000fc584b	r-494fda42	refuter	agree	
+2026-12-11T03:02:36Z	sender-gas-limits|0x494fda42a2dcc3005886a6f59f144bb000fc584b	reader-73	reader	question	Question for the owners: the only failing transaction, 0x1469d2cb... (equipWithOffChainRemoval, block 26,366,442), has no line in studies/eip-8151-impact/results/replays.tsv and no eip8151_more_gas run; the dossier's eip8151 run ran out of gas at 191,896 while the real call used 165,529 with one recovery, so the replay needs a re-run before anyone cites it. The code fixes no gas amount (line 301 is a plain ecrecover), so it is not PQ-14. The signer secret() has no code and the owner can replace it (setSecret); a rotate-signer card for this contract is already filed. Author and refuter agree.
+2026-12-11T03:03:20Z	7702-own-key-only|0x0314545bb008b00b02e04c8962b5212645cdcd69	reader-73	author	finding	candidate INFORMATIONAL PQ-20 as contract-0314545b-7702-own-key-only
+2026-12-11T03:03:21Z	7702-own-key-only|0x0314545bb008b00b02e04c8962b5212645cdcd69	reader-73	reader	question	The account (nonce 3) delegates by EIP-7702 to unverified logic at 0x1aa0a3b4... that accepts only signatures recovering to the account itself: a PQ-20 notice, which author and refuter agree on. Not filed: a left-over EIP-1967 slot in the account's storage names CoinbaseSmartWallet 0x000100ab..., so the tools render code: verified with that contract's page, which the refuter showed wrong; the delegate cannot be stated as proxy_of because no call or storage read backs it. Question for the owners: how should a card for a 7702 account with a stale implementation slot name its code? The card is ready once code renders as bytecode at the account's own page.
+2026-12-11T03:03:50Z	rotate-signer-before-migrating|0x1e725bcc09ad221d35af5adeda404fb2147b43fa	a-1e725bcc	author	not-affected	not-affected
+2026-12-11T03:04:40Z	entry-by-own-signature-only|0x55166003fabbe07a97e66743e696f5e6cb9a300b	a-55166003	author	finding	confirmed INFORMATIONAL PQ-21 as collateralswapexecutorv5-55166003-entry-by-own-signature-only
+2026-12-11T03:05:53Z	rotate-signer-before-migrating|0x1e725bcc09ad221d35af5adeda404fb2147b43fa	r-1e725bcc	refuter	agree	
+2026-12-11T03:06:24Z	entry-by-own-signature-only|0x55166003fabbe07a97e66743e696f5e6cb9a300b	r-55166003	refuter	agree	
+2026-12-11T03:06:38Z	entry-by-own-signature-only|0x55166003fabbe07a97e66743e696f5e6cb9a300b	reader-73	reader	kept	CollateralSwapExecutorV5 fills a user's Aave collateral swap only on the user's own ECDSA order signature (_checkSigner, plain ecrecover, no ERC-1271), with no proxy and no upgrade function. PQ-21, INFORMATIONAL: replays show the fill works under EIP-8151 and with an EIP-7702 delegation, and fails only once the signer has real code; nothing is locked, since the user can withdraw from Aave and revoke the allowance directly. Fix: a new deployment with an ERC-1271 path. Kept as the author wrote it; the refuter agreed on every part.
+2026-12-11T03:07:51Z	rotate-signer-before-migrating|0x1e725bcc09ad221d35af5adeda404fb2147b43fa	r-1e725bcc-2	refuter	agree	
+2026-12-11T03:08:00Z	rotate-signer-before-migrating|0x1e725bcc09ad221d35af5adeda404fb2147b43fa	reader-73	reader	removed	Not affected: the only signed path, the signer-approved mint, ends in _processMint, which reverts above the constant MAX_NUM_TOKENS of 999; totalSupply reads 999 at the block, is written only there and never falls, and the contract is not upgradeable. The live owner can change the signers and the mint windows, but nothing raises the cap, so the path is closed for good. A zero-token signed mint passes but mints and pays nothing. Two refuters agree.
+2026-12-11T03:08:13Z	rotate-signer-before-migrating|0x34f08f2a3f4a86531e9c4139fde571a62689afec	a-34f08f2a	author	finding	confirmed INFORMATIONAL PQ-17 as viaearlyuser-34f08f2a-rotate-signer-before-migrating
+2026-12-11T03:09:00Z	rotate-signer-before-migrating|0x68333987e2fe8ce6d7e4d072a604b3e9bd4b15ae	a-68333987	author	not-affected	not-affected
+2026-12-11T03:09:45Z	rotate-signer-before-migrating|0x34f08f2a3f4a86531e9c4139fde571a62689afec	r-34f08f2a	refuter	agree	
+2026-12-11T03:10:53Z	rotate-signer-before-migrating|0x34f08f2a3f4a86531e9c4139fde571a62689afec	reader-73	reader	kept	ViaEarlyUser mints an NFT only on a permit its one stored signer key signs with ECDSA (no ERC-1271 path, zero recovery rejected); the live owner can replace that key with setSigner. PQ-17, INFORMATIONAL: the signer must be rotated before its account takes real code. Minting is dormant since 2022 (lastTokenId unchanged) but not closed, as the card says. No project: the source names no team. Kept as the author wrote it; the refuter agreed on every part.
+2026-12-11T03:11:02Z	rotate-signer-before-migrating|0x68333987e2fe8ce6d7e4d072a604b3e9bd4b15ae	r-68333987	refuter	agree	
+2026-12-11T03:13:10Z	rotate-signer-before-migrating|0x68333987e2fe8ce6d7e4d072a604b3e9bd4b15ae	r-68333987-2	refuter	agree	
+2026-12-11T03:14:29Z	rotate-signer-before-migrating|0x68333987e2fe8ce6d7e4d072a604b3e9bd4b15ae	reader-73	reader	removed	Not affected: the only ecrecover is the position NFT's permit (ERC721Permit.sol line 70), which runs only for an owner without code; an owner with code or an EIP-7702 delegation is checked through ERC-1271 isValidSignature, so EIP-8151 changes nothing. The row's stored-signer claim was wrong: the contract owner acts only as msg.sender (onlyOwner, setOwner) and signs nothing. Two refuters agree.
+2026-12-11T03:21:14Z	rotate-signer-before-migrating|0x8104e3ad430ea6d354d013a6789fdfc71e671c43	a-8104e3ad	author	finding	candidate INFORMATIONAL PQ-17 as ecdsavalidator-8104e3ad-rotate-signer-before-migrating
+2026-12-11T03:24:21Z	rotate-signer-before-migrating|0x75d2be781770befa5e939ddd9df657fd52fe1385	a-75d2be78	author	finding	candidate INFORMATIONAL PQ-17 as contract-75d2be78-rotate-signer-before-migrating
+2026-12-11T03:26:30Z	rotate-signer-before-migrating|0x5c8e1db0a5595f8f923bc8674229209c2cf01390	reader-73	add		the account that runs the locked implementation 0xba4961de8ba4a3754f3ed3fe8b05903dc794cde3 and holds the most of those the scan lists (read at the block)
+2026-12-11T03:26:31Z	rotate-signer-before-migrating|0x69927b032b0502f6edba5320b80bd6b50a81e654	reader-73	add		the account that runs the locked implementation 0x2dce3f7d9e17cbbb41abb25ebfd156f15b368447 and holds the most of those the scan lists (read at the block)
+2026-12-11T03:26:31Z	rotate-signer-before-migrating|0x8104e3ad430ea6d354d013a6789fdfc71e671c43	r-8104e3ad	refuter	disagree	impact: an owner that migrates unprepared leaves its Kernel account with no working path (userOps and ERC-1271 need its ECDSA signature, its direct execute reverts), so impact should be funds-locked, not liveness
+2026-12-11T03:26:31Z	signed-shortcut-lost|0xc803bc88957b86e289ebef6bd647c73f3905cc72	reader-73	add		the account that runs the locked implementation 0x49b6d97180685b2da2596b42126c160c827ad125 and holds the most of those the scan lists (read at the block)
+2026-12-11T03:26:32Z	rotate-signer-before-migrating|0xdb9d073439e5064312c60de43083071835d64998	reader-73	add		the account that runs the locked implementation 0x24f3c63328b19d30c37ff37c0284e81bda14ba74 and holds the most of those the scan lists (read at the block)
+2026-12-11T03:26:48Z	rotate-signer-before-migrating|0x1e725bcc09ad221d35af5adeda404fb2147b43fa	reader-73	file	removed	findings/gmstudiokoripo-1e725bcc-rotate-signer-before-migrating.md
+2026-12-11T03:26:48Z	rotate-signer-before-migrating|0x24f3c63328b19d30c37ff37c0284e81bda14ba74	reader-73	file	removed	findings/gorjsaccesspass-24f3c633-rotate-signer-before-migrating.md
+2026-12-11T03:26:48Z	rotate-signer-before-migrating|0x2dce3f7d9e17cbbb41abb25ebfd156f15b368447	reader-73	file	removed	findings/cryptoartvault-2dce3f7d-rotate-signer-before-migrating.md
+2026-12-11T03:26:48Z	rotate-signer-before-migrating|0x68333987e2fe8ce6d7e4d072a604b3e9bd4b15ae	reader-73	file	removed	findings/nonfungiblepositionmanager-68333987-rotate-signer-before-migrating.md
+2026-12-11T03:26:48Z	rotate-signer-before-migrating|0xba4961de8ba4a3754f3ed3fe8b05903dc794cde3	reader-73	file	removed	findings/tally-ba4961de-rotate-signer-before-migrating.md
+2026-12-11T03:26:48Z	signed-shortcut-lost|0x49b6d97180685b2da2596b42126c160c827ad125	reader-73	file	removed	findings/anchoragetoken-49b6d971-signed-shortcut-lost.md
+2026-12-11T03:26:51Z	rotate-signer-before-migrating|0x75d2be781770befa5e939ddd9df657fd52fe1385	r-75d2be78	refuter	agree	
