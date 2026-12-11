@@ -221,7 +221,31 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-a24bd062, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-62, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: ERC-7579 RoleBasedECDSAValidator, verified. It approves a smart account''s user operation only by
+    ECDSA signatures recovering to that account''s stored admin, cosigner and session keys (line 232, comparisons
+    at 325-337 and 340-364), so a key whose account takes real code stops counting and its operations fail; the
+    setters are onlyInitialized on msg.sender, so the account must rotate the key before it migrates. At the block
+    account 0x8c138c6f has one key serving all three roles. PQ-17, INFORMATIONAL. The study''s replay is not cited:
+    it bundles a second operation from an account that never installed this validator, so the failing check is not
+    proven to be this one; the card rests on source and state reads, and the refuter''s own replay of that account''s
+    operation fails with code at its key and passes under EIP-8151 alone and with a delegation. Refuter agreed.'
+- who: "reader-62"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The validator compares every recovered signer with the account's stored admin, cosigner and session keys and answers every ERC-1271 request as invalid (RoleBasedECDSAValidator.sol:232, 364, 526), so a key whose account takes code stops approving operations."
+  claims: "88d0c6b77e672abc07b8bd6585c17b6e910317d6ff092ca012d0364101f6b4e9"
 related: []
 ---
 

@@ -223,7 +223,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-d7df7e08, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-62, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Pendle SY share token, verified. permit recovers the holder with ECDSA only (neither ERC-1271 selector
+    is present), so a holder whose account takes real code loses it while approve stays open; nothing locked, not
+    paused, 376 calls in 90 days. PQ-19, INFORMATIONAL. whose left empty because the address holds nothing (its
+    weETH sits in Zircuit''s staking contract); project pendle rests on the source comment only. The permit evidence
+    is a May 2024 transaction, so the notice rests on the live code path. Refuter re-read the permit and approve
+    paths and agreed.'
+- who: "reader-62"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA and requires the recovered address to equal the holder (PendleERC20PermitUpg.sol:51-52), the runtime has neither ERC-1271 selector, and approve from the account stays open (PendleERC20Upg.sol:144-146), so only a holder's own migration loses the gasless approval."
+  claims: "93337aa67302bd6664299f5adeaebd496ba65d5f927502f32620c4cc98fb1df8"
 related: []
 ---
 
@@ -256,4 +278,4 @@ The address is an ERC-1967 proxy; the code that runs is the implementation at 0x
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.
