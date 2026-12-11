@@ -229,6 +229,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint's only signed path recovers the pass with ECDSA and compares it with whitelistSigner (lines 18-24, 68); the signer is unset at the block and the owner, an account without code, can set a new one (setWhitelistSigner, owner), which the card states."
   claims: "d164f823df242868d092d688f0ca375395b543e9a1208fa21c5209383cb6f34d"
+- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: the pass is recovered with OZ ECDSA and compared with the stored whitelistSigner, which is unset (a real 2023 pass still reverts XWLIST), the owner 0x2410\u2026 is a live codeless account that can set a new key and gift tokens without a pass, and no ERC-1271 selector exists."
+  claims: "d164f823df242868d092d688f0ca375395b543e9a1208fa21c5209383cb6f34d"
 related: []
 ---
 
