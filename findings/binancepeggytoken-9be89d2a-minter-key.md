@@ -2,7 +2,7 @@
 id: binancepeggytoken-9be89d2a-minter-key
 format: 2
 title: Binance's BBTC mints from one owner EOA a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One EOA owner can mint and has not finished minting; the token is upgradeable, so a fix needs an upgrade or a PQ owner.
 category: quantum-exposure
@@ -114,12 +114,161 @@ checks:
   is: '0x0000000000000000000000000000000000000000000000070000000000006bcf0000000000000000000000000000000000000000000000000000044328ddbcd9000000000000000000000000000000000000000000000000000000006b18ca6c000000000000000000000000000000000000000000000000000000006b18cab30000000000000000000000000000000000000000000000070000000000006bcf'
   says: BTC/USD is $46,864.95 at the block
   for: [justification, notes]
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '0'
+  says: the contract holds no ETH
+  for: [notes]
+- id: held-own
+  call: '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '64435880'
+  says: the contract's balance of its own token is 0.6443588 BBTC
+  for: [notes]
+- id: held-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '158640000'
+  says: the contract holds 158.64 USDC
+  for: [notes]
+- id: held-cbbtc
+  call: '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '52141'
+  says: the contract holds 0.00052141 cbBTC
+  for: [notes]
+- id: held-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '10'
+  says: the contract holds 0.00001 USDT
+  for: [notes]
+- id: held-wlfi
+  call: '0xda5e1988097297dcdc1f90d4dfe7909e847cbef6'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '458235325890000000000'
+  says: the contract holds 458.23532589 WLFI
+  for: [notes]
+- id: held-pepe
+  call: '0x6982508145454ce325ddbe47a25d4ec3d2311933'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '637320000000000000000'
+  says: the contract holds 637.32 PEPE
+  for: [notes]
+- id: held-hex
+  call: '0x2b591e99afe9f32eaa6214f7b7629768c40eeb39'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '100000000'
+  says: the contract holds 1.0 HEX
+  for: [notes]
+- id: held-1
+  call: '0x33cf519030235f75a13f29afcff5d6ff4fd10350'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '31235698900000000000'
+  says: the contract holds 31235698900000000000 raw units of this airdropped token
+  for: [notes]
+- id: held-2
+  call: '0x13bdc60131d849f30d3d1e4efb804ebb0abe1f60'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '485384142592500000000000000'
+  says: the contract holds 485384142592500000000000000 raw units of this airdropped token
+  for: [notes]
+- id: held-3
+  call: '0x1abaea1f7c830bd89acc67ec4af516284b1bc33c'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '14209936'
+  says: the contract holds 14209936 raw units of this airdropped token
+  for: [notes]
+- id: held-4
+  call: '0xd4419c2d3daa986dc30444fa333a846be44fd1eb'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '124001909010199191000'
+  says: the contract holds 124001909010199191000 raw units of this airdropped token
+  for: [notes]
+- id: held-5
+  call: '0xfb62ae373aca027177d1c18ee0862817f9080d08'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '15857182937905103788'
+  says: the contract holds 15857182937905103788 raw units of this airdropped token
+  for: [notes]
+- id: held-6
+  call: '0x19a90cabc4b46641a2724702093a9dc81db46f80'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '1400000'
+  says: the contract holds 1400000 raw units of this airdropped token
+  for: [notes]
+- id: held-7
+  call: '0x00e2b6d170740c15bf9fb01d0b6e77c0d4510e32'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '1000000000000000000'
+  says: the contract holds 1000000000000000000 raw units of this airdropped token
+  for: [notes]
+- id: held-8
+  call: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '2556'
+  says: the contract holds 2556 raw units of this kBTC airdrop
+  for: [notes]
+- id: held-9
+  call: '0xe84a9f07c4adba43c53f6aca9f516325ebcf99dc'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9be89d2a4cd102d8fecc6bf9da793be995c22541'
+  is: '300000'
+  says: the contract holds 300000 raw units of this airdropped token
+  for: [notes]
+- id: reclaim-token
+  source: '0x9f344834752cb3a8c54c3ddcd41da4042b10d0b9'
+  file: BinancePeggyToken.sol
+  lines: [643, 645]
+  has: 'function reclaimToken(ERC20Basic _token) external onlyOwner'
+  says: reclaimToken lets the owner sweep any token the contract holds to itself
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: codeless owner EOA mints (mintingFinished false), codeless admin can upgrade; the scan-covered holdings and the onlyOwner reclaimToken sweep are read."
+  claims: "0ee6bf2b0c7e0c24827370aab86fedc7178a2ae1800644bfd1707d6112bbfa61"
 related: []
 ---
 
@@ -144,8 +293,10 @@ BBTC is a ZeppelinOS AdminUpgradeabilityProxy at 0x9be89d2a whose implementation
 - Header facts read at block 26,590,000: proxy 0x9be89d2a, implementation 0x9f344834, ZeppelinOS admin 0x6a0b3611, upgradeable yes, name BinancePeggyToken.
 - Ruled out: a contract owner or admin. owner() answers 0xd183f2bb and the admin slot answers 0x6a0b3611; eth_getCode is empty at both at the block.
 - Ruled out: a closed mint. mintingFinished() is false and there is no other guard on mint beyond the owner and the flag.
-- The value is the token's whole supply at the block's BTC/USD price (2,900 BBTC, $46,864.95 per BTC); the contract holds no ETH or priced tokens itself.
+- The value is the token's whole supply at the block's BTC/USD price (2,900 BBTC, $46,864.95 per BTC). The contract itself holds 0.6443588 BBTC of its own token, 158.64 USDC, 0.00052141 cbBTC, 0.00001 USDT, 458.23532589 WLFI, 1.0 HEX and ten more airdropped tokens the study's transfer scan shows arrived, and no ETH.
+- Ruled out: another exit for the contract's balances. reclaimToken (lines 643-645) lets the owner sweep any token it holds to itself.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the owner and admin calls, and the supply.
+- 2026-12-11: confirmed by parithosh:01a25b38-d1bd; corrected the holdings sentence (the contract holds 158.64 USDC and other priced dust, not nothing) and backed it with balanceOf reads of every token the transfer scan shows received, the ETH balance, and the exit (reclaimToken).

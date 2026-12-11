@@ -2,7 +2,7 @@
 id: token-8bb97a61-minter-key
 format: 2
 title: NexusBTC mints from one owner EOA a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One EOA is both owner and minter and can mint without a cap; a fix needs a new minter contract and a PQ owner.
 category: quantum-exposure
@@ -113,12 +113,51 @@ checks:
   is: '0x0000000000000000000000000000000000000000000000070000000000006bcf0000000000000000000000000000000000000000000000000000044328ddbcd9000000000000000000000000000000000000000000000000000000006b18ca6c000000000000000000000000000000000000000000000000000000006b18cab30000000000000000000000000000000000000000000000070000000000006bcf'
   says: BTC/USD is $46,864.95 at the block
   for: [justification, notes]
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x8bb97a618211695f5a6a889fac3546d1a573ea77'
+  is: '0'
+  says: the contract holds no ETH
+  for: [notes]
+- id: reclaim-token
+  source: '0x2f4aac198df6351b4827adb0a4e1431b0ce50929'
+  file: contracts/Token.sol
+  lines: [159, 162]
+  has: 'function reclaimToken(IERC20 _token) external onlyOwner'
+  says: reclaimToken lets the owner sweep any token the contract holds to itself
+  for: [notes]
+- id: admin-owner
+  call: '0x7e2679c764116845c437accf2109bce87690b408'
+  fn: owner()(address)
+  is: '0xae334e98f1e39e23c494c74bc6a7882c04576e30'
+  says: the proxy admin contract's owner is 0xae334e98f1e39e23c494c74bc6a7882c04576e30
+  for: [notes]
+- id: admin-owner-code
+  code: '0xae334e98f1e39e23c494c74bc6a7882c04576e30'
+  is: empty
+  says: the proxy admin's owner has no code
+  for: [notes]
+- id: proxyadmin-ownable
+  source: '0x7e2679c764116845c437accf2109bce87690b408'
+  file: .deps/npm/@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol
+  lines: [13, 13]
+  has: contract ProxyAdmin is Ownable {
+  says: the proxy admin contract inherits Ownable
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: one codeless EOA is both owner and minter with no cap, not paused; the ProxyAdmin's own owner is a separate codeless EOA; holdings and exits are read."
+  claims: "97388b9efe75b39e12c7cec13ec7e72623a312bf477c5e17826ade4ce57525fe"
 related: []
 ---
 
@@ -136,15 +175,17 @@ NexusBTC is a wrapped BTC. Its mint accepts calls only from the minter, and the 
 
 ### Mechanism
 
-NexusBTC is a TransparentUpgradeableProxy at 0x8bb97a61 whose implementation slot holds Token 0x2f4aac19. mint(to,amount) (Token lines 99-101) carries onlyMinter, which requires minter == msg.sender (lines 92-97), and _mint adds supply without a cap. setMinter (lines 84-90) is onlyOwner. At the block, owner() and minter() both answer 0x8ada6d317a8b5e40875a9b6bb5401ec36368ee33, an account with no code, and the token is not paused. The proxy admin slot holds the contract 0x7e2679c7, so the implementation can be replaced by that contract's controller, not by the minter key. A quantum attacker needs the owner's public key, which is known because the address has sent transactions. No mint appears in the 90-day window, but the path is open.
+NexusBTC is a TransparentUpgradeableProxy at 0x8bb97a61 whose implementation slot holds Token 0x2f4aac19. mint(to,amount) (Token lines 99-101) carries onlyMinter, which requires minter == msg.sender (lines 92-97), and _mint adds supply without a cap. setMinter (lines 84-90) is onlyOwner. At the block, owner() and minter() both answer 0x8ada6d317a8b5e40875a9b6bb5401ec36368ee33, an account with no code, and the token is not paused. The proxy admin slot holds the contract 0x7e2679c7, whose owner() is the EOA 0xae334e98f1e39e23c494c74bc6a7882c04576e30 (code empty), so that key can replace the implementation, not the minter key. A quantum attacker needs the owner's public key, which is known because the address has sent transactions. No mint appears in the 90-day window, but the path is open.
 
 ### Checks
 
 - Header facts read at block 26,590,000: proxy 0x8bb97a61, implementation 0x2f4aac19, admin 0x7e2679c7, upgradeable yes, name Token.
 - Ruled out: a separate minter key. minter() and owner() are the same address, and eth_getCode there is empty at the block.
 - Ruled out: a paused or capped mint. paused() is false and the source has no supply cap.
-- The value is the token's whole supply at the block's BTC/USD price (1,383 NBTC, $46,864.95 per BTC); the contract holds no ETH or priced tokens itself.
+- The value is the token's whole supply at the block's BTC/USD price (1,383 NBTC, $46,864.95 per BTC); the study's transfer scan shows no token ever sent to the contract, and it holds no ETH.
+- The upgrade path: the proxy admin contract 0x7e2679c7 inherits Ownable and answers owner() with the EOA 0xae334e98 (no code), so that key can replace the implementation; the minter key cannot.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the owner and minter calls, and the supply.
+- 2026-12-11: confirmed by parithosh:01a25b38-d1bd; backed the holds-nothing sentence with call checks (the ETH balance, no token received in the transfer scan), read the owner's reclaimToken sweep, and read the proxy admin's owner and its own code.

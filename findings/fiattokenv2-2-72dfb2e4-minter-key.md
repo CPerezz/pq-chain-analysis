@@ -2,7 +2,7 @@
 id: fiattokenv2-2-72dfb2e4-minter-key
 format: 2
 title: Circle's cirBTC mints from one EOA minter a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One EOA minter minted in the window; the owner, masterMinter and proxy admin are keys, and a PQ verifier is not built.
 category: quantum-exposure
@@ -178,12 +178,52 @@ checks:
   min: 1
   says: cirBTC minted to 0x55fe002aeff02f77364de339a1292923a15844b8 in that block
   for: [evidence-2, what]
+- id: paused
+  call: '0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e'
+  fn: paused()(bool)
+  is: false
+  says: the token is not paused at the block
+  for: [what, justification]
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e'
+  is: '0'
+  says: the contract holds no ETH
+  for: [notes]
+- id: rescuer
+  call: '0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e'
+  fn: rescuer()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: the rescuer is the zero address at the block
+  for: [notes]
+- id: rescue-erc20
+  source: '0x43506849d7c04f9138d1a2050bbf3a0c054402dd'
+  file: /Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-eurc-mainnet-eth/contracts/v1.1/Rescuable.sol
+  lines: [54, 59]
+  has: 'function rescueERC20( IERC20 tokenContract, address to, uint256 amount ) external onlyRescuer'
+  says: rescueERC20 moves any token the rescuer names out of the contract
+  for: [notes]
+- id: update-rescuer
+  source: '0x43506849d7c04f9138d1a2050bbf3a0c054402dd'
+  file: /Users/aloysius.chan/Repositories/circlefin/stablecoin-evm-private-eurc-mainnet-eth/contracts/v1.1/Rescuable.sol
+  lines: [66, 73]
+  has: 'function updateRescuer(address newRescuer) external onlyOwner'
+  says: only the owner can set the rescuer
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: EOA minter live with a 1,186.65 cirBTC allowance, minted in the window, not paused; owner, masterMinter owner and ZeppelinOS admin are codeless keys."
+  claims: "bd8cbcbd0f6758069b2d2b16949c687c692ffda3f15795532dcb84102ed174b0"
 related: []
 ---
 
@@ -208,8 +248,10 @@ cirBTC is a FiatTokenProxy at 0x72dfb2e4 whose ZeppelinOS implementation slot ho
 - Header facts read at block 26,590,000: proxy 0x72dfb2e4, implementation 0x43506849, ZeppelinOS admin 0xc9cee9ef, upgradeable yes, name FiatTokenV2_2.
 - Ruled out: a contract minter. isMinter(0x7c4ffcf6) is true and eth_getCode there is empty at the block.
 - Ruled out: a capped, closed mint. The minter's allowance is 1,186.65109339 cirBTC, larger than the 702.15352404 supply, and the token is not paused at the block.
-- The value is the token's whole supply at the block's BTC/USD price (702.15352404 cirBTC, $46,864.95 per BTC); the contract holds no ETH or priced tokens itself.
+- The value is the token's whole supply at the block's BTC/USD price (702.15352404 cirBTC, $46,864.95 per BTC); the study's transfer scan shows no token ever sent to the contract, and it holds no ETH.
+- Ruled out: an armed rescue. rescuer() is the zero address at the block, so rescueERC20 (lines 54-59) cannot run; updateRescuer (lines 66-73) is onlyOwner, so the owner could arm it.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the minter, owner and masterMinter calls, and the mint transaction.
+- 2026-12-11: confirmed by parithosh:01a25b38-d1bd; backed the not-paused and holds-nothing sentences with call checks (paused, rescuer, the ETH balance) and read the rescue path (unarmed at the block).

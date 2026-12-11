@@ -2,7 +2,7 @@
 id: fiattoken-c2d09cf8-minter-key
 format: 2
 title: Gate's GTBTC mints from one owner EOA a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One EOA owner can mint without an allowance up to the 2,000 BTC cap; a fix needs a new minter contract and a PQ owner.
 category: quantum-exposure
@@ -116,12 +116,56 @@ checks:
   is: '0x0000000000000000000000000000000000000000000000070000000000006bcf0000000000000000000000000000000000000000000000000000044328ddbcd9000000000000000000000000000000000000000000000000000000006b18ca6c000000000000000000000000000000000000000000000000000000006b18cab30000000000000000000000000000000000000000000000070000000000006bcf'
   says: BTC/USD is $46,864.95 at the block
   for: [justification, notes]
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xc2d09cf86b9ff43cb29ef8ddca57a4eb4410d5f3'
+  is: '0'
+  says: the contract holds no ETH
+  for: [notes]
+- id: held-dai
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc2d09cf86b9ff43cb29ef8ddca57a4eb4410d5f3'
+  is: '1000000000000'
+  says: the contract holds 0.000001 DAI
+  for: [notes]
+- id: held-hex
+  call: '0x2b591e99afe9f32eaa6214f7b7629768c40eeb39'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc2d09cf86b9ff43cb29ef8ddca57a4eb4410d5f3'
+  is: '100000000'
+  says: the contract holds 1.0 HEX
+  for: [notes]
+- id: rescue-erc20
+  source: '0x093551042c7a789ce7a820be586bcaf589b7325a'
+  file: contracts/FiatToken.sol
+  lines: [241, 246]
+  has: 'function rescueERC20( IERC20 tokenContract, address to, uint256 amount ) external onlyOwner'
+  says: rescueERC20 moves any token the owner names out of the contract
+  for: [notes]
+- id: refund-native
+  source: '0x093551042c7a789ce7a820be586bcaf589b7325a'
+  file: contracts/FiatToken.sol
+  lines: [249, 250]
+  has: 'function refundNativeToken(address fundAddress) external payable onlyOwner'
+  says: refundNativeToken sends the contract's whole ETH balance where the owner names
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: codeless owner EOA mints without an allowance up to the 2,000 BTC cap (not paused, not capped out) and authorises UUPS upgrades; exits are owner-only."
+  claims: "1353a926049679ff5f87d21ca2a191d149027505596b57ae170f413f81ac0f05"
 related: []
 ---
 
@@ -146,8 +190,10 @@ GTBTC is an ERC1967Proxy at 0xc2d09cf8 whose implementation slot holds FiatToken
 - Header facts read at block 26,590,000: proxy 0xc2d09cf8, implementation 0x09355104, upgradeable yes, admin 0x540c589c, name FiatToken.
 - Ruled out: a contract owner. owner() answers 0x540c589c and eth_getCode there is empty at the block.
 - Ruled out: a paused or closed mint. paused() is false, isMinter(owner) is true, and the cap leaves 1,100.13396627 BTC of headroom.
-- The value is the token's whole supply at the block's BTC/USD price (899.86603373 gtBTC, $46,864.95 per BTC); the contract holds no ETH or priced tokens itself.
+- The value is the token's whole supply at the block's BTC/USD price (899.86603373 gtBTC, $46,864.95 per BTC). The contract itself holds 0.000001 DAI, 1.0 HEX and no ETH.
+- Ruled out: another exit for the contract's balances. rescueERC20 (lines 241-246) moves any token the owner names and refundNativeToken (lines 249-256) sends the contract's ETH, both onlyOwner.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the owner and minter calls, and the supply.
+- 2026-12-11: confirmed by parithosh:01a25b38-d1bd; corrected the holdings sentence (the contract holds 0.000001 DAI, not nothing) and backed it with balanceOf reads of both tokens the transfer scan shows received, the ETH balance, and the exits (rescueERC20, refundNativeToken).
