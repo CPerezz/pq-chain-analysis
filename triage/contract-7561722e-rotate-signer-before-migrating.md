@@ -89,7 +89,7 @@ The address is an EIP-1167 clone with immutable arguments: the proxy stub delega
 ### Checks
 
 - Header facts: the family counts 1 addresses at block 26,590,000; this one is the first row in file order and holds nothing.
-- The clone shape above (proxy_of read from the runtime's delegatecall target); a token() call reverts; a dummy isValidSignature call returns 0x00000000.
+- The clone shape above (proxy_of read from the runtime's delegatecall target); a token() call reads 0x8173; a dummy isValidSignature call returns 0x00000000.
 - Questions: which entry calls isValidSignature, and which immutable argument is the module token — read the clone's argument tail against the implementation's code-tail reads to settle both.
 
 ### History
