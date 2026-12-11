@@ -2,7 +2,7 @@
 id: channelmastercopy-d47b214c-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the co-signed state the other holds
   stops counting.'
@@ -463,6 +463,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel require both ECDSA recoveries (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358), no ERC-1271; no dispute stored, 1,000 DAI held: path live"
   claims: "88a6c16c773e00faa6aab40d8e1ce70dcce6e93a1bcac645b3f5a9fab2410d7f"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both exits need the two stored participants' ECDSA signatures; no dispute stored, 1,000 DAI held at the block; fixed 45-byte clone, no owner or sweep selector"
+  claims: "d02062cc2f80a8dc6918a0d71bade4926292a7d53474bbcc00d26b424d935798"
 related: []
 ---
 
@@ -494,11 +500,8 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476 with no upgrade function. ali
 - Ruled out: whose money: counted deposits are 5,909.5 DAI (alice) and 13,785.63 DAI (bob), 18,695.13 paid out; the split is set off chain and key holders are not shown, so whose is empty.
 - Ruled out: use: per the transaction list (a lead), 9 calls from alice, the last a withdraw in block 12,000,532. alice's nonce is 6,244, bob's 0. The other 1,646 copies were not read.
 
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
