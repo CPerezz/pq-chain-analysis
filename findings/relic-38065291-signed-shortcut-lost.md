@@ -89,6 +89,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMetaTransaction (NativeMetaTransactionUpgradeable.sol:33-67) requires verify() = signer == ecrecover (97-104), no ERC-1271; direct approve/transferFrom use _msgSender() (ERC721Upgradeable.sol:124,163)."
   claims: "c9246889c94de058c180f9a36b25e8da708416b157025a1ab5a64e997833d622"
+- who: "skylenet:T-01a264c0-4d6e-76d1-84f9-c207fa419123, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (NativeMetaTransactionUpgradeable.sol 97-104) is signer==ecrecover with no 1271 branch; ERC721 approve uses _msgSender for a direct call"
+  claims: "c9246889c94de058c180f9a36b25e8da708416b157025a1ab5a64e997833d622"
 related: []
 ---
 
