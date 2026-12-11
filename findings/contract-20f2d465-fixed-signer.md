@@ -2,7 +2,7 @@
 id: contract-20f2d465-fixed-signer
 format: 2
 title: Delegated accounts trust a fixed signer key for calls by others
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the fixed signer takes real code; each account can still act by calling itself.
 category: migration-notice
@@ -134,7 +134,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26175-2539-760f-a485-88c5929eb6bd, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds: every arm that can move the account's funds is gated by a fixed signer with no code, so the path is live; self-calls skip the check and no other card covers it."
+  claims: "a84134e36be253b63a53e8b92cd882730b14b931ec4f2b88ccc5cc5c9f27296a"
 related: []
 ---
 
@@ -167,7 +173,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x2e13de8763a53a6a
 - 2026-12-09: judged from the bytecode (task #557, row 92 of the post-snapshot proxy rows of #524).
 - 2026-12-10: read all 14 dispatcher arms (13 selectors plus a fallback, ten call sites on the one guard at 0x1d21) and probed the two unguarded ones on chain: the transfers sit behind the guard, the payable arm moves only its caller's own value, and the swap arm reaches only the fixed router the account has not approved.
 - 2026-12-10: path state for the revised verify rules: the gated path is live at the block - the fixed signer's account holds no code, no global deadline or cap stands on it.
-
-### Questions
-
-- The swap arm 0x6d865f9f is not gated and reaches the router fixed in its code; the account holds nothing approved to that router at the block, but the account grants its own approvals, so whether that arm can move tokens later depends on what the account approves.
+- 2026-12-11: second reading for #1640: guard, fixed signer and the two ungated arms re-read; the open question on later approvals concerns the account's own future acts, not the signer gate, so it is dropped. INFORMATIONAL kept.

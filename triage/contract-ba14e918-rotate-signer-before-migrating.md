@@ -118,6 +118,26 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: entry-5043
+  bytecode: "0xe5849b17242850cec05b57665bfeb1c5a9f8d35c"
+  has: "635043d3ea"
+  says: "the logic's dispatcher routes 0x5043d3ea"
+  for: [notes]
+- id: helper-call
+  bytecode: "0xe5849b17242850cec05b57665bfeb1c5a9f8d35c"
+  has: "5b61289b935061432356"
+  says: "the path of 0x5043d3ea jumps into the recovery helper at 0x4323 (at 0x2897), its only caller"
+  for: [notes]
+- id: signer-eq
+  bytecode: "0xe5849b17242850cec05b57665bfeb1c5a9f8d35c"
+  has: "5b7f8f5347fbd5236ebfa53d59e03d9725b9b6dc4236b6416fe74c62beecac8f6814546001600160a01b031614"
+  says: "the helper compares the recovered address with the saleSigner slot"
+  for: [what, evidence-1, notes]
+- id: erc1271-build
+  bytecode: "0xe5849b17242850cec05b57665bfeb1c5a9f8d35c"
+  has: "630b135d3f60e11b"
+  says: "the code builds the ERC-1271 selector 0x1626ba7e by a shift, so the plain selector is absent"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b83-63cd-71c8-936a-45baeb9161e6 (Claude)"
   date: 2026-12-09
@@ -129,11 +149,11 @@ related: []
 
 ## What happens
 
-This LayerZero sale contract has an ECDSA check against a stored saleSigner key, with no ERC-1271 path. The check is dormant at the block: no tested call reaches it; the owner's setter runs. If that key's account takes real code, the calls it signs stop until the owner replaces it.
+This LayerZero sale contract accepts a signature ECDSA recovers as its stored saleSigner key, with no ERC-1271 path for that key. The check is dormant at the block: no tested call reaches it. If that key's account takes real code, the calls it signs stop until the owner replaces it.
 
 ## Evidence
 
-- The [logic](https://etherscan.io/address/0xe5849b17242850cec05b57665bfeb1c5a9f8d35c#code) compares an ecrecover result with the stored saleSigner 0x90d4...7b0f, with no ERC-1271 path.
+- The [logic](https://etherscan.io/address/0xe5849b17242850cec05b57665bfeb1c5a9f8d35c#code) compares an ecrecover result with the stored saleSigner 0x90d4...7b0f; it never asks that key for ERC-1271.
 - The owner 0x346a...17bf can upgrade the [contract](https://etherscan.io/address/0xba14e91804ae0407f8010ac9a58e3138340e2d7b#code).
 
 ## Reviewer notes
@@ -156,10 +176,9 @@ The address is an EIP-1967 proxy for unverified logic 0xe5849b17. The #524 sweep
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode (task #558, row 106).
-- 2026-12-10: read the recovery cluster from bytecode (real ecrecover at 0x444f comparing the namespaced signer slot), traced the 90-day logs; the carrying entry stays unidentified, so the card stays a candidate with the question narrowed.
-- 2026-12-10: swept all 54 dispatcher selectors and unlock(bytes), replayed all 14 historical transactions at their own blocks and probed the setter: none reaches the ecrecover; setSaleSigner is live and owner-only.
-- 2026-12-10: path state for the revised verify rules: the recovery path is dormant at the block - no tested call executes the ecrecover - while the owner's setter and the upgrade path stay live.
+- 2026-12-10: read the recovery cluster; swept 54 selectors, unlock and 14 past transactions: none reaches the ecrecover. Path dormant; setter and upgrade live.
+- 2026-12-11: second reading for #1640: the carrying entry is 0x5043d3ea. Its helper accepts the address an outside call names or saleSigner, and sends ERC-1271 only to the former. Stays a candidate.
 
 ### Questions
 
-- Which entry calls the recovery helper? None of the 54 compared selectors, none of the eight unlock payload shapes and none of the 14 historical transactions executes it; the carrying entry, if any, stays unidentified.
+- 0x5043d3ea (bytes, bytes, five uint256, bytes) carries the helper (0x2897 jumps to 0x4323): on a local EVM it reaches the recovery after two calls to 0x2853d8dd (0x54be1ad6, 0x72746372). Can a call pass those answers at the block?
