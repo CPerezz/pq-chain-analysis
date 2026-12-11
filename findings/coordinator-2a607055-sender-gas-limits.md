@@ -284,7 +284,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: payment 0xb1ab0c07 used 135,899 of 137,021 gas; _verifySignature recovers one executor or publisher key with all gas; stated live (no pause, executor set, factory names it); candidate"
   claims: "176ebcf8bf239fc46deba788ddaad919b884bb0d114575f6afc7ae1f5cb08143"
-related: []
+related: [coordinator-2a607055-rotate-signer-before-migrating]
 ---
 
 ## What happens
