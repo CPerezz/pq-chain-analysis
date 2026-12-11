@@ -2,9 +2,9 @@
 id: bridge-767aa29d-signer-key
 format: 2
 title: OnePool bridge pays claims on its stored signer's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: Forging the stored signer drains the deposited tokens; the fix is the key signing them to a new bridge.
+justification: Forging the stored signer drains the deposited tokens; the fix is a new bridge the owner or the key moves them to.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -61,6 +61,8 @@ checks:
   for:
   - justification
   - notes
+  - action
+  - evidence-3
 - id: pay
   source: '0x767aa29d35e008667540a6c2dbd37b57f6afaa8e'
   file: Bridge.sol
@@ -78,30 +80,71 @@ checks:
   says: claims are the only signed payout path, fed by deposits into the bridge
   for:
   - whose
+- id: no-upgrade
+  selector: '0x767aa29d35e008667540a6c2dbd37b57f6afaa8e'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function, so it cannot be swapped for a post-quantum verifier
+  for:
+  - action
+  - justification
+- id: owner-exit
+  source: '0x767aa29d35e008667540a6c2dbd37b57f6afaa8e'
+  file: Bridge.sol
+  line: 522
+  has: function withdraw(address tokenAddr, address receiver) external onlyOwner
+  says: the owner can sweep the bridge's whole balance of any token to any address
+  for:
+  - justification
+  - notes
+- id: held
+  call: '0xac4d8b8b0682880dfd20015fb0e5dd9a30fcebb6'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x767aa29d35e008667540a6c2dbd37b57f6afaa8e'
+  is: 400250000000000000000000
+  says: The bridge holds 400,250 onePool tokens at the block
+  for:
+  - what
+  - notes
+- id: unlocked
+  call: '0x767aa29d35e008667540a6c2dbd37b57f6afaa8e'
+  fn: pause()(bool)
+  is: false
+  says: The bridge's pause flag is false at the block
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimOnePool (Bridge.sol 474-489) pays on ECDSA recovery against the stored signer; withdraw (522) is the only other exit, onlyOwner; pause false, 400,250 tokens held."
+  claims: "3a7e405d0393af63522f53177d9e15167e399a538b72b0304502f0a61b45ec12"
 related: []
 ---
 
 ## What happens
 
-The bridge holds deposited onePool tokens and pays claims on its stored signer's ECDSA signature. It holds none now. Forging the stored signer drains whatever is deposited.
+The bridge holds deposited onePool tokens and pays claims on its stored signer's ECDSA signature. It holds 400,250 of them at the block. The bridge is not locked. Forging the stored signer drains them.
 
 ## Evidence
 
 - [claimOnePool](https://etherscan.io/address/0x767aa29d35e008667540a6c2dbd37b57f6afaa8e#code) recovers the signature with ECDSA and requires the stored signer.
 - A valid claim [pays](https://etherscan.io/address/0x767aa29d35e008667540a6c2dbd37b57f6afaa8e#code) the onePool token out to the caller.
-- [setSigner](https://etherscan.io/address/0x767aa29d35e008667540a6c2dbd37b57f6afaa8e#code) is onlyOwner, so only the current key rotates.
+- [setSigner](https://etherscan.io/address/0x767aa29d35e008667540a6c2dbd37b57f6afaa8e#code) is onlyOwner, so only the owner rotates the key.
 
 ## Reviewer notes
 
 ### Mechanism
 
-deposit (Bridge.sol 467) takes the onePool token 0xac4d8b8b into the bridge. claimOnePool (474-) recovers the claim signature with ECDSA (484) and requires the stored signer (485), then pays the caller (489). setSigner (539) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds none of the token and has seen no calls in 90 days. The code is immutable: no proxy, no upgrade selector. The pool's only exit is signer-approved claims, so the fix is a new deployment the signer key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the signer key's holder acting.
+deposit (Bridge.sol 467) takes the onePool token 0xac4d8b8b into the bridge. claimOnePool (474-) recovers the claim signature with ECDSA (484) and requires the stored signer (485), then pays the caller (489). setSigner (539) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds 400,250 of the token (unpriced here, so the header value is $0). The code is immutable: no proxy, no upgrade selector. The owner can also sweep the pool's balance of any token to any address (withdraw, 522), so the fix is a new deployment the owner or the signer key moves the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the owner or the signer key's holder acting.
 
 ### Checks
 
@@ -111,7 +154,7 @@ deposit (Bridge.sol 467) takes the onePool token 0xac4d8b8b into the bridge. cla
 - owner() at block 26,600,000: 0xe2954d089f5de1a8b0d8a30dbe2dbbe182e7a908
 - Sourcify/Blockscout for 0x767aa29d35e008667540a6c2dbd37b57f6afaa8e: verified, name Bridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- The bridge holds no onePool tokens at block 26,600,000; tokens deposited later are exposed the same way.
+- The bridge holds 400,250 onePool tokens at block 26,600,000 (not a priced token, so the header value reads $0); tokens deposited later are exposed the same way.
 - setSigner installs another ECDSA key; it does not end the exposure.
 - Project left empty: no check names the team.
 
