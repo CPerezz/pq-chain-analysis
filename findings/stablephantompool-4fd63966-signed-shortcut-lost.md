@@ -94,7 +94,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-4fd63966, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-75, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Balancer StablePhantomPool (verified): its pool token''s permit recovers the signer with bare
+    ecrecover and requires the owner, with no ERC-1271 path and no pause modifier; approve sets the same allowance
+    directly, and the Vault never needs an allowance. A holder whose account takes real code loses only permit:
+    PQ-19, INFORMATIONAL (was LOW). Live at the block: 300 pool tokens in circulation. Two other addresses run the
+    same code and are not covered here. Refuter agreed, no objection; it noted joins and exits go through Vault
+    swaps, which leaves the card''s sentence true. No correction.'
+- who: "reader-75"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires bare ecrecover == owner with no 1271 branch (ERC20Permit.sol:53-57) and approve does the same act directly (ERC20.sol:135-138); no pause or window guards either, so permit is live"
+  claims: "295a7aed1e94355349b8241e08911097a4da0896d32ad9dc57d8cf8cbd444dc5"
 related: []
 ---
 
