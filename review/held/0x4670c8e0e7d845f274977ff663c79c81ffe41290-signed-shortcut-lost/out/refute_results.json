@@ -1,0 +1,74 @@
+[
+ {
+  "id": "sym",
+  "says": "the token's symbol is BOND",
+  "status": "ok",
+  "found": "BOND"
+ },
+ {
+  "id": "sel-permit",
+  "says": "permit is in the code",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "sel-dbs",
+  "says": "delegateBySig is in the code",
+  "status": "ok",
+  "found": "0xc3cda520 present"
+ },
+ {
+  "id": "permit-signer",
+  "says": "permit rejects a recovered address that is not the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x4b800e460000000000000000000000004ae8bd4fcd8969e6b529e534b90f91dd51df0e500000000000000000000000)"
+ },
+ {
+  "id": "dbs-signer",
+  "says": "delegateBySig checks the recovered signer's nonce",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x752d88c000000000000000000000000073e3372ac60444b9afbaabb183cc04684f11eebb0000000000000000000000)"
+ },
+ {
+  "id": "approve-direct",
+  "says": "a holder approves by a direct call",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "delegate-direct",
+  "says": "a holder delegates by a direct call",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "not-paused",
+  "says": "the token is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 12,720 bytes"
+ },
+ {
+  "id": "no-1271-shifted",
+  "says": "no shifted ERC-1271 magic value in the code",
+  "status": "ok",
+  "found": "absent in 12,720 bytes"
+ },
+ {
+  "id": "gas-all",
+  "says": "the recovery STATICCALL forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 12,720 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
