@@ -219,6 +219,32 @@ checks:
   is: "0x000008452f4f490054604e20d6326137a780000000000037a41f4bfde1fc3829"
   says: "this vault's user borrow word has bit 255 clear and its borrow limits set: the Liquidity layer has not paused its borrowing"
   for: [notes]
+- id: held-wbtc
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xb59e3987a18e6e88a60b673585d535f2ab9ff089'
+  is: 0
+  says: The vault holds no WBTC at the block
+  for:
+  - notes
+- id: held-usdtb
+  call: '0xc139190f447e929f090edeb554d95abb8b18ac1c'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xb59e3987a18e6e88a60b673585d535f2ab9ff089'
+  is: 0
+  says: The vault holds no USDtb at the block
+  for:
+  - notes
+- id: rescue-funds
+  source: '0x5ddf07980add152d518ae463269e1a97e93ee1a9'
+  file: contracts/protocols/vault/vaultT1/adminModule/main.sol
+  line: 257
+  has: 'function rescueFunds(address token_) external _verifyCaller {'
+  says: 'the admin module''s only token sweep sends the vault''s own balance to the Liquidity layer, for a factory auth'
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
@@ -231,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: vault reads its oracle per borrow (main.sol 422, 455); every Chainlink hop is an OCR aggregator checked with ecrecover (line 677); no team auth can switch it (fx checks); borrow word live"
   claims: "c51ed0f575d0cb5f345318eb7940526f1e6975cc7edc32da886b5576b8eecc98"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Oracle read (main.sol:422,455), single BTC/USD hop to OCR ecrecover (line 677), no team auth switch, borrow word unpaused; holdings limited to 0 WBTC/USDtb/ETH, rescueFunds sole admin sweep."
+  claims: "21c7313e769f4e67b957ad8856ad9e3ff091e6fd123dba29b878477fd5c09f4a"
 related: []
 ---
 
@@ -252,7 +284,7 @@ The vault's operate path reads the oracle stored in vaultVariables2 (main.sol li
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 65,776 USDtb there against a borrow limit of about 8,487,002 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
+- Value basis held: the vault holds no WBTC, no USDtb and no ETH at the block (checks held-wbtc, held-usdtb; the other tokens it holds are dust, 1 HEX); deposits and loans sit in the Liquidity layer 0x52aa8994. Its one token-sending admin function, rescueFunds (line 257), sends the vault's own balance to the Liquidity layer and is callable only by a factory auth; the core module sends tokens out only through Liquidity operate. At block 26,600,000 the vault owed about 65,776 USDtb there against a borrow limit of about 8,487,002 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
 - Path live: the vault's user borrow word at the Liquidity layer has the pause bit clear and its borrow limits set (check ub-word).

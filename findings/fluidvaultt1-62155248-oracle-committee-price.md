@@ -245,6 +245,29 @@ checks:
   is: "0x000008452f4f490054604e20d6233b9fa78000000000003742ce745da3a6ee23"
   says: "this vault's user borrow word has bit 255 clear and its borrow limits set: the Liquidity layer has not paused its borrowing"
   for: [notes]
+- id: held-wsteth
+  call: '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x6215524825971dd99830a155cdad91fa2a17b88a'
+  is: 0
+  says: The vault holds 0 wstETH at the block
+  for: [notes]
+- id: held-usdtb
+  call: '0xc139190f447e929f090edeb554d95abb8b18ac1c'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x6215524825971dd99830a155cdad91fa2a17b88a'
+  is: 0
+  says: The vault holds 0 USDtb at the block
+  for: [notes]
+- id: admin-rescue
+  source: "0x5ddf07980add152d518ae463269e1a97e93ee1a9"
+  file: "contracts/protocols/vault/vaultT1/adminModule/main.sol"
+  line: 257
+  has: "function rescueFunds(address token_) external _verifyCaller {"
+  says: "an auth can sweep any token balance of the vault, but only to the Liquidity contract, not to itself"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261e4-32ee-770d-bba4-cdab327ffd7d"
   date: 2026-12-10
@@ -257,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: vault reads its oracle per borrow (main.sol 422, 455); every Chainlink hop is an OCR aggregator checked with ecrecover (line 677); no team auth can switch it (fx checks); borrow word live"
   claims: "abb9a0616c7875779d725fd886b6b4dfae9d91bd236a30d9d298b452e77c7f80"
+- who: "CPerezz:01a257fe, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Oracle hops, ecrecover (OCR2Aggregator:677) and updateOracle auth checks pass; card states path live from ub-word, whose top bits 00 mean no pause; rescueFunds only forwards to Liquidity."
+  claims: "c2a60b4384449e7e6eefbba37118d6b4390c5650282d4e17e72a01793dd92477"
 related: []
 ---
 
@@ -278,12 +307,11 @@ The vault's operate path reads the oracle stored in vaultVariables2 (main.sol li
 
 ### Checks
 
-- Value basis held: the vault holds no tokens itself; deposits and loans sit in the Liquidity layer 0x52aa8994. At block 26,600,000 the vault owed about 6,317 USDtb there against a borrow limit of about 8,487,002 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
+- Value basis held: at block 26,600,000 the vault held no ETH, 0 wstETH and 0 USDtb (checks held-wsteth, held-usdtb); other tokens were not read. The admin module has one fund-moving function, rescueFunds (line 257), callable by any vault auth, but it forwards the token's balance to the Liquidity contract, not to the caller or an arbitrary address (check admin-rescue); it is not an exit to a private key. Deposits and loans sit in the Liquidity layer 0x52aa8994. At the block the vault owed about 6,317 USDtb there against a borrow limit of about 8,487,002 that expands with use (read from the Liquidity layer's user borrow slot, not a check). A forged price releases up to that limit.
 - Who can fix it: an auth of the vault factory calls updateOracle through the vault (lines 1280, 237). Fluid's timelock 0x2386dc45, the Liquidity layer's admin, is a global auth. Rated MEDIUM as a governance vote; the fix needs an oracle no ECDSA-signed report can override.
 - No team key can switch the oracle: Fluid's team multisig 0x4f6f977a holds no global auth and no auth on this vault; the other global auth, FluidVaultFeeRewardsAuth 0xef363ba3, has no oracle switch; the factory owner, VaultFactoryOwner 0xb031913c, grants auths and runs spells only for governance.
 - Path live: the vault's user borrow word at the Liquidity layer has the pause bit clear and its borrow limits set (check ub-word).
 - Bounded: nothing else checks the price; the vault's collateral factor is applied to the forged rate itself.
-- eth_getCode at block 26,600,000: 23,761 bytes
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 
 
