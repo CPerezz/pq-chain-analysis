@@ -650,3 +650,14 @@ at	key	who	step	outcome	detail
 2026-12-10T23:16:00Z	signed-shortcut-lost|0xf043c9ee276336482a14c553296f5f52e64f8607	reader-56	file	re-rated	findings/contract-f043c9ee-signed-shortcut-lost.md
 2026-12-10T23:16:00Z	signed-shortcut-lost|0xf7d85ec4e7710f71992752eac2111312e73e9c9c	reader-56	file	removed	
 2026-12-10T23:16:00Z	signed-shortcut-lost|0xfa2b947eec368f42195f24f36d2af29f7c24cec2	reader-56	file	re-rated	findings/usdf-fa2b947e-signed-shortcut-lost.md
+2026-12-11T00:35:05Z	sender-gas-limits|0xebdb0942ce16386ab90718c7bd10c91cdb66b14d	reader-56	take		
+2026-12-11T00:35:05Z	signed-shortcut-lost|0x63d20790087845ffa370a1df10e2ca832f93059c	reader-56	take		
+2026-12-11T00:40:04Z	signed-shortcut-lost|0x63d20790087845ffa370a1df10e2ca832f93059c	a-63d20790-ss	author	finding	candidate INFORMATIONAL PQ-19 as contract-63d20790-signed-shortcut-lost
+2026-12-11T00:40:31Z	sender-gas-limits|0xebdb0942ce16386ab90718c7bd10c91cdb66b14d	a-ebdb0942-gas	author	not-affected	not-affected
+2026-12-11T00:42:38Z	sender-gas-limits|0xebdb0942ce16386ab90718c7bd10c91cdb66b14d	r-ebdb0942-gas	refuter	agree	
+2026-12-11T00:44:45Z	signed-shortcut-lost|0x63d20790087845ffa370a1df10e2ca832f93059c	r-63d20790-ss	refuter	agree	
+2026-12-11T00:45:09Z	signed-shortcut-lost|0x63d20790087845ffa370a1df10e2ca832f93059c	reader-56	reader	re-rated	LBSGasless copy (unverified, judged from bytecode): the permit-based swap 0x84e156f5 recovers the user's signer with ECDSA only, no ERC-1271, and reverts on a mismatch; the user can still swap directly through the router. The second swap passes the signature to the token's transferWithAuthorization and is out of this card. LOW to INFORMATIONAL, PQ-19 migration notice, candidate. Not upgradeable: a fix is a new deployment. Refuter agrees.
+2026-12-11T00:47:13Z	sender-gas-limits|0xebdb0942ce16386ab90718c7bd10c91cdb66b14d	r-ebdb0942-gas-2	refuter	agree	
+2026-12-11T00:47:29Z	sender-gas-limits|0xebdb0942ce16386ab90718c7bd10c91cdb66b14d	reader-56	reader	removed	Not affected: PYUSDx fixes no gas amount; it calls ecrecover plainly, its ERC-1271 staticcall sets no gas, and its proxy delegates with all gas. The row's transaction 0x03dc9ca7 went to router 0xaad1466f, which calls this token's permit with all remaining gas inside a try/catch, so any sender-gas card belongs to the router; that transaction has no record in replays.tsv. Two refuters agree.
+2026-12-11T00:49:36Z	sender-gas-limits|0xebdb0942ce16386ab90718c7bd10c91cdb66b14d	reader-56	file	removed	
+2026-12-11T00:49:36Z	signed-shortcut-lost|0x63d20790087845ffa370a1df10e2ca832f93059c	reader-56	file	re-rated	findings/contract-63d20790-signed-shortcut-lost.md
