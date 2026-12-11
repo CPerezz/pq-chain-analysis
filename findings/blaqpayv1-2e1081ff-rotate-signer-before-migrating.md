@@ -106,7 +106,7 @@ sources:
   verdict: reported
   rating: LOW
 reviews: []
-related: []
+related: [blaqpayv1-2e1081ff-sender-gas-limits]
 ---
 
 ## What happens

@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignature compares ECDSA.recover with mintConfig.signer (ERC1155Minter.sol:178); startMint (onlyOwner, :102-106) resets it and reopens; isMintOpen false and paused false read at block"
   claims: "bc7bf33606da702f7810a40192230b7c8d791eac9547183dfab748558117875c"
+- who: "skylenet:T-01a263f0-012f-7646-b6a4-3f878c728e2b, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignature compares ECDSA.recover with mintConfig.signer (ERC1155Minter.sol:178); startMint, onlyOwner, resets it and reopens; the mint is closed and unpaused at the block, as stated"
+  claims: "bc7bf33606da702f7810a40192230b7c8d791eac9547183dfab748558117875c"
 related: []
 ---
 

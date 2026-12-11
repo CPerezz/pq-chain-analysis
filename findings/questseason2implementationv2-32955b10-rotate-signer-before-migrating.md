@@ -309,6 +309,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Proxy 0x3295 delegates to 0x0cc25; four functions recover with OZ 4.8 ECDSA against the stored signer (slot 0x5c96..250b = 0xcca3, no code); setSigner onlyOwner, owner live; claim window shut, other paths open"
   claims: "8abdf3bf3803c6283d6bfc9187515ec1fb9483e79099523787d8a950cf3a4d96"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok: the four signed functions require recovery to the stored signer, a real batchUnstake succeeded 20 days earlier, and the ended claim window with owner reopen states the paths' states."
+  claims: "8abdf3bf3803c6283d6bfc9187515ec1fb9483e79099523787d8a950cf3a4d96"
 related: []
 ---
 

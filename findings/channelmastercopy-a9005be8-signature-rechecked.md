@@ -2,7 +2,7 @@
 id: channelmastercopy-a9005be8-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -414,6 +414,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358), no ERC-1271; fixed clone; no dispute open, 22,082 DAI held"
   claims: "5af1c75fb769ffbfc09f6fac1eaace0dc2946a0a0a814203bdafc2394082df60"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both participants' ECDSA signatures; no dispute is open, nothing is exitable, and the fixed clone has no upgrade path."
+  claims: "ff4d2cd74674effea74ee2b787152bd24d0bde4b6c67c08fb163c398802e255b"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both participants' ECDSA signatures; no dispute is open, nothing is exitable, and the fixed clone has no upgrade path."
+  claims: "bf8038cc1f9ba64bea2791b355e6745e007ff7ca07b5fa6a4c5aceda96497f8c"
 related: []
 ---
 
@@ -439,17 +451,15 @@ A 45-byte clone of ChannelMastercopy 0xd105...0476, no upgrade. alice (slot 1) a
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call.
 - Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount(DAI) is 0 for both participants and no dispute is stored; the source has no owner, admin or rescue function.
 - Ruled out: an unused implementation: this address is a clone with its own participants and state; the mastercopy reverts ONLY_VIA_PROXY.
+- Ruled out: an update path: a fixed clone of the mastercopy with no upgrade function.
 - Ruled out: a failure with nobody migrating: the mastercopy's recovery forwards all gas (GAS, STATICCALL); no replay is listed for this code.
 - Ruled out: the signer taking the state back without migrating: no timeout or single-signature withdrawal releases funds; a dispute by either party needs the co-signed state, and the newer nonce wins.
 - Ruled out: whose money: all 22,082.03 DAI counts as bob's deposit, but the latest off-chain state sets the split and who holds the keys is not shown; whose is left empty.
 - Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0 (it signs off chain); no DAI transferred out. The last calls are alice's MANA withdrawals of 2021.
 - Ruled out: value: the DAI is this address's own; the other 1,646 clones are other channels, none read.
 
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: confirmed by a reader of another model family (DeepSeek).
