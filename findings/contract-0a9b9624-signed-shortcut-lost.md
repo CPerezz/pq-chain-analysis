@@ -119,7 +119,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-0a9b9624, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: 'agree: dsel (delegateBySig selector) backs no card sentence; if the draft claims anything about delegateBySig
+    it has no differential: I read delegateBySig at the block: a random signature does not revert (any recovered
+    signer is accepted) and an expired expiry reverts, so no 1271 path either; drop dsel or the claim; contract
+    has 0 txs and $0: card should keep stating that the activity is zero (the card was edited after this answer)'
+- who: reader-84, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: re-rated from LOW to INFORMATIONAL (PQ-19): permit approves only for the signature''s own recovered
+    owner with no ERC-1271 fallback; a direct approve works; live as read; unverified code, a candidate at bytecode
+    level.'
+- who: "reader-84"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pgood/pbad show permit passes only for the recovered owner, p1271/no1271 show no ERC-1271 branch, approve works directly: PQ-19 fits and the live signed path is stated."
+  claims: "c480d9852cb50a7c4a9d9ec46509e599ffd39f999014a80a2ba3623ae6c794e1"
 related: []
 ---
 

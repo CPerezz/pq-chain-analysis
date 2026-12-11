@@ -103,7 +103,26 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-1c49fb3e, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-84, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: re-rated from LOW to INFORMATIONAL: permit checks only the named owner''s signature and never
+    asks the owner account (an account with code still fails); a direct approve works; dormant as read (total supply
+    0); unverified code, a candidate at bytecode level.'
+- who: "reader-84"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit checks the owner's signature and never asks the owner's code (stubgarbage reverts with a magic-answering stub); direct approve works; totalSupply is 0, as the card says."
+  claims: "103cd2070c16a0626d4f93e5e6b0221eb0389177d85f5ccb84e9c602d93c76eb"
 related: []
 ---
 

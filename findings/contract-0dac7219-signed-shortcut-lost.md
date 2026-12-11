@@ -122,7 +122,26 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-0dac7219, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-84, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: re-rated from LOW to INFORMATIONAL: delegateBySig accepts a valid signature with no ERC-1271
+    path; live as read (expiry and nonce guards read); a direct delegate call still works; unverified code, a candidate
+    at bytecode level.'
+- who: "reader-84"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig accepts a valid ECDSA signature (sigok), no ERC-1271 selector is in the code, delegate works directly (direct), and the card states the path is live."
+  claims: "f5072657d7cda850af46d6e0496d4b3cfe9bb012a63d63c43bf0775cd763e226"
 related: []
 ---
 

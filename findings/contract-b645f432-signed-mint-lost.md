@@ -1,13 +1,12 @@
 ---
-id: contract-b645f432-rotate-signer-before-migrating
+id: contract-b645f432-signed-mint-lost
 format: 2
-title: Token mint signer must rotate its key before its account takes real code
+title: Signed mint stops working if its minter takes real code; direct mint stays
 status: confirmed
 severity: INFORMATIONAL
-justification: Signed mints stop once the one minter's account takes real code; an admin can grant the role to another
-  key first.
+justification: Only the signed mint is lost; the same minter can still mint by a direct call.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -24,7 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Grant MINTER_ROLE to a new key before moving the minter account to real code, then revoke the old one.
+action: Mint with mintTo from the minter account instead of signed requests once it takes real code.
 evidence_level: source
 checks:
 - id: verify
@@ -58,7 +57,7 @@ checks:
   has: address signer = verifyRequest(_req, _signature);
   says: mintWithSignature calls verifyRequest first
   for:
-  - evidence-2
+  - notes
 - id: vreq
   source: '0xe9417fbe4e1d1e70aae00b76e9b54599707c49e0'
   file: contracts/prebuilts/token/TokenERC20.sol
@@ -67,24 +66,6 @@ checks:
   - 254
   has: require(success, "invalid signature");
   says: verifyRequest requires verify to succeed
-  for:
-  - evidence-2
-- id: grant
-  source: '0xe9417fbe4e1d1e70aae00b76e9b54599707c49e0'
-  file: lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlUpgradeable.sol
-  line: 151
-  has: function grantRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role))
-  says: the role's admin role grants it
-  for:
-  - action
-  - justification
-- id: role-admin
-  call: '0xb645f43266969ff209dd2962fbcb0ad9f54109fe'
-  fn: getRoleAdmin(bytes32)(bytes32)
-  args:
-  - '0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6'
-  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
-  says: the minter role is administered by the default admin role
   for:
   - notes
 - id: minter
@@ -95,7 +76,6 @@ checks:
   is: '1'
   says: one account holds the minter role
   for:
-  - justification
   - what
   - whose
 - id: admin
@@ -107,22 +87,19 @@ checks:
   is: '0xD5Bb2cA25C77cEb5F7d903B431fE2497E754d383'
   says: the default admin is the account that holds the minter role
   for:
-  - action
-  - justification
   - whose
 - id: signer-eoa
   code: '0xd5bb2ca25c77ceb5f7d903b431fe2497e754d383'
   is: empty
   says: that account has no code
   for:
-  - justification
   - what
 - id: signer-nonce
   nonce: '0xd5bb2ca25c77ceb5f7d903b431fe2497e754d383'
   min: 203
   says: that account has sent transactions
   for:
-  - what
+  - notes
 - id: ctype
   call: '0xb645f43266969ff209dd2962fbcb0ad9f54109fe'
   fn: contractType()(bytes32)
@@ -136,6 +113,39 @@ checks:
   says: the runtime code delegates to a constant implementation address; its 44 bytes hold no setter
   for:
   - notes
+- id: mintto
+  source: '0xe9417fbe4e1d1e70aae00b76e9b54599707c49e0'
+  file: contracts/prebuilts/token/TokenERC20.sol
+  lines:
+  - 167
+  - 168
+  has: function mintTo(
+  says: mintTo is a direct mint
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: mintto-ok
+  call: '0xb645f43266969ff209dd2962fbcb0ad9f54109fe'
+  from: '0xD5Bb2cA25C77cEb5F7d903B431fE2497E754d383'
+  is: 0x
+  says: called from the minter, mintTo does not revert
+  data: '0x449a52f8000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001'
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: mintto-other
+  call: '0xb645f43266969ff209dd2962fbcb0ad9f54109fe'
+  from: '0x000000000000000000000000000000000000dEaD'
+  reverts: true
+  says: from another address mintTo reverts
+  data: '0x449a52f8000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001'
+  for:
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -147,47 +157,48 @@ reviews:
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-84, the reader who settled the row
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: re-rated from LOW to INFORMATIONAL (PQ-17): the signed mint recovers its signer with ecrecover
-    and requires the minter role; the one minter is a code-less account that has sent transactions and the default
-    admin can grant the role first; no name, proxy or upgradeable facts are stated (a clone gives no call or storage
-    read).'
+  note: 'moved: moved from PQ-17 (rotate-signer-before-migrating) to PQ-19 (signed-mint-lost), INFORMATIONAL: the
+    sole minter is also the default admin and the same minter role gates a direct mintTo that mints the same tokens,
+    so the signed mint is a shortcut beside a direct call (patterns.md, choosing between patterns, step 3); moved
+    in the sweep the lead asked for after sample #1987.'
 - who: "reader-84"
   date: 2026-12-11
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: verify (TokenERC20.sol:173-176) recovers via ecrecover and needs MINTER_ROLE; the one minter is a code-less EOA (nonce 203) and the admin can grant; no pause/cap/1271 in source."
-  claims: "18f4c00c2f5f51cbde907425477aa81d30e80ee476755fa6c3227dddc95cad84"
+  note: "tools/verify_card.py, another model, from --prepare: mintWithSignature recovers the signer via ecrecover and needs MINTER_ROLE (TokenERC20.sol:173-176); mintTo (167-168) mints on the role alone, which PQ-19 step 3 covers."
+  claims: "fd80e6fa35d06f48f0625181b88d0d37dbd17c047d66a34eb0178f88d32af161"
 related: []
 ---
 
 ## What happens
 
-This token mints on a request signed off chain by an account holding the minter role. One account holds that role and has sent transactions; it has no real code. If it takes real code, its signatures stop counting; an EIP-7702 delegation keeps recovering.
+This token mints on a request signed off chain by an account holding the minter role; an account with real code would not count. That same account can mint directly with mintTo, which needs only the minter role.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0xe9417fbe4e1d1e70aae00b76e9b54599707c49e0#code) recovers the signer of a mint request and requires the minter role.
-- [mintWithSignature](https://etherscan.io/address/0xe9417fbe4e1d1e70aae00b76e9b54599707c49e0#code) mints only after that check passes.
+- [mintTo](https://etherscan.io/address/0xe9417fbe4e1d1e70aae00b76e9b54599707c49e0#code) mints with only the minter role, no signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-clone: the 44-byte runtime code delegates to the constant implementation. verify and vreq: a mint request is accepted when the recovered signer holds the minter role and the request id is unused and in its window. ecdsa: recovery is ecrecover with the zero address refused. minter, admin, signer-eoa, signer-nonce: one minter, the same account as the one default admin, no code, sent transactions. grant: the role admin of the minter role is the default admin role (role-admin), which grants roles.
+verify and ecdsa: the signed path needs an ecrecover signer with the minter role. minter, admin, signer-eoa: one minter, the same account as the default admin, no code. mintto, mintto-ok, mintto-other: mintTo requires the minter role; called from the minter it succeeds, from another address it reverts 'not minter.'.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 450 addresses run this code.
-- Ruled out: pause or supply cap on the signed mint: mint and vreq show none in the function (lines 179-190, 251-265).
 - Ruled out: an ERC-1271 path for a minter with real code: verify has none (check verify).
+- Ruled out: a pause or cap on mintTo: mintto-ok shows the call succeeds.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: moved from PQ-17 (a stored minter signer) to PQ-19 after the sample of #1970 (#1987): the sole minter is also the default admin and the minter role gates a direct mint of the same tokens (patterns.md, choosing between patterns, step 3).
