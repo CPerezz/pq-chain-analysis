@@ -1,0 +1,122 @@
+[
+ {
+  "id": "code-at-block",
+  "says": "the address runs 9,894 bytes of contract code at the block, not an empty account and not a 7702 delegation",
+  "status": "ok",
+  "found": "contract, 9,894 bytes"
+ },
+ {
+  "id": "erc1271-sel",
+  "says": "the deployed code carries the ERC-1271 check's selector 0x1626ba7e, so the account-asking path is in the code that runs",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "no-delegatebysig",
+  "says": "the deployed code has no delegateBySig entry point, so the four signed functions of the source are the only ones",
+  "status": "ok",
+  "found": "0xe63a562e absent"
+ },
+ {
+  "id": "no-metatx",
+  "says": "the deployed code has no meta-transaction entry point either",
+  "status": "ok",
+  "found": "0x0c53c51c absent"
+ },
+ {
+  "id": "src-code-branch",
+  "says": "a signer with code is not refused: the check goes on to ask the signer's account",
+  "status": "ok",
+  "found": "contracts/src/tea/SignatureVerifier.sol lines 15-17: if (signer.code.length == 0) { return (false, recovered); }"
+ },
+ {
+  "id": "src-1271",
+  "says": "the signer's account is asked with the digest and the full signature, and only the ERC-1271 magic value is accepted",
+  "status": "ok",
+  "found": "contracts/src/tea/SignatureVerifier.sol lines 19-23: try IERC1271(signer).isValidSignature(digest, signature) returns (bytes4 magicValue) { return (magicValue == IERC1271.is"
+ },
+ {
+  "id": "src-len",
+  "says": "a signature that is not 65 bytes returns an error the code carries on from, not a revert",
+  "status": "ok",
+  "found": "../node_modules/@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 55-71: function tryRecover(bytes32 hash, bytes memory signature) internal pure returns (address, RecoverError) { if (signature."
+ },
+ {
+  "id": "src-zero",
+  "says": "a recovery that gives nothing is an error the code carries on from, not a revert",
+  "status": "ok",
+  "found": "../node_modules/@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 139-142: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "src-transfer",
+  "says": "transferWithAuthorization and receiveWithAuthorization decide on the shared check's answer for the named authorizer",
+  "status": "ok",
+  "found": "contracts/src/tea/EIP3009WithERC1271.sol lines 146-155: _authorizationStates[from][nonce] = true; bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(typehash, from, to, val"
+ },
+ {
+  "id": "src-cancel",
+  "says": "the cancellation decides on the shared check's answer for the named authorizer",
+  "status": "ok",
+  "found": "contracts/src/tea/EIP3009WithERC1271.sol lines 107-114: bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(CANCEL_AUTHORIZATION_TYPEHASH, authorizer, nonce))); (bool valid,"
+ },
+ {
+  "id": "src-permit",
+  "says": "the permit decides on the shared check's answer for the named owner",
+  "status": "ok",
+  "found": "contracts/src/tea/HTEAXERC20.sol lines 133-141: uint256 currentNonce = _nonces[owner]++; bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(PERMIT_TYPEHASH, owner, "
+ },
+ {
+  "id": "call-transfer-1271",
+  "says": "a transfer authorised by an account with code that answers the magic value goes through",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "call-transfer-nocode",
+  "says": "the same transfer with no code at the signer reverts with EIP3009InvalidSignature, so the test's code is what made it pass",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xa6acd333'})"
+ },
+ {
+  "id": "call-transfer-wrong",
+  "says": "the same transfer is refused when the account's answer is not the magic value",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0xa6acd333', 'code': 3})"
+ },
+ {
+  "id": "call-permit-1271",
+  "says": "the permit goes through for an owner whose account answers the magic value",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "call-permit-nocode",
+  "says": "the same permit is refused for an owner with no code, with ERC2612InvalidSigner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x4b800e4600000000000000000000000000000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "call-cancel-1271",
+  "says": "the cancellation goes through for an authorizer whose account answers the magic value",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "call-receive-1271",
+  "says": "the receive authorisation goes through for the payee's own call when the authorizer's account answers the magic value",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "slot-impl-empty",
+  "says": "the EIP-1967 implementation slot is zero, so the address is not a proxy and its code cannot be swapped",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "slot-admin-empty",
+  "says": "the EIP-1967 admin slot is zero, so no admin can upgrade or reconfigure this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

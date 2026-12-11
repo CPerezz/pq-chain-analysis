@@ -120,7 +120,28 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-9965e202, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-74, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: MetaMaskSBT (verified): mint (lines 79-93) gives one free token per wallet only with a signature
+    recovering to verificationSigner (no code, never sent a transaction), via OpenZeppelin ECDSA, no ERC-1271 selector
+    in either form, no fixed gas. The owner (no code, 324 transactions) can replace it with setVerificationSigner.
+    Minting open, one token, 0 ETH. Migration notice under PQ-17, INFORMATIONAL (re-rated from the study''s LOW).
+    The refuter agreed on every part; the 90-day activity figure is the tool''s own read.'
+- who: "reader-74"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint requires ECDSA.recover == verificationSigner (MetaMaskSBT.sol:86), no 1271 selector either form, owner can rotate via setVerificationSigner (99-101); mintOpen true, price 0"
+  claims: "3146b20dba58d6a8ff0d0ac09fc779f7d1ec467c91dea07931e4a0816f0065d0"
 related: []
 ---
 

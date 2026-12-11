@@ -3,8 +3,8 @@ id: wtao-77e06c9e-minter-key
 format: 2
 title: wTAO mints from one bridge EOA key a quantum attacker could forge
 status: confirmed
-severity: MEDIUM
-justification: One EOA holds BRIDGE_ROLE and minted in the window; the owner EOA can replace it, but a PQ verifier is not built.
+severity: LOW
+justification: One EOA holds BRIDGE_ROLE and minted in the window; the owner can move the mint, so the fix is one operator's act.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim re-ran clean on the node at the block: an EOA bridge holds BRIDGE_ROLE and minted in the window, an EOA owner can replace it, and the value documents its market price against the mis-scaled feed"
   claims: "af0f91dd0feded9e482f3449db93bf3d7188094af6a056566da98710a725cc00"
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26,590,000 and the LOW rating matches the rubric as re-rated: setBridge is onlyOwner and the owner EOA holds DEFAULT_ADMIN_ROLE, so one known operator can grant BRIDGE_ROLE to a PQ-controlled account or contract and revoke the EOA bridge (step 3; the lead's ruling on #1838, precedent tectonicvalidator-78fdede8)."
+  claims: "f0473b577dd8a4371a921e569dd070c627209ff9a4e9713dc1ef8ebddd140f9a"
 related: []
 ---
 
@@ -221,3 +227,4 @@ wTAO is a plain ERC20 with AccessControl and Ownable. bridgedTo(string[],address
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the role and owner calls, and the mint transaction.
 - 2026-12-11: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): corrected the price check (the Chainlink TAO/USD feed answers 1/16 of the market price at the block; the value keeps the market price from three market sources), and backed the holdings claim with the priced-token balances and the owner's reclaimToken sweep.
+- 2026-12-11: MEDIUM, re-rated LOW by step 3 (#1838): one known operator can move the mint (precedent tectonicvalidator-78fdede8).

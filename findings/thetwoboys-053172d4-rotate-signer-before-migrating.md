@@ -130,7 +130,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-053172d4, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-74, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: TheTwoBoys (verified): the free mint requires an ECDSA signature from signatureVerifier (line
+    102), OpenZeppelin ECDSA rejects a zero recovery, no ERC-1271 selector in either form. Dormant at the block
+    (verifier zero, sale inactive, 1 of 4,500 minted), but the owner (no code, 1,295 transactions) can set a key
+    and reopen the sale. UUPS implementation code, but initialized and used at its own address. Migration notice
+    under PQ-17, INFORMATIONAL (re-rated from the study''s LOW). The refuter agreed on every part.'
+- who: "reader-74"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _froopyMint requires recover == signatureVerifier (TheTwoBoys.sol:102), owner-only setSignatureVerifier/setSaleActive; verifier 0 and saleState 0 at block, stated as dormant"
+  claims: "9a4c001807eed7e9b0c817ee083e0f000c0431df6cfabed5b661419b9e70878a"
 related: []
 ---
 
