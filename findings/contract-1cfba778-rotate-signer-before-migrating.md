@@ -128,7 +128,27 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-1cfba778, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-48, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified bridge token proxy: claims mint only on an ECDSA signature from the bridge wallet
+    in slot 0, no ERC-1271 path; only that wallet can call setBridgeWallet and upgrades, by caller check, so it
+    can rotate the key. INFORMATIONAL PQ-17 notice, not LOW; PQ-15 ruled out because the wallet can already void
+    claims by rotating. Bytecode evidence, so a candidate. Refuter agreed.'
+- who: "reader-48"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: the bytecode walk shows the recovered signer compared with the stored bridge wallet and no ERC-1271 selector, the wallet is a live keyless-code account, and no guard at the block shuts the claim path (I probed for a pause; none exists)"
+  claims: "d409f020d8e1d54334cd92bf6be3ca452c425af882158a5f9abd7f49051ccbfc"
 related: []
 ---
 
@@ -158,4 +178,4 @@ The proxy delegates to unverified code at 0xfb9777e2. claim(string,uint256,addre
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.

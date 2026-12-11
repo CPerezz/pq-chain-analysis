@@ -198,7 +198,27 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-28cb27e0, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-48, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: LuckyElephantDAO: submitSignedVote, the only way to add a vote, requires the recovered ECDSA signer
+    to equal the caller, with no ERC-1271 path; this is not account logic. Moved to own-signature-only-exit, PQ-16
+    INFORMATIONAL: a member whose account takes real code can no longer vote. No money depends on votes; the 0.004
+    ETH is proposal fees only the owner sends. Refuter agreed.'
+- who: "reader-48"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what holds: submitSignedVote is the only writer of votes and requires the recovered signer to equal the caller with no ERC-1271 path, and the card states the path state read at the block (no proposal open, none paused, members can open one)"
+  claims: "aadb45a29cc63e57dba675ceed3db42037e6983e5abb4b8f3bcb67bde02af397"
 related: []
 ---
 
@@ -229,4 +249,4 @@ submitSignedVote (lines 730-755) is open to callers holding a token of a listed 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: reviewed again and rewritten from checks that were re-run.

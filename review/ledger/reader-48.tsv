@@ -520,3 +520,8 @@ at	key	who	step	outcome	detail
 2026-12-11T12:30:26Z	rotate-signer-before-migrating|0x52c2816fb73a7900fb23ed804083d5875f58b0d4	reader-48	release		
 2026-12-11T12:30:26Z	rotate-signer-before-migrating|0x591f62ae79e827765a88c038a26a959a5c8d42bf	reader-48	release		
 2026-12-11T12:30:26Z	rotate-signer-before-migrating|0x7456069551736c3ee9eaf129dfe4daef54ed63b7	reader-48	release		
+2026-12-11T14:20:17Z	7702-own-key-only|0x28cb27e0039a2f85821e4ba3498679528c9ddbfa	reader-48	file	moved	findings/luckyelephantdao-28cb27e0-own-signature-only-exit.md
+2026-12-11T14:20:17Z	rotate-signer-before-migrating|0x1487b7645553085b3cef8a8ae81b93011989f3c0	reader-48	file	re-rated	findings/contract-1487b764-rotate-signer-before-migrating.md
+2026-12-11T14:20:17Z	rotate-signer-before-migrating|0x1cfba7788638151f5f14c1cbb9b8593d2a511b5d	reader-48	file	re-rated	findings/contract-1cfba778-rotate-signer-before-migrating.md
+2026-12-11T14:20:17Z	rotate-signer-before-migrating|0x24ac12f0593c67abde37ea05c42039cdcaf66da3	reader-48	file	re-rated	findings/l1adotnativetokenpredicate-24ac12f0-rotate-signer-before-migrating.md
+2026-12-11T14:20:17Z	rotate-signer-before-migrating|0x45d199cd85a607bafe25ee823188b48436c4f34c	reader-48	file	re-rated	findings/contract-45d199cd-rotate-signer-before-migrating.md
