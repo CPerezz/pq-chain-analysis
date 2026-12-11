@@ -1,0 +1,485 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A purchase of a Debits NFT is accepted only when its signature recovers to the one key the pool stores; if that key's account takes real code, ecrecover stops returning it and every purchase reverts until the owner replaces the key.",
+  "how_bad": "Informational: nothing breaks today, and it breaks only if the key's holder moves that account to real code; the owner can replace the key first.",
+  "whose_money": "Nobody's: the pool holds 0 ETH and no priced tokens at the block, and its 12 Debits NFTs are given away for free (the price is 0).",
+  "what_can_the_team_do": "Call setSigner with a new key before the current signing key's account takes real code."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "The purchase (selector 0x1f0dbf41) calls transferFrom on 0x0a12ec... from the pool to the caller; a fresh signature from the key in slot 4 goes through at the pinned block, and the same signature is refused when slot 4 is another address.",
+   "checks": [
+    "signer",
+    "slot4",
+    "compare",
+    "transfer",
+    "nft-balance",
+    "live-buy"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The purchase reads slot 4, masks it to an address and jumps to the revert carrying 0x5cd5d233 when the recovered address differs; a signature from another key is refused with that error.",
+   "checks": [
+    "compare",
+    "badsig",
+    "wrong-key",
+    "swap-key"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "The only signature source is ecrecover compared with slot 4; if the recovered account has real code ecrecover returns nothing, so the comparison cannot pass. setSigner writes slot 4, only the owner can call it, and the owner is a live account.",
+   "checks": [
+    "signer-code",
+    "setter",
+    "setter-write",
+    "owner-only",
+    "owner",
+    "owner-can-set"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "The runtime code compares the recovered address with slot 4 and reverts 0x5cd5d233, and slot 4 is the address signer() returns.",
+   "checks": [
+    "compare",
+    "badsig",
+    "signer",
+    "slot4"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setSigner writes slot 4; a non-owner call reverts with OwnableUnauthorizedAccount 0x118cdaa7 while the owner's call returns 0x, and the owner's nonce is 2,035.",
+   "checks": [
+    "setter-write",
+    "owner-only",
+    "owner",
+    "owner-nonce",
+    "slot0",
+    "owner-can-set"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "Transaction 0xccbca18b... at block 26,126,759 called this address and succeeded, and its signature passes an eth_call one block earlier.",
+   "checks": [
+    "tx",
+    "real-buy"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "A purchase needs a signature recovering to the stored key, and an account with real code makes that recovery return nothing, so purchases fail.",
+   "checks": [
+    "signer",
+    "compare",
+    "badsig",
+    "signer-code"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Nothing fails today, and only the signer's account taking real code breaks the purchase; the owner can replace the key with setSigner (the owner's call returns, a non-owner's reverts).",
+   "checks": [
+    "compare",
+    "setter-write",
+    "owner-only",
+    "owner",
+    "owner-can-set"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "This is a migration notice: only a key holder moving its own account to real code breaks it, and one setter call by the live owner replaces the key, so INFORMATIONAL fits the rules.",
+   "checks": [
+    "signer-code",
+    "setter-write",
+    "owner-only",
+    "owner",
+    "owner-can-set"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "The recovered address is compared with one stored key, and a function (setSigner) can replace that key: PQ-17's stored-key migration notice.",
+   "checks": [
+    "signer",
+    "slot4",
+    "compare",
+    "setter-write"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setSigner replaces the key, and the owner (a live account with nonce 2,035 and an EIP-7702 delegation) can call it successfully.",
+   "checks": [
+    "setter",
+    "setter-write",
+    "owner-only",
+    "owner",
+    "owner-nonce",
+    "owner-code",
+    "owner-can-set"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "The author states the name ChampionPool; the contract's own eip712Domain() returns that name on chain 1 at this address.",
+   "checks": [
+    "domain"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The card states no whose; the address holds 0 ETH and no priced tokens, so no one's money is at stake in it.",
+   "checks": [
+    "eth-balance"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "The code has no isValidSignature selector and no code-size branch around the recovery: the recovered address is compared directly with slot 4.",
+   "checks": [
+    "no-1271",
+    "compare"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The dossier has no proxy_of and no implementation_of, no proxy points here, and the address is in use: 248 calls in 90 days and a fresh purchase goes through at the pinned block."
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "signer() returns 0x5346..., slot 4 holds the same address, the purchase compares slot 4, and that account has no code at the block.",
+   "checks": [
+    "signer",
+    "slot4",
+    "signer-code",
+    "compare"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setSigner(address) is the only code that writes slot 4; a non-owner call reverts 0x118cdaa7 and the owner's call returns 0x, with owner nonce 2,035.",
+   "checks": [
+    "setter",
+    "setter-write",
+    "owner-only",
+    "owner-can-set",
+    "owner-nonce"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "left() is 12, the sale is not paused, the pool owns the 12 tokenIds in its array, and a purchase signed by the key in slot 4 goes through at the pinned block.",
+   "checks": [
+    "left",
+    "paused",
+    "nft-balance",
+    "live-buy"
+   ]
+  },
+  "direct-path": {
+   "result": "does-not-apply",
+   "note": "No function hands a pool NFT to a caller without the signature: the only other transfer out is withdraw(address), which reverts 0x118cdaa7 for a non-owner."
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked in the same call that uses it (the purchase), not later on chain, so this is a notice and not a PQ-15 finding."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This card is a migration notice, not a rated PQ-15 signature finding, so there is nothing a signer must take back."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The address runs 5,142 bytes whose hash matches the dossier, and that code holds the slot-4 comparison, the 0x5cd5d233 revert and the setSigner write.",
+   "checks": [
+    "code",
+    "compare",
+    "badsig",
+    "setter-write"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The address holds 0 ETH (Multicall3 getEthBalance) and no priced tokens; the 12 Debits NFTs it holds are not in tools/tokens.json, so the card's $0 is right.",
+   "checks": [
+    "eth-balance",
+    "nft-balance"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The recovery and the comparison are in this contract's own runtime code (the dossier's scan finds one direct ecrecover, complete); the Debits contract only receives the transferFrom."
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is not a gas finding: the card names no fixed gas amount and the recovery gives the precompile all gas."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "The recovery forwards all gas (PUSH1 0x01 GAS STATICCALL), so no amount is fixed in code; the traced purchase transactions succeeded with more than 3,100 gas to spare.",
+   "checks": [
+    "gas",
+    "tx",
+    "real-buy"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "signer",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "fn": "signer()(address)",
+   "is": "0x5346ce58ea67c1bca4599c276442bd437ea64f52",
+   "says": "the one key a purchase must recover to"
+  },
+  {
+   "id": "owner",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "fn": "owner()(address)",
+   "is": "0x02b165144c45f30452ccbbda356de42316b89626",
+   "says": "the account that can call setSigner"
+  },
+  {
+   "id": "slot4",
+   "storage": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "slot": 4,
+   "is": "0x0000000000000000000000005346ce58ea67c1bca4599c276442bd437ea64f52",
+   "says": "storage slot 4 holds the address signer() returns"
+  },
+  {
+   "id": "slot0",
+   "storage": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "slot": 0,
+   "is": "0x00000000000000000000000002b165144c45f30452ccbbda356de42316b89626",
+   "says": "storage slot 0 holds the owner the owner-only guard reads"
+  },
+  {
+   "id": "left",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "fn": "left()(uint256)",
+   "is": 12,
+   "says": "the pool still has 12 entries to sell"
+  },
+  {
+   "id": "paused",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the sale is not paused"
+  },
+  {
+   "id": "nft-balance",
+   "call": "0x0a12ec2889dd4f523ce433a760e07f08ea9c64b2",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694"
+   ],
+   "is": 12,
+   "says": "the pool owns the 12 Debits NFTs it still offers"
+  },
+  {
+   "id": "signer-code",
+   "code": "0x5346ce58ea67c1bca4599c276442bd437ea64f52",
+   "is": "empty",
+   "says": "the signing account has no code at the block"
+  },
+  {
+   "id": "owner-code",
+   "code": "0x02b165144c45f30452ccbbda356de42316b89626",
+   "is": "delegation",
+   "target": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
+   "says": "the owner is an EOA with an EIP-7702 delegation, not real code"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x02b165144c45f30452ccbbda356de42316b89626",
+   "is": 2035,
+   "says": "the owner has sent 2,035 transactions"
+  },
+  {
+   "id": "setter",
+   "selector": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "fn": "setSigner(address)",
+   "says": "setSigner(address) is in the runtime code"
+  },
+  {
+   "id": "setter-write",
+   "bytecode": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "has": "6020817f9eaa897564d022fb8c5efaf0acdb5d9d27b440b2aad44400b6e1c702e65b9ed3926bffffffffffffffffffffffff60a01b6004541617600455",
+   "says": "setSigner emits SignerSet and writes the new address into slot 4"
+  },
+  {
+   "id": "compare",
+   "bytecode": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "has": "6004546001600160a01b03908116911603610d5257",
+   "says": "the purchase reads slot 4 and jumps to the BadSignature revert when the recovered address differs"
+  },
+  {
+   "id": "badsig",
+   "bytecode": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "has": "5b635cd5d23360e01b5f5260045ffd",
+   "says": "the revert at that jump carries the error 0x5cd5d233"
+  },
+  {
+   "id": "owner-only",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "fn": "setSigner(address)",
+   "args": [
+    "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"
+   ],
+   "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "reverts_with": "0x118cdaa7",
+   "says": "setSigner reverts with OwnableUnauthorizedAccount for a caller that is not the owner"
+  },
+  {
+   "id": "owner-can-set",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "fn": "setSigner(address)()",
+   "args": [
+    "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"
+   ],
+   "from": "0x02b165144c45f30452ccbbda356de42316b89626",
+   "is": "0x",
+   "says": "setSigner called by the owner returns normally"
+  },
+  {
+   "id": "real-buy",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "data": "0x1f0dbf41b7692f76a0896cdb5534fd3bac9710c5c1246cbd203424158c1e346be97084150000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ac3b74e00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041b8d7b8129f4ac369e63bef2436a04b1a230e35f1a8d2f8b52f90a9a76efb7a2e2ba7d403288a613a9fcfeba05939671539cdef89d3ab6d49608d1106eaa809f91b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x0b24dc8537340dcf4ff89f522f32ceb6395ef396",
+   "at": 26126758,
+   "is": "0x",
+   "says": "the real purchase signature passes every check one block before it was mined"
+  },
+  {
+   "id": "live-buy",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "data": "0x1f0dbf41deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007735940000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041fc0bf5a56fe3fe9a99918a9a838a7a9938e05c60190dcd38227477463b25b3733e9dfefe6ff9a2345739689b9cfe5f7d05dc9f1ebd69ecfb8d67d16c7a8af13e1c",
+   "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "override": {
+    "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694": {
+     "stateDiff": {
+      "0x0000000000000000000000000000000000000000000000000000000000000004": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "a fresh purchase signed by the key in slot 4 goes through at the pinned block"
+  },
+  {
+   "id": "swap-key",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "data": "0x1f0dbf41deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007735940000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041fc0bf5a56fe3fe9a99918a9a838a7a9938e05c60190dcd38227477463b25b3733e9dfefe6ff9a2345739689b9cfe5f7d05dc9f1ebd69ecfb8d67d16c7a8af13e1c",
+   "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "reverts_with": "0x5cd5d233",
+   "says": "the same fresh signature is refused when slot 4 holds the real signer, so slot 4 is what is compared"
+  },
+  {
+   "id": "wrong-key",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "data": "0x1f0dbf4111111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffff00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "reverts_with": "0x5cd5d233",
+   "says": "a signature from another key is refused with BadSignature"
+  },
+  {
+   "id": "tx",
+   "tx": "0xccbca18b2d6d7fce452e66a8d0961ff9da5e6645e6259efcea40f54b94fe3de9",
+   "to": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "ok": true,
+   "says": "a purchase transaction to this address succeeded at block 26,126,759"
+  },
+  {
+   "id": "gas",
+   "bytecode": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "has": "60015afa",
+   "says": "the recovery forwards all gas to the precompile"
+  },
+  {
+   "id": "domain",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "fn": "eip712Domain()(bytes1,string,string,uint256,address,bytes32,uint256[])",
+   "is": [
+    "0x0f",
+    "ChampionPool",
+    "1",
+    1,
+    "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+    "0x0000000000000000000000000000000000000000000000000000000000000000",
+    []
+   ],
+   "says": "the contract's own EIP-712 domain names it ChampionPool on chain 1"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "no ERC-1271: a signer contract is never asked for its own signature check"
+  },
+  {
+   "id": "code",
+   "code": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "is": "contract",
+   "bytes": 5142,
+   "says": "the address runs 5,142 bytes of its own code"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694"
+   ],
+   "is": 0,
+   "says": "the address holds 0 ETH at the block"
+  },
+  {
+   "id": "transfer",
+   "bytecode": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "has": "7f0000000000000000000000000a12ec2889dd4f523ce433a760e07f08ea9c64b26001600160a01b0316803b15610d3a576040516323b872dd60e01b815230600482015233602482015260448101859052905f908290606490829084905af1",
+   "says": "the purchase calls transferFrom on the Debits contract, from itself to the caller"
+  },
+  {
+   "id": "withdraw-owner-only",
+   "call": "0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694",
+   "fn": "withdraw(address)",
+   "args": [
+    "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"
+   ],
+   "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+   "reverts_with": "0x118cdaa7",
+   "says": "withdraw, the only other way the pool's NFTs leave, is owner-only"
+  },
+  {
+   "id": "debits-name",
+   "call": "0x0a12ec2889dd4f523ce433a760e07f08ea9c64b2",
+   "fn": "name()(string)",
+   "is": "Debits",
+   "says": "the collection this contract hands out is Debits"
+  }
+ ]
+}
