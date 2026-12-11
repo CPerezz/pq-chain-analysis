@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x888fa9ea1368466254cc10b4b2bd91785dcf4ca6"
-  name:
+  name: GroupExchange
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x9630a066a605b20fd5b0e95f09b88310cc033994#code
   proxy_of: "0x9630a066a605b20fd5b0e95f09b88310cc033994"
   copies: 1
@@ -77,7 +77,7 @@ This UUPS betting-pool module settles options and pays claims with a paused stat
 
 ## Evidence
 
-- The [implementation bytecode](https://etherscan.io/address/0x9630a066a605b20fd5b0e95f09b88310cc033994#code) staticcalls the ecrecover precompile and reverts BadSignature() on a failed recovery.
+- The [implementation](https://etherscan.io/address/0x9630a066a605b20fd5b0e95f09b88310cc033994#code) staticcalls the ecrecover precompile and reverts BadSignature() on a failed recovery.
 - The [proxy](https://etherscan.io/address/0x888fa9ea1368466254cc10b4b2bd91785dcf4ca6#code) reads owner 0xD46239DA…, paused false and BETTING_CUTOFF 1800 at the block.
 
 ## Reviewer notes

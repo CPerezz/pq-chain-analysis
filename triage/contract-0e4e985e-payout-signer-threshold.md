@@ -2,7 +2,7 @@
 id: contract-0e4e985e-payout-signer-threshold
 format: 2
 title: Payouts rest on a threshold of stored signer keys
-status: confirmed
+status: candidate
 severity: LOW
 justification: Forging the payout signer quorum takes the pool.
 category: quantum-exposure
@@ -110,13 +110,7 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-5
-reviews:
-- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: threshold 2 of 3 stored signers read at the block, raw ecrecover with mapping membership, and no pause or owner getter in the bytecode"
-  claims: "df728186a8136111aa22987b3f741aff870361ea54a0767c951afffaeae503ca"
+reviews: []
 related: []
 ---
 
@@ -133,7 +127,7 @@ This payout vault releases claims on a threshold of stored signer keys; two of t
 
 ### Mechanism
 
-An EIP-1967 proxy (implementation slot names 0xabc7550350c7ae5d3e986063133e8ff8f1d789c8). The claim entry unpacks v from the packed signature bytes, reverts "bad signature" unless v is 27 or 28, recovers with the ecrecover precompile (the OZ ECDSA routine, group-order constant present), and then reads a mapping keyed by the recovered address: a zero entry fails the signature. The stored signer set is enumerable as signers(0..2) with signerCount 3, and the payout threshold reads as 2, so two of the three stored keys must recover. The setter for the signer storage is not identified in the bytecode read, and the code dispatches no owner getter. Path state at the block: live as far as its read guards go — the signer set is enrolled (3 keys) with a threshold of 2, and the code dispatches no pause getter, so no guard read at the block holds the claim path back.
+An EIP-1967 proxy (implementation slot names 0xabc7550350c7ae5d3e986063133e8ff8f1d789c8). The claim entry unpacks v from the packed signature bytes, reverts "bad signature" unless v is 27 or 28, recovers with the ecrecover precompile (the OZ ECDSA routine, group-order constant present), and then reads a mapping keyed by the recovered address: a zero entry fails the signature. The stored signer set is enumerable as signers(0..2) with signerCount 3, and the payout threshold reads as 2, so two of the three stored keys must recover. The setter for the signer storage is not identified in the bytecode read, and the code dispatches no owner getter; the narrowed open question is which call re-keys the stored signer set, and who may call it. Path state at the block: live as far as its read guards go — the signer set is enrolled (3 keys) with a threshold of 2, and the code dispatches no pause getter, so no guard read at the block holds the claim path back.
 
 ### Checks
 
@@ -145,3 +139,4 @@ An EIP-1967 proxy (implementation slot names 0xabc7550350c7ae5d3e986063133e8ff8f
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: read the signer set, threshold and verification loop at the block; the compare target is the stored signer mapping and the guard is the threshold loop. parithosh:01a25b36-9d47 (Zhipu (GLM)).
 - 2026-12-11: confirmed at the stamp; dropped the owner re-key and direct-path wording the checks do not back, and emptied the action. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: returned to candidate in triage/ per the lead's ruling on #1563; the stamp is removed and the narrowed question (which call re-keys the set, and who may call it) stated. parithosh:01a25b36-9d47 (Zhipu (GLM)).

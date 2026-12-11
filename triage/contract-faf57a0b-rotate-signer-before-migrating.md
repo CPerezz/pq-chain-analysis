@@ -2,7 +2,7 @@
 id: contract-faf57a0b-rotate-signer-before-migrating
 format: 2
 title: An ACL module's stored signer keys stop counting once accounts take code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: A signer whose account takes real code stops counting until the stored set is re-keyed.
 category: migration-notice
@@ -90,13 +90,7 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-17
-reviews:
-- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: six stored signers with threshold 2 read at the block; raw ecrecover with InvalidSigner membership revert and no ERC-1271 branch in the bytecode"
-  claims: "128d372335fec765186295548122c5149b9b90bf92a37c02104cad01354966d7"
+reviews: []
 related: []
 ---
 
@@ -113,7 +107,7 @@ This ACL module exposes a stored signer set (getSigners, getT, isSigner) whose s
 
 ### Mechanism
 
-An EIP-1967 proxy (implementation slot names 0x77223f8738bcb5141f8bdfce65a3ed2b295985aa). The signature checks recover with an inline ecrecover staticcall and revert InvalidSigner(address) when the recovered address is not among the stored signers, so the compare target is the stored signer set. The set reads as six addresses with a threshold field of two (getT) beside a companion field of three (getN); no ERC-1271 branch exists, so a signer account that takes real code cannot pass and stops counting until the re-key. The re-key path is the setSigners(address[],uint256,uint256) dispatch, and owner() reads 0x5FDBEC90D8b00a4b83E2FC0cCcDdCdCd1e2a1B34e2 at the block; whether the owner alone may call the re-key is not established in the bytecode read. Path state at the block: live as far as its read guards go — the signer set is populated and the threshold field reads two of six.
+An EIP-1967 proxy (implementation slot names 0x77223f8738bcb5141f8bdfce65a3ed2b295985aa). The signature checks recover with an inline ecrecover staticcall and revert InvalidSigner(address) when the recovered address is not among the stored signers, so the compare target is the stored signer set. The set reads as six addresses with a threshold field of two (getT) beside a companion field of three (getN); no ERC-1271 branch exists, so a signer account that takes real code cannot pass and stops counting until the re-key. The re-key path is the setSigners(address[],uint256,uint256) dispatch, and owner() reads 0x5FDBEC90D8b00a4b83E2FC0cCcDdCdCd1e2a1B34e2 at the block; the narrowed open question is whether owner() alone may call the re-key, which the bytecode read does not establish. Path state at the block: live as far as its read guards go — the signer set is populated and the threshold field reads two of six.
 
 ### Checks
 
@@ -126,3 +120,4 @@ An EIP-1967 proxy (implementation slot names 0x77223f8738bcb5141f8bdfce65a3ed2b2
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: read the signer set, the threshold fields, the owner, and the verification and re-key paths at the block; the compare target is the stored signer set, and the signed path is live as far as its read guards go. parithosh:01a25b36-9d47 (Zhipu (GLM)).
 - 2026-12-11: confirmed at the stamp; reworded the title, justification and action to what the checks back (the re-key dispatch, not the owner gating). parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: returned to candidate in triage/ per the lead's ruling on #1563; the stamp is removed and the narrowed question (whether owner() alone may call setSigners) stated. parithosh:01a25b36-9d47 (Zhipu (GLM)).

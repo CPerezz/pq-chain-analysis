@@ -2,7 +2,7 @@
 id: contract-f21c573e-rotate-signer-before-migrating
 format: 2
 title: Round payouts rest on a stored signer key migration stops
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: A signer whose account takes real code stops counting, and the payouts it signs stop.
 category: migration-notice
@@ -90,13 +90,7 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-17
-reviews:
-- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: slot 0 names the manager whose signer() holds one key and payoutsPaused reads false at the block; raw ecrecover and no ERC-1271 branch in the bytecode"
-  claims: "e6c15c595d7d247d827ac2889c638f3de9ca4aabec7cf4f36290bcbbf59e1c05"
+reviews: []
 related: []
 ---
 
@@ -113,7 +107,7 @@ This payout module consumes signed orders per round (orderUsed, rounds, redeemed
 
 ### Mechanism
 
-An EIP-1967 proxy (implementation slot names 0x9109670719d25b10da5fc42e4e31be0889aee8f5). The verification path reads proxy storage slot 0, which names the manager contract 0xccb93644d2a05d271d5b7e004f66d1a88fddbbea, and calls its signer() selector to fetch the expected key, so the recovered address must equal 0xE42267694902f74bE18559105f3d7B682257d4A7 at the block. The recovery is a raw ecrecover precompile call (OZ ECDSA routine, group-order constant present), and no ERC-1271 branch exists, so a signer account that takes real code cannot pass and the payouts it signs stop. The manager's owner() reads 0x12A0d544F02E03fd378c95c3EB353463E6Bc888B at the block; whether a function on the manager can replace the key is not established in the bytecode read. Path state at the block: live as far as its read guards go — payoutsPaused() reads false and the manager's signer key is enrolled.
+An EIP-1967 proxy (implementation slot names 0x9109670719d25b10da5fc42e4e31be0889aee8f5). The verification path reads proxy storage slot 0, which names the manager contract 0xccb93644d2a05d271d5b7e004f66d1a88fddbbea, and calls its signer() selector to fetch the expected key, so the recovered address must equal 0xE42267694902f74bE18559105f3d7B682257d4A7 at the block. The recovery is a raw ecrecover precompile call (OZ ECDSA routine, group-order constant present), and no ERC-1271 branch exists, so a signer account that takes real code cannot pass and the payouts it signs stop. The manager's owner() reads 0x12A0d544F02E03fd378c95c3EB353463E6Bc888B at the block; the narrowed open question is whether any function on the manager can replace the key, and who may call it, which the bytecode read does not establish (the manager has no verified source). Path state at the block: live as far as its read guards go — payoutsPaused() reads false and the manager's signer key is enrolled.
 
 ### Checks
 
@@ -126,3 +120,4 @@ An EIP-1967 proxy (implementation slot names 0x9109670719d25b10da5fc42e4e31be088
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: read the manager indirection, the manager's signer and owner, the pause flag and the implementation's verification at the block; the compare target is the manager's stored key, and the signed payout path is live as far as its read guards go. parithosh:01a25b36-9d47 (Zhipu (GLM)).
 - 2026-12-11: confirmed at the stamp; dropped the replace-by-owner wording no check backs, and emptied the action. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: returned to candidate in triage/ per the lead's ruling on #1563; the stamp is removed and the narrowed question (whether any manager function can replace the key, and who may call it) stated. parithosh:01a25b36-9d47 (Zhipu (GLM)).
