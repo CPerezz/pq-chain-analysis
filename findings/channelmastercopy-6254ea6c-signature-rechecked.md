@@ -2,7 +2,7 @@
 id: channelmastercopy-6254ea6c-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -497,6 +497,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (CMCWithdraw.sol:92-99) and disputeChannel (CMCAdjudicator.sol:351-358) need both ECDSA sigs, no ERC-1271; getChannelDispute all zero, no exitable: path live"
   claims: "54a08a800a1d32ba2b64a3f56b09da7f6155a9b7385b1e53155f02f4184020f1"
+- who: "skylenet:T-01a26427-b183-72b3-a55f-f9d828e8685d, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel both need the two stored participants' ECDSA signatures; no dispute stored, 929.80 DAI and 1,623.96 MANA held at the block; fixed clone, no owner or sweep"
+  claims: "9b7416877efb648255789f494ae29ef9ba899ed88379b7c85b3328de7ecda553"
 related: []
 ---
 
@@ -526,11 +532,8 @@ A 45-byte clone delegating to ChannelMastercopy 0xd105…0476. alice (slot 1, 0x
 - Ruled out: A fault with nobody migrating: the recovery forwards all gas (gas-all).
 - Ruled out: Keys: alice's nonce is 6,244 at block 16,000,000 and at the block; bob has never sent a transaction (presumed live). Other clones of this code were not read.
 
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
