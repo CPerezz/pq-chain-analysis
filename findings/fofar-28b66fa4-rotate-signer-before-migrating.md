@@ -6,7 +6,7 @@ status: confirmed
 severity: INFORMATIONAL
 justification: Only the signature route to start trading stops; the owner can start trading by a direct call.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -52,6 +52,18 @@ checks:
   - justification
   - what
   - whose
+- id: permit-sets
+  source: '0x28b66fa45a35ca29badbf0e24252c35e93bbd2a2'
+  file: FOFAR.sol
+  lines:
+  - 645
+  - 646
+  has: bTradingActive = true;
+  says: the permit path sets the same two flags as the direct call
+  for:
+  - evidence-1
+  - justification
+  - what
 - id: direct
   source: '0x28b66fa45a35ca29badbf0e24252c35e93bbd2a2'
   file: FOFAR.sol
@@ -123,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: FOFAR.sol:642-643 ecrecover must equal owner(); activateTrading (614-617) does the same for the owner; bTradingActive is false, so the permit path is live and has no deadline or nonce guard."
   claims: "4ea9dcca4d332ed4108b4727587f6df31940e9a828dc12a14704b64a66a98d59"
+- who: "skylenet:T-01a266fe-6c55-75a3-b8e8-e50629ea4193, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: activateTradingWithPermit recovers to owner() and sets the same flags as the owner-only activateTrading (614-617, 645-646); the signed shortcut is lost, the direct call remains, so PQ-19."
+  claims: "790ee9dcf8925431580911e2d80f81bad546ce4482fb681b97d11798fd4ed4a4"
 related: []
 ---
 
@@ -150,3 +168,5 @@ rec and cmp: the signed route recovers an address and compares it with owner(). 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: pattern corrected from PQ-17 to PQ-19: the owner's direct activateTrading does the same act as the
+  permit ("Choosing between patterns", step 3); re-checked.

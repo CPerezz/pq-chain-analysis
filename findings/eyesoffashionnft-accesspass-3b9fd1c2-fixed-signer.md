@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint (flat.sol:1499-1513) needs recover()==_signer (705-708), _signer set only in the constructor; signer has no code, nonce 0; guards read live (not paused, presale on, 657<960)."
   claims: "65a72bd24cb78e6d29bbedc9dd99a6077a8a1111ea14604ab2a41c834533a8d5"
+- who: "skylenet:T-01a266fe-6c55-75a3-b8e8-e50629ea4193, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint requires the constructor-set signer (705-708, 700), with no setter and no ERC-1271; onlyWhitelisted is true, not paused, 657/960 minted, so the signed path is live."
+  claims: "65a72bd24cb78e6d29bbedc9dd99a6077a8a1111ea14604ab2a41c834533a8d5"
 related: []
 ---
 
