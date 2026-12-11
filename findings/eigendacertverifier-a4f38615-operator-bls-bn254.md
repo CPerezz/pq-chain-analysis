@@ -2,7 +2,7 @@
 id: eigendacertverifier-a4f38615-operator-bls-bn254
 format: 2
 title: "EigenDA V3 certificate verifier trusts BN254 quorums quantum can forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged operator quorum passes any certificate; the verifier is fixed, so its users must move to a new one."
 category: classical-exposure
@@ -139,7 +139,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2637f-bfbf-75eb-9095-b6567ece5eb0, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkDACert calls checkSignatures (EigenDACertVerificationLib.sol 214) on the immutable ServiceManager 0x870679e1, which runs BN254.safePairing; BunnyInbox slot 0 holds this verifier"
+  claims: "7fe410cb232870ec34df9569586ed83a37e7cee8d2bac92b8e001cccecf22664"
 related: []
 ---
 
