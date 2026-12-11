@@ -2,7 +2,7 @@
 id: zerodustshop-6bd47b01-rotate-signer-before-migrating
 format: 2
 title: Shop's signed orders stop verifying if its signer takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the signer's account takes real code, and the owner re-keys the signer without a migration.
 category: migration-notice
@@ -65,6 +65,18 @@ checks:
   is: empty
   says: the signer's account is a plain key today, so it still signs
   for: [justification]
+- id: not-paused
+  call: "0x6bd47b0150d104a902cf285b7d513bbaa17504fb"
+  fn: paused()(bool)
+  is: false
+  says: the shop is not paused at the block
+  for: [what, notes]
+- id: signed-buy
+  tx: "0xc6e4b70f63635e78c7c5427a90311148ee53178492ff6965502814987166aab7"
+  to: "0xdb9b1e94b5b69df7e401ddbede43491141047db3"
+  ok: true
+  says: a transaction whose call to the shop's buyWithEth ran a signed order succeeded at block 26,515,294
+  for: [what, notes]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L498
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
@@ -78,13 +90,19 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover requires the order signature to equal signer, rekey owner-only; step 6: live, paused() false and a signed buyWithEth ran at 26,515,294"
+  claims: "9bfe5b23deeb9cd36e11bc02795f6e901de288a21db717ed981dfcb763e2aca2"
 related: []
 ---
 
 ## What happens
 
-A verified shop sells tokens against signed orders whose digest must recover to the stored signer, a plain key at the block. When that account takes real code, orders stop verifying until the owner re-keys with setSigner; the holder should rotate the key first.
+A verified shop sells tokens against signed orders that must recover to the stored signer, a plain key. It is not paused, and a signed order ran on 2026-11-28. When the signer's account takes real code, orders stop until the owner re-keys with setSigner.
 
 ## Evidence
 
@@ -101,12 +119,10 @@ ZeroDustShop sells accepted tokens (constructor-set list) for payment to a treas
 
 - Sourcify full match; paused() reads false at the block
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- The signed path is live at the block: paused() is false, and each order is bounded only by its own deadline, its buyer and an accepted token; buyWithEth succeeded at block 26,515,294.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from verified source (task #536, rows 421 to 500).
-
-### Questions
-
-- Who operates the order-signer key, and whether orders ran after the block.
+- 2026-12-11: checked by parithosh:01a257b2-46d3 (task #1614): not paused, a signed order ran; confirmed.
