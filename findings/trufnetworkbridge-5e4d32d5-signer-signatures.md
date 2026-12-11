@@ -2,7 +2,7 @@
 id: trufnetworkbridge-5e4d32d5-signer-signatures
 format: 2
 title: TRUF Network bridge pays out TRUF on one signer's ECDSA-signed withdrawal root
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged signer key signs a root that pays out the bridged TRUF; the owner Safe can upgrade the bridge.
 category: quantum-exposure
@@ -182,7 +182,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim settled: withdraw recovers ECDSA sigs against stored signers (lines 92-94), needs 1 (getRequiredSigners=1), pays 1.65M held TRUF; owner 2-of-4 Safe upgrades"
+  claims: "dedcab15f4fc9c8c4357641f53799135a026637a10bcdc5897c2081ab7ad0939"
 related: []
 ---
 
@@ -216,3 +222,4 @@ Proxy 0x5e4d32d5 runs TrufNetworkBridge 0xc6e82d96. withdraw (lines 73-112) requ
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings.

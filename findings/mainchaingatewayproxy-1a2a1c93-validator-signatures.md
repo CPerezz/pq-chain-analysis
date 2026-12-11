@@ -2,7 +2,7 @@
 id: mainchaingatewayproxy-1a2a1c93-validator-signatures
 format: 2
 title: Paused Axie bridge gateway releases tokens on 10 validators' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Ten forged validator keys release what the gateway can pay once reopened; the fix needs its owner and validators to act.
 category: quantum-exposure
@@ -285,7 +285,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignatures recovers each signature with ecrecover and 10 of 11 validators pass (rec, ecr, thr-10); gateway paused but owner can reopen (sim-unpause); 16.1 AXS payable (axs-bal)"
+  claims: "d6a9a3a53c95c4a88a98ab1979d714ecb3379e725abedd54a3809dad4d10c4c2"
 related: []
 ---
 
@@ -319,3 +325,4 @@ The proxy delegates to MainchainGatewayManager 0x8407dc57 (slot 1). withdrawERC2
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings; added the access manager's address and code.

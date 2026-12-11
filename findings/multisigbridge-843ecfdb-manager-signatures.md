@@ -2,7 +2,7 @@
 id: multisigbridge-843ecfdb-manager-signatures
 format: 2
 title: MultiSigBridge pays out ETH and tokens on three of four managers' ECDSA keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged manager keys pay out the bridge's funds; it cannot be upgraded, so managers must move funds to a new one.
 category: quantum-exposure
@@ -147,6 +147,7 @@ checks:
   for:
   - evidence-3
   - notes
+  - action
 - id: deposit-token
   source: '0x843ecfdb484faee8fd9f355ea4cbd0ff242f8f81'
   file: MultiSigBridge.sol
@@ -178,7 +179,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all checks re-read ok: withdrawals need 3 of 4 manager ECDSA sigs (lines 1068, 1115-1128; min=3, 4 managers at block) and pay ETH/tokens (1070-1073); no ERC-1271, owner sweep shut (upgrade=false)"
+  claims: "d7d7d52ccfdd76fac5c16cc17181b3be74b90b7f4fa30c5003c1cd5a4c99de2f"
 related: []
 ---
 
@@ -212,3 +219,4 @@ createOrSignWithdraw, createOrSignManagerChange and createOrSignUpgrade can be c
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings.

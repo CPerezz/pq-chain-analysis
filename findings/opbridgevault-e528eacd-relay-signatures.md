@@ -2,7 +2,7 @@
 id: opbridgevault-e528eacd-relay-signatures
 format: 2
 title: Paused bridge vault releases deposits on two of three relay signers' ECDSA keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged relay keys release the deposits once unpaused; the vault cannot be upgraded, so a new one is the fix.
 category: quantum-exposure
@@ -97,6 +97,7 @@ checks:
   for:
   - evidence-2
   - notes
+  - action
 - id: release
   source: '0xe528eacd1801abf7df6c9bebf592fbe2659426d8'
   file: OpBridgeVault.sol
@@ -115,6 +116,7 @@ checks:
   - what
   - evidence-2
   - justification
+  - action
 - id: owner
   call: '0xe528eacd1801abf7df6c9bebf592fbe2659426d8'
   fn: owner()(address)
@@ -127,6 +129,13 @@ checks:
   nonce: '0xf4a731ce3fdea8f4be1c31bf2e733fd68cf2d456'
   is: 93
   says: the owner has a nonce of 93, so it has sent transactions
+  for:
+  - notes
+- id: ownercode
+  code: '0xf4a731ce3fdea8f4be1c31bf2e733fd68cf2d456'
+  is: delegation
+  target: '0x000000005c84f8fd50b21cac312528a64437030e'
+  says: the owner account carries an EIP-7702 delegation
   for:
   - notes
 - id: deposit
@@ -152,7 +161,19 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 relay ECDSA release confirmed in source (313-336) and node (threshold 2, count 3); paused but owner can unpause; no upgrade, so PQ-5 committee forgery stands"
+  claims: "273bb205ab1ec9a9fd02e100b8d1df6cdeca43dd12540d9eaa26edd204559626"
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 relay ECDSA release confirmed in source (ecrecover 336, signer compare 313/317) and node (threshold 2, count 3); paused but owner can unpause, so dormant as the card states."
+  claims: "3bba6b47b7186f21dfc5290d198fc1b19f56bd893145f7d27a93b4d508394175"
 related: []
 ---
 
@@ -186,3 +207,4 @@ releaseWithRelaySignatures (line 236, whenNotPaused) calls _releaseWithRelaySign
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings; added a check of the owner's EIP-7702 delegation.

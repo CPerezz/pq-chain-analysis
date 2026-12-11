@@ -1,10 +1,10 @@
 ---
 id: mintybridge-a4cd3fad-signer-key
 format: 2
-title: MINTYBRIDGE pays out the tokens it holds on one signer's ECDSA signature
-status: candidate
+title: MINTYBRIDGE pays out its USDC on one signer's ECDSA signature
+status: confirmed
 severity: MEDIUM
-justification: One forged signer key pays out the bridge's tokens; the owner can withdraw them, and only a new contract fixes it.
+justification: One forged signer key pays out the bridge's USDC; the owner can withdraw it, and only a new contract fixes it.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -79,7 +79,27 @@ checks:
   is: '0'
   says: the bridge holds no USDC to pay out
   for:
+  - what
   - notes
+- id: stable
+  storage: '0xa4cd3fad3972c1871c3a0c3261164dda77186979'
+  slot: '0x2'
+  is: '0x000000000000000000000006a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  says: the stable token is USDC (stableTokenAddress, packed with decimals 6)
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: stablepair
+  source: '0xa4cd3fad3972c1871c3a0c3261164dda77186979'
+  file: MINTYBRIDGE.sol
+  line: 462
+  has: require(pairs[0] == stableTokenAddress, "unsupported pair");
+  says: every signed payout starts from the stable token, so it pays out only the contract's USDC
+  for:
+  - what
+  - evidence-2
+  - justification
 - id: pay
   source: '0xa4cd3fad3972c1871c3a0c3261164dda77186979'
   file: MINTYBRIDGE.sol
@@ -114,25 +134,31 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all checks ok: payWithPermit line 466 ecrecover-isSigner gates USDC payouts, slot 2 is USDC, balance 0 stated, no upgrade; PQ-17 card here is a different issue"
+  claims: "875df0ea6a08952e35123a6a9a8c4cd54b2ca70017e3318fa8ed55c57b8f563a"
 related: []
 ---
 
 ## What happens
 
-This bridge pays bridged transfers out of the tokens it holds when a holder of its signer role signs the payout with ECDSA; the signed message names the user and amount. A quantum attacker who derives a signer key can sign payouts of everything it holds to itself.
+This bridge pays bridged transfers out of its USDC when a holder of its signer role signs the payout, naming user and amount, with ECDSA. A quantum attacker who derives a signer key can sign payouts of all its USDC to itself. It holds none today, so a forged payout takes nothing until USDC arrives.
 
 ## Evidence
 
 - [payWithPermit](https://etherscan.io/address/0xa4cd3fad3972c1871c3a0c3261164dda77186979#code) recovers the payout signature with ecrecover and requires a holder of the signer role.
-- It then [pays the user named in the message](https://etherscan.io/address/0xa4cd3fad3972c1871c3a0c3261164dda77186979#code) from the contract's tokens, which users' bridge-outs fill.
+- It then [pays the user named in the message](https://etherscan.io/address/0xa4cd3fad3972c1871c3a0c3261164dda77186979#code) from the contract's USDC, which users' bridge-outs fill.
 - Signers add signers, and the [contract](https://etherscan.io/address/0xa4cd3fad3972c1871c3a0c3261164dda77186979#code) has no upgrade; the owner can withdraw any token.
 
 ## Reviewer notes
 
 ### Mechanism
 
-payWithPermit (MINTYBRIDGE.sol 449-479) hashes the payout, refuses a hash used before, recovers the signature with ecrecover (466) and requires isSigner; a relayer other than the user must also be a signer. _payToAddress (433-447) sends the stable token, USDC, to the user or swaps it through the router. swap takes users' tokens in (394). The signer, 0x40fc...42cd, is also the owner; addSigner is onlySigner. It holds no USDC at the block, so a forged payout of the stable token fails until USDC arrives; the owner's sendToken (418) moves anything without a signature, and there is no upgrade. Rated MEDIUM (exposure rubric, step 3): the fix is the owner moving funds out and a new contract.
+payWithPermit (MINTYBRIDGE.sol 449-479) hashes the payout, refuses a hash used before, recovers the signature with ecrecover (466) and requires isSigner; a relayer other than the user must also be a signer. Every payout path starts at the stable token (462), USDC in slot 2, and _payToAddress (433-447) sends it to the user or swaps it through the router. swap takes users' tokens in (394). The signer, 0x40fc...42cd, is also the owner; addSigner is onlySigner. It holds no USDC at the block, so a forged payout of the stable token fails until USDC arrives; the owner's sendToken (418) moves anything without a signature, and there is no upgrade. Rated MEDIUM (exposure rubric, step 3): the fix is the owner moving funds out and a new contract.
 
 ### Checks
 
@@ -148,3 +174,4 @@ payWithPermit (MINTYBRIDGE.sol 449-479) hashes the payout, refuses a hash used b
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings; narrowed the payout to its USDC, the only token a signed payout sends, with the stable-token slot read.

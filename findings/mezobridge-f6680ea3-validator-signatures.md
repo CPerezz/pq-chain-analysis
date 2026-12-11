@@ -2,7 +2,7 @@
 id: mezobridge-f6680ea3-validator-signatures
 format: 2
 title: Mezo bridge pays out locked tBTC on seven validators' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Seven forged validator keys pay out what users locked; the owner Safe can upgrade the bridge to a new scheme.
 category: quantum-exposure
@@ -173,7 +173,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: attestBridgeOutWithSignatures takes any caller's batch, recovers exactly 7 stored validators' ECDSA signatures (threshold 7 of 10, no guards) and pays the entry's recipient; the bridge holds 84.84 tBTC"
+  claims: "6323e71d188b458d0bb0cfb8b8d3d5b0fbc0367755b074500fe918b48a45c337"
 related: []
 ---
 
@@ -207,3 +213,4 @@ Transparent proxy 0xf6680ea3 runs MezoBridge 0x58d28da1. attestBridgeOutWithSign
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings.

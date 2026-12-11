@@ -2,7 +2,7 @@
 id: genericbridge-02b758ce-approver-signatures
 format: 2
 title: GenericBridge pays out locked tokens on six of eight approvers' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Six forged approver keys pay out what users locked; the owner can upgrade the bridge to another scheme.
 category: quantum-exposure
@@ -169,7 +169,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a262dd-6be5-718f-954d-1f3f26e6c7e8, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 6-of-8 ECDSA approver quorum confirmed: verifySignatures recovers each signature with ecrecover against approverMap, minApprovers=6 and 8 approvers at block; claimToken pays only after it passes."
+  claims: "240b7fc5f7492f9ab35692aba387833f10351dcc4e0b44bf52c27a624fa54f6e"
 related: []
 ---
 
@@ -204,3 +210,4 @@ Proxy 0x02b758ce runs GenericBridge 0x438285fb. claimToken (lines 308-459) requi
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked at block 26,600,000 and moved to findings.
