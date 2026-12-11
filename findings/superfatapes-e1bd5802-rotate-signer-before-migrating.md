@@ -215,7 +215,8 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint requires recovery == presaleAddress (SuperFatApes.sol:71-73, 96-102); onlyOwner setPresaleAddress (240-243), live owner; paused and window ended, reopenable, as stated."
   claims: "1a8f098b71ae37d9c8e89c573fcb4495b2b664b004d41c598168d9d406ce9dab"
-related: []
+related:
+- superfatapes-e1bd5802-fixed-signer
 ---
 
 ## What happens
