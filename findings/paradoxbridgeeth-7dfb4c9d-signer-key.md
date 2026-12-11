@@ -57,7 +57,7 @@ checks:
   file: contracts/Bridge/ParadoxBridgeETH.sol
   line: 143
   has: require(paradox.transfer(_sender, _amount));
-  says: a signed claim releases the locked token to the signed sender
+  says: a claim the signer signed pays out the locked token
   for:
   - what
   - evidence-2
@@ -207,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify recovers with ECDSA against bridgeSigner (206), claim pays the signed PRDX (143), the bridge is open and holds 524,870.88 PRDX; no upgrade, only onlyOwner settings (148-168)."
   claims: "b449fb99b09e878f8c5613208c91f0d72492ec31e464638e9feee3dd4949f869"
+- who: "skylenet:T-01a2645f-38a7-776c-81bc-869cc4cded5d, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify recovers with ECDSA against bridgeSigner (206), claim pays out PRDX (143), the bridge is open and holds 524,870.88 PRDX; no upgrade, only onlyOwner settings (148-168)."
+  claims: "d7b9acb11b1eeb3727a0470b9abe64e8a58e32cd7fd3ea3a0160572603dae894"
 related: []
 ---
 
@@ -217,14 +223,14 @@ Users lock the Paradox token (PRDX) here to bridge it, and the open bridge relea
 ## Evidence
 
 - [verify](https://etherscan.io/address/0x7dfb4c9d74c1f95d6270aecb3f8e114c75e4a667#code) recovers the claim signature with ECDSA and compares it with the stored bridge signer.
-- [claim](https://etherscan.io/address/0x7dfb4c9d74c1f95d6270aecb3f8e114c75e4a667#code) then transfers the signed amount of the 524,870.88 PRDX the bridge holds to the signed sender.
+- [claim](https://etherscan.io/address/0x7dfb4c9d74c1f95d6270aecb3f8e114c75e4a667#code) then pays out the signed amount of the 524,870.88 PRDX the bridge holds.
 - The [bridge](https://etherscan.io/address/0x7dfb4c9d74c1f95d6270aecb3f8e114c75e4a667#code) has no upgrade; updateBridgeSigner installs only another ECDSA key.
 
 ## Reviewer notes
 
 ### Mechanism
 
-claim (ParadoxBridgeETH.sol 113-146, when the bridge is open) rejects a signature the caller used before and calls verify (189-208): the message hash of sender, chains, amount and nonce, recovered with ECDSA, must equal bridgeSigner (206). It then transfers the token to _sender (143). deposit (63-80) locks users' tokens. updateBridgeSigner (148) is onlyOwner; the contract inherits only Ownable. At the block it holds 524,870.88 PRDX (balanceOf on paradox(), 18 decimals) and no ETH; PRDX is not priced, so value.usd is 0. The PRDX came from users' deposits and a 400,000 PRDX plain transfer from the owner (whose: mixed). The bridge is open; claim needs only bridgeOpen and the signature. The signer 0xcff39325 is a codeless key set in the constructor (57), still the signer at the last claim (block 19,117,251); its claim signatures in calldata reveal its public key. The owner 0x03db7c6a, a live EOA, can replace it (148) and close the bridge (157); the other owner functions set the fee, fee wallet and chains (153-168). The fix is to pay the PRDX out by signed claims and move to a new bridge. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new bridge.
+claim (ParadoxBridgeETH.sol 113-146, when the bridge is open) checks the signature with verify (189-208): the message hash of sender, chains, amount and nonce, recovered with ECDSA, must equal bridgeSigner (206), and then pays out the token (143). deposit (63-80) locks users' tokens. updateBridgeSigner (148) is onlyOwner; the contract inherits only Ownable. At the block it holds 524,870.88 PRDX (balanceOf on paradox(), 18 decimals) and no ETH; PRDX is not priced, so value.usd is 0. The PRDX came from users' deposits and a 400,000 PRDX plain transfer from the owner (whose: mixed). The bridge is open, so claim can run. The signer 0xcff39325 is a codeless key set in the constructor (57), still the signer at the last claim (block 19,117,251); its claim signatures in calldata reveal its public key. The owner 0x03db7c6a, a live EOA, can replace it (148) and close the bridge (157); the other owner functions set the fee, fee wallet and chains (153-168). The fix is to pay the PRDX out by signed claims and move to a new bridge. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new bridge.
 
 ### Checks
 
