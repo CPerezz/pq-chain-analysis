@@ -2,7 +2,7 @@
 id: teambrellawallet-2da83d2c-fixed-gas-recovery
 format: 2
 title: TeambrellaWallet's fixed 3,000-gas recovery stops signed payouts after EIP-8151
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The 3,000 gas given to the signature check is a constant in the code, and the wallet has no proxy
   or upgrade path.
@@ -507,6 +507,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: call(3000, 1, ...) at line 50 is a literal below the 3,200-gas warm cost; every signed payout and cosigner change passes through it, and no upgrade, owner change or pause reaches the constant."
   claims: "c3de2ad216efcf23978d07fc530125309f884b953595a287878ce93f11e6e5bf"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: call(3000, 1, ...) at TeambrellaWallet.sol:50 gates transfer and changeAllCosigners; disband and rescue move only ETH, and no function moves DFLY"
+  claims: "5b550029854520799cf23776f78b6c875fdad22f57dd624710e62219b32290f8"
 related: []
 ---
 
@@ -531,10 +537,9 @@ safer_ecrecover (lines 31-55) calls the precompile with call(3000, 1, ...) at li
 - Header facts: this address alone, at block 26,438,999; 182 addresses run this code.
 - Ruled out: an update path for the gas: the EIP-1967 slot is empty, the code has no upgradeTo and no pause, and the 3,000 is a literal in the runtime; assignOwner (158-165) only sets the owner and cosigners, and changeAllCosigners only replaces cosigners, so neither reaches the constant.
 - Ruled out: funds locked: approveDisband and disbandTo check callers, not signatures, and all nine accounts have no code.
-- Ruled out: an ERC-1271 path for signers with code: ecverify compares the recovered address only (line 89).
 - Ruled out: rescue as a fix: it only moves the ETH out; the signed functions stay dead.
-- Ruled out: a different code: this address runs the same runtime (code hash 0x2d7ef7cc...) as the card on 0x4fe25c67; its state is read here.
-- Whose: the ETH came in two plain transfers, 0.4026 ETH from the owner 0xb973… on 2018-11-09 and 0.2111 ETH from 0xAeDe87F2… on 2018-11-11; payouts went to members and cosigners. Part is the owner's, part another account's, so `whose` is mixed.
+- Ruled out: a different code: same runtime (code hash 0x2d7ef7cc...) as the card on 0x4fe25c67; its own state is read here.
+- Whose: the ETH came in two plain transfers, 0.4026 ETH from the owner 0xb973… on 2018-11-09 and 0.2111 ETH from 0xAeDe87F2… on 2018-11-11. Part is the owner's, part another account's, so `whose` is mixed.
 - DFLY: it also holds 0.09751579 DFLY (0x70a6d0d1…78a2), unpriced. No function moves ERC-20 tokens (realtransfer, disbandTo and rescue send ETH), so it has no way out.
 
 ### History
@@ -543,3 +548,4 @@ safer_ecrecover (lines 31-55) calls the precompile with call(3000, 1, ...) at li
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (DeepSeek); the fixed 3,000 gas holds, and the two ETH sources settle `whose` as mixed.
 - 2026-12-11: corrected after lane reader-66's finding (#1764): it also holds 0.09751579 DFLY, which no function moves.
+- 2026-12-11: rule #1764 (lead, #1471): its one token already has a balanceOf check; no claim changed; status back to candidate until a reader of another model family checks it again.

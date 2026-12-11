@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: rev-presale/rev-public revert InvalidValidator for another key's signature; validator() is a codeless key; setValidator succeeds only from the live owner; paused() is false"
   claims: "8d8c121474dc87d92d77c8749692c416c3551d2966ff8609e5ff17924189001c"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks and live eth_calls settle it: signed mints recover the stored validator (owner-only setValidator), the path is open at the block, and the validator key has no code."
+  claims: "8d8c121474dc87d92d77c8749692c416c3551d2966ff8609e5ff17924189001c"
 related: []
 ---
 

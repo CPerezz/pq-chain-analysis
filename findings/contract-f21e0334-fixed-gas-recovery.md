@@ -2,7 +2,7 @@
 id: contract-f21e0334-fixed-gas-recovery
 format: 2
 title: Wallet gives signature recovery a fixed 3,072 gas; its TEL locks after EIP-8151
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas; no upgrade path exists, so no fix comes without a new wallet.
 category: breaks-at-activation
@@ -204,6 +204,15 @@ checks:
   for:
   - action
   - justification
+- id: tok-d3597a23
+  call: '0xd3597a23737a48a29f8560525699267213a41af7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xf21e0334d97ce415c55a1712b61ab02d8791e2e4'
+  is: '1000000000000000000'
+  says: the wallet holds 1000000000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -224,6 +233,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; both value paths recover two stored keys with no code, and no owner, pause or upgrade exists."
   claims: "656459a0130a32fcd0516d28bdf67de78627c16f51363f5b6e726cc05e7a59af"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas check shows a fixed 3,072-gas recovery call ending in INVALID; dispatch has no other exit; level-3 keys set without code, slot 0 counter open, path stated live"
+  claims: "e9dc21d17fae4038e60a47f4c28d1dd8dab336ed6b33028afd37a8beb9554474"
 related: []
 ---
 
@@ -251,9 +266,11 @@ Runtime of 1,041 bytes, unverified, the same code as 17,653 wallets. The subrout
 - Ruled out: a closed path: slot 0 keeps the wallet's prefix and the counters and deadline are set by the signer, and the two keys of the latest signed call are still stored at 3.
 - Ruled out: ETH: the wallet holds none at the block; what it holds is 800,000 TEL, a token the registry does not price, so the value reads $0.
 - Ruled out: other copies: 17,653 addresses run this code; this card covers this address only.
+- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; no claim changed; status back to candidate until a reader of another model family checks it again.

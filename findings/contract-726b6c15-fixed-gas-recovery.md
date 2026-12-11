@@ -2,7 +2,7 @@
 id: contract-726b6c15-fixed-gas-recovery
 format: 2
 title: Wallet gives signature recovery a fixed 3,072 gas; it cannot act after EIP-8151
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas; no upgrade path exists, so no fix comes without a new wallet.
 category: breaks-at-activation
@@ -190,6 +190,25 @@ checks:
   for:
   - what
   - evidence-2
+- id: tok-85e07636
+  call: '0x85e076361cc813a908ff672f9bad1541474402b2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  is: '136274385'
+  says: the wallet holds 1,362,743.85 of the earlier TEL token
+  for:
+  - what
+  - notes
+- id: tok-d3597a23
+  call: '0xd3597a23737a48a29f8560525699267213a41af7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  is: '1000000000000000000'
+  says: the wallet holds 1000000000000000000 raw units of an unsolicited airdrop token
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -222,12 +241,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; the last signed call's signatures recover two stored level-3 keys with no code, and no owner, pause or upgrade exists."
   claims: "110e78892fc5a943937542cd7d09c172655ffbf0c344a402c0a961642ba435d1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas check shows a fixed 3,072-gas recovery call ending in INVALID; dispatch shows no owner or sweep exit; both level-3 keys set, path stated live; tel and tok-85e07636 read"
+  claims: "a320f4ee9e2bc1b9d485e1b81841f1856507848da4e7d365f6978cd19188b975"
 related: []
 ---
 
 ## What happens
 
-This wallet runs a call only when two stored keys sign, and gives the recovery precompile 3,072 gas per signature. Its keys are set, so its signed path is live; it holds 1,362,744 TEL and no ETH. Under EIP-8151 a recovery costs at least 3,200 gas, so every signed call fails and that TEL stays.
+This wallet runs a call only when two stored keys sign, giving the recovery precompile 3,072 gas per signature; its keys are set. It holds 1,362,744 TEL and as much of the earlier TEL token. Under EIP-8151 a recovery costs at least 3,200 gas, so every signed call fails and the tokens stay.
 
 ## Evidence
 
@@ -248,7 +273,8 @@ Runtime 1,041 bytes, unverified, same code hash as the filed card's wallet. The 
 - Ruled out: a migration notice: the failure needs nobody to migrate; a copy's real transfer fails under EIP-8151 with no signer code.
 - Ruled out: an exit without the signed path: every function that moves value goes through the two recoveries; the three key holders are accounts without code at the block.
 - Ruled out: other copies: 17,653 addresses run this code; this card covers this address alone (1,362,743.85 TEL and no ETH at the block, last call at block 21,337,279, none in the 90 days to the block).
-- Value: the wallet holds 1,362,743.85 TEL, which the registry does not price, and 0 ETH, so the card states $0; nothing read here backs the board's earlier $1,996 figure.
+- Value: the wallet holds 1,362,743.85 TEL and 1,362,743.85 of the earlier TEL token, which the registry does not price, and 0 ETH, so the card states $0; nothing read here backs the board's earlier $1,996 figure.
+- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### History
 
@@ -256,3 +282,4 @@ Runtime 1,041 bytes, unverified, same code hash as the filed card's wallet. The 
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
 - 2026-12-11: corrected after lane reader-66's finding (#1764): the wallet holds 1,362,743.85 TEL at the block, not nothing; the TEL balance check was added and the text fixed. The rating stands.
+- 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received; it also holds 1,362,743.85 of the earlier TEL token, now named; status back to candidate until a reader of another model family checks it again.

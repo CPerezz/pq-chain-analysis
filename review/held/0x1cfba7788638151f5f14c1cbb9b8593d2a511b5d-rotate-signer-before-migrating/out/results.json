@@ -1,0 +1,80 @@
+[
+ {
+  "id": "claim-fn",
+  "says": "the code has claim, the function the signed path enters through",
+  "status": "ok",
+  "found": "0x26073e67 present"
+ },
+ {
+  "id": "prefix",
+  "says": "the claim hash is wrapped in the eth_sign message prefix before recovery",
+  "status": "ok",
+  "found": "present in 8,986 bytes"
+ },
+ {
+  "id": "rec",
+  "says": "the code calls the ecrecover precompile with all remaining gas",
+  "status": "ok",
+  "found": "present in 8,986 bytes"
+ },
+ {
+  "id": "cmp",
+  "says": "the recovered address is compared with the address stored in slot 0, and a mismatch jumps to the revert",
+  "status": "ok",
+  "found": "present in 8,986 bytes"
+ },
+ {
+  "id": "inv",
+  "says": "the mismatch target reverts with InvalidSignature",
+  "status": "ok",
+  "found": "present in 8,986 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 8,986 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 8,986 bytes"
+ },
+ {
+  "id": "setter-fn",
+  "says": "the code has setBridgeWallet",
+  "status": "ok",
+  "found": "0xcc9351b6 present"
+ },
+ {
+  "id": "setter",
+  "says": "setBridgeWallet goes on only when the caller is the address stored in slot 0, the bridge wallet",
+  "status": "ok",
+  "found": "present in 8,986 bytes"
+ },
+ {
+  "id": "upgrade",
+  "says": "upgradeToAndCall goes on only when the caller is the stored bridge wallet",
+  "status": "ok",
+  "found": "present in 8,986 bytes"
+ },
+ {
+  "id": "wallet",
+  "says": "the stored bridge wallet at the block",
+  "status": "ok",
+  "found": "0x2d2ebda4332b80450d3acb461879cc5964d30b25"
+ },
+ {
+  "id": "eoa",
+  "says": "the bridge wallet has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "the bridge wallet key has sent transactions, so it is live",
+  "status": "ok",
+  "found": "7"
+ }
+]

@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executed calls: permit by holder passes, other key reverts; approve and delegate set state directly; no ERC-1271 selector"
   claims: "fd232716271e2250d8f9f215dc6c622644f69f8bf5946933ab71650b4ee9459a"
+- who: "skylenet:T-01a2645f-2eb8-7158-bd60-437e93290338, Anthropic Claude"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig probes pass, wrong signer reverts; no 1626ba7e, 0b135d3f or 20c13b0b; supply 111,111,111,111,111 and owner 330,000,000 at 18 dp"
+  claims: "fd232716271e2250d8f9f215dc6c622644f69f8bf5946933ab71650b4ee9459a"
 related: []
 ---
 

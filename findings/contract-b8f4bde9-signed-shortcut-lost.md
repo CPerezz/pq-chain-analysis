@@ -12,8 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb8f4bde913a77f9ddffa2b80fea2de77898cef7f'
-  code: bytecode
-  code_url: https://etherscan.io/address/0xb8f4bde913a77f9ddffa2b80fea2de77898cef7f#code
+  name: contextmanager
+  code: verified
+  code_url: https://eth.blockscout.com/address/0xb8f4bde913a77f9ddffa2b80fea2de77898cef7f?tab=contract
   copies: 160
   family: a40622b021c9c1c676c894272ff7010a
   upgradeable: 'no'
@@ -25,7 +26,7 @@ activity:
   txs_90d: 0
 impact: liveness
 action: Tell users who sign vault calls to call runWithContext themselves once their accounts take real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: targets
   call: '0xb8f4bde913a77f9ddffa2b80fea2de77898cef7f'
@@ -160,6 +161,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sig-ok/sig-wrong show runWithContextAndSignature needs the recovered signer to equal the sender, no 1271 selector; direct shows runWithContext runs the same vault call for any caller"
   claims: "dca8811a1b8472baf660b4355fdc7a242bf8e1a0f18bcac74b4be16e5054d844"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks pass and back every part of the card; PQ-19 migration-notice shape is right; no duplicate section hits; path state stated (signed path lost, direct path works)."
+  claims: "dca8811a1b8472baf660b4355fdc7a242bf8e1a0f18bcac74b4be16e5054d844"
+- who: "parithosh:01a25b38-d1bd, Zhipu (GLM)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Corrected card: all 11 checks pass and back every part; both header facts now match the node reads (name contextmanager, code verified on Blockscout); no duplicate hits; path state stated."
+  claims: "3139978583f858f201ce3d3ec9d0edf9a2370de6521849ea8df66d9433ef751a"
 related: []
 ---
 
@@ -169,14 +182,14 @@ This contract runs calls to six approved contracts, including the stcUSD fixed r
 
 ## Evidence
 
-- [runWithContextAndSignature](https://etherscan.io/address/0xb8f4bde913a77f9ddffa2b80fea2de77898cef7f#code) runs a signed call only if the recovered address is the named sender and has no ERC-1271 path.
-- [runWithContext](https://etherscan.io/address/0xb8f4bde913a77f9ddffa2b80fea2de77898cef7f#code) runs the same calls for any caller, with no signature.
+- [runWithContextAndSignature](https://eth.blockscout.com/address/0xb8f4bde913a77f9ddffa2b80fea2de77898cef7f?tab=contract) runs a signed call only if the recovered address is the named sender and has no ERC-1271 path.
+- [runWithContext](https://eth.blockscout.com/address/0xb8f4bde913a77f9ddffa2b80fea2de77898cef7f?tab=contract) runs the same calls for any caller, with no signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The code is unverified; its selectors and error selectors match IPOR Fusion's ContextManager (runWithContext, runWithContextAndSignature, setupContext/clearContext on targets, InvalidSignature 0x8baa579f). runWithContextAndSignature checks expiry, recovers the signer of keccak256(abi.encodePacked(this, expirationTime, nonce, chainId, target, data)) with the ecrecover precompile (all gas forwarded), requires it to equal the named sender, bumps the sender's nonce, and calls setupContext(sender) on an approved target before the call. A fresh-key signature for a vault call succeeds by eth_call; the same signature naming another sender reverts InvalidSignature. runWithContext does the same for msg.sender with no signature and no access check (an arbitrary caller runs a vault call). Under EIP-8151 a signer with real code recovers nothing, so only its signed path fails.
+The verified source on Blockscout is partial; its readable parts match IPOR Fusion's ContextManager (runWithContext, runWithContextAndSignature, setupContext/clearContext on targets, InvalidSignature 0x8baa579f), and the ecrecover precompile call and the absent ERC-1271 selectors are read from the bytecode. runWithContextAndSignature checks expiry, recovers the signer of keccak256(abi.encodePacked(this, expirationTime, nonce, chainId, target, data)) with the ecrecover precompile (all gas forwarded), requires it to equal the named sender, bumps the sender's nonce, and calls setupContext(sender) on an approved target before the call. A fresh-key signature for a vault call succeeds by eth_call; the same signature naming another sender reverts InvalidSignature. runWithContext does the same for msg.sender with no signature and no access check (an arbitrary caller runs a vault call). Under EIP-8151 a signer with real code recovers nothing, so only its signed path fails.
 
 ### Checks
 
@@ -191,3 +204,4 @@ The code is unverified; its selectors and error selectors match IPOR Fusion's Co
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: reader-74 sample (#1701): the name and the verified source read on Blockscout are filled in, so the card no longer calls the code unverified; claims unchanged.
