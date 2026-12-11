@@ -2,7 +2,7 @@
 id: bridge-582d872a-oracle-signatures
 format: 2
 title: Wrapped TON Coin mints on six of nine oracles' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged oracle keys mint unbacked wrapped TON; the fix is a new token that holders reach by burning back to TON.
 category: quantum-exposure
@@ -98,6 +98,7 @@ checks:
   is: true
   says: burning is enabled at the block
   for:
+  - action
   - justification
 - id: rotate
   source: '0x582d872a1b094fc48f5de31d3b73f2d9be47def1'
@@ -139,6 +140,7 @@ checks:
   absent: true
   says: the code has no upgrade function
   for:
+  - action
   - evidence-3
   - justification
 sources:
@@ -146,7 +148,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: generalVote needs two thirds of nine oracles' ecrecover signatures before minting any amount; no owner or upgrade"
+  claims: "bd3f47599bc3adcc5fbfa584e428780953ab9b52bf6790a401fcb022c09af5b1"
 related: []
 ---
 
@@ -180,3 +188,4 @@ voteForMinting (Bridge.sol 34-38) is open to anyone. generalVote (18-32) needs 2
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1543 against verified source; tied the action to its checks.

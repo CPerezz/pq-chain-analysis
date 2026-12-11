@@ -2,7 +2,7 @@
 id: bridgeevmcanton-287d38ca-validator-attestations
 format: 2
 title: Canton bridge pays releases on its two validators' ECDSA attestations
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging both validator keys releases the tokens users bridged; the fix is an upgrade by the admin.
 category: quantum-exposure
@@ -157,7 +157,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitAttestation recovers ECDSA attestations from stored validators, two of two; executeRelease pays; admin can upgrade (UUPS)"
+  claims: "25be174ef49bd4c4424f863059fb2e3958302870def5cd1c8e493c6e9d76ade5"
 related: []
 ---
 

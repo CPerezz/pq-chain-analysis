@@ -2,7 +2,7 @@
 id: bridge-c578cbaf-signer-quorum
 format: 2
 title: Bridge pays relays and liquidity withdrawals on its signers' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged signer key pays out the liquidity; the fix is the signer key signing the funds out to a new contract.
 category: quantum-exposure
@@ -40,6 +40,7 @@ checks:
   has: address signer = _hash.recover(_sigs[i]);
   says: each signature is recovered with ECDSA and matched against the signer list
   for:
+  - action
   - what
   - evidence-1
   - justification
@@ -194,6 +195,7 @@ checks:
   absent: true
   says: the code has no upgrade function
   for:
+  - action
   - evidence-3
   - justification
 sources:
@@ -201,7 +203,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySigs needs two thirds of signer power plus one, one key today; relay and withdraw pay the signed receiver; no upgrade"
+  claims: "48c219478601016b0e1e1ef13a56280685edff945cf7853a539cf7ac249ab5f0"
 related: []
 ---
 
@@ -235,3 +243,4 @@ relay (Bridge.sol 66-113) and withdraw (Pool.sol 88-111) call verifySigs (Signer
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1543 against verified source; tied the action to its checks.

@@ -2,7 +2,7 @@
 id: beringbridgelockbox-6fa35e84-oracle-signatures
 format: 2
 title: Bering lockbox releases locked XAUt on three of five oracles' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged oracle keys release the locked XAUt; the fix is the owner moving it to a new lockbox with emergencyMigrate.
 category: quantum-exposure
@@ -157,7 +157,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseAfterLiquidBurn recovers 3 of 5 oracle ECDSA signatures and pays the signed recipient; no upgrade, owner can only reset oracles or migrate"
+  claims: "5412e7b5eb1a43b0e15f1ebc0b658ef9320aab51d260c3d1e1062b7f3f0eabee"
 related: []
 ---
 

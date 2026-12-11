@@ -2,7 +2,7 @@
 id: bridge-b323692b-oracle-signatures
 format: 2
 title: TON bridge unlocks locked tokens on six of nine oracles' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged oracle keys unlock the locked tokens; the fix is six oracles signing the tokens out to a new bridge.
 category: quantum-exposure
@@ -101,6 +101,7 @@ checks:
   has: function voteForNewOracleSet(
   says: oracle changes go through the same vote
   for:
+  - action
   - evidence-3
   - notes
 - id: lock
@@ -136,14 +137,29 @@ checks:
   absent: true
   says: the code has no upgrade function
   for:
+  - action
   - evidence-3
   - justification
+- id: ton-tx
+  source: '0xb323692b6d4db96af1f52e4499a2bd0ded9af3c5'
+  file: TonUtils.sol
+  line: 5
+  has: struct TonTxID {
+  says: the signed swap data names the TON transaction an unlock pays for
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock pays any held token after (2n+2)/3 oracle ecrecover signatures, six of nine; no other guard; signed data names a TON transaction"
+  claims: "110df1c5f751509c67fa42cfbf1dbde7c153fcbd505ba34c7dafec78c6a2f872"
 related: []
 ---
 
@@ -177,3 +193,4 @@ unlock (Bridge.sol 101-110) is open to anyone. _generalVote (51-70) needs (2n+2)
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1543 against verified source; tied the action to its checks and the TON link to the signed swap data.

@@ -2,7 +2,7 @@
 id: bitsafeevmassetbridge-b5d425d6-attestor-quorum
 format: 2
 title: BitSafe bridge pays ETH withdrawals on three attestors' ECDSA signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged attestor keys withdraw users' ETH up to 100 ETH a call; the fix is an upgrade through the proxy's timelock.
 category: quantum-exposure
@@ -164,7 +164,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw recovers three distinct attestor ECDSA signatures and sends ETH, capped at 100 ETH a call; proxy admin is a timelock"
+  claims: "f5f55aa0c1845da348f636b22c56e75567f803017792dd7202ca0d7c48aea0ac"
 related: []
 ---
 

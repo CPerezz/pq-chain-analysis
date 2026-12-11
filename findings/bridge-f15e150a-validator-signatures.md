@@ -2,7 +2,7 @@
 id: bridge-f15e150a-validator-signatures
 format: 2
 title: Bridge pays withdrawals on two of three validators' ECDSA hot-key signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged validator and relayer keys pay out deposits; the fix is validators and a relayer moving funds to a new bridge.
 category: quantum-exposure
@@ -40,6 +40,7 @@ checks:
   has: address signer = ECDSA.recover(digest, signatures[i]);
   says: each signature is recovered with ECDSA, then looked up in the validator index
   for:
+  - action
   - what
   - evidence-1
   - justification
@@ -166,6 +167,7 @@ checks:
   absent: true
   says: the code has no upgrade function
   for:
+  - action
   - evidence-3
   - justification
 sources:
@@ -173,7 +175,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: requestWithdraw recovers two of three hot-key ECDSA signatures; a relayer finalizes after 15 minutes; no upgrade"
+  claims: "97ec9581bc001bc558f840c4258eebc0efe5e213c4acb77a6306220853d290b5"
 related: []
 ---
 
@@ -207,3 +215,4 @@ requestWithdraw (Bridge.sol 694-748) builds an EIP-712 digest and calls _checkFo
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-11: checked for #1543 against verified source; tied the action to its checks.
