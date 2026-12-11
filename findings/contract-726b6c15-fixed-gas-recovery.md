@@ -2,7 +2,7 @@
 id: contract-726b6c15-fixed-gas-recovery
 format: 2
 title: Wallet gives signature recovery a fixed 3,072 gas; it cannot act after EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The precompile gets a fixed 3,072 gas; no upgrade path exists, so no fix comes without a new wallet.
 category: breaks-at-activation
@@ -156,6 +156,40 @@ checks:
   for:
   - evidence-3
   - what
+- id: no-owner
+  selector: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  fn: owner()
+  absent: true
+  says: the code has no owner() function
+  for:
+  - action
+  - justification
+- id: no-upgrade
+  selector: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - action
+  - justification
+- id: no-pause
+  selector: '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  fn: pause()
+  absent: true
+  says: the code has no pause function
+  for:
+  - action
+  - justification
+- id: tel
+  call: '0x467bccd9d29f223bce8043b84e8c8b282827790f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x726b6c15aff8e6e73b0f4188443568651d3dbcc3'
+  is: '136274385'
+  says: the wallet holds 1,362,743.85 TEL (2 decimals)
+  for:
+  - what
+  - evidence-2
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -170,16 +204,34 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: STATICCALL to 0x01 with gas 0x0c00 then INVALID is in the bytecode, keys k1/k2 set at 3 with no code (path live), and the copy's transfer replays ok today, false under eip8151"
   claims: "17fee46717c594a347b2024294347c8152b0f3f3f7480b7e524c92bd6655a7f5"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; the last signed call's signatures recover two stored level-3 keys with no code, and no owner, pause or upgrade exists."
+  claims: "39f06085a083e3325e578ba42ab8d0d765a353ba0b48673cbc231b4964ebfbfb"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; the last signed call's signatures recover two stored level-3 keys with no code, and no owner, pause or upgrade exists."
+  claims: "4b5b0776c1bf9d3de9db6bee351b3b84e24fa4cdbbc9cdeb95fcf698ade90745"
+- who: "skylenet:T-01a263d4-69e6-73c7-ab16-b85da9a46238, DeepSeek"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime gives STATICCALL to 0x01 gas 0x0c00 and reverts on failure; the last signed call's signatures recover two stored level-3 keys with no code, and no owner, pause or upgrade exists."
+  claims: "110e78892fc5a943937542cd7d09c172655ffbf0c344a402c0a961642ba435d1"
 related: []
 ---
 
 ## What happens
 
-This wallet runs a call only when two stored keys sign, and gives the recovery precompile exactly 3,072 gas per signature. Its keys are set, so its signed path is live; it holds no ETH. Under EIP-8151 a recovery costs at least 3,200 gas, so every signed call fails and anything sent to it stays.
+This wallet runs a call only when two stored keys sign, and gives the recovery precompile 3,072 gas per signature. Its keys are set, so its signed path is live; it holds 1,362,744 TEL and no ETH. Under EIP-8151 a recovery costs at least 3,200 gas, so every signed call fails and that TEL stays.
 
 ## Evidence
 
-- [Bytecode](https://etherscan.io/address/0x726b6c15aff8e6e73b0f4188443568651d3dbcc3#code): the precompile call has gas 0x0c00 (3,072), and a failed call hits an invalid opcode.
+- [Bytecode](https://etherscan.io/address/0x726b6c15aff8e6e73b0f4188443568651d3dbcc3#code): the precompile call has gas 0x0c00 (3,072), and a failed call hits an invalid opcode. The wallet holds 1,362,743.85 [TEL](https://etherscan.io/token/0x467bccd9d29f223bce8043b84e8c8b282827790f?a=0x726b6c15aff8e6e73b0f4188443568651d3dbcc3), a token without a price in the registry's list, and no ETH.
 - [Its last signed call](https://etherscan.io/tx/0xf62bf58234948126cd763727d119b06b6344da78854c30ac55c65b0630134674) succeeded with signatures of two stored keys and added a third key.
 - [A transfer](https://etherscan.io/tx/0x790e85fa6ccf1123973b8d1bf8accfcf1f45e8f083408125a240002a35a4a4ba) by a copy of this code succeeds today and fails when replayed under EIP-8151.
 
@@ -192,17 +244,15 @@ Runtime 1,041 bytes, unverified, same code hash as the filed card's wallet. The 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 17,653 addresses run this code.
-- Ruled out: an update path: the dispatcher lists seven functions, key changes need the wallet itself as caller, and the runtime has no DELEGATECALL or SELFDESTRUCT.
+- Ruled out: an update path: the dispatcher lists seven functions and stops otherwise (no owner, pause or upgrade entry point), key changes need the wallet itself as caller, and the runtime has no DELEGATECALL or SELFDESTRUCT.
 - Ruled out: a migration notice: the failure needs nobody to migrate; a copy's real transfer fails under EIP-8151 with no signer code.
 - Ruled out: an exit without the signed path: every function that moves value goes through the two recoveries; the three key holders are accounts without code at the block.
-- Ruled out: other copies: 17,653 addresses run this code; this card covers this address alone (no ETH at the block, last call at block 21,337,279, none in the 90 days to the block).
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-- The board listed $1,996 for this address on 2026-11-20; at the block it holds no ETH and no priced token, and which asset, if any, that figure counted is not established.
+- Ruled out: other copies: 17,653 addresses run this code; this card covers this address alone (1,362,743.85 TEL and no ETH at the block, last call at block 21,337,279, none in the 90 days to the block).
+- Value: the wallet holds 1,362,743.85 TEL, which the registry does not price, and 0 ETH, so the card states $0; nothing read here backs the board's earlier $1,996 figure.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: read and confirmed by a reader of another model family (DeepSeek); the fixed 3,072 gas and the absent update path hold.
+- 2026-12-11: corrected after lane reader-66's finding (#1764): the wallet holds 1,362,743.85 TEL at the block, not nothing; the TEL balance check was added and the text fixed. The rating stands.
