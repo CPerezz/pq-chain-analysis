@@ -390,6 +390,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs ok at the block; the card's signer, setter and pattern match the source and state; INFORMATIONAL migration notice"
   claims: "172c174d1f086ed5f9e9402da983784fbed26516b6cc0b68b4c750d9987486ad"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: executeVAAv1 needs 13 of 19 ECDSA guardian signatures against set 7, all keys plain accounts; the core bridge rotates sets on a governance VAA"
+  claims: "172c174d1f086ed5f9e9402da983784fbed26516b6cc0b68b4c750d9987486ad"
 related: []
 ---
 

@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check and replay re-runs as stated; the card's pattern and rating follow from its checks"
   claims: "99c6614d5ef484dde5c38a89d4d643a6ddeae6de21cb54214c53903f880b929b"
+- who: "skylenet:T-01a2652c-6324-72ea-b9e4-7e890d062a49, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: the signed entry needs a flagged owner with a rising nonce through ecrecover, and 0xbc73ddf0 runs the same routine by direct call"
+  claims: "99c6614d5ef484dde5c38a89d4d643a6ddeae6de21cb54214c53903f880b929b"
 related: []
 ---
 
