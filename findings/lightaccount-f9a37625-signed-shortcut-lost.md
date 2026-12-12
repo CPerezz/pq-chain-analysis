@@ -203,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature tries ECDSA then ERC-1271 with the full signature (324-327); an owner with code lacking ERC-1271 loses user ops, execute stays direct (343)"
   claims: "fa9e1027f45ee2f0c1b8b412870e1b6e408366491a15bd7a6186ab4772df9aad"
+- who: "skylenet:T-01a26608-2e5f-7085-9286-4aa73d0398a9, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateSignature (324-327) tries ECDSA then the owner's ERC-1271; execute (343) takes the EntryPoint or the owner, shown by eth_call; the owner is a plain address with 4 used user ops"
+  claims: "fa9e1027f45ee2f0c1b8b412870e1b6e408366491a15bd7a6186ab4772df9aad"
 related: []
 ---
 

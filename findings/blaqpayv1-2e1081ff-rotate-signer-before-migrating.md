@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover/match lines 269-271 and 350, 457; no 1271 selector; setTrustedSigner owner-only (501); paused() false at the block with the guard on line 243, so the path is live"
   claims: "9917a4ddd49c3c1004c6f0abdcc005659eb56340c4ab6059449985bfdef79cee"
+- who: "skylenet:T-01a26608-2e5f-7085-9286-4aa73d0398a9, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: processPayment (269/271) and the two other payment paths recover ECDSA against the stored signer, no ERC-1271 selector in the code, and paused() is false at the block with the whenNotPaused guard on line 243, so the signed path is live"
+  claims: "9917a4ddd49c3c1004c6f0abdcc005659eb56340c4ab6059449985bfdef79cee"
 related: [blaqpayv1-2e1081ff-sender-gas-limits]
 ---
 

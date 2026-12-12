@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "XEBB proxy (unverified implementation): permit and delegateBySig ECDSA-only and live; direct calls work; owner can upgrade. Call checks; stays candidate. PQ-19 INFORMATIONAL.",
- "notes": [],
- "claims": "8cc830507a00e522c046994cff5cd5a93433087e4b136086682094cfdfdd72c1",
- "model": "another model, from --prepare",
- "at": "2026-12-11T11:47:18Z"
-}

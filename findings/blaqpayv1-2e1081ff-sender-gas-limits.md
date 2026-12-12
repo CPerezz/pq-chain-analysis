@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: eth_call of tx 0x100a1dd1 at its parent block succeeds at its 102,306 limit and runs out of gas at 100,306, so +3,100 for a cold recovery breaks it; OZ ecrecover forwards all gas"
   claims: "dde7ead70f3eff7c9e72edbc6e418a022eb60fa8f70cb00c38befffa47dea441"
+- who: "skylenet:T-01a26608-2e5f-7085-9286-4aa73d0398a9, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: eth_call at the parent block: the payment succeeds at the sender's 102,306 limit and runs out of gas at 100,306, so its margin is under the study's +3,100 cold recovery; OZ ecrecover forwards all remaining gas"
+  claims: "dde7ead70f3eff7c9e72edbc6e418a022eb60fa8f70cb00c38befffa47dea441"
 related: [blaqpayv1-2e1081ff-rotate-signer-before-migrating]
 ---
 

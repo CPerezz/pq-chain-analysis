@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegateBySig (Votes.sol 103-120) is the only recovery, ECDSA only; delegate() (95-98) for the caller; votes are NFT balance; no ETH held"
   claims: "33bd1d0833977e1dd308c33ae7b3bf8348b76ea95075a8d149951023b3a64f88"
+- who: "skylenet:T-01a26608-2e5f-7085-9286-4aa73d0398a9, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig (Votes.sol 103-120) is the only signed path and recovers by ecrecover (ECDSA.sol 152); delegate() (95-98) acts for the caller; votes are the NFT balance; no ERC-1271 in the source"
+  claims: "33bd1d0833977e1dd308c33ae7b3bf8348b76ea95075a8d149951023b3a64f88"
 related: []
 ---
 
