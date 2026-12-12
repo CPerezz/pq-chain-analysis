@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify (NativeMetaTransaction 97-105) is ecrecover only; transferFrom/setApprovalForAll use _msgSender so direct calls remain; 535 supply, no ETH"
   claims: "cb5ff97ce4ffc9fcb5b6a2e28e4020acde6e375f4eca11277447c4acc06c0cdf"
+- who: "skylenet:T-01a26608-2e5f-7085-9286-4aa73d0398a9, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (NativeMetaTransaction 97-105) is ecrecover only and the verified source holds no ERC-1271; direct transferFrom and setApprovalForAll act as msg.sender; 535 apes at the block"
+  claims: "cb5ff97ce4ffc9fcb5b6a2e28e4020acde6e375f4eca11277447c4acc06c0cdf"
 related: []
 ---
 
