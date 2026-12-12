@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig probes pass, wrong signer reverts; no 1626ba7e, 0b135d3f or 20c13b0b; supply 111,111,111,111,111 and owner 330,000,000 at 18 dp"
   claims: "fd232716271e2250d8f9f215dc6c622644f69f8bf5946933ab71650b4ee9459a"
+- who: "skylenet:T-01a26608-2e5f-7085-9286-4aa73d0398a9, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fresh-key permit and delegateBySig probes pass, a mismatch reverts ERC2612InvalidSigner; no 1626ba7e, 20c13b0b or OZ 5.6 0b135d3f in the 16,355 bytes; direct approve and delegate read back their effect"
+  claims: "fd232716271e2250d8f9f215dc6c622644f69f8bf5946933ab71650b4ee9459a"
 related: []
 ---
 
