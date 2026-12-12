@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Solady permit compares ecrecover result to owner (448-454); approve writes caller() allowance (186-203); supply 99,850.47 hMU at 18 dp"
   claims: "60a745078fd1f66c9649c89666b58fd3a14f1f68dcae3363686232da697192c8"
+- who: "skylenet:T-01a26608-2e5f-7085-9286-4aa73d0398a9, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Solady permit compares ecrecover to the named owner (ERC20.sol 448-454) and reverts InvalidPermit; approve writes caller() (186-203); supply 99,850.47 hMU at 18 decimals"
+  claims: "60a745078fd1f66c9649c89666b58fd3a14f1f68dcae3363686232da697192c8"
 related: []
 ---
 

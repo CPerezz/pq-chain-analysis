@@ -17,7 +17,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x1cf0494e03516ce466780d34c1f96269eb47edbc#code
   proxy_of: '0x1cf0494e03516ce466780d34c1f96269eb47edbc'
-  copies: 1
+  copies: 2
+  family: 15d197859e0880d0084b60653b254e0c
   upgradeable: 'yes'
   admin: '0x56234f99393c2af40a3fe901dceef0b03d61a219'
 value:
@@ -152,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegateBySig ecrecover only; delegate and withdraw direct; state stated: deposits closed, 564,153 MC held"
   claims: "a3e48457bad6da6907517486d0b7589788c8c14b0f293f74869f5c58445a3a42"
+- who: "skylenet:T-01a265ec-def8-7538-8429-73d9581909d5, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: renewal for family and two copies: the claims re-run ok at the block; the study's runner table lists exactly this pool and 0xebe3ca21 on the implementation's code"
+  claims: "75062264f50f8ba460f40b57ce0b2b58985dcb25282092d3518263f1006dc952"
 related: []
 ---
 
@@ -182,3 +189,4 @@ The proxy runs TimeLockNonTransferablePoolUnlocked (EIP-1967 slot). It inherits 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: states its family and two copies: 0xebe3ca21e37723e0be0f519724798fe8eeff83d1 runs the same implementation 0x1cf0494e, read in its EIP-1967 slot at block 26,438,999; its copy card is filed from this one (task #1894).

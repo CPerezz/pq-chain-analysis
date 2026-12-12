@@ -406,6 +406,8 @@ def cmd_requeue(args):
                       " WHERE key = ? AND state = 'settled' AND who = ?", (key, args.who)).rowcount
         if not n:
             sys.exit(f"{key} is not a row {args.who} settled: only the reader who settled a row requeues it")
+        (WORK / "out" / key_dir(key) / "stamped.json").unlink(missing_ok=True)  # a recipe's stamp backs one settle, not a redo
+        (HELD / key_dir(key) / "out" / "stamped.json").unlink(missing_ok=True)  # and the copy save() keeps for a fresh clone
         log(c, key, args.who, "requeue", None, args.note[:500])
         print(f"requeued {key}")
 

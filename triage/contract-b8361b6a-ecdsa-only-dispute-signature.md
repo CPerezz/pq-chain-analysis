@@ -265,15 +265,15 @@ Floor's dispute contract takes a complaint signed by the wallet in a seat record
 
 ### Mechanism
 
-The proxy 0xb8361b6a delegatecalls 0xdf54e479 (EIP-1967 slot). The complaint 0x4ca3b384 takes an order id, a seat record (with a wallet field), a BN254 key, a deadline and a 65-byte signature; it reads the order from the book 0xac027c90 (orderOf), requires it to be in a run that has not settled, builds the EIP-712 digest under the domain DineFloorKeys and recovers the signer, which must equal the record's wallet. The answer 0x0d16f18d takes an order id, an address, a key, a deadline and a signature, and the recovered signer must equal the order's buyer read from the book. Neither reads the caller. Their unsigned twins are 0x31987ee3 (caller must be the record's wallet) and 0x65cb256c (caller must be the buyer). No branch reads a signer's code size or calls ERC-1271. The admin 0x4841eb2b upgrades the proxy after its key 0x594aa03b (no code, no transaction sent) announces it and 12 hours pass.
+The proxy 0xb8361b6a delegatecalls 0xdf54e479 (EIP-1967 slot). The complaint 0x4ca3b384 takes an order id, a seat record, a BN254 key, a deadline and a signature; it reads the order from the book 0xac027c90, requires the order to be in an unsettled run, builds the EIP-712 digest under the domain DineFloorKeys and recovers the signer, which must equal the record's wallet. The answer 0x0d16f18d takes an order id, an address, a key, a deadline and a signature, and the recovered signer must equal the order's buyer read from the book. Neither reads the caller. Their unsigned twins are 0x31987ee3 (caller must be the record's wallet) and 0x65cb256c (caller must be the buyer). No branch reads a signer's code size or calls ERC-1271. The admin 0x4841eb2b upgrades the proxy after its key 0x594aa03b (no code, no transaction sent) announces it and 12 hours pass.
 
 ### Checks
 
 - Header facts at block 26,590,000; row 434 of the post-snapshot proxy rows (#524), family 0x6f18a142.
-- Run at the block with eth_call overrides (order 1 put in a run, buyer 0x70997970; dealing stubbed): the complaint passes the signature check when the record's wallet signs and fails when the buyer signs; the answer passes when the buyer signs and fails for another key; each unsigned twin reaches the same next check for its signer and refuses others. Without the override the entries revert "not in a run".
-- Path state: the book holds no order, its dealing contract is unwired and DINE has no supply; DINE's setup contract can no longer end DINE's setup, so orders need an upgrade by the admin above and the book's wiring first.
-- Upgrade path: announce works from the key only.
-- Ruled out a signature checked after others relied on it: each signature binds the order id and a deadline checked against the block time, and is checked in the call that uses it.
+- Run at the block with eth_call overrides (order 1 in a run, buyer 0x70997970; dealing stubbed): the complaint passes only when the record's wallet signs, the answer only when the buyer signs; each unsigned twin reaches the same next check for its signer and refuses others. Without the override the entries revert "not in a run".
+- Path state: the book holds no order, its dealing contract is unwired and DINE has no supply; DINE's setup contract can no longer end DINE's setup, so orders need an upgrade and the book's wiring first.
+- Upgrade: announce works from the key only.
+- Each signature binds the order id and a deadline at the block time, checked in the call that uses it; none is checked after others relied on it.
 
 ### Questions
 
@@ -282,6 +282,6 @@ What a forged complaint or answer moves. An unanswered complaint lets 0x182d5116
 ### History
 
 - 2026-12-10: judged from the runtime bytecode at block 26,590,000 (task #561).
-- 2026-12-11: checked by parithosh:01a257b2-5531 (task #1527): upgrade authority and dormant state added; the entries link points at the code page.
-- 2026-12-11: traced by parithosh:01a257b2-46d3 (task #1728): question narrowed; it stays a candidate.
+- 2026-12-11: checked by parithosh:01a257b2-5531 (task #1527), narrowed by parithosh:01a257b2-46d3 (task #1728): upgrade authority and dormant state added; the entries link points at the code page; it stays a candidate.
 - 2026-12-11: checked by parithosh:01a25a43-beea (task #1856): runs at the block show the complaint's signer is the seat record's wallet and the answer's is the order's buyer, each with an unsigned twin; the impact is emptied and the question narrowed to what a forged complaint or answer moves; it stays a candidate.
+- 2026-12-11: fork-traced by parithosh:01a25b36-9d47 (task #1926): the complaint's run-state read through the book and its storage order confirmed before the signature check on a fork; the expire-to-refund path stays unrun.
