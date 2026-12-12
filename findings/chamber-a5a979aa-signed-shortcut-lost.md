@@ -2,7 +2,7 @@
 id: chamber-a5a979aa-signed-shortcut-lost
 format: 2
 title: Future ACAI holders with real-code accounts would lose permit
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: No tokens exist yet; a future holder loses only the signed way, and only by moving its account to
   real code.
@@ -55,6 +55,12 @@ checks:
   has: 0b135d3f
   absent: true
   says: the code holds no shifted isValidSignature selector of OpenZeppelin 5.6
+  for: [evidence-1, what]
+- id: no-1271-legacy
+  bytecode: '0xa5a979aa7f55798e99f91abe815c114a09164beb'
+  has: 20c13b0b
+  absent: true
+  says: the code holds no legacy isValidSignature selector
   for: [evidence-1, what]
 - id: permit-body
   source: '0xa5a979aa7f55798e99f91abe815c114a09164beb'
@@ -185,7 +191,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ecrecover and requires owner match (ERC20.sol:130,154), no 1271 selector in code or source, direct approve at :68; dormant state read (supply 0, open issue path)."
+  claims: "a72009c83333d613f1c9daf26580ae8eb3381c2703dc280728d23a125368760c"
 related:
 - chamber-d1ce69b4-signed-shortcut-lost
 ---
@@ -203,16 +215,18 @@ The Arch Crypto AI (ACAI) token lets a holder approve a spender with an ECDSA-si
 
 ### Mechanism
 
-permit (lib/solmate/src/tokens/ERC20.sol, line 116) recovers the signer on line 130; the recovered address must equal the holder (line 154) before the allowance is set. approve (line 68) sets the caller's own allowance. Neither isValidSignature selector is in the code. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (lib/solmate/src/tokens/ERC20.sol, line 116) recovers the signer on line 130; the recovered address must equal the holder (line 154) before the allowance is set. approve (line 68) sets the caller's own allowance. None of the three isValidSignature selectors is in the code. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
 - totalSupply() is 0 at block 26,438,999: no holder exists, so nobody signs a permit here today.
-- Who can mint: mint is onlyWizard (Chamber.sol lines 97-98, 376). The wizards are an IssuerWizard, a RebalanceWizard and a StreamingFeeWizard; the one manager adds only wizards ChamberGod validates (lines 242-243).
-- The path to a supply is open: ChamberGod lists this chamber, its lock state is UNLOCKED, and the IssuerWizard's issue mints to any caller for a quantity above zero once it pays each constituent in (IssuerWizard.sol lines 136-148). The streaming fee wizard has no fee state for this chamber.
-- Ruled out: an ERC-1271 path for holders with code: neither selector is in the code. Its source is the same as the reviewed ACAI card's.
+- Who can mint: mint is onlyWizard (Chamber.sol lines 97-98, 376). One of the three wizards runs IssuerWizard.sol (lines 136-148); the one manager adds only wizards ChamberGod validates (lines 242-243).
+- The path to a supply is open: ChamberGod lists this chamber, its lock state is UNLOCKED, and IssuerWizard's issue mints to any caller for a quantity above zero once it pays each constituent in (IssuerWizard.sol lines 136-148). A third wizard's getLastCollectTimestamp call reverts for this chamber: no fee state exists here.
+- Ruled out: an ERC-1271 path for holders with code: none of the three isValidSignature selectors is in the code.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-11: judgment written from the reviewed ACAI card, with every fact re-read at this address.
+- 2026-12-12: #1971: re-read at this address; added the legacy isValidSignature absence check and dropped the comparison sentence.
+- 2026-12-12: #1971: second reader confirmed after an independent reviewer pass.
