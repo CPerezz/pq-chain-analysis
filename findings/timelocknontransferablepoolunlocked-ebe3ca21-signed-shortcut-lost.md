@@ -2,7 +2,7 @@
 id: timelocknontransferablepoolunlocked-ebe3ca21-signed-shortcut-lost
 format: 2
 title: Staked MC LP holders whose accounts take real code lose signed vote delegation
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only signed vote delegation stops; delegating and withdrawing by direct call keep working.
 category: migration-notice
@@ -35,7 +35,7 @@ checks:
   storage: '0xebe3ca21e37723e0be0f519724798fe8eeff83d1'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
   is: '0x0000000000000000000000001cf0494e03516ce466780d34c1f96269eb47edbc'
-  says: the proxy's EIP-1967 slot names the implementation the reviewed card of this code runs
+  says: the proxy's EIP-1967 slot names the implementation it runs
   for:
   - what
 - id: sig-delegate
@@ -95,6 +95,35 @@ checks:
   for:
   - evidence-2
   - what
+- id: no-1271
+  selector: '0x1cf0494e03516ce466780d34c1f96269eb47edbc'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the implementation has no current ERC-1271 isValidSignature
+  for:
+  - what
+  - justification
+- id: no-1271-old
+  selector: '0x1cf0494e03516ce466780d34c1f96269eb47edbc'
+  fn: isValidSignature(bytes,bytes)
+  absent: true
+  says: the implementation has no legacy ERC-1271 isValidSignature
+  for:
+  - what
+- id: no-paused
+  selector: '0x1cf0494e03516ce466780d34c1f96269eb47edbc'
+  fn: paused()
+  absent: true
+  says: the implementation has no pause flag
+  for:
+  - notes
+- id: no-owner
+  selector: '0x1cf0494e03516ce466780d34c1f96269eb47edbc'
+  fn: owner()
+  absent: true
+  says: the implementation has no owner function
+  for:
+  - notes
 - id: lp-held
   call: '0xccb63225a7b19dcf66717e4d40c9a72b39331d61'
   fn: balanceOf(address)(uint256)
@@ -130,7 +159,7 @@ checks:
   call: '0xccb63225a7b19dcf66717e4d40c9a72b39331d61'
   fn: token0()(address)
   is: '0x949d48eca67b17269629c7194f4b727d4ef9e5d6'
-  says: the LP pair's first token is MC, the pool the reviewed card covers
+  says: the LP pair's first token is MC
   for:
   - notes
 - id: pair-token1
@@ -167,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: node checks at the block: delegateBySig recovers by ECDSA only; delegate and withdraw need no signature; deposit reverts; holdings 267.76 LP and 755.58 shares re-read"
   claims: "3ae29f32a495383845ee4fa37785b07020305d8a5013f8ae772155233baa164f"
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers by ECDSA only (ERC20VotesUpgradeable 152-169); delegate and withdraw (TimeLockPoolUnlocked 189-203) need no signature; live state read: 755.58 shares, no ERC-1271."
+  claims: "3417d9ed88191f744d07cae176a90aa322c44eeab7ba5c2d2fe4b8194cffedb9"
 related:
 - timelocknontransferablepoolunlocked-74adae86-signed-shortcut-lost
 ---
@@ -184,19 +219,19 @@ This staking pool holds 267.76 UNI-V2 LP tokens that depositors withdraw by a di
 
 ### Mechanism
 
-The proxy runs TimeLockNonTransferablePoolUnlocked (EIP-1967 slot): the same implementation, 0x1cf0494e, as the reviewed card of this code family (timelocknontransferablepoolunlocked-74adae86-signed-shortcut-lost), so the path is that card's. delegateBySig (ERC20VotesUpgradeable lines 152-169) recovers the signer of a delegation with ECDSA; delegate (lines 145-147) does the same for msg.sender. permit recovers the owner and sets an allowance, but every share transfer reverts NON_TRANSFERABLE, so the allowance moves nothing. withdraw (TimeLockPoolUnlocked lines 179-207) burns the caller's shares and sends its deposit to a receiver it names, with no time check and no signature; deposit, extendLock and increaseLock revert ConcludeDepositError. Under EIP-8151 a holder whose account has real code cannot use delegateBySig or permit; delegate and withdraw stay open by direct call.
-
-What differs from that card's pool is what is staked: this pool's depositToken is the Uniswap V2 LP token of the MC-WETH pair, and it held 267.760366496588323847 of them against 755.58 shares at the block.
+The proxy runs TimeLockNonTransferablePoolUnlocked, the implementation its EIP-1967 slot names. delegateBySig (ERC20VotesUpgradeable lines 152-169) recovers the signer of a delegation with ECDSA; delegate (lines 145-147) does the same for msg.sender. The implementation has no ERC-1271 selector (isValidSignature 0x1626ba7e or 0x0b135d3f), so a holder with real code has no signed path left. permit recovers the owner and sets an allowance, but every share transfer reverts NON_TRANSFERABLE, so the allowance moves nothing. withdraw (TimeLockPoolUnlocked lines 179-207) burns the caller's shares and sends its deposit to a receiver it names, with no time check and no signature; deposit, extendLock and increaseLock revert ConcludeDepositError. State: live. The pool's depositToken is the Uniswap V2 LP token of the MC-WETH pair; it held 267.760366496588323847 of them against 755.58 shares outstanding at the block. The implementation has no paused() or owner() function, so no pause flag or owner gate stops withdraw or delegate.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999 (tools/new_finding.py read the EIP-1967 implementation and admin slots, both source pages verified, 0.00 ETH and no priced token).
-- The source checks cite the implementation 0x1cf0494e, the same address the reviewed card cites; the storage check ties this proxy to it at the block.
-- The family's two in-use addresses at the block are this pool and the reviewed card's: the study's runner table for the implementation lists the two proxies and nothing else (data/copies_at_block.tsv.gz).
+- The source checks cite the implementation 0x1cf0494e; the storage check ties this proxy to it at the block.
+- ERC-1271: selector checks show the implementation has neither the current nor the legacy isValidSignature selector. No paused() selector, no owner() selector either.
 - Holdings: the explorer lists one token for this address, the deposit token; its balance, decimals and symbol are read at the block. It holds no ETH.
-- Ruled out: an unused address: 755.58 shares outstanding at the block.
+- Ruled out: a dormant address: 755.58 shares outstanding at the block, and withdraw pays out on a direct call with no signature.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
-- 2026-12-11: judged from the reviewed card of the same code, task #1894; the parent card states the family and the two copies.
+- 2026-12-11: judged from the reviewed card of the same implementation, task #1894.
+- 2026-12-12: #1971: re-read at the block; dropped the parent-comparison and runner-table sentences, added ERC-1271/paused/owner selector checks, and stated the live state and the depositToken's own identity directly.
+- 2026-12-12: #1971: second reader confirmed after an independent reviewer pass.

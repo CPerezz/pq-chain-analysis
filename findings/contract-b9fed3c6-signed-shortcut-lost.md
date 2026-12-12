@@ -93,6 +93,13 @@ checks:
   says: the code has no owner function
   for:
   - notes
+- id: no-paused
+  selector: '0xb9fed3c68da0e6a55a29fdd2e7824477f29ed0c5'
+  fn: paused()
+  absent: true
+  says: the code has no paused function
+  for:
+  - notes
 - id: permit-sel
   selector: '0xb9fed3c68da0e6a55a29fdd2e7824477f29ed0c5'
   fn: permit(address,address,uint256,uint256,uint8,bytes32,bytes32)
@@ -105,6 +112,15 @@ checks:
   says: the code pushes the EIP-2612 Permit typehash
   for:
   - what
+- id: recent-transfers
+  logs: '0xb9fed3c68da0e6a55a29fdd2e7824477f29ed0c5'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  from: 26438000
+  to: 26438999
+  count: 0
+  says: no token transfer in the last 1,000 blocks before the pinned block
+  for:
+  - notes
 - id: ec-target
   bytecode: '0xb9fed3c68da0e6a55a29fdd2e7824477f29ed0c5'
   has: 5f6001610547
@@ -168,7 +184,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers owner via ecrecover only (recover-cmp, no ERC-1271 selectors) beside direct approve (approve-direct); dormant state stated from no-mint/owner/paused, EOA holder, no transfers."
+  claims: "c121bf057e93ddcf60fe9bbf43d19081c3e20a04f29d3a22817b833409333e32"
 related:
 - contract-d0c6c51c-signed-shortcut-lost
 ---
@@ -186,15 +208,16 @@ UI Meme lets a holder approve a spender by signed permit or by a direct approve 
 
 ### Mechanism
 
-Unverified bytecode of a Solmate-style ERC-20 (name UI Meme, symbol UIMEME). permit(0xd505accf) checks the deadline, increments the owner's nonce, hashes the EIP-2612 Permit typehash under the domain separator and calls the ecrecover precompile (target 1) with STATICCALL forwarding all remaining gas. It requires the recovered address to be nonzero and equal to owner, else reverts INVALID_SIGNER, then writes the allowance. approve(0x095ea7b3) writes the caller's allowance with no signature. Under EIP-8151 ecrecover returns nothing for an owner with real code, so permit reverts for it while approve by direct call still works.
+Unverified bytecode of an ERC-20 (name UI Meme). permit(0xd505accf) checks the deadline, increments the owner's nonce, hashes the EIP-2612 Permit typehash under the domain separator and calls the ecrecover precompile (target 1) with STATICCALL forwarding all remaining gas. It requires the recovered address to be nonzero and equal to owner, else reverts INVALID_SIGNER, then writes the allowance. approve(0x095ea7b3) writes the caller's allowance with no signature. Under EIP-8151 ecrecover returns nothing for an owner with real code, so permit reverts for it while approve by direct call still works.
 
 ### Checks
 
-- eth_getCode at block 26,438,999: 2,651 bytes; same permit, comparison, INVALID_SIGNER and approve byte sequences as the parent card; the code hash differs from the parent's (the embedded name and symbol differ).
+- eth_getCode at block 26,438,999: 2,651 bytes of runtime code at this address itself; the permit, comparison, INVALID_SIGNER and approve checks above read this address's own code.
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone.
 - No owner, mint or other admin selector in the runtime code; owner() reverts. Supply is fixed at 1e27 base units; nobody can mint.
 - Holders at block 26,438,999: one account without code holds 999,999,999,999,999,999,999,999,999 base units, and the Uniswap v4 PoolManager holds 1.
 - Sourcify/Blockscout for this address: not verified.
+- State: no paused() or owner function; the one holder is an account without code; no Transfer log in the 1,000 blocks to the pinned block (check recent-transfers); the token is not used for trading beyond one base unit in the PoolManager. Treated as dormant: nothing moves, so nobody relies on permit today.
 - value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0.
 - Ruled out: an ERC-1271 path: neither 0x1626ba7e nor 0x0b135d3f occurs in the runtime code.
 - Ruled out: a fixed gas amount: the STATICCALL to the precompile takes its gas from the GAS opcode.
@@ -203,4 +226,6 @@ Unverified bytecode of a Solmate-style ERC-20 (name UI Meme, symbol UIMEME). per
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
-- 2026-12-11: judgment written from the parent card's code family, every fact re-read at this address.
+- 2026-12-11: judgment written, every fact re-read at this address.
+- 2026-12-12: #1971: removed hash, symbol and parent-comparison sentences; stated the dormant state with a log check.
+- 2026-12-12: #1971: second reader kept it a candidate (unverified code) after an independent reviewer pass.
