@@ -1,10 +1,10 @@
 ---
 id: multichainfragmentshub-e5db1a5b-rotate-signer-before-migrating
 format: 2
-title: Passkey hub's owner-signature path has no owner while uninitialized
+title: Hub code accepts owner signatures only from a plain owner key
 status: candidate
 severity: INFORMATIONAL
-justification: The owner is unset at the block, so no signature is checked, and the passkey path never depends on the owner account.
+justification: Owner signatures stop validating once the owner takes real code; a rotation by direct call fixes it, so a notice only.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Initialize with an owner whose account stays a plain key, or rely on the registered passkey after setup.
+action: Move the owner role by transferOwnership and acceptOwnership before its account takes real code.
 evidence_level: source
 checks:
 - id: name
@@ -43,49 +43,84 @@ checks:
 - id: recover
   source: "0xe5db1a5b74222631892fbde85f185c01f199d058"
   file: MultiChainFragmentsHub_flat.sol
-  lines: [790, 799]
+  line: 796
   has: _recover(hash, signature) == _s().owner
-  says: a 65-byte ERC-1271 signature must recover to the stored owner, while a WebAuthn assertion is checked against the registered passkey
-  for: [what, evidence-1]
+  says: a 65-byte signature is valid only if it recovers to the stored owner; no call to the owner
+  for: [what, evidence-1, justification]
+- id: ecrecover
+  source: "0xe5db1a5b74222631892fbde85f185c01f199d058"
+  file: MultiChainFragmentsHub_flat.sol
+  line: 808
+  has: return ecrecover(digest, v, r, s);
+  says: the recovery is the ecrecover precompile, with no ERC-1271 branch for an owner with code
+  for: [what, justification]
 - id: passkey
   source: "0xe5db1a5b74222631892fbde85f185c01f199d058"
   file: MultiChainFragmentsHub_flat.sol
-  lines: [776, 787]
-  has: WebAuthnVerifier.verify
-  says: passkey assertions verify with the P-256 precompile or the configured fallback, never with the owner's account
-  for: [what, justification]
+  line: 799
+  has: verifyPasskey(abi.encodePacked(hash), a)
+  says: any other signature length is checked as a WebAuthn assertion against the registered passkey, not the owner
+  for: [notes]
+- id: ctor
+  source: "0xe5db1a5b74222631892fbde85f185c01f199d058"
+  file: MultiChainFragmentsHub_flat.sol
+  line: 457
+  has: _s().initialized = true;
+  says: the constructor marks this code as initialized in its own storage
+  for: [what, evidence-2]
 - id: init
   source: "0xe5db1a5b74222631892fbde85f185c01f199d058"
   file: MultiChainFragmentsHub_flat.sol
-  lines: [467, 474]
-  has: $.owner = owner_
-  says: initialize sets the owner once, by the proxy factory
-  for: [action, justification]
+  line: 469
+  has: require(!$.initialized, "Already initialized");
+  says: initialize refuses once the initialized flag is set, whoever calls
+  for: [what, evidence-2]
+- id: owner-direct
+  source: "0xe5db1a5b74222631892fbde85f185c01f199d058"
+  file: MultiChainFragmentsHub_flat.sol
+  line: 446
+  has: require(msg.sender == _s().owner, "Not owner");
+  says: owner-only functions test the caller, so an owner with code still acts by direct call
+  for: [action, notes]
+- id: rotate
+  source: "0xe5db1a5b74222631892fbde85f185c01f199d058"
+  file: MultiChainFragmentsHub_flat.sol
+  line: 613
+  has: $.owner = msg.sender;
+  says: acceptOwnership makes the pending owner the new owner, a direct call
+  for: [action]
+- id: initialized
+  storage: "0xe5db1a5b74222631892fbde85f185c01f199d058"
+  slot: "0x781a427ae3cc0a15a2c3230e821c36077297f22cfd089ee4bfde5c9634304e00"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: the hub storage slot holding the initialized flag reads true at this address
+  for: [what, evidence-2]
+- id: init-reverts
+  call: "0xe5db1a5b74222631892fbde85f185c01f199d058"
+  data: "0xab5104e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x00000000000000000000000000000000000000aa"
+  reverts_with: Already initialized
+  says: initialize reverts at this address for an arbitrary caller, so its owner can never be set
+  for: [what, evidence-2]
 - id: owner
   call: "0xe5db1a5b74222631892fbde85f185c01f199d058"
   fn: owner()(address)
   is: "0x0000000000000000000000000000000000000000"
-  says: the owner is unset at the block, so initialize has not run
-  for: [what, evidence-2, justification]
-- id: passkey-count
-  call: "0xe5db1a5b74222631892fbde85f185c01f199d058"
-  fn: passkeySignCount()(uint256)
-  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
-  says: no passkey has signed at the block, so the passkey path is unused too
-  for: [what, evidence-2, justification]
+  says: the owner is unset at this address at the block
+  for: [what, evidence-2]
 - id: upgrade
   selector: "0xe5db1a5b74222631892fbde85f185c01f199d058"
   fn: proxiableUUID()
-  says: the hub is a UUPS proxy implementation, so it is upgradeable
+  says: the code has the UUPS marker function, so it is an upgradeable-proxy implementation
   for: [upgradeable]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L438
-  says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
-  for: [what]
+  says: the post-snapshot bytecode sweep found this code comparing an ecrecover result with a stored address
+  for: [notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
-  for: [what]
+  for: [justification]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -97,30 +132,30 @@ related: []
 
 ## What happens
 
-A verified multichain fragment vault (a UUPS account) answers ERC-1271 checks two ways: a 65-byte secp256k1 signature must recover to the stored owner, or a WebAuthn assertion must verify against the registered passkey through the P-256 precompile.
+This hub code accepts a 65-byte ERC-1271 signature only if it recovers to its stored owner, and never asks an owner that has code. At this address the code is locked: it is marked initialized and its owner is unset.
 
 ## Evidence
 
-- The [verified code](https://etherscan.io/address/0xe5db1a5b74222631892fbde85f185c01f199d058#code) recovers 65-byte signatures against `_s().owner` and verifies passkey assertions with the P-256 precompile or a fallback contract.
-- `owner()` reads the zero address and `passkeySignCount()` reads 0 at block 26,590,000 ([the account](https://etherscan.io/address/0xe5db1a5b74222631892fbde85f185c01f199d058)).
+- The [verified code](https://etherscan.io/address/0xe5db1a5b74222631892fbde85f185c01f199d058#code) compares the recovered address with the stored owner in `isValidSignature`.
+- At block 26,590,000 `initialize` reverts with "Already initialized" and `owner()` reads the zero address ([the account](https://etherscan.io/address/0xe5db1a5b74222631892fbde85f185c01f199d058)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-MultiChainFragmentsHub shards encrypted fragments across chains: passkeys authorize mirror unlocks (mirrorUnlockChallenge, authorizeMirrorUnlock), ERC-1180 swaps and ERC-1155 approvals are coordinated, and upgrades run through a scheduled UUPS delay. HubStorage is a fixed namespaced slot; initialize (called by the proxy's constructor) sets owner, modules and the p256Fallback verifier. The owner-signature path of isValidSignature compares the recovered address with the stored owner (the sweep's eq_storage; the compiled ecrecover call at code offset 0x3b6b evades the fixed-gas scan). Under EIP-8151 an owner whose account takes real code stops that path, but the passkey path keeps working, so the account keeps its key material; re-keying runs through the owner or passkey flow.
+Checks recover, ecrecover: the owner path is a plain precompile recovery compared with the stored owner. Under EIP-8151 an owner whose account takes real code stops validating there (eip). Checks owner-direct and rotate: owner-only calls and ownership transfer use the caller, so a direct call still works and the owner role can be moved first. Check passkey: any other signature length goes to a registered passkey, a separate path.
 
 ### Checks
 
-- Sourcify full match (a flattened build: contracts/src/p256/P256.sol, WebAuthn.sol, WebAuthnVerifier.sol, the hub)
-- implementation() reads the zero address and the EIP-1967 slot is empty at the block: the deployment is an uninitialized hub, not a live proxy
-- speckKey() and the mirror nonce read zero; value 0.00 ETH + 0 priced tokens = $0
+- State: closed at this address. Checks ctor, init, initialized, init-reverts and owner show the code is locked and no owner can be set here, so no signature here depends on a key. A proxy running this code is where the owner would live; none is named.
+- Not read: any proxy's owner, passkey registration or holdings; the proxy contract's source is not in the verified file.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from verified source (task #536, rows 421 to 500).
+- 2026-12-12: #1996: rewritten to checked facts: the code is locked at this address (initialized flag, initialize reverts), owner path is plain ecrecover. Earlier text said the owner is unset and no signature is checked, and named a factory and mirror functions; none was backed, removed.
 
 ### Questions
 
-- Whether any proxy of this implementation initializes later, and who holds its owner key then.
+- Which account, if any, runs this code as a proxy, and who holds its owner key? This address cannot be initialized and no check lists proxies; a proxy whose implementation slot holds this address would settle it.

@@ -2,7 +2,7 @@
 id: collateralregistry-33fa7a04-attestor-signatures
 format: 2
 title: Slabss collateral registry gates loans with a forgeable ECDSA committee
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Unopened at the block; once armed, forged ECDSA quorums fabricate the custody facts behind the loans it secures.
 category: quantum-exposure
@@ -139,6 +139,33 @@ checks:
   has: "function setAttestors(address[] calldata signers, uint8 required) external onlyOwner { if (attestorVersion != 0) revert InvalidConfiguration();"
   says: the owner arms the first committee in one call, and only the first
   for: [justification, action]
+- id: sweep-erc20
+  selector: "0xec0ad2d35053876e16465cfb0b1b82d9e4902f3d"
+  fn: transfer(address,uint256)
+  absent: true
+  says: the registry's code has no ERC-20 transfer, so it can hold no tokens it moves out
+  for: [notes]
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0x33fa7a04993d321be07d26f7f9911ff37832adcf"]
+  is: 0
+  says: the registry holds no USDC at the block
+  for: [notes]
+- id: vault-empty
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xe0e61bbb256c619a81b433d5e7c2967ea3feae14"]
+  is: 0
+  says: the vault that would pay principals holds no USDC at the block, so nothing is releasable yet
+  for: [notes, justification]
+- id: timelock-source
+  source: "0x916b63010e58ede9cbfcd078c46012bbdcef2376"
+  file: src/CreditUpgradeTimelock.sol
+  line: 10
+  has: "contract CreditUpgradeTimelock is TimelockController"
+  says: the upgrade authority is a TimelockController the team deployed
+  for: [action]
 - id: owner-eoa
   code: "0x10483923daf059f7e9fd1412e850e253e5d5d591"
   is: empty
@@ -169,7 +196,19 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every signed path reads as the card says in verified source: an ECDSA quorum over the pinned set guards each statement; nothing is armed and nothing is held at the block."
+  claims: "f353ef611cbe1070eac1eb4f0c93e54319c9dd217c60ea46a15a3af33e39dc1b"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every signed path reads as the card says in verified source: an ECDSA quorum over the pinned set guards each statement; nothing is armed and nothing is held at the block."
+  claims: "9d9345887b86a28abfa26c0d94bdbc87222c1850bc4997dc894a7ac1e201bc92"
 related: []
 ---
 
@@ -189,17 +228,18 @@ The registry checks loan collateral custody with a committee of ECDSA keys. No c
 
 The system: LoanManager (proxy 0x9020e2ed, implementation 0x8250aa0b) holds loans whose principal is reserved from a credit vault (0xe0e61bbb, asset USDC). Each loan pins one collateral record in this registry: accept calls `collateral.reserve` (LoanManager.sol line 331) and fund calls `collateral.lock` with custody evidence (line 344), then the vault pays the principal out.
 
-The registry verifies every committee statement the same way: the statement hashes with EIP-712, bound to the record's `collateralHash`, its pinned `attestorSetVersion` and its `actionNonce`, is marked consumed once, and goes to `_checkSignatures`, which recovers each signature with `ECDSA.recover` (line 706), requires the recovered address to be a member of that version's set (line 707) and at least `threshold` distinct signatures (line 701). The signed paths on remote collateral: `lock` (LOCK, Reserved to Locked, line 416), `confirmReturn` (RETURN, clears the encumbrance, line 468), `settleLiquidation` (LIQUIDATE, marks the record Disposed, lines 613-614), and `cancelRemoteSale` and `recordLoss` (LOSS, LossRecorded, line 559) through `_verifySource` (line 587). A forged RETURN frees the encumbrance of a live loan; a forged LOCK lets fund pay principal without real custody; a forged LIQUIDATE disposes the record the loan rests on.
+The registry verifies every committee statement the same way: the statement hashes with EIP-712, bound to the record's `collateralHash`, its pinned `attestorSetVersion` and its `actionNonce`, is marked consumed once, and goes to `_checkSignatures`, which recovers each signature with `ECDSA.recover` (line 706), requires the recovered address to be a member of that version's set (line 707) and at least `threshold` distinct signatures (line 701). The signed paths on remote collateral: `lock` (LOCK, line 416), `confirmReturn` (RETURN, clears the encumbrance, line 468), `settleLiquidation` (LIQUIDATE, Disposed, lines 613-614), and `cancelRemoteSale` and `recordLoss` (LOSS, LossRecorded, line 559) through `_verifySource` (line 587). A forged RETURN clears an encumbrance the manager has already authorized for release (a repayment, a cancellation or a recorded loss); a forged LOCK lets fund pay principal without real custody; a forged LIQUIDATE disposes the record the loan rests on.
 
 The ERC-721 escrow path takes no attestor signatures: the manager escrows and disposes the NFT itself, so forged committee keys move nothing held here. The registry holds no priced tokens at the block.
 
-Who sets the committee: `setAttestors` (lines 211-212) is `onlyOwner` and works only while `attestorVersion` is 0, so the first arming is one call from the owner, an account without code. Later rotations: the owner schedules a set (`scheduleAttestors`, two-day delay) and both the old and the pending quorum must sign to activate it (`activateAttestors`); an episode keeps its pinned set until a dual-quorum `handoverCustody`. The fix is not a setting: the verification is ECDSA in code, so the fix is a UUPS upgrade whose caller must be the `upgradeAuthority` 0x916b6301 (CreditUpgradeTimelock, a TimelockController, from its verified source).
+Who sets the committee: `setAttestors` (lines 211-212) is `onlyOwner` and works only while `attestorVersion` is 0, so the first arming is one call from the owner, an account without code. Later rotations: the owner schedules a set (`scheduleAttestors`, two-day delay) and both the old and the pending quorum must sign to activate it (`activateAttestors`); an episode keeps its pinned set until a dual-quorum `handoverCustody`. The fix is not a setting: the verification is ECDSA in code, so it is a UUPS upgrade through the `upgradeAuthority` 0x916b6301 (CreditUpgradeTimelock, a TimelockController).
 
 ### Checks
 
-Read the verified source of the implementation 0xec0ad2d3 and of the LoanManager implementation 0x8250aa0b (both Sourcify exact matches). Every state read is at block 26,590,000: manager, attestorVersion, threshold, activeEncumbrances, upgradeAuthority on the proxy; the manager's vault and its asset; the code at the owner. Ruled out: no other signature scheme on the committee path (no ERC-1271, no pairing); a recovered signer must be a member of the pinned set, so a later rotation does not free old episodes; evidence digests are consumed once and carry deadlines.
+Read the verified source of the implementation 0xec0ad2d3 and of the LoanManager implementation 0x8250aa0b (both Sourcify exact matches). State reads at block 26,590,000: manager, attestorVersion, threshold, activeEncumbrances, upgradeAuthority on the proxy; the vault and its asset; the owner's code. Ruled out: no other signature scheme on the committee path (no ERC-1271, no pairing); a recovered signer must be a member of the pinned set, so a later rotation does not free old episodes; evidence digests are consumed once and carry deadlines.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: read and filed from issue #1968, from reader-83's refuter lead on #1889.
+- 2026-12-12: confirmed by the second reader (path, guards, holdings sweep).
