@@ -1,0 +1,134 @@
+[
+ {
+  "id": "code",
+  "says": "the address runs the 15,167-byte verified pool contract itself, not a proxy, clone or delegation",
+  "status": "ok",
+  "found": "contract, 15,167 bytes"
+ },
+ {
+  "id": "uninit",
+  "says": "the initializer flag is at its default: the pool's initialize has never run, so every setting below is a default value",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "no owner: nobody can call the owner-only setter of the notary key",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "notary",
+  "says": "the trusted notary key the signature is compared with is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "operator",
+  "says": "the operator is unset as well",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "bond",
+  "says": "the bond contract the unstake paths call is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "tokpol",
+  "says": "the staking token the pool would move is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "tokankr",
+  "says": "the fee token the signed path would transfer is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "stakes",
+  "says": "the pending-staker list is empty: no user's stake sits in this pool",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "claims",
+  "says": "the pending-claimer list is empty: no user waits on this pool to pay out",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ethbalance",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "unstakefn",
+  "says": "the unstake entry points take a fee, a use-before block and one signature, and hand all three to the fee collector in the same call",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 269-270: function unstake(uint256 amount, uint256 fee, uint256 useBeforeBlock, bytes memory signature) override external payable "
+ },
+ {
+  "id": "sigcollect",
+  "says": "a token-fee unstake must pass the fee-signature check before the token fee moves",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 333-339: } else { require(block.number < useBeforeBlock, \"PolygonPool: fee approval expired\"); require( _checkUnstakeAnkrFeeSigna"
+ },
+ {
+  "id": "nosigpath",
+  "says": "the unstake branch that takes no signature collects an ETH fee and never recovers a signature",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 328-328: if (fee == 0 && useBeforeBlock == 0) {"
+ },
+ {
+  "id": "sigcheck",
+  "says": "the signature check recovers with ECDSA and compares the result with the stored notary key",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 488-488: return ECDSAUpgradeable.recover(payloadHash, signature) == _notary;"
+ },
+ {
+  "id": "recoverzero",
+  "says": "the recovery library reverts when the precompile returns zero, so a comparison against a zero key can never be true",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 170-172: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "setnotary",
+  "says": "the trusted key is replaceable by the owner alone",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 451-452: function setNotary(address notary) public onlyOwner { _notary = notary;"
+ },
+ {
+  "id": "initpublic",
+  "says": "initialize is public and the initializer is unconsumed, so anyone could start the pool fresh",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 70-70: function initialize(address operator, address polygonToken, address ankrToken, address feeCollector) public initializer "
+ },
+ {
+  "id": "initnotary",
+  "says": "initialize sets the notary from its operator argument; the owner it creates is its caller",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 75-75: _notary = operator;"
+ },
+ {
+  "id": "execfalse",
+  "says": "a valid signature over this pool by a working account returns false: the comparison target is unset (run at the block)",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "execunstake",
+  "says": "the signed unstake path fails end to end as it stands (run at the block)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: PolygonPool: invalid unstake fee signature', 'data': '0x08c379a0000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "execnosig",
+  "says": "even the branch without a signature cannot complete here: with the bond contract unset the call reverts (run at the block)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ }
+]
