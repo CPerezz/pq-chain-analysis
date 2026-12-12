@@ -361,3 +361,52 @@ at	key	who	step	outcome	detail
 2026-12-12T02:39:15Z	rotate-signer-before-migrating|0x58635162ed6a528078bd88537c74b4390cbd8321	reader-41	file	kept	findings/sales-58635162-fixed-signer.md
 2026-12-12T02:39:15Z	rotate-signer-before-migrating|0x5e6c958359868774d86412ff1653f6a1cf419f34	reader-41	file	kept	findings/gemshare-5e6c9583-rotate-signer-before-migrating.md
 2026-12-12T02:39:15Z	signed-shortcut-lost|0x9d1b599397490c31b988cb1a057e5591367b8f9d	reader-41	file	kept	findings/hunter-9d1b5993-signed-shortcut-lost.md
+2026-12-12T03:27:50Z	rotate-signer-before-migrating|0x178a90ab82027dc49ca07493df48dbfed9f20d2d	reader-41	take		
+2026-12-12T03:27:50Z	rotate-signer-before-migrating|0x29dab626335bbf4bfdb823683d47085588b99b11	reader-41	take		
+2026-12-12T03:27:50Z	signed-shortcut-lost|0xd633587a06e396d8bab8083bb70e0bda31911408	reader-41	take		
+2026-12-12T03:28:47Z	rotate-signer-before-migrating|0x792b8d953ffa5e098011df2f22f35c571e611c76	reader-41	author	finding	candidate INFORMATIONAL PQ-17 as contract-792b8d95-rotate-signer-before-migrating
+2026-12-12T03:30:15Z	signed-shortcut-lost|0xd633587a06e396d8bab8083bb70e0bda31911408	a-d633587a	author	finding	confirmed INFORMATIONAL PQ-19 as boredaperacer-d633587a-signed-shortcut-lost
+2026-12-12T03:31:06Z	rotate-signer-before-migrating|0x178a90ab82027dc49ca07493df48dbfed9f20d2d	a-178a90ab	author	finding	confirmed INFORMATIONAL PQ-17 as farmfolknft-178a90ab-rotate-signer-before-migrating
+2026-12-12T03:31:54Z	rotate-signer-before-migrating|0x29dab626335bbf4bfdb823683d47085588b99b11	a-29dab626	author	finding	confirmed INFORMATIONAL PQ-17 as upstreamcollectivetoken-29dab626-rotate-signer-before-migrating
+2026-12-12T03:33:50Z	signed-shortcut-lost|0xd633587a06e396d8bab8083bb70e0bda31911408	r-d633587a	refuter	agree	
+2026-12-12T03:34:08Z	rotate-signer-before-migrating|0x178a90ab82027dc49ca07493df48dbfed9f20d2d	r-178a90ab	refuter	agree	
+2026-12-12T03:35:47Z	rotate-signer-before-migrating|0x29dab626335bbf4bfdb823683d47085588b99b11	r-29dab626	refuter	agree	
+2026-12-12T03:36:03Z	rotate-signer-before-migrating|0x178a90ab82027dc49ca07493df48dbfed9f20d2d	reader-41	reader	question	Not settled here; released unsettled.
+2026-12-12T03:36:04Z	rotate-signer-before-migrating|0x29dab626335bbf4bfdb823683d47085588b99b11	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17, dormant; member set empty, the owner Safe can add members.
+2026-12-12T03:36:04Z	signed-shortcut-lost|0xd633587a06e396d8bab8083bb70e0bda31911408	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-19; relay live, direct twins, ETH is the operator's.
+2026-12-12T03:38:21Z	rotate-signer-before-migrating|0x792b8d953ffa5e098011df2f22f35c571e611c76	r-792b8d95	refuter	agree	
+2026-12-12T03:38:39Z	rotate-signer-before-migrating|0x792b8d953ffa5e098011df2f22f35c571e611c76	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17; signed mint live, owner can replace the signer.
+2026-12-12T03:39:45Z	rotate-signer-before-migrating|0x29dab626335bbf4bfdb823683d47085588b99b11	reader-41	file	kept	findings/upstreamcollectivetoken-29dab626-rotate-signer-before-migrating.md
+2026-12-12T03:39:45Z	signed-shortcut-lost|0xd633587a06e396d8bab8083bb70e0bda31911408	reader-41	file	kept	findings/boredaperacer-d633587a-signed-shortcut-lost.md
+2026-12-12T03:41:52Z	rotate-signer-before-migrating|0x792b8d953ffa5e098011df2f22f35c571e611c76	reader-41	reopen		Checking the set-aside rule for unverified code before filing.
+2026-12-12T03:42:02Z	rotate-signer-before-migrating|0x792b8d953ffa5e098011df2f22f35c571e611c76	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-17; signed mint live, owner can replace the signer. Read by a reader, so not set aside.
+2026-12-12T03:44:06Z	rotate-signer-before-migrating|0x792b8d953ffa5e098011df2f22f35c571e611c76	reader-41	file	kept	findings/contract-792b8d95-rotate-signer-before-migrating.md
+2026-12-12T03:56:27Z	rotate-signer-before-migrating|0x0a2e128c8d9839c28a89341e68bce9e4454ecb08	reader-41	take		
+2026-12-12T03:56:27Z	rotate-signer-before-migrating|0x950a5b17e9eace24c151e4ce679af01d07c6751b	reader-41	take		
+2026-12-12T03:56:27Z	rotate-signer-before-migrating|0xbc1f89f2524c3c827e236879d243fdbc5593ca51	reader-41	take		
+2026-12-12T03:58:34Z	rotate-signer-before-migrating|0x0a2e128c8d9839c28a89341e68bce9e4454ecb08	a-0a2e128c	author	finding	confirmed INFORMATIONAL PQ-17 as untld-0a2e128c-rotate-signer-before-migrating
+2026-12-12T03:58:35Z	rotate-signer-before-migrating|0x950a5b17e9eace24c151e4ce679af01d07c6751b	a-950a5b17	author	finding	confirmed INFORMATIONAL PQ-17 as echibi-950a5b17-rotate-signer-before-migrating
+2026-12-12T04:00:11Z	rotate-signer-before-migrating|0xbc1f89f2524c3c827e236879d243fdbc5593ca51	a-bc1f89f2	author	finding	confirmed INFORMATIONAL PQ-17 as clearinghouse-bc1f89f2-rotate-signer-before-migrating
+2026-12-12T04:01:49Z	rotate-signer-before-migrating|0x950a5b17e9eace24c151e4ce679af01d07c6751b	r-950a5b17	refuter	agree	
+2026-12-12T04:01:57Z	rotate-signer-before-migrating|0xbc1f89f2524c3c827e236879d243fdbc5593ca51	r-bc1f89f2	refuter	agree	
+2026-12-12T04:02:15Z	rotate-signer-before-migrating|0x0a2e128c8d9839c28a89341e68bce9e4454ecb08	r-0a2e128c	refuter	agree	
+2026-12-12T04:02:30Z	rotate-signer-before-migrating|0xbc1f89f2524c3c827e236879d243fdbc5593ca51	reader-41	reader	question	Not settled here; released unsettled.
+2026-12-12T04:02:31Z	rotate-signer-before-migrating|0x950a5b17e9eace24c151e4ce679af01d07c6751b	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17; whitelist mint live, owner can replace the verification key.
+2026-12-12T04:02:32Z	rotate-signer-before-migrating|0x0a2e128c8d9839c28a89341e68bce9e4454ecb08	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17, liveness; owner with code can still transferOwnership, so the ETH is not locked.
+2026-12-12T04:02:54Z	signed-shortcut-lost|0xba2ef99c5f914b8727661ce812c4129922e30cf1	reader-41	take		
+2026-12-12T04:05:26Z	signed-shortcut-lost|0xba2ef99c5f914b8727661ce812c4129922e30cf1	a-ba2ef99c	author	not-affected	not-affected
+2026-12-12T04:05:57Z	rotate-signer-before-migrating|0x4a5c264ae52de8da8810ddad042cc37d0516e2d6	reader-41	take		
+2026-12-12T04:05:57Z	signed-shortcut-lost|0x8f2db8fbefc24389f09587085d73f80dafc9700a	reader-41	take		
+2026-12-12T04:07:14Z	signed-shortcut-lost|0xba2ef99c5f914b8727661ce812c4129922e30cf1	r-ba2ef99c	refuter	agree	
+2026-12-12T04:08:12Z	signed-shortcut-lost|0x8f2db8fbefc24389f09587085d73f80dafc9700a	a-8f2db8fb	author	finding	confirmed INFORMATIONAL PQ-19 as vyper-contract-8f2db8fb-signed-shortcut-lost
+2026-12-12T04:09:16Z	rotate-signer-before-migrating|0x4a5c264ae52de8da8810ddad042cc37d0516e2d6	a-4a5c264a	author	finding	confirmed INFORMATIONAL PQ-17 as bankauthorizedusdtdistributor-4a5c264a-rotate-signer-before-migrating
+2026-12-12T04:09:35Z	signed-shortcut-lost|0xba2ef99c5f914b8727661ce812c4129922e30cf1	reader-41	reader	question	Not settled here; released unsettled.
+2026-12-12T04:11:09Z	rotate-signer-before-migrating|0x4a5c264ae52de8da8810ddad042cc37d0516e2d6	r-4a5c264a	refuter	disagree	what-2: dormancy must name its reopening conditions: say the owner alone can set the payout wallet, sum and recipients, and payouts and withdrawals revert at the token call while the fixed token address has no code, so the path runs only if code is ever placed there.
+2026-12-12T04:11:18Z	signed-shortcut-lost|0x8f2db8fbefc24389f09587085d73f80dafc9700a	r-8f2db8fb	refuter	agree	
+2026-12-12T04:11:31Z	signed-shortcut-lost|0x8f2db8fbefc24389f09587085d73f80dafc9700a	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-19; permit live beside approve, users' shares.
+2026-12-12T04:12:35Z	rotate-signer-before-migrating|0x4a5c264ae52de8da8810ddad042cc37d0516e2d6	reader-41	author	finding	confirmed INFORMATIONAL PQ-17 as bankauthorizedusdtdistributor-4a5c264a-rotate-signer-before-migrating
+2026-12-12T04:12:42Z	rotate-signer-before-migrating|0x4a5c264ae52de8da8810ddad042cc37d0516e2d6	reader-41	reader	kept	Refuter objected (what-2 did not say what restarts the dormant path); fixed: only the owner sets the unset payout fields, and payouts revert while the token address has no code. Rest agreed.
+2026-12-12T04:13:41Z	rotate-signer-before-migrating|0x0a2e128c8d9839c28a89341e68bce9e4454ecb08	reader-41	file	kept	findings/untld-0a2e128c-rotate-signer-before-migrating.md
+2026-12-12T04:13:41Z	rotate-signer-before-migrating|0x4a5c264ae52de8da8810ddad042cc37d0516e2d6	reader-41	file	kept	findings/bankauthorizedusdtdistributor-4a5c264a-rotate-signer-before-migrating.md
+2026-12-12T04:13:41Z	rotate-signer-before-migrating|0x950a5b17e9eace24c151e4ce679af01d07c6751b	reader-41	file	kept	findings/echibi-950a5b17-rotate-signer-before-migrating.md
+2026-12-12T04:13:41Z	signed-shortcut-lost|0x8f2db8fbefc24389f09587085d73f80dafc9700a	reader-41	file	kept	findings/vyper-contract-8f2db8fb-signed-shortcut-lost.md
