@@ -160,7 +160,31 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: r-99928d74, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: title: an operator cannot hand over its role (it can only renounce); the admin must grant OPERATOR_ROLE
+    to a new key, e.g. ''SynX router admin must replace an operator key before it moves to real code''; key-state:
+    who holds OPERATOR_ROLE is not established; the card should name the operator key(s) or say none was found;
+    cold read: the card does not say whose money the signed requests move (the card was edited after this answer)'
+- who: reader-78, the reader who settled the row (also its author)
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: SynX FactoryRouter proxy (unverified): signed requests count only when an ECDSA signature recovers
+    to an OPERATOR_ROLE holder, no ERC-1271; the live admin 0x00000e6b (272 txs) grants and revokes the role. PQ-17
+    migration notice, INFORMATIONAL, candidate. Refuter objections: title corrected to name the admin, since an
+    operator can only renounce; who holds OPERATOR_ROLE and whose money the requests move stay open questions (not
+    readable without logs), so the card stays a candidate.'
+- who: "reader-78"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every card check passes at the block; only the name, code and source lookups could not run (Blockscout HTTP 500, Sourcify 404 for unverified code)."
+  claims: "980ab5bb97b761a96038d15ee093a0365821adb63cf2f6b5cb8b3fdb8e4c8235"
 related: []
 ---
 
@@ -195,4 +219,4 @@ The proxy runs 0x2612bee0 through its EIP-1967 slot and is initialized (Initiali
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.
