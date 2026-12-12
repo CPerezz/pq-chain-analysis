@@ -410,3 +410,19 @@ at	key	who	step	outcome	detail
 2026-12-12T04:13:41Z	rotate-signer-before-migrating|0x4a5c264ae52de8da8810ddad042cc37d0516e2d6	reader-41	file	kept	findings/bankauthorizedusdtdistributor-4a5c264a-rotate-signer-before-migrating.md
 2026-12-12T04:13:41Z	rotate-signer-before-migrating|0x950a5b17e9eace24c151e4ce679af01d07c6751b	reader-41	file	kept	findings/echibi-950a5b17-rotate-signer-before-migrating.md
 2026-12-12T04:13:41Z	signed-shortcut-lost|0x8f2db8fbefc24389f09587085d73f80dafc9700a	reader-41	file	kept	findings/vyper-contract-8f2db8fb-signed-shortcut-lost.md
+2026-12-12T04:28:35Z	rotate-signer-before-migrating|0x58e9db53986e06a3247fe0c412f134d3c5227bcb	reader-41	take		
+2026-12-12T04:28:35Z	signed-shortcut-lost|0xc68421f20bf6f0eb475f00b9c5484f7d0ac0331e	reader-41	take		
+2026-12-12T04:28:35Z	signed-shortcut-lost|0xd86824862f6b6ae74a242e62eebdf8415b5fb149	reader-41	take		
+2026-12-12T04:31:38Z	rotate-signer-before-migrating|0x58e9db53986e06a3247fe0c412f134d3c5227bcb	a-58e9db53	author	not-affected	not-affected
+2026-12-12T04:31:56Z	signed-shortcut-lost|0xc68421f20bf6f0eb475f00b9c5484f7d0ac0331e	a-c68421f2	author	finding	confirmed INFORMATIONAL PQ-19 as convexfraxbpstaker-c68421f2-signed-shortcut-lost
+2026-12-12T04:32:12Z	signed-shortcut-lost|0xd86824862f6b6ae74a242e62eebdf8415b5fb149	a-d8682486	author	finding	confirmed INFORMATIONAL PQ-19 as hypervisor-d8682486-signed-shortcut-lost
+2026-12-12T04:34:38Z	rotate-signer-before-migrating|0x58e9db53986e06a3247fe0c412f134d3c5227bcb	r-58e9db53	refuter	agree	
+2026-12-12T04:34:51Z	signed-shortcut-lost|0xd86824862f6b6ae74a242e62eebdf8415b5fb149	r-d8682486	refuter	agree	
+2026-12-12T04:34:52Z	signed-shortcut-lost|0xc68421f20bf6f0eb475f00b9c5484f7d0ac0331e	r-c68421f2	refuter	agree	
+2026-12-12T04:35:08Z	signed-shortcut-lost|0xc68421f20bf6f0eb475f00b9c5484f7d0ac0331e	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-19; permit live beside approve at the proxy users call; project angle from the verified author line.
+2026-12-12T04:35:09Z	signed-shortcut-lost|0xd86824862f6b6ae74a242e62eebdf8415b5fb149	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-19; permit live, deposits open though no shares exist yet.
+2026-12-12T04:37:23Z	rotate-signer-before-migrating|0x58e9db53986e06a3247fe0c412f134d3c5227bcb	r-58e9db53	refuter	agree	
+2026-12-12T04:37:40Z	rotate-signer-before-migrating|0x58e9db53986e06a3247fe0c412f134d3c5227bcb	reader-41	reader	removed	Not affected: all three signed functions use OpenZeppelin 5.1 SignatureChecker, which sends a signer with code to ERC-1271 and reaches ecrecover only without code. Two refuters agreed.
+2026-12-12T04:37:58Z	rotate-signer-before-migrating|0x58e9db53986e06a3247fe0c412f134d3c5227bcb	reader-41	file	removed	
+2026-12-12T04:37:58Z	signed-shortcut-lost|0xc68421f20bf6f0eb475f00b9c5484f7d0ac0331e	reader-41	file	kept	findings/convexfraxbpstaker-c68421f2-signed-shortcut-lost.md
+2026-12-12T04:37:58Z	signed-shortcut-lost|0xd86824862f6b6ae74a242e62eebdf8415b5fb149	reader-41	file	kept	findings/hypervisor-d8682486-signed-shortcut-lost.md
