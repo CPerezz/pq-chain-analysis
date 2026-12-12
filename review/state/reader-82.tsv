@@ -1,0 +1,25 @@
+key	wave	ord	state	who	outcome	settled_at	reason
+sender-gas-limits|0x31d4753dec2a62d2c18ff4ae1d20ad039e3fc4c0	1	2201	taken	reader-82			
+sender-gas-limits|0x92dee10093f7be466a0d57a7637faa8364d8b7ca	1	2202	taken	reader-82			
+sender-gas-limits|0xac5544de9a295ca40bbad818f25db2c3c152022b	1	2203	taken	reader-82			
+sender-gas-limits|0xbd00db15ec30d4caa7ef36f38cff6407009ec80d	1	2204	taken	reader-82			
+signed-shortcut-lost|0xa29c695529736b0103b82b839d3f7fdbbab9bdb4	3	5590	taken	reader-82			
+signed-shortcut-lost|0xb599f474b36964de0edeae3f791229443f624207	3	5591	taken	reader-82			
+signed-shortcut-lost|0xb9f6bd7d115926e16e13a287401946296c0f6924	3	5592	taken	reader-82			
+7702-own-key-only|0x1f1435428abb0c0fee3e84747de16cbcb54a6380	3	5595	taken	reader-82			
+7702-own-key-only|0xb6d0b8cd227126920336373fe833c9f02c1f4e9f	3	5596	taken	reader-82			
+fixed-signer|0xbc376f8d9ec9a5ebe24bbd2b48a9ff98847965fd	3	5597	taken	reader-82			
+rotate-signer-before-migrating|0x0000000000d1252f208f6072c1c186463e67f250	3	5598	taken	reader-82			
+rotate-signer-before-migrating|0x022440f5a64472014a7d0bbd7601eb9798277cd1	3	5599	taken	reader-82			
+rotate-signer-before-migrating|0x05bfb688547ba9de4305cd50526009978adb4a50	3	5600	taken	reader-82			
+rotate-signer-before-migrating|0x0a67542cbd8d71cb760d1eeb5a4b4a77ea35ff9b	3	5602	taken	reader-82			
+rotate-signer-before-migrating|0x14c88431d0f0d487c807c3c2e1c0ad09e8349f6b	3	5603	taken	reader-82			
+rotate-signer-before-migrating|0x1f1b881ccc12ba3f82845229b8b46269caa9ff9f	3	5604	taken	reader-82			
+rotate-signer-before-migrating|0x20abec2783d090c7b1c1f64048b79898e26f34f7	3	5605	taken	reader-82			
+rotate-signer-before-migrating|0x2364cb35e20e95a8577b1a112483af36aac318f6	3	5606	taken	reader-82			
+rotate-signer-before-migrating|0x26db72ea136b4a37eec2fe29083023d79f206e26	3	5607	taken	reader-82			
+rotate-signer-before-migrating|0x297da4eab709abaaececcc5facd92ebbe9d883d3	3	5608	taken	reader-82			
+rotate-signer-before-migrating|0x29c81fe69afe74d0b6d68090d50d62864c043abc	3	5609	taken	reader-82			
+rotate-signer-before-migrating|0x31d4753dec2a62d2c18ff4ae1d20ad039e3fc4c0	3	5610	taken	reader-82			
+rotate-signer-before-migrating|0x3cd98baef599923813f72169d3b0f24567b13639	3	5611	taken	reader-82			
+rotate-signer-before-migrating|0x51c028bc9503874d74965638a4632a266d31f61f	3	5612	taken	reader-82			
