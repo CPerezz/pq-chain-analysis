@@ -246,7 +246,28 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-cccccccc, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-67, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Coin''s signature-gated mint compares a recovery with one stored signer, which setSigner (onlyOwner,
+    owner a live EOA with nonce 186) replaces, so the key holder rotates before its account takes real code. Re-rated
+    LOW to INFORMATIONAL (migration notice, PQ-17). Dormant, not closed: mintEnd passed and a mint reverts MintClosed,
+    but setMintEnd is onlyOwner; the owner''s unsigned adminMint stays open, which the card says. Refuter agreed;
+    no corrections. Checked with verify_card.py (accept).'
+- who: "reader-67"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setSigner onlyOwner (owner live, nonce 186) writes the key the mint recovers to; mint dormant (mintEnd 2024, setMintEnd onlyOwner); adminMint unsigned is stated; no 1271"
+  claims: "2f7924025612c4c480d1f4163c15d982bd51d48edfdc1ad1baadd63ed52bdcc4"
 related: []
 ---
 
@@ -281,4 +302,4 @@ mint (Coin.sol, lines 36-48) is the only function that recovers a signature: it 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.

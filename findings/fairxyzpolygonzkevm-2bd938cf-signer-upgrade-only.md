@@ -221,7 +221,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-2bd938cf, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-67, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Fair.xyz''s signed mint checks a signature against an internal constant signer (lines 84-85) that
+    no setter replaces: only _authorizeUpgrade (onlyOwner, owner a live EOA with nonce 422) can, so the old root
+    issue is wrong: signer-upgrade-only, PQ-17, INFORMATIONAL (was LOW). Dormant, not closed: all three stages ended
+    (viewCurrentStage reverts SaleNotActive) but setStages from the owner accepts a new stage; merkleMint still
+    mints on an allowlist stage without a signature. Refuter agreed; no corrections. Checked with verify_card.py
+    (accept).'
+- who: "reader-67"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signer is an internal constant used only in mint, no setter; _authorizeUpgrade onlyOwner (owner live, nonce 422); ecrecover only, no 1271; dormant: all 3 stages ended but setStages by the owner succeeds"
+  claims: "ace4ce6994d9e97669010b1aeb9cd44bce72c5f486784a6e20ddeae2612948e0"
 related: []
 ---
 
@@ -256,4 +278,4 @@ The proxy 0x2bd938cf96430b7b0879f76b010b589aeec2127c runs implementation 0xf01b7
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.
