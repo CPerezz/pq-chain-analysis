@@ -1,0 +1,140 @@
+[
+ {
+  "id": "signer",
+  "says": "signer() returns the one key a purchase must recover to",
+  "status": "ok",
+  "found": "0x5346ce58ea67c1bca4599c276442bd437ea64f52"
+ },
+ {
+  "id": "slot4",
+  "says": "storage slot 4 holds the same address that signer() returns",
+  "status": "ok",
+  "found": "0x0000000000000000000000005346ce58ea67c1bca4599c276442bd437ea64f52"
+ },
+ {
+  "id": "compare",
+  "says": "the purchase path compares the recovered address with slot 4 and jumps to the BadSignature revert when they differ",
+  "status": "ok",
+  "found": "present in 5,142 bytes"
+ },
+ {
+  "id": "badsig",
+  "says": "the revert it jumps to carries the error 0x5cd5d233, BadSignature",
+  "status": "ok",
+  "found": "present in 5,142 bytes"
+ },
+ {
+  "id": "wrong-key",
+  "says": "a 65-byte signature from another key is refused with BadSignature at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x5cd5d233'})"
+ },
+ {
+  "id": "real-buy",
+  "says": "the signature of a real purchase passes every check one block before it was mined",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "swap-key",
+  "says": "with another address in slot 4 the same real signature is refused, so the key read is the stored one",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x5cd5d233', 'code': 3})"
+ },
+ {
+  "id": "setter",
+  "says": "setSigner(address) is in the runtime code",
+  "status": "ok",
+  "found": "0x6c19e783 present"
+ },
+ {
+  "id": "setter-write",
+  "says": "setSigner emits SignerSet and writes the new address into storage slot 4",
+  "status": "ok",
+  "found": "present in 5,142 bytes"
+ },
+ {
+  "id": "owner-only",
+  "says": "setSigner reverts with OwnableUnauthorizedAccount for every caller but the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa70000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'})"
+ },
+ {
+  "id": "owner",
+  "says": "the owner account that can call setSigner",
+  "status": "ok",
+  "found": "0x02b165144c45f30452ccbbda356de42316b89626"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an EOA with an EIP-7702 delegation, not real code",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent 2,035 transactions, so its key is live",
+  "status": "ok",
+  "found": "2035"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signing key's account holds no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "domain",
+  "says": "the contract's own EIP-712 domain names it ChampionPool, version 1, on chain 1",
+  "status": "ok",
+  "found": "0x0f, ChampionPool, 1, 1, 0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694, 0x0000000000000000000000000000000000000000000000000000000000000000, ()"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271: a signer contract's own signature check is never asked for",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "left",
+  "says": "12 entries are left in the pool at the block",
+  "status": "ok",
+  "found": "12"
+ },
+ {
+  "id": "paused",
+  "says": "the sale is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "gas",
+  "says": "the recovery forwards all gas to the precompile, so no gas amount is fixed in the code",
+  "status": "ok",
+  "found": "present in 5,142 bytes"
+ },
+ {
+  "id": "tx",
+  "says": "a purchase of this contract went through at block 26,126,759",
+  "status": "ok",
+  "found": "block 26,126,759, to 0xfa51d50e3d9d6e0e8dae4a9be9b679d2580a8694, succeeded"
+ },
+ {
+  "id": "nft",
+  "says": "the collection this contract hands out is Debits",
+  "status": "ok",
+  "found": "Debits"
+ },
+ {
+  "id": "transfer",
+  "says": "the purchase calls transferFrom on the Debits contract, from itself to the caller",
+  "status": "ok",
+  "found": "present in 5,142 bytes"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw, which moves the pool's tokens out, reverts for every caller but the owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x118cdaa70000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'})"
+ }
+]

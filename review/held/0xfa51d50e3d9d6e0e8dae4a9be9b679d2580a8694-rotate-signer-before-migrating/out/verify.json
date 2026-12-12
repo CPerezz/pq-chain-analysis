@@ -1,0 +1,12 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "The purchase compares the recovered signer with storage slot 4 (a slot-4 override accepts a fresh signature), and setSigner is owner-only and the only writer; the pool is live with left 12.",
+ "notes": [
+  "A candidate from unverified code: the claims rest on calls and storage reads at the block.",
+  "The owner is a live EOA with an EIP-7702 delegation and the signer holds no code."
+ ],
+ "claims": "714534d38b5a2f029f352101140bfc3e99cad94c5af3b51719b39f2727b75ef8",
+ "model": "another model, from --prepare",
+ "at": "2026-12-11T23:28:02Z"
+}

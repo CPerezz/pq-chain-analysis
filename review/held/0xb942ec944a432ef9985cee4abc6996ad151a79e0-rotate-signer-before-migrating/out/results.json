@@ -1,0 +1,188 @@
+[
+ {
+  "id": "code-addr",
+  "says": "the address runs a 15,597-byte contract, not a proxy or a delegation",
+  "status": "ok",
+  "found": "contract, 15,597 bytes"
+ },
+ {
+  "id": "sel-signers",
+  "says": "the code has a signer map getter",
+  "status": "ok",
+  "found": "0x736c0d5b present"
+ },
+ {
+  "id": "sel-add",
+  "says": "the code has a function that adds a signer",
+  "status": "ok",
+  "found": "0xeb12d61e present"
+ },
+ {
+  "id": "sel-remove",
+  "says": "the code has a function that removes a signer",
+  "status": "ok",
+  "found": "0x0e316ab7 present"
+ },
+ {
+  "id": "sel-role",
+  "says": "the code has the role check the signer functions are guarded by",
+  "status": "ok",
+  "found": "0x91d14854 present"
+ },
+ {
+  "id": "sel-1271",
+  "says": "the code has no ERC-1271 path for a signer with code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "sel-validate",
+  "says": "the code has the EntryPoint's paymaster validation entry point",
+  "status": "ok",
+  "found": "0x52b7512c present"
+ },
+ {
+  "id": "sel-entrypoint",
+  "says": "the code exposes its EntryPoint",
+  "status": "ok",
+  "found": "0xb0d691fe present"
+ },
+ {
+  "id": "ec",
+  "says": "the code prepares the ecrecover precompile 0x01 and staticcalls it",
+  "status": "ok",
+  "found": "present in 15,597 bytes"
+ },
+ {
+  "id": "accept",
+  "says": "a signature by a key whose signers entry is set is accepted (validationData 0)",
+  "status": "ok",
+  "found": "0x, 0"
+ },
+ {
+  "id": "refuse",
+  "says": "the same signature is refused (validationData 1) when that entry is not set",
+  "status": "ok",
+  "found": "0x, 1"
+ },
+ {
+  "id": "admin",
+  "says": "0xD32d... holds DEFAULT_ADMIN_ROLE",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "manager",
+  "says": "0x7EC8... holds MANAGER_ROLE",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-admin",
+  "says": "0xD32d... is an approved signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-manager",
+  "says": "0x7EC8... is an approved signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-third",
+  "says": "0xa6F2... is an approved signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "add-admin",
+  "says": "the admin can add a signer",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "add-manager",
+  "says": "the manager can add a signer",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "add-plain",
+  "says": "an address with neither role is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f0000000000000000000000000000000000000000000000000000000000000001241ecf16d79d0f8dbfb92c)"
+ },
+ {
+  "id": "withdraw-plain",
+  "says": "only the admin withdraws the EntryPoint deposit",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe2517d3f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000)"
+ },
+ {
+  "id": "deposit",
+  "says": "the EntryPoint deposit is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "entrypoint",
+  "says": "its EntryPoint is v0.8",
+  "status": "ok",
+  "found": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108"
+ },
+ {
+  "id": "code-admin",
+  "says": "the admin is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code-manager",
+  "says": "the manager is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code-third",
+  "says": "the third signer is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce-admin",
+  "says": "the admin has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nonce-manager",
+  "says": "the manager has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nonce-third",
+  "says": "the third signer has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eip",
+  "says": "the EIP says ecrecover returns nothing for an account with real code, and a delegation still recovers",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "name-src",
+  "says": "the verified source names the contract MixinPaymaster",
+  "status": "ok",
+  "found": "src/MixinPaymaster.sol lines 8-8: contract MixinPaymaster is SingletonPaymasterV8 {"
+ }
+]
