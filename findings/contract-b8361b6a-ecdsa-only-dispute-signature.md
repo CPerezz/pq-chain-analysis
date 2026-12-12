@@ -2,7 +2,7 @@
 id: contract-b8361b6a-ecdsa-only-dispute-signature
 format: 2
 title: Floor's complaint and answer signatures are ECDSA-only
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged answer in a buyer's name lets its order pay out with no proof of work; the admin's key can upgrade it.
 category: quantum-exposure
@@ -310,6 +310,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: override runs show the complaint signer must be the record's wallet and the answer signer the buyer, by ecrecover with no 1271; twins and dormant state (no order, unwired) read"
   claims: "7062af8ae6406604d0a9eaac22b3b015aebd702d8dba6a622133f015f26aa176"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover-only complaint and answer (recover, no-1271); override runs show a forged answer upheld to status 5 and resolve paying it with no record proof; book empty and unwired"
+  claims: "313eb532092f6d52becfdfa8690a57e6ef4ccfc704040b85f07c377563cc55a2"
 related: [contract-b8361b6a-bn254-dispute-key-proof]
 ---
 

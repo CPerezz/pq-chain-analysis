@@ -2,7 +2,7 @@
 id: contract-86b1a2e2-voucher-voided-by-migration
 format: 2
 title: Rent channel vouchers stop paying a payee after the payer takes code
-status: candidate
+status: confirmed
 severity: LOW
 justification: A payee holding a voucher loses it if the payer's account takes real code; the admin's key can upgrade first.
 category: voided-by-migration
@@ -385,6 +385,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover-only settle/close (recover, no-1271), payee-only close and no refund or earlier expiry before expiry (stubbed calls) settle it; it says DINE has no supply and liveness is open"
   claims: "6a67ecbca040ac7769f4a8e85032ee5319f81e5bf002b822e4b26cd0eac5fcfa"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover-only settle/close (recover, no-1271), payee-only close and no refund before expiry (stubbed calls); minting only via the pay book (guards) with no credit at the block"
+  claims: "9b513535d7fd600b969ee8225315f0b54086c20c59e2e9ae13fb09ba8cc7d084"
 related: [contract-67586010-voucher-voided-by-migration]
 ---
 
