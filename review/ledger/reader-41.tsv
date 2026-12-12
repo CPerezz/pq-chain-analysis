@@ -426,3 +426,14 @@ at	key	who	step	outcome	detail
 2026-12-12T04:37:58Z	rotate-signer-before-migrating|0x58e9db53986e06a3247fe0c412f134d3c5227bcb	reader-41	file	removed	
 2026-12-12T04:37:58Z	signed-shortcut-lost|0xc68421f20bf6f0eb475f00b9c5484f7d0ac0331e	reader-41	file	kept	findings/convexfraxbpstaker-c68421f2-signed-shortcut-lost.md
 2026-12-12T04:37:58Z	signed-shortcut-lost|0xd86824862f6b6ae74a242e62eebdf8415b5fb149	reader-41	file	kept	findings/hypervisor-d8682486-signed-shortcut-lost.md
+2026-12-12T07:12:48Z	signed-shortcut-lost|0x87476f7074acf6a068eb9222e952123e56343d95	reader-41	author	finding	confirmed INFORMATIONAL PQ-19 as babylonswapv2pair-87476f70-signed-shortcut-lost
+2026-12-12T07:13:03Z	signed-shortcut-lost|0x1e32a2649deb2d809c38abdd19d633b4dd60c18b	reader-41	author	finding	candidate INFORMATIONAL PQ-19 as contract-1e32a264-signed-shortcut-lost
+2026-12-12T07:15:22Z	signed-shortcut-lost|0x1e32a2649deb2d809c38abdd19d633b4dd60c18b	r-1e32a264	refuter	agree	
+2026-12-12T07:15:37Z	signed-shortcut-lost|0x1e32a2649deb2d809c38abdd19d633b4dd60c18b	reader-41	reader	kept	Refuter agreed from bytecode: candidate INFORMATIONAL PQ-19; permit live beside approve, LP is a user's.
+2026-12-12T07:15:59Z	signed-shortcut-lost|0x87476f7074acf6a068eb9222e952123e56343d95	r-87476f70	refuter	agree	
+2026-12-12T07:16:37Z	signed-shortcut-lost|0x87476f7074acf6a068eb9222e952123e56343d95	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-19; pool code matches the verified factory, permit live beside approve.
+2026-12-12T07:17:50Z	signed-shortcut-lost|0x594b80e32fe4769e351369afcfff7ab33ff742ba	reader-41	take		
+2026-12-12T07:18:02Z	rotate-signer-before-migrating|0x943c6aa707bb05e7c11eca3797a0d71e57017170	reader-41	take		
+2026-12-12T07:18:02Z	signed-shortcut-lost|0x483826e4daa91eb05a8e848bdb0c604bbaacccdf	reader-41	take		
+2026-12-12T07:18:28Z	signed-shortcut-lost|0x1e32a2649deb2d809c38abdd19d633b4dd60c18b	reader-41	file	kept	findings/contract-1e32a264-signed-shortcut-lost.md
+2026-12-12T07:18:28Z	signed-shortcut-lost|0x87476f7074acf6a068eb9222e952123e56343d95	reader-41	file	kept	findings/babylonswapv2pair-87476f70-signed-shortcut-lost.md
