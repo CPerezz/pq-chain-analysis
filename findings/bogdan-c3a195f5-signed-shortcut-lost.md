@@ -2,7 +2,7 @@
 id: bogdan-c3a195f5-signed-shortcut-lost
 format: 2
 title: BOGDAN holders whose accounts take real code lose permit approvals
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder moves its account to real code; that holder can still approve by a direct call.
 category: migration-notice
@@ -52,7 +52,7 @@ checks:
   call: '0xc3a195f5ad5753307f228553da73177e44095b88'
   fn: totalSupply()(uint256)
   is: '420690000000000000000000000000000'
-  says: the token has a supply of 420,690 billion BOGDAN (18 decimals), whose approvals belong to its holders
+  says: the token has a nonzero supply (420.69 trillion whole tokens at 18 decimals), whose approvals belong to its holders
   for:
   - whose
   - notes
@@ -68,6 +68,13 @@ checks:
   fn: owner()
   absent: true
   says: the code has no owner function
+  for:
+  - notes
+- id: no-pause
+  selector: '0xc3a195f5ad5753307f228553da73177e44095b88'
+  fn: paused()
+  absent: true
+  says: the code has no pause function
   for:
   - notes
 - id: permit-sel
@@ -177,7 +184,19 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires ECDSA.recover == owner (ERC20Permit.sol:64-65), direct approve exists (ERC20.sol:136-138), no 1271 path, token live; all 17 checks ok"
+  claims: "a131ec77ca8486ad06725197e9583f7a7f9178c51f6390bdd77a39ec25b135a0"
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires ECDSA.recover == owner (ERC20Permit.sol:64-65), no ERC-1271 path, and direct approve (ERC20.sol:136-138) stays; token live, no pause/owner; all 17 checks ok."
+  claims: "018deb637f2b46135a927200cac3f465613f2e820b4d3e97df0cb2b31061aa40"
 related:
 - simpleerc20-28b43365-signed-shortcut-lost
 ---
@@ -195,18 +214,18 @@ The BOGDAN token lets a holder approve a spender by a signed permit or by a dire
 
 ### Mechanism
 
-Verified OpenZeppelin 4.9-style ERC20 with ERC20Permit (name BOGDAN, symbol $BOGDAN, 18 decimals, supply 420,690 billion BOGDAN). permit (0xd505accf) checks the deadline, hashes the EIP-2612 struct under the domain separator, recovers the signer with ECDSA.recover and requires it to equal owner, else reverts 'ERC20Permit: invalid signature'. A permit signed by a throwaway key for its own address succeeds in an eth_call at the block; the same signature for another owner reverts. approve (0x095ea7b3) sets the caller's allowance with no signature and returns true. Under EIP-8151 the recovery fails for an owner with real code, so permit reverts for it while approve still works; an EIP-7702 delegation still recovers.
+Verified ERC20 with ERC20Permit (Bogdan.sol:7). permit (0xd505accf) recovers the signer with ECDSA.recover and requires it to equal owner, else reverts 'ERC20Permit: invalid signature' (ERC20Permit.sol:64-65). approve sets the caller's allowance with no signature (ERC20.sol:136-138). Under EIP-8151 the recovery fails for an owner with real code, so permit reverts for it while approve still works; an EIP-7702 delegation still recovers. Liveness: the token is live, with a nonzero supply and no pause function.
 
 ### Checks
 
-- Found in XATU canonical_execution_contracts with a runtime code hash of the parent card's family; eth_getCode at block 26,438,999: 4,338 bytes, keccak 0x76e95897…, permit and approve selectors present, as in that family. The hash differs from the parent's.
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; no owner, mint or other admin selector; the supply was minted once in the constructor and nobody can mint more.
-- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0 (the scaffold's reading).
-- Ruled out: an ERC-1271 path: neither 0x1626ba7e nor 0x0b135d3f occurs in the runtime code.
-- Ruled out: a fixed gas amount: ECDSA.recover calls the precompile with the remaining gas.
-- Ruled out: a signature another party holds and the contract rechecks later: a permit is used at once and only sets an allowance the holder can also set directly.
+- code, token-name, supply: a 4,338-byte contract named BOGDAN with a nonzero supply.
+- permit-sel, src-permit, permit-ok, permit-wrong-owner: permit exists, recovers by ECDSA, accepts the owner's own signature and refuses it for another owner.
+- no-1271, no-1271-oz: neither ERC-1271 selector form is in the runtime code, so a signer with code is never asked.
+- approve-sel, src-approve, approve-call: a direct approve with no signature works.
+- no-owner, no-mint, no-pause: no owner, mint or pause selector in the code.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
-- 2026-12-11: judgment written from the parent card's code family, every fact re-read at this address.
+- 2026-12-11: judgment written, every fact re-read at this address.
+- 2026-12-12: #2043: second reading by another reader: every check re-run at block 26438999; text reduced to what the checks show.
