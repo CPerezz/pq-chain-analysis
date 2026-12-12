@@ -146,7 +146,35 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-f8f59a43-3, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-69, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Trading bot 0xf8f59a43, unverified code read at the block: the signed entry 0xe8b5901f is the
+    only recovery site and requires ecrecover(...) == tx.origin after the allow-list (slot 2) and deadline guards;
+    a listed sender with no code and nonce 1,729 reaches the check and fails only on a dummy signature, so the path
+    is live, and the unsigned entry 0xcd0dd49a reaches the same trade routine 0x0fea and succeeds for a listed sender.
+    Under EIP-8141 a code-bearing account can be tx.origin, and EIP-8151 then makes the recovery return nothing,
+    so a listed sender whose account takes real code loses the signed entry and keeps the unsigned one; nothing
+    is locked. PQ-19 migration notice, INFORMATIONAL rather than the study''s LOW. The runtime has no SSTORE and
+    no DELEGATECALL, so neither the allow-list nor the owners can change. One correction round: the author first
+    removed the row on ''recovered == tx.origin'' (assuming a code-free sender); the second refuter showed that
+    EIP-8141 lets a code-bearing account be tx.origin, so the card was rewritten as a PQ-19 notice (consistent with
+    the same bot''s other deployments already settled as notices) and a third refuter read it cold and agreed. The
+    code is unverified, so the card stays a candidate at bytecode evidence. Card checked with tools/verify_card.py.'
+- who: "reader-69"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signed entry recovers with ecrecover and compares it with tx.origin behind an immutable allow-list and deadline, the unsigned entry does the same trade, and the path is live at the block."
+  claims: "39f2608cef0fcdcd5da20ab50f481ecc3691cce99eba4c65d2c93025c4e9ab82"
 related: []
 ---
 
@@ -179,4 +207,4 @@ Selector 0xcd0dd49a jumps to 0x0258, which calls 0x061f: it requires tx.origin t
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.
