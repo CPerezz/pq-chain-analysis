@@ -577,3 +577,14 @@ at	key	who	step	outcome	detail
 2026-12-12T09:54:58Z	rotate-signer-before-migrating|0xfa12aea9e91dcc94ba19586d511d9d3f55602f19	reader-41	add		The proxy that runs 0x628a9eee's code: initialized, its own signer, about 0.04 ETH.
 2026-12-12T09:57:14Z	rotate-signer-before-migrating|0x628a9eeecd9148bc3d44db46724e4589b9770013	reader-41	file	removed	findings/628a9eee-rotate-signer-before-migrating.md
 2026-12-12T10:12:32Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	reopen		Pulled from #2090 while Blockscout cannot answer for its name read; refiled when it does.; deleted findings/wrappedvault-04235614-signed-shortcut-lost.md
+2026-12-12T10:42:46Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	reader-41	author	finding	confirmed INFORMATIONAL PQ-17 as linkdropmastercopy-1d32686d-rotate-signer-before-migrating
+2026-12-12T10:42:47Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	author	finding	confirmed INFORMATIONAL PQ-19 as wrappedvault-04235614-signed-shortcut-lost
+2026-12-12T10:44:09Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	reader-41	author	not-affected	not-affected
+2026-12-12T10:44:32Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	reader-41	reader	kept	Refiled after #2071: the card is unchanged since its refuter agreed and its corrected card check accepted it (pulled from #2059 only for a Blockscout outage).
+2026-12-12T10:44:33Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	reader	kept	Refiled after #2071: the card is unchanged since its refuter agreed and its card check accepted it (pulled from #2090 only for a Blockscout outage).
+2026-12-12T10:48:47Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	r-14d9196e	refuter	agree	
+2026-12-12T10:51:44Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	r-14d9196e	refuter	agree	
+2026-12-12T10:52:15Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	reader-41	reader	removed	Not affected: a completed escrow clone; releaseFunds and resolveDispute are behind onlyIncompleted and nothing resets completed; the signer is the buyer or seller, not the owner. Two refuters agreed.
+2026-12-12T10:52:20Z	rotate-signer-before-migrating|0x14d9196ea4167c49cf4daaa2abb893e3c92cad38	reader-41	file	removed	findings/escrow-14d9196e-rotate-signer-before-migrating.md
+2026-12-12T10:52:20Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	reader-41	file	kept	findings/linkdropmastercopy-1d32686d-rotate-signer-before-migrating.md
+2026-12-12T10:52:20Z	signed-shortcut-lost|0x0423561443894edb98a89b0a3d61997b7bd2bf22	reader-41	file	kept	findings/wrappedvault-04235614-signed-shortcut-lost.md
