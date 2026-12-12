@@ -364,7 +364,7 @@ def brief(text: str, rows: list, other: list[str], txs: list[str]) -> str:
     out += ["", "## Checks, re-run on the node at the block"] + [
         f"- `{x.get('id')}` says {x.get('says')!r} (" + ", ".join(f"{k} {v}" for k, v in x.items() if k not in ("id", "says", "for"))
         + f") → {result.get(str(x.get('id')), 'not re-run')}" for x in checks]
-    out += ["", "## Header facts re-read on the node"] + (facts or ["- none"])
+    out += ["", "## Header facts re-read on the node (a value the tool read differently is the author's claim)"] + (facts or ["- none"])
     if sec.get("Questions"):
         out += ["", "## Open questions", sec["Questions"]]
     out += ["", "## Other findings filed for this contract"] + (other or ["- none"])
