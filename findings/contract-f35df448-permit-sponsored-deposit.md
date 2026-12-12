@@ -2,7 +2,7 @@
 id: contract-f35df448-permit-sponsored-deposit
 format: 2
 title: Rent's Desk paymaster pays gas for buyers on ECDSA-only permits
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged buyer permits get gas paid from the Desk's EntryPoint deposit; the fix is an upgrade by the admin key.
 category: quantum-exposure
@@ -233,7 +233,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: override runs: valid permit sponsored, wrong one refused (module reason); count bound runs show 0.005 ETH above the reserve; module and Desk upgradeable by 0x42166ee1's key"
+  claims: "67344a84ba438c8bcda34b0654a34abb3746d94027059368a6ab613acae72827"
 related: [contract-8ef0488a-ecdsa-only-token-permit]
 ---
 
