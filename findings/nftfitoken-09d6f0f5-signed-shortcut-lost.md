@@ -2,7 +2,7 @@
 id: nftfitoken-09d6f0f5-signed-shortcut-lost
 format: 2
 title: NFTfi holders whose accounts take real code lose permit approvals
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder moves its account to real code; that holder can still approve by a direct call.
 category: migration-notice
@@ -55,6 +55,27 @@ checks:
   says: the token has a supply of 2 billion NFTFI (18 decimals), whose approvals belong to its holders
   for:
   - whose
+  - notes
+- id: symbol
+  call: '0x09d6f0f5a21f5be4f59e209747e2d07f50bc694c'
+  fn: symbol()(string)
+  is: 'NFTFI'
+  says: the token's symbol on chain is NFTFI
+  for:
+  - notes
+- id: decimals
+  call: '0x09d6f0f5a21f5be4f59e209747e2d07f50bc694c'
+  fn: decimals()(uint8)
+  is: '18'
+  says: the token has 18 decimals
+  for:
+  - notes
+- id: no-paused
+  selector: '0x09d6f0f5a21f5be4f59e209747e2d07f50bc694c'
+  fn: paused()
+  absent: true
+  says: the code has no pause switch
+  for:
   - notes
 - id: no-mint
   selector: '0x09d6f0f5a21f5be4f59e209747e2d07f50bc694c'
@@ -177,7 +198,19 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires ECDSA.recover == owner (ERC20Permit.sol:64-65, permit-wrong-owner reverts), no ERC-1271 in source or bytecode, direct approve works; live: supply nonzero, no pause."
+  claims: "2e77da9c4e41b495983ca78bdcf091669563cc8778088848db8d47006689ae8f"
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires ECDSA.recover == owner (ERC20Permit.sol:64-65; wrong owner reverts), no ERC-1271 in bytecode, direct approve works; live: supply nonzero, no pause selector."
+  claims: "da1d2a363e8ade8e6b5584747b5e185f0d2553f4034d7c8e13f01984f5d4acf2"
 related:
 - simpleerc20-28b43365-signed-shortcut-lost
 ---
@@ -195,18 +228,18 @@ The NFTfi token lets a holder approve a spender by a signed permit or by a direc
 
 ### Mechanism
 
-Verified OpenZeppelin 4.9-style ERC20 with ERC20Permit (name NFTfi, symbol NFTFI, 18 decimals, supply 2 billion NFTFI). permit (0xd505accf) checks the deadline, hashes the EIP-2612 struct under the domain separator, recovers the signer with ECDSA.recover and requires it to equal owner, else reverts 'ERC20Permit: invalid signature'. A permit signed by a throwaway key for its own address succeeds in an eth_call at the block; the same signature for another owner reverts. approve (0x095ea7b3) sets the caller's allowance with no signature and returns true. Under EIP-8151 the recovery fails for an owner with real code, so permit reverts for it while approve still works; an EIP-7702 delegation still recovers.
+Verified OpenZeppelin ERC20 with ERC20Permit (checks name, symbol, decimals, supply). Live: the supply is nonzero (supply) and there is no pause switch (no-paused). permit (permit-sel, src-permit) recovers the signer with ECDSA.recover and requires it to equal owner; permit-ok accepts a throwaway key's own signature, permit-wrong-owner refuses the same signature for another owner. No ERC-1271 path (no-1271, no-1271-oz). approve (approve-sel, src-approve, approve-call) sets the caller's allowance with no signature. Under EIP-8151 the recovery fails for an owner with real code, so permit reverts for it while approve still works.
 
 ### Checks
 
-- Found in XATU canonical_execution_contracts with a runtime code hash of the parent card's family; eth_getCode at block 26,438,999: 4,297 bytes, keccak 0x2ddc854b…, permit and approve selectors present, as in that family. The hash differs from the parent's.
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; no owner, mint or other admin selector; the supply was minted once in the constructor and nobody can mint more.
-- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0 (the scaffold's reading).
-- Ruled out: an ERC-1271 path: neither 0x1626ba7e nor 0x0b135d3f occurs in the runtime code.
-- Ruled out: a fixed gas amount: ECDSA.recover calls the precompile with the remaining gas.
-- Ruled out: a signature another party holds and the contract rechecks later: a permit is used at once and only sets an allowance the holder can also set directly.
+- code: 4,297 bytes at the block (code).
+- no-owner, no-mint, no-paused: no owner, mint or pause selector in the code.
+- no-1271, no-1271-oz: neither ERC-1271 selector occurs in the code.
+- src-permit, permit-ok, permit-wrong-owner: permit accepts only the named owner's ECDSA signature.
+- src-approve, approve-call: a direct approve works without a signature.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
-- 2026-12-11: judgment written from the parent card's code family, every fact re-read at this address.
+- 2026-12-11: judgment written, every fact re-read at this address.
+- 2026-12-12: #2043: second reading by another reader: every check re-run at block 26438999; text reduced to what the checks show.

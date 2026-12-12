@@ -2,7 +2,7 @@
 id: mirrorly-10f5ee2a-signed-shortcut-lost
 format: 2
 title: Mirrorly holders whose accounts take real code lose permit approvals
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder moves its account to real code; that holder can still approve by a direct call.
 category: migration-notice
@@ -69,6 +69,14 @@ checks:
   absent: true
   says: the code has no owner function
   for:
+  - notes
+- id: no-pause
+  selector: '0x10f5ee2a24f169fd202397cd23f2d31eea7fb901'
+  fn: paused()
+  absent: true
+  says: the code has no pause switch, so nothing stops permit from running
+  for:
+  - what
   - notes
 - id: permit-sel
   selector: '0x10f5ee2a24f169fd202397cd23f2d31eea7fb901'
@@ -177,36 +185,47 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires ECDSA.recover == owner (Mirrorly.sol:1820-1821, permit-wrong-owner reverts), no 1271, owner or pause; direct approve (1525-1527) stays, so PQ-19 fits"
+  claims: "8ad3980933acf4b5614ab9940a2f7ce2ca85e5505b7e0fd60eb472582aca41e2"
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires ECDSA.recover == owner (Mirrorly.sol:1820-1821, permit-wrong-owner reverts), no 1271, no owner or pause; direct approve (1525-1527, approve-call) stays."
+  claims: "be5e64f3e374d0fc185209546d601007c5b8d6a6e102ec2843ba17a206df6bb5"
 related:
 - simpleerc20-28b43365-signed-shortcut-lost
 ---
 
 ## What happens
 
-The Mirrorly token lets a holder approve a spender by a signed permit or by a direct approve call. Permit accepts only an ECDSA signature that recovers the owner named in the call; it never asks an account with code. A holder whose account takes real code loses permit but keeps approve.
+The Mirrorly token lets a holder approve a spender by signed permit or by a direct call. Permit accepts only an ECDSA signature recovering the owner; it has no pause switch and no owner. A holder whose account takes real code loses permit but keeps approve.
 
 ## Evidence
 
-- In the [verified source](https://etherscan.io/address/0x10f5ee2a24f169fd202397cd23f2d31eea7fb901#code), permit recovers the signer with ECDSA and requires it to equal the owner; a call accepts the owner's own signature and refuses it for another owner.
+- In the [verified source](https://etherscan.io/address/0x10f5ee2a24f169fd202397cd23f2d31eea7fb901#code), permit recovers the signer with ECDSA and requires it to equal the owner.
 - The same [source](https://etherscan.io/address/0x10f5ee2a24f169fd202397cd23f2d31eea7fb901#code) has approve, which sets the caller's own allowance with no signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Verified OpenZeppelin 4.9-style ERC20 with ERC20Permit (name Mirrorly, symbol MRL, 18 decimals, supply 1 billion MRL). permit (0xd505accf) checks the deadline, hashes the EIP-2612 struct under the domain separator, recovers the signer with ECDSA.recover and requires it to equal owner, else reverts 'ERC20Permit: invalid signature'. A permit signed by a throwaway key for its own address succeeds in an eth_call at the block; the same signature for another owner reverts. approve (0x095ea7b3) sets the caller's allowance with no signature and returns true. Under EIP-8151 the recovery fails for an owner with real code, so permit reverts for it while approve still works; an EIP-7702 delegation still recovers.
+Verified OpenZeppelin-style ERC20 with ERC20Permit (src-name). permit (permit-sel) recovers the signer with ECDSA.recover and requires it to equal owner (src-permit); permit-ok shows a permit signed by a throwaway key for its own address accepted, permit-wrong-owner shows the same signature refused for another owner. approve sets the caller's allowance with no signature (src-approve, approve-call). Under EIP-8151 the recovery fails for an owner with real code, so permit reverts for it while approve still works; an EIP-7702 delegation still recovers.
 
 ### Checks
 
-- Found in XATU canonical_execution_contracts with a runtime code hash of the parent card's family; eth_getCode at block 26,438,999: 4,338 bytes, keccak 0xc69fbda5…, permit and approve selectors present, as in that family. The hash differs from the parent's.
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; no owner, mint or other admin selector; the supply was minted once in the constructor and nobody can mint more.
-- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0 (the scaffold's reading).
-- Ruled out: an ERC-1271 path: neither 0x1626ba7e nor 0x0b135d3f occurs in the runtime code.
-- Ruled out: a fixed gas amount: ECDSA.recover calls the precompile with the remaining gas.
-- Ruled out: a signature another party holds and the contract rechecks later: a permit is used at once and only sets an allowance the holder can also set directly.
+- code: the runtime code is 4,338 bytes (code); the source is the verified Mirrorly.sol (src-name, src-permit, src-approve).
+- state: no-owner, no-mint and no-pause show no owner, mint or pause function; supply shows the token's supply (supply); permit is live.
+- no-1271 and no-1271-oz: neither 0x1626ba7e nor 0x0b135d3f occurs in the runtime code, so no ERC-1271 path for owners with code.
+- Not read: gas used by the recovery (ECDSA.recover passes the remaining gas in the OpenZeppelin source; no replay was run).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
-- 2026-12-11: judgment written from the parent card's code family, every fact re-read at this address.
+- 2026-12-11: judgment written, every fact re-read at this address.
+- 2026-12-12: #2043: second reading by another reader: every check re-run at block 26438999; text reduced to what the checks show.

@@ -2,7 +2,7 @@
 id: umeth-81477565-signed-shortcut-lost
 format: 2
 title: UMETH holders whose accounts take real code lose permit approvals
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only a holder that moves its account to real code loses permit; it can still call approve itself.
 category: migration-notice
@@ -16,7 +16,7 @@ contract:
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x814775659dc0e677b517c74ac235a76c3bfb2b1a#code
+  code_url: https://etherscan.io/address/0x9e10dc5db5217bf39220ace580e61a9ff496a5d8#code
   proxy_of: "0x9e10dc5db5217bf39220ace580e61a9ff496a5d8"
   copies: 1
   family:
@@ -171,7 +171,19 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA and requires signer==owner (ERC20PermitUpgradeable.sol:64-66), no ERC-1271 selector, direct approve stays (ERC20Upgradeable.sol:143-145); all checks ok"
+  claims: "1202ae25eeac8f3c793011901b105d75f4e22821b0c584b346ba6c31daaa95c4"
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA and requires signer==owner (ERC20PermitUpgradeable.sol:64-66), no ERC-1271 selector, direct approve stays (ERC20Upgradeable.sol:143-145); not paused, so permit is live."
+  claims: "5d1ddf0eb97f9833c5290835374e4fd26a984adf412a117893a0209b0bcb72ed"
 related:
 - umeth-7b6b5fdd-signed-shortcut-lost
 ---
@@ -182,8 +194,8 @@ UMETH (UMX Staked ETH) is a token whose permit sets an allowance when the holder
 
 ## Evidence
 
-- [permit](https://sourcify.dev/server/repo-ui/1/0x9e10dc5db5217bf39220ace580e61a9ff496a5d8) recovers the signer with ECDSA and requires it to equal the owner; it has no ERC-1271 path.
-- [approve](https://sourcify.dev/server/repo-ui/1/0x9e10dc5db5217bf39220ace580e61a9ff496a5d8) sets the caller's allowance with no signature.
+- [permit](https://etherscan.io/address/0x9e10dc5db5217bf39220ace580e61a9ff496a5d8#code) recovers the signer with ECDSA and requires it to equal the owner; it has no ERC-1271 path.
+- [approve](https://etherscan.io/address/0x9e10dc5db5217bf39220ace580e61a9ff496a5d8#code) sets the caller's allowance with no signature.
 
 ## Reviewer notes
 
@@ -193,12 +205,13 @@ The address is an ERC-1967 proxy to UMETH (implementation 0x9e10dc5d…a5d8). pe
 
 ### Checks
 
-- Found in XATU canonical_execution_contracts under the family's runtime code hash; at block 26,438,999 the proxy's implementation slot holds 0x9e10dc5d, whose code has the permit and approve selectors and no ERC-1271 selector in either form, as the parent's implementation in the same family.
-- Source read from Sourcify (exact match) for 0x9e10dc5d.
+- At block 26,438,999 the proxy's implementation slot holds 0x9e10dc5d, whose code has the permit and approve selectors and no ERC-1271 selector in either form.
+- Source read for 0x9e10dc5d on Etherscan and Sourcify (exact match).
 - Ruled out: a rated issue: OpenZeppelin ECDSA forwards all gas to the precompile.
 - Value: the scaffold read no ETH and no priced token at the proxy; the UMETH supply belongs to its holders.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
-- 2026-12-11: judgment written from the parent card's model, every fact re-read at this address.
+- 2026-12-11: judgment written, every fact re-read at this address.
+- 2026-12-12: #2043: second reading by another reader: every check re-run at block 26438999; text reduced to what the checks show.
