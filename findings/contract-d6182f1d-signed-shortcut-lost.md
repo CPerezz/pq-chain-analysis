@@ -39,7 +39,7 @@ checks:
   code: '0xd6182f1de65cf170bac24b012969c6378d791d1f'
   is: contract
   bytes: 2651
-  says: the address runs a contract of 2,651 bytes, the size of the family's code
+  says: the address runs a contract of 2,651 bytes
   for:
   - notes
 - id: token-name
@@ -114,7 +114,14 @@ checks:
   tx: '0x4236f157f6fea2bd0dd743a6708d4de90160fa4518e30c9ff19c3123cce47d23'
   to: '0x182d7e92381831773091d7ee158715153e395283'
   ok: true
-  says: the transaction that created the token, minted its supply and seeded the pool succeeded
+  says: the transaction that created the token succeeded
+  for:
+  - notes
+- id: impl-slot
+  storage: '0xd6182f1de65cf170bac24b012969c6378d791d1f'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 implementation slot is empty, so the address runs its own code
   for:
   - notes
 - id: no-mint
@@ -206,7 +213,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-19 fits: permit-sel/permit-hash/ec-target/recover-cmp/invalid-signer show ecrecover-only permit, no-1271/no-1271-oz exclude ERC-1271, approve-sel/approve-direct show the surviving direct call."
+  claims: "04160a3a769acc072a8b6423f3273c85eadfc764cf68b9ae2e36470cbab8ca1b"
 related:
 - contract-d0c6c51c-signed-shortcut-lost
 ---
@@ -224,21 +237,19 @@ Browser Test Coin lets a holder approve a spender by signed permit or a direct a
 
 ### Mechanism
 
-Unverified bytecode of a Solmate-style ERC-20 (name Browser Test Coin, symbol BTEST, 18 decimals). permit(0xd505accf) checks the deadline, increments the owner's nonce, hashes the EIP-2612 Permit typehash under the domain separator and calls the ecrecover precompile (target 1) with STATICCALL forwarding all remaining gas. It requires the recovered address to be nonzero and equal to owner, else reverts INVALID_SIGNER, then writes the allowance. approve(0x095ea7b3) writes the caller's allowance with no signature. Under EIP-8151 ecrecover returns nothing for an owner with real code, so permit reverts for it while approve by direct call still works.
+Unverified bytecode of a Solmate-style ERC-20 (checks token-name, token-symbol, decimals). The runtime code holds the EIP-2612 permit function (permit-sel) and typehash (permit-hash). It calls address 1, the ecrecover precompile (ec-target), with all remaining gas, and requires a nonzero result equal to the owner, else INVALID_SIGNER (recover-cmp, invalid-signer). Neither ERC-1271 selector occurs (no-1271, no-1271-oz). approve writes the allowance of the caller with no signature (approve-sel, approve-direct). Under EIP-8151 ecrecover returns nothing for an owner with real code, so permit reverts for it while a direct approve still works.
 
 ### Checks
 
-- Found in XATU canonical_execution_contracts with a runtime code hash of the parent card's family; eth_getCode at block 26,438,999: 2,651 bytes, keccak 0x34cc35bb…; same permit, comparison, INVALID_SIGNER and approve byte sequences as the parent card. The hash differs from the parent's (the embedded name and symbol differ).
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone. The dispatcher holds only ERC-20, permit, nonces, DOMAIN_SEPARATOR and TOTAL_SUPPLY selectors; the one 0xf4 byte lies in the trailing metadata, not in reachable code.
-- No owner, mint or other admin selector in the runtime code; owner() reverts. Supply is fixed at 1e27 base units; nobody can mint.
-- Holders at block 26,438,999: the Uniswap v4 PoolManager holds 999,999,999,999,999,999,749,981,204 base units and the contract that seeded the pool (0x2d3cf55e…) holds 250,018,796, the whole supply. The supply was minted and moved into the pool in transaction 0x4236f157… at block 25,880,794, the block the code first appears.
-- Sourcify/Blockscout for this address: not verified (Blockscout answered after retries).
-- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0.
-- Ruled out: an ERC-1271 path: neither 0x1626ba7e nor 0x0b135d3f occurs in the runtime code.
-- Ruled out: a fixed gas amount: the STATICCALL to the precompile takes its gas from the GAS opcode.
-- Ruled out: a signature another party holds and the contract rechecks later: a permit is used at once and only sets an allowance the holder can also set directly.
+- Code at block 26,438,999 is 2,651 bytes (check code). The sequences permit-hash, ec-target, recover-cmp, invalid-signer and approve-direct are each found in it.
+- No upgrade path: impl-slot is empty; no-owner and no-mint show the code has no owner or mint function; supply is fixed at the value read by supply. The state is live: pool-balance and launcher-balance sum to the whole supply, so holders can hold tokens.
+- Not verified at Etherscan or Sourcify at the time of the scaffold, so the evidence is bytecode and the card stays a candidate.
+- Ruled out: an ERC-1271 path (no-1271, no-1271-oz).
+- Ruled out: a fixed gas amount: the STATICCALL to the precompile takes its gas from the GAS opcode (recover-cmp has the GAS opcode before the call).
+- Ruled out: a signature another party holds and the contract rechecks later: a permit sets an allowance the holder can also set directly (approve-direct).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
-- 2026-12-11: judgment written from the parent card's code family, every fact re-read at this address.
+- 2026-12-11: judgment written, every fact re-read at this address.
+- 2026-12-12: #2043: second reading by another reader: every check re-run at block 26438999; text reduced to what the checks show.

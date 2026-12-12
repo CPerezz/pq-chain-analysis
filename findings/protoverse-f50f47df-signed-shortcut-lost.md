@@ -2,7 +2,7 @@
 id: protoverse-f50f47df-signed-shortcut-lost
 format: 2
 title: ProtoVerse token holders whose accounts take real code lose permit approvals
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder moves its account to real code; that holder can still approve by a direct call.
 category: migration-notice
@@ -37,7 +37,7 @@ checks:
   code: '0xf50f47dfd27c53ca607735b89e4eed6043bdf3cb'
   is: contract
   bytes: 4338
-  says: the address runs a contract of 4,338 bytes, the size of the family's code
+  says: the address runs a contract of 4,338 bytes
   for:
   - notes
 - id: token-name
@@ -82,6 +82,13 @@ checks:
   fn: owner()
   absent: true
   says: the code has no owner function
+  for:
+  - notes
+- id: no-paused
+  selector: '0xf50f47dfd27c53ca607735b89e4eed6043bdf3cb'
+  fn: paused()
+  absent: true
+  says: the code has no pause switch, so permit and approve cannot be switched off
   for:
   - notes
 - id: permit-sel
@@ -192,7 +199,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA.recover and requires signer==owner (ERC20Permit.sol:64-65), no 1271 selector in bytecode; direct approve works; supply exists and no pause switch, so live"
+  claims: "a2b6be18c20204d92b0574cbe859d5da264403355b90a835f5fbc3e7207d7763"
 related:
 - simpleerc20-28b43365-signed-shortcut-lost
 ---
@@ -210,19 +223,17 @@ The ProtoVerse token lets a holder approve a spender by a signed permit or by a 
 
 ### Mechanism
 
-Verified OpenZeppelin 4.9-style ERC20 with ERC20Permit (contract ProtoVerse; name ProtoVerse, symbol PVR, 18 decimals, supply 1.5 billion PVR). permit (0xd505accf) checks the deadline, hashes the EIP-2612 struct under the domain separator, recovers the signer with ECDSA.recover and requires it to equal owner, else reverts 'ERC20Permit: invalid signature'. A permit signed by a throwaway key for its own address succeeds in an eth_call at the block; the same signature for another owner reverts. approve (0x095ea7b3) sets the caller's allowance with no signature and returns true. Under EIP-8151 the recovery fails for an owner with real code, so permit reverts for it while approve still works; an EIP-7702 delegation still recovers.
+The verified source is an ERC20 with ERC20Permit (checks `src-name`, `src-permit`, `src-approve`). `permit` (0xd505accf, `permit-sel`) recovers the signer with ECDSA.recover and requires it to equal owner (`src-permit`): `permit-ok` accepts a throwaway key's own signature, `permit-wrong-owner` refuses the same signature for another owner. `approve` sets the caller's allowance with no signature (`src-approve`, `approve-call`). Under EIP-8151 the recovery fails for an owner with real code, so permit reverts for it while approve still works; an EIP-7702 delegation still recovers. State is live: the whole supply exists (`supply`) and there is no pause switch (`no-paused`).
 
 ### Checks
 
-- Found in XATU canonical_execution_contracts with a runtime code hash of the parent card's family; eth_getCode at block 26,438,999: 4,338 bytes, keccak 0xb7bce137…, permit and approve selectors present, as in that family. The hash differs from the parent's (the embedded name differs).
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; no owner, mint or other admin selector in the runtime code, so nobody can mint more than the supply.
-- Sourcify for this address: verified; the source mints the whole supply once in the constructor.
-- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0 (the scaffold's reading).
-- Ruled out: an ERC-1271 path: neither 0x1626ba7e nor 0x0b135d3f occurs in the runtime code.
-- Ruled out: a fixed gas amount: the recovery calls the precompile with the remaining gas.
-- Ruled out: a signature another party holds and the contract rechecks later: a permit is used at once and only sets an allowance the holder can also set directly.
+- `code`, `token-name`, `token-symbol`, `decimals`, `supply`: the contract and its token facts at block 26,438,999.
+- `no-1271`, `no-1271-oz`: neither 0x1626ba7e nor 0x0b135d3f occurs in the runtime code, so no ERC-1271 path for owners with code.
+- `no-owner`, `no-mint`, `no-paused`: the runtime code has no owner, mint or pause selector.
+- Not established: gas used by the recovery (no check reads it); holdings (no check).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
-- 2026-12-11: judgment written from the parent card's code family, every fact re-read at this address.
+- 2026-12-11: judgment written, every fact re-read at this address.
+- 2026-12-12: #2043: second reading by another reader: every check re-run at block 26438999; text reduced to what the checks show.

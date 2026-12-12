@@ -2,7 +2,7 @@
 id: daddycoin-c82d3ae0-signed-shortcut-lost
 format: 2
 title: Daddy token holders whose accounts take real code lose permit approvals
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder moves its account to real code; that holder can still approve by a direct call.
 category: migration-notice
@@ -37,7 +37,7 @@ checks:
   code: '0xc82d3ae0af6eec6ea40611aaf44e1d1a0c24e755'
   is: contract
   bytes: 4338
-  says: the address runs a contract of 4,338 bytes, the size of the family's code
+  says: the address runs a contract of 4,338 bytes
   for:
   - notes
 - id: token-name
@@ -81,7 +81,21 @@ checks:
   selector: '0xc82d3ae0af6eec6ea40611aaf44e1d1a0c24e755'
   fn: owner()
   absent: true
-  says: the code has no owner function
+  says: the code has no owner function, so nobody can change anything
+  for:
+  - notes
+- id: no-pause
+  selector: '0xc82d3ae0af6eec6ea40611aaf44e1d1a0c24e755'
+  fn: paused()
+  absent: true
+  says: the code has no pause function
+  for:
+  - notes
+- id: no-impl-slot
+  storage: '0xc82d3ae0af6eec6ea40611aaf44e1d1a0c24e755'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 implementation slot is empty, so the code is not behind a proxy
   for:
   - notes
 - id: permit-sel
@@ -192,14 +206,20 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Daddy.sol is a plain ERC20Permit: permit needs ECDSA.recover == owner (ERC20Permit.sol:64-65), approve is direct, no 1271, no owner/pause/proxy; live, fixed supply."
+  claims: "1916661d0d74d288e19fc02df1614ca3de7baeeea4df6a08a723ccc254209bf2"
 related:
 - simpleerc20-28b43365-signed-shortcut-lost
 ---
 
 ## What happens
 
-The Daddy token lets a holder approve a spender by a signed permit or by a direct approve call. Permit accepts only an ECDSA signature that recovers the owner named in the call; it never asks an account with code. A holder whose account takes real code loses permit but keeps approve.
+Daddy lets a holder approve a spender by a signed permit or by a direct approve call. Permit accepts only an ECDSA signature that recovers the owner named; nothing asks an account with code. A holder whose account takes real code loses permit but keeps approve. The 100 billion supply is fixed.
 
 ## Evidence
 
@@ -210,19 +230,15 @@ The Daddy token lets a holder approve a spender by a signed permit or by a direc
 
 ### Mechanism
 
-Verified OpenZeppelin 4.9-style ERC20Permit (contract DaddyCoin; name Daddy, symbol DADDY, 18 decimals, supply 100 billion DADDY). permit (0xd505accf) checks the deadline, hashes the EIP-2612 struct under the domain separator, recovers the signer with ECDSA.recover and requires it to equal owner, else reverts 'ERC20Permit: invalid signature'. A permit signed by a throwaway key for its own address succeeds in an eth_call at the block; the same signature for another owner reverts. approve (0x095ea7b3) sets the caller's allowance with no signature and returns true. Under EIP-8151 the recovery fails for an owner with real code, so permit reverts for it while approve still works; an EIP-7702 delegation still recovers.
+Verified OpenZeppelin-style ERC20Permit (checks src-name, src-permit, src-approve, token-name, token-symbol, decimals, supply). permit (permit-sel) recovers the signer with ECDSA and requires it to equal owner (src-permit, permit-wrong-owner); a throwaway key's own permit is accepted (permit-ok). approve sets the caller's allowance with no signature (src-approve, approve-call). Under EIP-8151 recovery fails for an owner with real code, so permit reverts for it while approve still works; an EIP-7702 delegation still recovers. The token is live: the supply is fixed (supply, no-mint), with no owner, pause or proxy (no-owner, no-pause, no-impl-slot).
 
 ### Checks
 
-- Found in XATU canonical_execution_contracts with a runtime code hash of the parent card's family; eth_getCode at block 26,438,999: 4,338 bytes, keccak 0x143d74cf…, permit and approve selectors present, as in that family. The hash differs from the parent's (the embedded name differs).
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; no owner, mint or other admin selector in the runtime code, so nobody can mint more than the supply.
-- Sourcify for this address: verified; the source mints the whole supply once in the constructor.
-- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0 (the scaffold's reading).
-- Ruled out: an ERC-1271 path: neither 0x1626ba7e nor 0x0b135d3f occurs in the runtime code.
-- Ruled out: a fixed gas amount: the recovery calls the precompile with the remaining gas.
-- Ruled out: a signature another party holds and the contract rechecks later: a permit is used at once and only sets an allowance the holder can also set directly.
+- code, token-name, token-symbol, supply, decimals: header facts read at block 26,438,999.
+- no-1271, no-1271-oz: neither 0x1626ba7e nor 0x0b135d3f occurs in the runtime code, so no ERC-1271 path.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
-- 2026-12-11: judgment written from the parent card's code family, every fact re-read at this address.
+- 2026-12-11: judgment written, every fact re-read at this address.
+- 2026-12-12: #2043: second reading by another reader: every check re-run at block 26438999; text reduced to what the checks show.

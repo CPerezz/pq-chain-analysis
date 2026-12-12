@@ -2,7 +2,7 @@
 id: contract-d5e8a312-signed-shortcut-lost
 format: 2
 title: NOVEM token holders whose accounts take real code lose permit approvals
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder moves its account to real code; that holder can still approve by a direct call.
 category: migration-notice
@@ -37,7 +37,7 @@ checks:
   code: '0xd5e8a31251d9e67b757b02aed6698d58b36c6e04'
   is: contract
   bytes: 4338
-  says: the address runs a contract of 4,338 bytes, the size of the family's code
+  says: the address runs a contract of 4,338 bytes
   for:
   - notes
 - id: token-name
@@ -206,43 +206,94 @@ checks:
   - justification
   - what
   - whose
+- id: no-pause
+  selector: '0xd5e8a31251d9e67b757b02aed6698d58b36c6e04'
+  fn: paused()
+  absent: true
+  says: the code has no pause function
+  for:
+  - what
+  - notes
+- id: permit-stub-1271
+  call: '0xd5e8a31251d9e67b757b02aed6698d58b36c6e04'
+  fn: permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()
+  args:
+  - '0x00000000000000000000000000000000000000aa'
+  - '0x00000000000000000000000000000000000000bb'
+  - '1'
+  - '99999999999'
+  - '27'
+  - '0xad65acf607772056365a4a998c03e41fede56517de4eef7ca8e54ee012fac566'
+  - '0x2b4a263392f6e67716b1375da041bf0fff2e694e9328a50181f52621d12bf5d5'
+  override:
+    '0x00000000000000000000000000000000000000aa':
+      code: '0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3'
+  reverts_with: 'ERC20Permit: invalid signature'
+  says: 'an owner whose code answers every call with the ERC-1271 magic value is still refused by permit: the token never asks the account'
+  for:
+  - evidence-1
+  - what
+- id: approve-stub
+  call: '0xd5e8a31251d9e67b757b02aed6698d58b36c6e04'
+  fn: approve(address,uint256)(bool)
+  args:
+  - '0x00000000000000000000000000000000000000bb'
+  - '1'
+  from: '0x00000000000000000000000000000000000000aa'
+  override:
+    '0x00000000000000000000000000000000000000aa':
+      code: '0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3'
+  is: 'true'
+  says: an account with code can approve directly, with no signature
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: "skylenet:T-01a262f8"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers via ECDSA and requires signer == owner (ERC20Permit.sol 64-65), no ERC-1271 (stub still reverts); direct approve works from code accounts; no pause/owner/mint, so live."
+  claims: "0121f8bf18cd6a829eb68a9b522a5164feee929ad8e367c39a949a0a5284af41"
 related:
 - simpleerc20-28b43365-signed-shortcut-lost
 ---
 
 ## What happens
 
-The NOVΞMBER token lets a holder approve a spender by a signed permit or by a direct approve call. Permit accepts only an ECDSA signature that recovers the owner named in the call; it never asks an account with code. A holder whose account takes real code loses permit but keeps approve.
+The NOVΞMBER token lets a holder approve a spender by a signed permit or a direct approve call. Permit accepts only an ECDSA signature recovering the named owner; it never asks an account with code. A holder whose account takes real code loses permit but keeps approve.
 
 ## Evidence
 
-- In the [verified source](https://etherscan.io/address/0xd5e8a31251d9e67b757b02aed6698d58b36c6e04#code), permit recovers the signer with ECDSA and requires it to equal the owner; a call accepts the owner's own signature and refuses it for another owner.
-- The same [source](https://etherscan.io/address/0xd5e8a31251d9e67b757b02aed6698d58b36c6e04#code) has approve, which sets the caller's own allowance with no signature.
+- In the [verified source](https://etherscan.io/address/0xd5e8a31251d9e67b757b02aed6698d58b36c6e04#code), permit recovers the signer with ECDSA, requires it equal the owner, and rejects another owner's signature.
+- The same [source](https://etherscan.io/address/0xd5e8a31251d9e67b757b02aed6698d58b36c6e04#code) has approve, which sets the caller's own allowance with no signature, also for an account with code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Verified (Blockscout, bytecode-db match) OpenZeppelin 4.9-style ERC20 with ERC20Permit, contract SimpleERC20 as in the parent card (name NOVΞMBER, symbol NOVEM, 18 decimals, supply 100 million NOVEM). permit (0xd505accf) hashes the EIP-2612 Permit typehash, calls the ecrecover precompile (address 1) with STATICCALL and the remaining gas, and reverts 'ERC20Permit: invalid signature' unless the recovered address equals owner. A permit signed by a throwaway key for its own address succeeds in an eth_call at the block; the same signature for another owner reverts. approve (0x095ea7b3) sets the caller's allowance with no signature and returns true. Under EIP-8151 the recovery fails for an owner with real code, so permit reverts for it while approve still works; an EIP-7702 delegation still recovers.
+Verified OpenZeppelin-style ERC20 with ERC20Permit (src-name, src-permit, src-approve). permit (permit-sel) hashes the EIP-2612 Permit typehash (permit-hash), calls the ecrecover precompile with STATICCALL and the remaining gas (ec-target) and reverts 'ERC20Permit: invalid signature' unless the recovered address equals owner (permit-ok accepts the owner's own signature, permit-wrong-owner refuses it for another owner). The code never asks an account for ERC-1271 (no-1271, no-1271-oz): permit-stub-1271 gives the owner code that answers the ERC-1271 magic value to any call and permit still reverts. approve (approve-sel) sets the caller's allowance with no signature (approve-call), also from an account with that code (approve-stub). Under EIP-8151 the recovery fails for an owner with real code, so permit reverts for it while approve still works.
 
 ### Checks
 
-- Found in XATU canonical_execution_contracts with a runtime code hash of the parent card's family; eth_getCode at block 26,438,999: 4,338 bytes, keccak 0x38e92847…, permit and approve selectors present, as in that family. The hash differs from the parent's (the embedded name differs).
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; no owner, mint or other admin selector in the runtime code, so nobody can mint more than the supply.
-- Sourcify for this address: no match; Blockscout: verified as SimpleERC20 (contracts/SimpleTokenFactory.sol). The scaffold read it as not verified while Blockscout answered HTTP 500; name and code were set from the verified source.
-- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0 (the scaffold's reading).
-- Ruled out: an ERC-1271 path: neither 0x1626ba7e nor 0x0b135d3f occurs in the runtime code.
-- Ruled out: a fixed gas amount: the recovery calls the precompile with the remaining gas.
-- Ruled out: a signature another party holds and the contract rechecks later: a permit is used at once and only sets an allowance the holder can also set directly.
+- code, token-name, token-symbol, decimals, supply: the token is NOVΞMBER / NOVEM, 18 decimals, supply 100 million NOVEM.
+- no-owner, no-mint, no-pause: no owner, mint or pause function in the code, so the supply is fixed and nothing stops permit or approve. This is the live reading (rule 6).
+- Ruled out: an ERC-1271 path: no-1271, no-1271-oz and permit-stub-1271.
+- Ruled out: a fixed gas amount: ec-target shows the precompile called with the remaining gas.
+- Ruled out: a signature another party holds and the contract rechecks later: a permit is used at once and only sets an allowance the holder can also set directly (approve-call).
+- Not read: holdings and activity are left empty.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-11: judgment written from the parent card's code family, every fact re-read at this address.
+- 2026-12-12: #2043: read again; added stub-code differential checks for ERC-1271 and approve and a no-pause check; removed claims no check backs (holdings, copies) and the cast comparison with the family's reference token (code hashes, differing-byte count, name constant) and the "differs from the parent by data only" statement. Stays a candidate for a reviewer pass.
+- 2026-12-12: #2043: confirmed after an independent reviewer pass; the card stands on this address's own checks.
