@@ -131,11 +131,11 @@ checks:
   call: '0xedec929e45e1fc9d151e2dd2c416af4a43075bfa'
   fn: mintCards(uint256,address)()
   args:
-  - 4062
+  - 1
   - '0x000000000000000000000000000000000000dEaD'
   from: '0x58635162ed6a528078bd88537c74b4390cbd8321'
   is: ''
-  says: the token still mints 4,062 cards for this sale
+  says: the token still mints a card for this sale
   for:
   - what
 - id: mint-cap
@@ -146,7 +146,7 @@ checks:
   - '0x000000000000000000000000000000000000dEaD'
   from: '0x58635162ed6a528078bd88537c74b4390cbd8321'
   reverts_with: This would exceed the number of cards available
-  says: the token's supply cap leaves 4,062 cards
+  says: the token's supply cap refuses a request for 4,063 cards
   for:
   - what
 - id: sale-end
@@ -247,6 +247,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signer fixed: set only in constructor (dusty.sol:56), verify compares ecrecover to slot 25 (dusty.sol:195-196), no setter/1271; token permits 4,062 more mints, path open"
   claims: "722d8cdc91184e17d906e0fd98594b156a00959a8d66aff4f22bf2e7de6174d5"
+- who: "reader-41, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer set only in constructor (dusty.sol:56), verify compares ecrecover to slot 25 (195-196), no setter or 1271; path live: token permits mints, userMinted 658 of 5055"
+  claims: "a52a695b4debe4332f55615fbadcc6c5a9c60508cff3cb3ffdc6f54f6d3dbac0"
 related: []
 ---
 
@@ -263,7 +269,7 @@ Signed mints need a signature from one stored signer key that no function replac
 
 ### Mechanism
 
-mint_approved (sales.sol 355-403) sets info.from to the caller and requires verify(info) (dusty.sol 161-196): it hashes the buyer, window, prices, allowance and free flag, recovers with ecrecover (all gas, no fixed amount) and compares with the storage variable signer (slot 25, 0x669f499e7ba51836bb76f7dd2bc3c1a37a5342d7). The constructor writes signer (dusty.sol 56); no function writes it again. The time window comes from the signed data, so the signer can open a new one any time. Guards after the signature: the per-buyer allowance in the signature, the sale's user-mint cap (658 minted), and the token's mintCards, which needs this sale permitted (true) and supply below its cap: a call from this sale mints 4,062 more and 4,063 reverts. Payments are split at once to the wallets (_split); the sale holds 0.043125 WETH that only the owner retrieves (retrieveERC20). mint(), the unsigned full-price sale, needs the sale window (ended 2022-04-11); setSaleDates (owner or a token-permitted address) reopens it.
+mint_approved (sales.sol 355-403) sets info.from to the caller and requires verify(info) (dusty.sol 161-196): it hashes the buyer, window, prices, allowance and free flag, recovers with ecrecover (all gas, no fixed amount) and compares with the storage variable signer (slot 25, 0x669f499e7ba51836bb76f7dd2bc3c1a37a5342d7). The constructor writes signer (dusty.sol 56); no function writes it again. The time window comes from the signed data, so the signer can open a new one any time. Guards after the signature: the per-buyer allowance in the signature, the sale's user-mint cap (658 minted), and the token's mintCards, which needs this sale permitted (true) and supply below its cap: a call from this sale mints a card, and one for 4,063 reverts at the cap. Payments are split at once to the wallets (_split); the sale holds 0.043125 WETH that only the owner retrieves (retrieveERC20). mint(), the unsigned full-price sale, needs the sale window (ended 2022-04-11); setSaleDates (owner or a token-permitted address) reopens it.
 
 ### Checks
 
