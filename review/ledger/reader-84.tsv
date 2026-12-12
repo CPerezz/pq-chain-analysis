@@ -608,4 +608,89 @@ at	key	who	step	outcome	detail
 2026-12-11T22:17:01Z	signed-shortcut-lost|0x0dac7219bd73f60eeb18763ea8186e9f42c1225b	reader-84	file	re-rated	findings/contract-0dac7219-signed-shortcut-lost.md
 2026-12-11T22:18:08Z	rotate-signer-before-migrating|0xb645f43266969ff209dd2962fbcb0ad9f54109fe	reader-84	file	moved	findings/contract-b645f432-signed-mint-lost.md
 2026-12-11T22:20:59Z	signed-shortcut-lost|0x1c49fb3ee29c758fea23c7f75d0166f974358246	reader-84	file	re-rated	findings/contract-1c49fb3e-signed-shortcut-lost.md
+2026-12-11T22:41:58Z	rotate-signer-before-migrating|0x3bde56a4d169e446ddb020fa06f7a07aac0e7562	reader-84	take		
+2026-12-11T22:41:58Z	rotate-signer-before-migrating|0xa2abf2b8384c2712be328d494ac48cd63152172d	reader-84	take		
+2026-12-11T22:41:58Z	rotate-signer-before-migrating|0xa7dce89c262f93e7ee1aace7a9cdecedd1c4db92	reader-84	take		
+2026-12-11T22:41:58Z	rotate-signer-before-migrating|0xff9701744974d6ae600a97de82de0598c2fd2ad4	reader-84	take		
+2026-12-11T22:44:50Z	rotate-signer-before-migrating|0xff9701744974d6ae600a97de82de0598c2fd2ad4	a-ff970174	author	finding	confirmed INFORMATIONAL PQ-17 as memetokenwillgotozero-ff970174-rotate-signer-before-migrating
+2026-12-11T22:44:51Z	rotate-signer-before-migrating|0x3bde56a4d169e446ddb020fa06f7a07aac0e7562	a-3bde56a4	author	finding	confirmed INFORMATIONAL PQ-17 as cyberfriends-3bde56a4-rotate-signer-before-migrating
+2026-12-11T22:45:04Z	rotate-signer-before-migrating|0xa2abf2b8384c2712be328d494ac48cd63152172d	a-a2abf2b8	author	finding	confirmed INFORMATIONAL PQ-17 as squeekcore-a2abf2b8-rotate-signer-before-migrating
+2026-12-11T22:58:58Z	rotate-signer-before-migrating|0xa7dce89c262f93e7ee1aace7a9cdecedd1c4db92	a-a7dce89c	author	finding	candidate INFORMATIONAL PQ-17 as contract-a7dce89c-rotate-signer-before-migrating
+2026-12-11T23:00:10Z	rotate-signer-before-migrating|0xa7dce89c262f93e7ee1aace7a9cdecedd1c4db92	r-a7dce89c	refuter	agree	
+2026-12-11T23:00:11Z	rotate-signer-before-migrating|0x3bde56a4d169e446ddb020fa06f7a07aac0e7562	r-3bde56a4	refuter	agree	
+2026-12-11T23:00:20Z	rotate-signer-before-migrating|0xff9701744974d6ae600a97de82de0598c2fd2ad4	r-ff970174	refuter	disagree	pattern: mint(uint256) (line 187) is a direct mint of the same act without a signature, so this is PQ-19, not PQ-17; what/action: should say the direct full-price mint stays open; also the supply cap currently stops both paths
+2026-12-11T23:00:29Z	rotate-signer-before-migrating|0xa2abf2b8384c2712be328d494ac48cd63152172d	r-a2abf2b8	refuter	agree	
+2026-12-11T23:00:57Z	rotate-signer-before-migrating|0xa2abf2b8384c2712be328d494ac48cd63152172d	r-a2abf2b8	refuter	disagree	what-2/action: guardian path runs through a 1-of-1 Safe owned by the reporter key itself, so after migration nobody can pause or setReporter; the card must say the same key must first move the guardian Safe's owner too, and the lock would be permanent; justification: 'guardian can replace the reporter key' is only true before the key migrates; consider PQ-19 / re-rating since the same key controls the fix
+2026-12-11T23:02:26Z	rotate-signer-before-migrating|0xa2abf2b8384c2712be328d494ac48cd63152172d	a-a2abf2b8	author	finding	confirmed INFORMATIONAL PQ-17 as squeekcore-a2abf2b8-rotate-signer-before-migrating
+2026-12-11T23:04:33Z	rotate-signer-before-migrating|0xff9701744974d6ae600a97de82de0598c2fd2ad4	reader-84	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-17): the signed mint compares the recovered address with one stored signer (no code) that the owner replaces; dormant as read (supply equals the cap); a refuter read the public mint (full price, open to buyers, not to the signer) as a PQ-19 twin, but the signer is a backend key that cannot call it and the buyers' direct mint is a different act (priced), so it stays PQ-17.
+2026-12-11T23:04:34Z	rotate-signer-before-migrating|0xa2abf2b8384c2712be328d494ac48cd63152172d	reader-84	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-17): the signed batch is accepted only for the stored reporter key (no ERC-1271 branch, no direct twin); unpaused as read; the reporter's replacement goes through a guardian Safe whose only owner is the reporter key, so that key must replace itself before its account takes real code.
+2026-12-11T23:04:44Z	rotate-signer-before-migrating|0x3bde56a4d169e446ddb020fa06f7a07aac0e7562	a-3bde56a4	author	finding	confirmed INFORMATIONAL PQ-17 as cyberfriends-3bde56a4-rotate-signer-before-migrating
+2026-12-11T23:05:52Z	rotate-signer-before-migrating|0xa7dce89c262f93e7ee1aace7a9cdecedd1c4db92	a-a7dce89c	author	finding	candidate INFORMATIONAL PQ-17 as contract-a7dce89c-rotate-signer-before-migrating
+2026-12-11T23:06:13Z	rotate-signer-before-migrating|0xa7dce89c262f93e7ee1aace7a9cdecedd1c4db92	reader-84	reader	question	Question: is the signed path live? Unverified code; the owner adds and removes signers and the entry-point deposit is 0, but no check reads the guard on the signed function, and a reviewer rejected the first draft for stating a dormant state without one. To settle: verified or decompiled source, then reads of the guards on the signed entry.
+2026-12-11T23:07:33Z	rotate-signer-before-migrating|0x3bde56a4d169e446ddb020fa06f7a07aac0e7562	reader-84	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-17): the signed pre-mint needs a signature that recovers to the contract owner with no ERC-1271 branch; the presale is off and a toggle can reopen it (dormant as read); the owner's direct reserve mint is a different act.
+2026-12-11T23:07:34Z	rotate-signer-before-migrating|0x3bde56a4d169e446ddb020fa06f7a07aac0e7562	reader-84	file	re-rated	findings/cyberfriends-3bde56a4-rotate-signer-before-migrating.md
+2026-12-11T23:07:34Z	rotate-signer-before-migrating|0xa2abf2b8384c2712be328d494ac48cd63152172d	reader-84	file	re-rated	findings/squeekcore-a2abf2b8-rotate-signer-before-migrating.md
+2026-12-11T23:07:34Z	rotate-signer-before-migrating|0xff9701744974d6ae600a97de82de0598c2fd2ad4	reader-84	file	re-rated	findings/memetokenwillgotozero-ff970174-rotate-signer-before-migrating.md
 2026-12-12T03:05:18Z	signed-shortcut-lost|0x0a9b9624ec97b0ba050e51edc366a8395b2365b5	reader-84	reopen		Routescan has verified source for this address (the lead's check, 2026-12-12) while Sourcify says 404 and Blockscout answers 500, so the card's code: bytecode and empty name may be wrong; taking the row back to re-render once Blockscout answers and to re-check whether the verified source changes the card; deleted findings/contract-0a9b9624-signed-shortcut-lost.md
+2026-12-12T03:48:59Z	signed-shortcut-lost|0x0a9b9624ec97b0ba050e51edc366a8395b2365b5	reader-84	reopen		Routescan has verified source for this address; taken back to re-render and re-check
+2026-12-12T03:51:57Z	signed-shortcut-lost|0x41602ccf9b1f63ea1d0ab0f0a1d2f4fd0da53f60	reader-84	take		
+2026-12-12T03:51:57Z	signed-shortcut-lost|0x57a4df0a04980d60e212dcd4c400a1e644436ef9	reader-84	take		
+2026-12-12T03:51:57Z	signed-shortcut-lost|0x67d85a291fcdc862a78812a3c26d55e28ffb2701	reader-84	take		
+2026-12-12T03:51:57Z	signed-shortcut-lost|0x90fb2a31b4e82f6b5395d3fbb0f6061c8328678a	reader-84	take		
+2026-12-12T03:51:57Z	signed-shortcut-lost|0xa228a3edf6401949396ea0047bc4ed0fef2985c0	reader-84	take		
+2026-12-12T03:51:57Z	signed-shortcut-lost|0xbaa013a15082abef5698158f90cee2b8ff6162be	reader-84	take		
+2026-12-12T03:51:57Z	signed-shortcut-lost|0xbf5014bfaeda2c3a33e4bf8abb8263f31bb36bbf	reader-84	take		
+2026-12-12T03:51:57Z	signed-shortcut-lost|0xc62c08e33040fd2aca62f8c255258b3a4bf66222	reader-84	take		
+2026-12-12T03:51:57Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	reader-84	take		
+2026-12-12T03:51:57Z	signed-shortcut-lost|0xc9950c55126c125173e9319077253d633221283a	reader-84	take		
+2026-12-12T03:51:57Z	signed-shortcut-lost|0xe9e095fc36ba6bfc7086f12c7b18bd2513af4ae0	reader-84	take		
+2026-12-12T03:57:58Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	a-c7f4b3ff	author	question	question
+2026-12-12T03:58:26Z	signed-shortcut-lost|0x41602ccf9b1f63ea1d0ab0f0a1d2f4fd0da53f60	a-41602ccf	author	finding	confirmed INFORMATIONAL PQ-19 as stakeddf-41602ccf-signed-shortcut-lost
+2026-12-12T03:58:27Z	signed-shortcut-lost|0xe9e095fc36ba6bfc7086f12c7b18bd2513af4ae0	a-e9e095fc	author	finding	confirmed INFORMATIONAL PQ-19 as wrappedvara-e9e095fc-signed-shortcut-lost
+2026-12-12T03:58:42Z	signed-shortcut-lost|0xc9950c55126c125173e9319077253d633221283a	a-c9950c55	author	finding	confirmed INFORMATIONAL PQ-19 as pendleerc4626noredeemnodepositupgsy-c9950c55-signed-shortcut-lost
+2026-12-12T03:58:45Z	signed-shortcut-lost|0x67d85a291fcdc862a78812a3c26d55e28ffb2701	a-67d85a29	author	finding	confirmed INFORMATIONAL PQ-19 as asx-67d85a29-signed-shortcut-lost
+2026-12-12T03:58:48Z	signed-shortcut-lost|0xbf5014bfaeda2c3a33e4bf8abb8263f31bb36bbf	a-bf5014bf	author	finding	confirmed INFORMATIONAL PQ-19 as usdfr-bf5014bf-signed-shortcut-lost
+2026-12-12T03:58:49Z	signed-shortcut-lost|0x41602ccf9b1f63ea1d0ab0f0a1d2f4fd0da53f60	reader-84	reader	question	Not settled here; released unsettled.
+2026-12-12T03:58:57Z	signed-shortcut-lost|0xbf5014bfaeda2c3a33e4bf8abb8263f31bb36bbf	a-bf5014bf	author	finding	confirmed INFORMATIONAL PQ-19 as usdfr-bf5014bf-signed-shortcut-lost
+2026-12-12T03:59:02Z	signed-shortcut-lost|0xbaa013a15082abef5698158f90cee2b8ff6162be	a-baa013a1	author	finding	confirmed INFORMATIONAL PQ-19 as stablechaintoken-baa013a1-signed-shortcut-lost
+2026-12-12T03:59:08Z	signed-shortcut-lost|0xc62c08e33040fd2aca62f8c255258b3a4bf66222	a-c62c08e3	author	finding	confirmed INFORMATIONAL PQ-19 as stabletokenv1-c62c08e3-signed-shortcut-lost
+2026-12-12T04:00:30Z	signed-shortcut-lost|0xc9950c55126c125173e9319077253d633221283a	r-c9950c55	refuter	agree	
+2026-12-12T04:00:32Z	signed-shortcut-lost|0x57a4df0a04980d60e212dcd4c400a1e644436ef9	a-57a4df0a	author	not-affected	not-affected
+2026-12-12T04:00:34Z	signed-shortcut-lost|0xbaa013a15082abef5698158f90cee2b8ff6162be	r-baa013a1	refuter	agree	minor: delegateBySig (vote delegation) is a second ECDSA-only signed path, also without ERC-1271, with direct delegate() as alternative; the card names only permit
+2026-12-12T04:00:35Z	signed-shortcut-lost|0xc62c08e33040fd2aca62f8c255258b3a4bf66222	r-c62c08e3	refuter	agree	minor: 'so it is dormant' omits that PAUSER/MINTER roles could restart; wording only
+2026-12-12T04:00:42Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	r-c7f4b3ff	refuter	disagree	The question says the logs are needed; slot 0 = 0 already shows initialize never ran at the block, so the draft should state that (dormant, holds nothing) instead of leaving an open question.
+2026-12-12T04:00:43Z	signed-shortcut-lost|0xbf5014bfaeda2c3a33e4bf8abb8263f31bb36bbf	r-bf5014bf	refuter	agree	
+2026-12-12T04:00:52Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	r-c7f4b3ff	refuter	disagree	The question says the logs are needed; slot 0 = 0 already shows initialize never ran at the block, so the draft should state that (dormant, holds nothing) instead of leaving an open question.
+2026-12-12T04:00:54Z	signed-shortcut-lost|0x67d85a291fcdc862a78812a3c26d55e28ffb2701	r-67d85a29	refuter	disagree	facts: Upgradeable says yes but admin slot is the proxy itself, so nobody can upgrade; header should say no (admin none)
+2026-12-12T04:01:24Z	signed-shortcut-lost|0xc7f4b3fff45a30a9a6f70c025c38246826c5ccd1	reader-84	reader	question	Not settled here; released unsettled.
+2026-12-12T04:01:33Z	signed-shortcut-lost|0xe9e095fc36ba6bfc7086f12c7b18bd2513af4ae0	r-e9e095fc	refuter	agree	
+2026-12-12T04:01:39Z	signed-shortcut-lost|0xe9e095fc36ba6bfc7086f12c7b18bd2513af4ae0	r-e9e095fc	refuter	agree	
+2026-12-12T04:05:09Z	signed-shortcut-lost|0xbaa013a15082abef5698158f90cee2b8ff6162be	reader-84	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): the proxy's permit recovers only through ECDSA (a stub owner answering ERC-1271 is still refused); the proxy is initialized, unpaused and has supply (live as read); a direct approve works.
+2026-12-12T04:05:10Z	signed-shortcut-lost|0x57a4df0a04980d60e212dcd4c400a1e644436ef9	r-57a4df0a	refuter	agree	
+2026-12-12T04:05:10Z	signed-shortcut-lost|0xbf5014bfaeda2c3a33e4bf8abb8263f31bb36bbf	reader-84	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): the proxy's permit is ECDSA-only (a stub owner is refused); live as read (unpaused, supply); a direct approve works.
+2026-12-12T04:05:11Z	signed-shortcut-lost|0xe9e095fc36ba6bfc7086f12c7b18bd2513af4ae0	reader-84	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): the proxy's permit recovers an ECDSA signer and requires the owner (a stub with the ERC-1271 magic value is still refused); not paused, permit executes; a direct approve works.
+2026-12-12T04:05:14Z	signed-shortcut-lost|0xc9950c55126c125173e9319077253d633221283a	reader-84	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): the proxy's permit requires the ECDSA-recovered signer to equal the owner with no ERC-1271 branch; live as read (supply, not paused); a direct approve works.
+2026-12-12T04:05:16Z	signed-shortcut-lost|0xc62c08e33040fd2aca62f8c255258b3a4bf66222	reader-84	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): the proxy's permit is ECDSA-only (an ERC-1271 stub is refused); dormant as read (paused, supply 0); a direct approve works.
+2026-12-12T04:06:27Z	signed-shortcut-lost|0x57a4df0a04980d60e212dcd4c400a1e644436ef9	r2-57a4df0a	refuter	agree	
+2026-12-12T04:06:31Z	signed-shortcut-lost|0x67d85a291fcdc862a78812a3c26d55e28ffb2701	a-67d85a29	author	finding	confirmed INFORMATIONAL PQ-19 as asx-67d85a29-signed-shortcut-lost
+2026-12-12T04:06:33Z	signed-shortcut-lost|0x57a4df0a04980d60e212dcd4c400a1e644436ef9	r2-57a4df0a	refuter	agree	
+2026-12-12T04:07:52Z	signed-shortcut-lost|0x67d85a291fcdc862a78812a3c26d55e28ffb2701	reader-84	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): the proxy's permit and delegateBySig recover by ecrecover only, a valid permit is accepted at the block (live as read); direct approve and delegate work; the proxy's admin slot holds its own address, so the header says no upgrade and no admin (checks).
+2026-12-12T04:07:54Z	signed-shortcut-lost|0x57a4df0a04980d60e212dcd4c400a1e644436ef9	reader-84	reader	removed	not affected: the proxy runs a FiatTokenV2_2 implementation whose permit and authorization functions all end in isValidSignatureNow, which sends a signer with code to ERC-1271 only (ecrecover only for a signer without code); the proxy's implementation slot holds that implementation; two refuters agreed.
+2026-12-12T04:10:01Z	signed-shortcut-lost|0x90fb2a31b4e82f6b5395d3fbb0f6061c8328678a	a-90fb2a31	author	not-affected	not-affected
+2026-12-12T04:10:54Z	signed-shortcut-lost|0x90fb2a31b4e82f6b5395d3fbb0f6061c8328678a	r-90fb2a31	refuter	agree	
+2026-12-12T04:12:18Z	signed-shortcut-lost|0x90fb2a31b4e82f6b5395d3fbb0f6061c8328678a	r2-90fb2a31	refuter	agree	
+2026-12-12T04:12:42Z	signed-shortcut-lost|0x90fb2a31b4e82f6b5395d3fbb0f6061c8328678a	reader-84	reader	removed	not affected: the proxy runs AccountingToken (implementation 0x24961c22), which has no permit, nonces or signature recovery (permit, DOMAIN_SEPARATOR and nonces calls revert); nothing else runs behind the proxy (the beacon slot is empty); two refuters agreed.
+2026-12-12T04:12:44Z	signed-shortcut-lost|0x57a4df0a04980d60e212dcd4c400a1e644436ef9	reader-84	file	removed	
+2026-12-12T04:12:44Z	signed-shortcut-lost|0x67d85a291fcdc862a78812a3c26d55e28ffb2701	reader-84	file	re-rated	findings/asx-67d85a29-signed-shortcut-lost.md
+2026-12-12T04:12:44Z	signed-shortcut-lost|0x90fb2a31b4e82f6b5395d3fbb0f6061c8328678a	reader-84	file	removed	
+2026-12-12T04:12:44Z	signed-shortcut-lost|0xbaa013a15082abef5698158f90cee2b8ff6162be	reader-84	file	re-rated	findings/stablechaintoken-baa013a1-signed-shortcut-lost.md
+2026-12-12T04:12:44Z	signed-shortcut-lost|0xbf5014bfaeda2c3a33e4bf8abb8263f31bb36bbf	reader-84	file	re-rated	findings/usdfr-bf5014bf-signed-shortcut-lost.md
+2026-12-12T04:12:44Z	signed-shortcut-lost|0xc62c08e33040fd2aca62f8c255258b3a4bf66222	reader-84	file	re-rated	findings/stabletokenv1-c62c08e3-signed-shortcut-lost.md
+2026-12-12T04:12:44Z	signed-shortcut-lost|0xc9950c55126c125173e9319077253d633221283a	reader-84	file	re-rated	findings/pendleerc4626noredeemnodepositupgsy-c9950c55-signed-shortcut-lost.md
+2026-12-12T04:12:44Z	signed-shortcut-lost|0xe9e095fc36ba6bfc7086f12c7b18bd2513af4ae0	reader-84	file	re-rated	findings/wrappedvara-e9e095fc-signed-shortcut-lost.md
+2026-12-12T04:13:02Z	signed-shortcut-lost|0xa228a3edf6401949396ea0047bc4ed0fef2985c0	a-a228a3ed	author	finding	candidate INFORMATIONAL PQ-19 as contract-a228a3ed-signed-shortcut-lost
+2026-12-12T04:13:40Z	rotate-signer-before-migrating|0x0c0988e882ceffff0f8da4a645759265d2ca51a5	reader-84	add		the proxy whose EIP-1967 implementation slot holds the bare implementation 0xd7f1785f9f6ece7c328bb72bcd9e7119d568d6c4 (a triage entry removed in #2022; found in #1996); its owner is an EOA and its signature check accepts that owner; the lead asked for the row
+2026-12-12T04:16:05Z	signed-shortcut-lost|0xa228a3edf6401949396ea0047bc4ed0fef2985c0	r-a228a3ed	refuter	agree	
+2026-12-12T04:16:25Z	signed-shortcut-lost|0xa228a3edf6401949396ea0047bc4ed0fef2985c0	r-a228a3ed	refuter	agree	
+2026-12-12T04:17:52Z	signed-shortcut-lost|0xa228a3edf6401949396ea0047bc4ed0fef2985c0	reader-84	reader	re-rated	re-rated from LOW to INFORMATIONAL (PQ-19): the proxy's permit only checks the recovered address (a stub owner answering ERC-1271 is refused); live as read (permit executes); a direct approve works; unverified code, a candidate at bytecode level.
+2026-12-12T04:24:02Z	signed-shortcut-lost|0xa228a3edf6401949396ea0047bc4ed0fef2985c0	reader-84	file	re-rated	findings/contract-a228a3ed-signed-shortcut-lost.md
