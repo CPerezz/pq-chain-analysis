@@ -154,21 +154,22 @@ reviews:
   note: 're-rated: Unverified EtherDelta-style exchange, read from bytecode: trade() fills an order stored by order()
     or whose eth_sign hash recovers (all gas) to the maker; no ERC-1271; withdraw pays the caller''s own balance
     with all gas and no signature. A maker that moves its account to real code loses only the signed route and can
-    post the same order with order(), so it is a migration notice: LOW to INFORMATIONAL, same pattern. Reader correction
-    after the refuter: whose users to mixed, since 0.001 of the 0.008 ETH held is credited to feeAccount, the admin
-    0xc9da...ecb9 (checks fee-acct, fee-bal). Stays candidate: bytecode evidence only.'
+    post the same order with order(): migration notice, LOW to INFORMATIONAL, same pattern. Reader corrections:
+    whose users to mixed after the refuter (0.001 of the 0.008 ETH held is credited to feeAccount, the admin 0xc9da...ecb9;
+    checks fee-acct, fee-bal); and, reopened, What happens now says the contract is idle (0 calls in 90 days) but
+    its signed path open. Stays candidate: bytecode evidence only.'
 - who: "reader-47"
   date: 2026-12-12
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show trade skips recovery when orders[maker][hash] is set (or), else ecrecover must equal the maker (ecr, cmp); order() stores it unsigned (store) and withdraw pays unsigned"
-  claims: "7b3244f3f2abc26ae731daa21919342f3d1717aa4728f8a0ea0d1961e555484b"
+  claims: "05d509549ef1ca5d1b8076b0d006eda1c760f021c3b708425a1cb382f659cc32"
 related: []
 ---
 
 ## What happens
 
-This exchange fills a maker's order when the maker signed it with ECDSA or posted it on chain with order(). A maker whose account takes real code loses the signed route only; an EIP-7702 delegation keeps it, and withdrawals take no signature.
+This exchange fills an order the maker signed with ECDSA or posted with order(). It is idle, with no calls in 90 days, but open. A maker whose account takes real code loses the signed route only; an EIP-7702 delegation keeps it, and withdrawals need no signature.
 
 ## Evidence
 
