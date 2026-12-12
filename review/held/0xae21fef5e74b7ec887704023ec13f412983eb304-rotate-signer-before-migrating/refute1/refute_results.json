@@ -1,8 +1,0 @@
-[
- {
-  "id": "has-1271",
-  "says": "ERC-1271 selector is in the runtime code",
-  "status": "ok",
-  "found": "present in 17,263 bytes"
- }
-]

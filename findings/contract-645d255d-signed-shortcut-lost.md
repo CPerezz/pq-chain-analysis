@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one ecrecover with all gas compared to owner, INVALID_SIGNER; 0x1626ba7e and 0x0b135d3f both absent; approve from the creator returns true; no ETH"
   claims: "a89e33e0f0cd434d860143ff7e7fa315d42d4f0a5264ba02b74492b5c55488bb"
+- who: "skylenet:T-01a26608-2e5f-7085-9286-4aa73d0398a9, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit reverts INVALID_SIGNER on a wrong signature; no 1626ba7e, 20c13b0b or OZ 5.6 form 0b135d3f in the 6,622 bytes; a direct approve works; the creator's 3 used permits show the path live"
+  claims: "a89e33e0f0cd434d860143ff7e7fa315d42d4f0a5264ba02b74492b5c55488bb"
 related: []
 ---
 

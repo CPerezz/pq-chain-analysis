@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit selector, Uniswap V2 typehash and INVALID_SIGNATURE text in the code, approve present; reserves 0.0948 aUSD (8 dp) and 1.94 aMANA (18 dp), unpriced"
   claims: "0fd93b98821565ffd3bf0eb9531d0e7393d5e25a3ec07af41743acc39406dd40"
+- who: "skylenet:T-01a26608-2e5f-7085-9286-4aa73d0398a9, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit 0xd505accf beside approve 0x095ea7b3; no 1626ba7e or 20c13b0b anywhere in the 16,099-byte code; a wrong signature reverts UniswapV2: INVALID_SIGNATURE; reserves last set 2020-07-24"
+  claims: "0fd93b98821565ffd3bf0eb9531d0e7393d5e25a3ec07af41743acc39406dd40"
 related: []
 ---
 

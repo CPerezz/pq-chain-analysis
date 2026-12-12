@@ -131,7 +131,9 @@ class SourceOutage(RuntimeError):
 def sources_of(address: str, cache: Path | None) -> dict[str, str]:
     """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified: Sourcify
     has no match (404) and Blockscout says so (a body without `is_verified`, or 404). Any other answer (a rate limit, 5xx, a
-    network error, an empty body) is not an answer: tried again, then SourceOutage. Fetched once per address and run."""
+    network error, an empty body) is not an answer: tried again, then SourceOutage. Fetched once per address and run.
+    Routescan is never consulted here: its source does not back a card's `code` fact (new_finding.verification), so a
+    `source` check must not pass on it where the card says bytecode."""
     if not re.fullmatch(r"0x[0-9a-fA-F]{40}", str(address)):  # it becomes a file name and part of a URL
         return {}
     key = address.lower()
@@ -670,29 +672,46 @@ def selftest_sources() -> list[str]:
 
 
 def selftest_verification() -> list[str]:
-    """The name and code facts with Sourcify and Blockscout stubbed (#1861): both sites timing out once and then
-    answering reads the code as verified, both answering that it is not verified fails a card that claims it, and
-    sites that keep failing make the facts a read that could not run, not a FAIL on them."""
+    """The name and code facts with Sourcify, Blockscout and Routescan stubbed (#1861, #2036): both sites timing out
+    once and then answering reads the code as verified, both answering that it is not verified fails a card that
+    claims it, and sites that keep failing make the facts a read that could not run, not a FAIL on them. When
+    Blockscout 500s, Routescan's answer that it is not verified settles a `bytecode` card, its answer that it is
+    verified does not count, and all three sites failing leaves the facts could-not-run."""
     flaky, plain, down = "0x" + "b1" * 20, "0x" + "b2" * 20, "0x" + "b3" * 20
+    rno, ryes, rdown = "0x" + "b4" * 20, "0x" + "b5" * 20, "0x" + "b6" * 20
     asked: list[str] = []
 
     def http_get(url):
         asked.append(url)
+        site = "sourcify" if "sourcify" in url else "routescan" if "routescan" in url else "blockscout"
         if flaky in url:  # the 2026-12-11 flake: a timeout at each site, then the answer
             if sum(flaky in u and url.split("/")[2] in u for u in asked) == 1:
                 raise TimeoutError("timed out")
-            return (404, {"match": None}) if "sourcify" in url else (200, {"is_verified": True, "name": "RubiToken"})
-        if down in url:
-            return (429, None) if "sourcify" in url else (503, None)
-        return (404, {"match": None}) if "sourcify" in url else (200, {"creation_status": "success"})
+            return (404, {"match": None}) if site == "sourcify" else (200, {"is_verified": True, "name": "RubiToken"})
+        if down in url:  # Sourcify and Blockscout down
+            return (503, None)
+        if rno in url:  # the outage: Blockscout 500s, Routescan answers that it is not verified
+            if site == "blockscout":
+                return (500, None)
+            return (404, {"match": None}) if site == "sourcify" else (
+                200, {"status": "1", "message": "OK", "result": [{"ContractName": "", "SourceCode": "",
+                                                                  "ABI": "Contract source code not verified"}]})
+        if ryes in url:  # Blockscout 500s and Routescan has the source: that answer never counts
+            if site == "blockscout":
+                return (500, None)
+            return (404, {"match": None}) if site == "sourcify" else (
+                200, {"status": "1", "message": "OK", "result": [{"ContractName": "Coin", "SourceCode": "contract Coin {}"}]})
+        if rdown in url:  # Blockscout 500s and Routescan down too: nothing settles it
+            return (404, {"match": None}) if site == "sourcify" else (500, None)
+        return (404, {"match": None}) if site == "sourcify" else (200, {"creation_status": "success"})
 
     def read_facts(address, block, names=True, valuer=None):
         ok, name = nf.verification(address) if names else (False, "")
         return {"code_bytes": 100, "proxy_of": None, "upgradeable": "no", "admin": "", "verified": ok, "name": name}, []
 
-    def facts(address: str) -> list[tuple[str, str, str]]:
+    def facts(address: str, code: str = "verified") -> list[tuple[str, str, str]]:
         head = {"block": 1, "contract": {"address": address, "name": "RubiToken", "upgradeable": "no", "admin": "",
-                                         "code": "verified"}, "checks": []}
+                                         "code": code}, "checks": []}
         try:
             return [r for r in check_facts(head, {"names": True}) if r[0] in ("contract.name", "contract.code")]
         except Exception as e:  # noqa: BLE001 - a selftest reports, it does not crash
@@ -709,9 +728,21 @@ def selftest_verification() -> list[str]:
         if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", FAIL)] or any(
                 x.startswith("could not run") for _, _, x in got):
             wrong.append(f"selftest: both sites answer not verified: {got}, expected name and code FAIL on the facts")
+        got = facts(rno, "bytecode")
+        if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", OK)]:
+            wrong.append(f"selftest: Blockscout 500 and Routescan not verified: {got}, expected the code fact ok on a bytecode card")
+        got = facts(rno)
+        if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", FAIL)]:
+            wrong.append(f"selftest: Blockscout 500 and Routescan not verified: {got}, expected a verified card to FAIL")
+        got = facts(ryes)
+        if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
+            wrong.append(f"selftest: Blockscout 500 and Routescan verified: {got}, expected name and code that could not run")
+        got = facts(rdown)
+        if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
+            wrong.append(f"selftest: all three sites failing: {got}, expected name and code that could not run")
         got = facts(down)
         if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
-            wrong.append(f"selftest: both sites keep failing: {got}, expected name and code that could not run")
+            wrong.append(f"selftest: Sourcify and Blockscout keep failing: {got}, expected name and code that could not run")
     finally:
         nf.http_get, nf.read_facts, time.sleep = old
     return wrong
