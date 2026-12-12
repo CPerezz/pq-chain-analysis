@@ -169,6 +169,26 @@ class VerificationOutage(RuntimeError):
 
 
 ROUTESCAN = "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api"
+BLOCKSCOUT_V1 = "https://eth.blockscout.com/api"
+# addresses whose last `not verified` rests on Routescan alone (both Blockscout APIs gave no answer): it settles a
+# `bytecode` fact, but cannot refute a `verified` one, since some code only Blockscout has the source of (its own
+# verification or its bytecode matches; 0xb57c84aa on 2026-12-12)
+SECOND_ONLY: set[str] = set()
+
+
+def blockscout_v1(address: str) -> tuple[bool | None, str]:
+    """Blockscout's older Etherscan-compatible API (`getsourcecode`), asked when its v2 API gives no answer: (True,
+    name) when it shows the source, (False, "") when it answers with none, (None, "") when it gives no answer. It is
+    Blockscout's own answer, so it counts as Blockscout's both ways."""
+    try:
+        status, body = http_get(f"{BLOCKSCOUT_V1}?module=contract&action=getsourcecode&address={address}")
+    except Exception:  # noqa: BLE001 - a network error: no answer
+        return None, ""
+    if status == 200 and isinstance(body, dict) and str(body.get("status")) == "1" \
+            and isinstance(body.get("result"), list) and body["result"]:
+        item = body["result"][0] or {}
+        return (True, item.get("ContractName") or "") if item.get("SourceCode") else (False, "")
+    return None, ""
 
 
 def routescan_verified(address: str) -> tuple[bool | None, str, str]:
@@ -198,6 +218,7 @@ def verification(address: str) -> tuple[bool, str]:
     showing the code verified is not accepted: Blockscout did not answer, and a `verified` fact from it alone would
     flip when Blockscout comes back. Any other answer is not an answer: tried again, then VerificationOutage."""
     why = ""
+    SECOND_ONLY.discard(address.lower())
     for pause in (0, *VERIFICATION_PAUSES):
         time.sleep(pause)
         failed = []
@@ -220,12 +241,17 @@ def verification(address: str) -> tuple[bool, str]:
         if not failed:
             return False, ""
         if len(failed) == 1 and failed[0].startswith("Blockscout"):
-            # Blockscout gave no clear answer and Sourcify said no match: Routescan is the second answer for
-            # `not verified`, so that an outage cannot hold a card on unverified code. Asked only when it is the one
-            # site that failed this try, so the negative rests on as many answers as before; its `verified` answer
-            # never counts (see the docstring).
+            # Blockscout's v2 API gave no clear answer and Sourcify said no match: Blockscout's v1 API is asked first,
+            # since it is Blockscout's own answer (it shows a source the v2 API errs on). If it gives none either,
+            # Routescan is the second answer for `not verified`, so that an outage cannot hold a card on unverified
+            # code. Asked only when Blockscout is the one site that failed this try; Routescan's `verified` answer
+            # never counts, and its `not verified` is marked in SECOND_ONLY (see there).
+            v1, v1_name = blockscout_v1(address)
+            if v1 is not None:
+                return v1, v1_name
             routescan, _, routescan_why = routescan_verified(address)
             if routescan is False:
+                SECOND_ONLY.add(address.lower())
                 return False, ""
             failed.append(routescan_why)  # Routescan shows it verified, or gave no answer either: still not settled
         why = "; ".join(failed)
