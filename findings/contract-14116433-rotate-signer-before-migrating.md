@@ -222,7 +222,7 @@ checks:
   - '0x141164335d78c924e3b9656a66b74cee28af289f'
   is: 39822031969393673
   at: 16533261
-  says: 0.0164 ETH left the contract in the cited claim's block
+  says: the balance after the cited claim's block, which fell by the claim's amount
   for:
   - evidence-1
   - what
@@ -251,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Stored signer in slot 1 checked by ecrecover only (cmp, no1271); owner-only updateSigner (setter-owner/other); not paused and a fresh claim fails only on the signature (live)."
   claims: "df192ecaa0f49222b1dbe0540519a6e731b446b571c1ec89f6fe66570948babe"
+- who: "reader-41, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA-only claim check (cmp, recover, no 1271 selectors), path live (paused false, fresh claim fails only at signature), owner-only updateSigner and sweep pass; 0.0164 ETH matches balances"
+  claims: "68188d156fa0228337874d93bd497c6ddc4c7eff6c333b348b7c6e9a2cf3037c"
 related: []
 ---
 
