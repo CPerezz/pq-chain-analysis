@@ -229,7 +229,13 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26263-878c-70e8-8b6a-d98aa5ee2bd0, DeepSeek"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A purchase reverts BadSignature unless the recovered address equals signer() (storage slot 4, shown by a slot-4 override accepting a fresh key), and setSigner is owner-only and the only writer."
+  claims: "714534d38b5a2f029f352101140bfc3e99cad94c5af3b51719b39f2727b75ef8"
 related: []
 ---
 

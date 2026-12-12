@@ -326,7 +326,13 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26263-878c-70e8-8b6a-d98aa5ee2bd0, DeepSeek"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The paymaster signature is checked against the signers map, and addSigner/removeSigner are admin- or manager-only and succeed from the two role holders the card names."
+  claims: "b454f773ae4d5223732cc99b6c1092d03b30ebf2e6385f7723504b150dccbb9e"
 related: []
 ---
 
