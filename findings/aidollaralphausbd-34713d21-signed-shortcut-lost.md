@@ -289,7 +289,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-34713d21, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-67, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: AIDollarAlphaUSBD''s permit recovers with ecrecover and compares with the holder named in the
+    call, with no ERC-1271 dispatch (its own isValidateSignature is a manager-only view), beside a direct approve
+    that stays open. A holder loses only the signed way, and only by moving its own account to real code: re-rated
+    LOW to INFORMATIONAL (migration notice, PQ-19). Live at the block (a fresh permit succeeds; no pause, role or
+    switch on the path). This address holds no USBD and no ETH; the six other copies are their own rows. Refuter
+    agreed; no corrections. Checked with verify_card.py (accept).'
+- who: "reader-67"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA against the named holder (ERC20Permit 44-67), a fresh permit succeeds at the block, approve stays open, no 1271 dispatch; the admin Safe can toggle withdrawals but not permit"
+  claims: "23e2285b84a3e2ed4247655d9c5ee63175a83f18da1897e9cf80db8367f2483a"
 related: []
 ---
 
@@ -325,4 +347,4 @@ permit (ERC20Permit.sol, line 44) is the vault's EIP-2612 entry point. Its guard
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.
