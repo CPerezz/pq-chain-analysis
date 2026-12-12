@@ -490,3 +490,4 @@ at	key	who	step	outcome	detail
 2026-12-12T08:08:17Z	rotate-signer-before-migrating|0x943c6aa707bb05e7c11eca3797a0d71e57017170	reader-41	file	kept	findings/contract-943c6aa7-rotate-signer-before-migrating.md
 2026-12-12T08:08:17Z	signed-shortcut-lost|0x483826e4daa91eb05a8e848bdb0c604bbaacccdf	reader-41	file	kept	findings/contract-483826e4-signed-shortcut-lost.md
 2026-12-12T08:08:17Z	signed-shortcut-lost|0x594b80e32fe4769e351369afcfff7ab33ff742ba	reader-41	file	kept	findings/contract-594b80e3-signed-shortcut-lost.md
+2026-12-12T09:39:18Z	rotate-signer-before-migrating|0x1d32686d241a54a40030c3833071fdbfbc1b04a3	reader-41	reopen		Pulled from #2059 while Blockscout cannot answer for its name read; refiled when it does.; deleted findings/linkdropmastercopy-1d32686d-rotate-signer-before-migrating.md
