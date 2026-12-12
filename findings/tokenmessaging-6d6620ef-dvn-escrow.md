@@ -2,7 +2,7 @@
 id: tokenmessaging-6d6620ef-dvn-escrow
 format: 2
 title: 'Stargate token messaging releases pool tokens on forgeable DVN signatures'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'Forged DVN signatures release the pools'' tokens; the owner can switch DVNs once post-quantum ones exist.'
 category: quantum-exposure
@@ -409,6 +409,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pools' getAddressConfig() 4th field (tokenMessaging, StargateBase.sol:113) equals 0x6d6620ef in all five wired-* checks; 3 ECDSA DVNs required, pools unpaused (pause-usdc..pause-eurc, status 1)."
   claims: "92d84978d93675e72c39d3b7738e5162d5350e53e167c262ebb81682730bfea7"
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pools' tokenMessaging is this contract (wired-*), unpaused (pause-*), capped by poolBalance; 3 ECDSA DVNs required on 30102 (config-30102), default 4; delegate multisig ECDSA, threshold 5."
+  claims: "dfeddf73b31a1aead5344ab976ee7e7df645333333cba54684b16b466fe4e6a0"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
@@ -447,3 +453,4 @@ The owner and the endpoint delegate (delegate) is the OneSig multisig 0xbe634b03
 - 2026-12-11: judgment written for issue #1891; proposed MEDIUM.
 - 2026-12-11: code_url points at Sourcify; the scaffold's Etherscan link was not confirmed to show source.
 - 2026-12-12: #1973: speaks by eid only (no chain-name check); payout cap is poolBalanceSD, not token balance; activity emptied (no study); unchecked counts/claims dropped; added config checks for 30184/30362. Reviewer rejections: removed remaining chain names; added pause-* (all open) and wired-* (each pool's tokenMessaging is this contract) checks.
+- 2026-12-12: #1973: confirmed after an independent reviewer pass (second reader; not the finder).

@@ -2,7 +2,7 @@
 id: hyperc20collateral-e78fa49b-multisig-ism-validators
 format: 2
 title: Hyperlane USDT warp route pays out on three forgeable domain-1983 keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging both validators' keys and the relayer's key releases the collateral; fixing it needs the owner and the relayer.
 category: quantum-exposure
@@ -389,6 +389,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: Mailbox delivery (impl slot 0x7b4d881c), 3-of-3 aggregation with 2-of-2 ECDSA validators (recover), TrustedRelayerIsm EOA relayer (nonce 299972), live and unpaused, owner Safe 3-of-4."
   claims: "e64f25d8f23513458df3c79d5075dba9cda5b6624ef7c30da7aa6999193359e3"
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: 3-of-3 ISM with 2-of-2 ECDSA validators (Mailbox.sol, AbstractMultisigIsm.sol:87) plus EOA TrustedRelayerIsm; USDT 307,031 held; liveness stated (enrolled router, unpaused)."
+  claims: "019bacfb957333eff83027c286edba2b6c326499bd26fa6b1ad0f8bdc2138ee8"
 related: []
 ---
 
@@ -425,3 +431,4 @@ Mailbox.process checks version/destination/novelty, records deliveries[_id]={pro
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: judgment and checks written (parithosh:01a25f3a-cd7a).
 - 2026-12-12: #1973: fixed recover/evidence-2's wrong impl citation (0xd4dacca0 -> 0x5371942d, per module-impl/recover-live); reworded the relayer as a delivery dependency; added admin/owner/Safe checks. Replaced the chain name with "domain 1983" throughout; added a liveness Checks bullet from the enrollment/not-paused guards. Reviewer pass 2: added the relayer's own key as a third forgeable key (relayer-nonce: signed on chain); rewrote title/justification/what/evidence/action for all three keys; MEDIUM stands, since the owner's ISM swap alone doesn't cover the relayer leg. Reviewer pass 3: added mailbox-impl (storage: 0xc005dc82's EIP-1967 slot = 0x7b4d881c, backing the Mailbox evidence link) and safe-owners (getOwners(): 4 signers, confirming the 3-of-4 Safe).
+- 2026-12-12: #1973: confirmed after an independent reviewer pass (second reader; not the finder).
