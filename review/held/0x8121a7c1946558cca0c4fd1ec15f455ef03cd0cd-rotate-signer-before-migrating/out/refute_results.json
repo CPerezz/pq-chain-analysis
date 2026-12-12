@@ -1,0 +1,146 @@
+[
+ {
+  "id": "code",
+  "says": "the address runs the 15,167-byte verified pool contract itself, not a proxy, clone or delegation",
+  "status": "ok",
+  "found": "contract, 15,167 bytes"
+ },
+ {
+  "id": "initflag",
+  "says": "Initializable's _initialized/_initializing flags occupy slot 0 (the most-base OZ contract; the bytecode reads slot 0 24 times for its initializer guards): the pool's initialize has never run",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "initsim",
+  "says": "a simulated initialize succeeds at the block, returning no data: the initializer is unconsumed (it would revert with 'Initializable: contract is already initialized' if it had run)",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "ownerzero",
+  "says": "no owner; the deployed layout keeps _owner in slot 151 (0x97, read 19 times in the bytecode), which also reads zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "notaryslot",
+  "says": "_notary reads zero: the deployed gapped OZ layout puts the pool's variables at 201+, and slot 0xcc is read exactly once in the bytecode, by the line-488 comparison with the recovered signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "operatorslot",
+  "says": "_operator reads zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "bondslot",
+  "says": "_bondContract, read 12 times in the bytecode by the stake and unstake paths, reads zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "tokpolslot",
+  "says": "_polygonToken, the staking token the pool would move, reads zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "tokankrslot",
+  "says": "_ankrToken, the fee token the signed path would transfer (read once in the bytecode, at line 339), reads zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "stakerslot",
+  "says": "_pendingStakers is an empty array (its head slot holds the length): no user's stake sits in this pool",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "claimamtslot",
+  "says": "_pendingClaimAmounts is an empty array",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "claimerslot",
+  "says": "_pendingClaimers is an empty array: no user waits on this pool to pay out",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ethbalance",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "unstakefn",
+  "says": "the unstake entry points take a fee, a use-before block and one signature, and hand all three to the fee collector in the same call",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 269-270: function unstake(uint256 amount, uint256 fee, uint256 useBeforeBlock, bytes memory signature) override external payable "
+ },
+ {
+  "id": "sigcollect",
+  "says": "a token-fee unstake must pass the signature check before the fee moves",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 333-339: } else { require(block.number < useBeforeBlock, \"PolygonPool: fee approval expired\"); require( _checkUnstakeAnkrFeeSigna"
+ },
+ {
+  "id": "nosigpath",
+  "says": "the unstake branch that takes no signature collects an ETH fee and never recovers a signature",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 328-328: if (fee == 0 && useBeforeBlock == 0) {"
+ },
+ {
+  "id": "sigcheck",
+  "says": "the only recovery in the code, compared with the stored notary key",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 488-488: return ECDSAUpgradeable.recover(payloadHash, signature) == _notary;"
+ },
+ {
+  "id": "recoverzero",
+  "says": "tryRecover returns a zero signer with an error for a failed recovery and recover rethrows it, so the comparison against a zero key can never be true",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 170-172: address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "setnotary",
+  "says": "the trusted key is replaceable by the owner alone; the other writer of _notary is initialize at line 75",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 451-452: function setNotary(address notary) public onlyOwner { _notary = notary;"
+ },
+ {
+  "id": "initpublic",
+  "says": "initialize is public and the initializer is unconsumed, so anyone could start the pool fresh",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 70-70: function initialize(address operator, address polygonToken, address ankrToken, address feeCollector) public initializer "
+ },
+ {
+  "id": "initnotary",
+  "says": "initialize sets the notary from its operator argument; the owner it creates is its caller",
+  "status": "ok",
+  "found": "/contracts/upgrades/PolygonPool_R8.sol lines 75-75: _notary = operator;"
+ },
+ {
+  "id": "execfalse",
+  "says": "a valid signature over this pool by a working account returns false at the block: the comparison target is unset",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "execunstake",
+  "says": "the signed unstake path fails end to end at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: PolygonPool: invalid unstake fee signature', 'data': '0x08c379a0000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "execnosig",
+  "says": "even the branch without a signature cannot complete here: with the bond contract unset the call reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ }
+]
