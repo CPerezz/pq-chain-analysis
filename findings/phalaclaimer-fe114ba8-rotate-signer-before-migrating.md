@@ -275,9 +275,12 @@ checks:
   says: the contract names the asset it claims a Phala asset
   for:
   - project
-- id: docs
-  ref: https://github.com/phala-network/phala-docs/blob/53277cbbd29ef1be979259e5b59beea949e1d6be/network/overview/get-pha-and-transfer.mdx
-  says: Phala's own docs name PHA and vPHA at the two token addresses this contract stores as its asset and vault
+- id: project-name
+  source: '0x44aadf7d16c96e34d2ba0b4d15eebd4792107bda'
+  file: src/PhalaClaimer.sol
+  line: 45
+  has: contract PhalaClaimer is KhalaClaimer {
+  says: the verified contract names itself PhalaClaimer
   for:
   - project
 sources:
@@ -314,6 +317,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim recovers with ECDSA and compares the stored signer; setSigner is owner-only on a live EOA; the signer is set and adminClaim can pay, so the path is live."
   claims: "342ddab7ea4641c86594827feed2f834700fee58f6515e3c2ff489debeb3316d"
+- who: "skylenet:T-01a265ec-d446-77f7-b7e3-98c34460a671, DeepSeek"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim recovers with ECDSA and compares the stored signer; setSigner is owner-only on a live EOA; the verified contract names itself PhalaClaimer, backing project phala."
+  claims: "86b269ee91e8f39c6c396b3f4a4f794ddf14869edf9d505f23d858777f0ebb06"
 related: []
 ---
 
