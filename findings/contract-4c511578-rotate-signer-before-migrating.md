@@ -169,7 +169,28 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-4c511578, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-78, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Unverified contract that passes its stored signer 0xf70da978 to one of two verifiers (slots 4 and
+    6), each requiring an ECDSA recovery to that signer, no ERC-1271; the owner installs a new signer with proposeSigner
+    and activateSigner after a one-day delay. PQ-17 migration notice, INFORMATIONAL, candidate (bytecode evidence;
+    who calls it and who holds the key stay open). Refuter agreed; it noted the card does not say what the signed
+    request authorises, which stays among the open questions.'
+- who: "reader-78"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every card check passes at the block; only the name, code and source lookups could not run (Blockscout HTTP 500, Sourcify 404 for unverified code)."
+  claims: "a78eb636618d00903e3cec56731ed566dd3ff72154a6371c89205e58c577b0bd"
 related: []
 ---
 
@@ -205,4 +226,4 @@ Read from the runtime bytecode (unverified). The two view entry points (0x6e88ab
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: reviewed again and rewritten from checks that were re-run.
