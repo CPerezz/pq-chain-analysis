@@ -1,0 +1,248 @@
+[
+ {
+  "id": "gate",
+  "says": "createEscrow accepts calls from the gateway contract only",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Must be gateway contract', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "open-bad",
+  "says": "a trade whose signature does not recover to the stored signer is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Must be signer', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "open-ok",
+  "says": "with slot 6 set to the signing key, the trade passes the signature check and stops at the data store",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Must be dexc2c', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "cancel-bad",
+  "says": "a seller's cancel (the last argument is the seller) is refused without the stored signer's signature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Must be signer', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "cancel-ok",
+  "says": "with the stored signer set to the key that signed, the seller's cancel passes the signature check and reaches the escrow lookup",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Escrow does not exists', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "slot",
+  "says": "signer() reads the slot the override replaces, slot 6",
+  "status": "ok",
+  "found": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer at the block",
+  "status": "ok",
+  "found": "0x8e7d2ecd5f0c96e40cef74c9bb366f73f30dfea7"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer's account has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the recovery calls the precompile at address 1 with all remaining gas",
+  "status": "ok",
+  "found": "present in 24,462 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "the code has no ERC-1271 function selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271-old",
+  "says": "the code has no legacy ERC-1271 function selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "rotate",
+  "says": "setSigner succeeds when the owner calls it",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "rotate-auth",
+  "says": "setSigner refuses any other caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ds-auth-unauthorized', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020)"
+ },
+ {
+  "id": "rotate-store",
+  "says": "the one write of an address into slot 6, the body of setSigner",
+  "status": "ok",
+  "found": "present in 24,462 bytes"
+ },
+ {
+  "id": "authority",
+  "says": "no authority contract is set, so the owner alone passes the auth check",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x3ac540649f7dbbb8de29f91713f46ea6342fb801"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent transactions",
+  "status": "ok",
+  "found": "32"
+ },
+ {
+  "id": "gw",
+  "says": "the gateway this contract accepts",
+  "status": "ok",
+  "found": "0xf2d48b82f2f90a0d589ea144579c6f8c5a10f652"
+ },
+ {
+  "id": "gw-points",
+  "says": "the gateway's stored target is this contract",
+  "status": "ok",
+  "found": "0x0000000000000000000000009a009f7ab7f3245cacf6c953d865a23ca1afceaf"
+ },
+ {
+  "id": "store",
+  "says": "this contract's data store",
+  "status": "ok",
+  "found": "0x000000000000000000000000de10b97ece8d31f2a0fbe1586c280e0950f9dbae"
+ },
+ {
+  "id": "dexc2c",
+  "says": "the data store serves another contract",
+  "status": "ok",
+  "found": "0x98454073c701744186c54eebe0877b6d8f6da4c5"
+ },
+ {
+  "id": "store-refuses",
+  "says": "the data store refuses this contract's writes",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Must be dexc2c', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "store-owner",
+  "says": "the data store has the same owner",
+  "status": "ok",
+  "found": "0x3ac540649f7dbbb8de29f91713f46ea6342fb801"
+ },
+ {
+  "id": "reopen",
+  "says": "setDexC2C succeeds when the owner calls it",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "reopen-auth",
+  "says": "nobody else can",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ds-auth-unauthorized', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020)"
+ },
+ {
+  "id": "reopen-here",
+  "says": "setEscrowData does not revert when the owner calls it",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "enabled",
+  "says": "the contract is enabled",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth-listed",
+  "says": "ETH is an allowed trade asset",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "relay-party",
+  "says": "relay compares its recovered address with the trade's buyer and seller, not the stored signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Unrecognised party', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000)"
+ },
+ {
+  "id": "resolve-party",
+  "says": "resolveDispute, sent for the arbitrator, requires a buyer's or seller's signature, not the stored signer's",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Must be buyer or seller', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "reopen-store",
+  "says": "the data store's one write of an address into slot 2, the body of setDexC2C",
+  "status": "ok",
+  "found": "present in 6,584 bytes"
+ },
+ {
+  "id": "reopen-slot",
+  "says": "with slot 2 of the data store set to this contract, its write passes the caller check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Escrow not exists', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ },
+ {
+  "id": "reopen-here-store",
+  "says": "this contract's one write of an address into slot 2, the body of setEscrowData",
+  "status": "ok",
+  "found": "present in 24,462 bytes"
+ },
+ {
+  "id": "relay-cancel",
+  "says": "relay, instruction 2, signed only by the seller 0x283acb40cc56f11e8765a7b084cac4f27507da52 (caller = seller), cancels an existing ...",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "relay-cancel-relayer",
+  "says": "the same seller-signed cancel, submitted with the relayer as caller, also completes without the stored signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "cancel-to-51de",
+  "says": "after the signer check, sellerCancel jumps into the cancel body at 0x51de",
+  "status": "ok",
+  "found": "present in 24,462 bytes"
+ },
+ {
+  "id": "relay-to-51de",
+  "says": "relay sends instruction 2 from a recovered seller into the same cancel body at 0x51de",
+  "status": "ok",
+  "found": "present in 24,462 bytes"
+ },
+ {
+  "id": "seller-eoa",
+  "says": "the test seller is a plain account",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

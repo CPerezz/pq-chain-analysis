@@ -1,0 +1,80 @@
+[
+ {
+  "id": "permit-src",
+  "says": "permit recovers the signer and compares it with the owner argument",
+  "status": "ok",
+  "found": "__Token__.sol lines 1368-1371: address signer = ECDSA.recover(hash, v, r, s); if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); }"
+ },
+ {
+  "id": "ecrec-src",
+  "says": "the recovery is the ecrecover builtin",
+  "status": "ok",
+  "found": "__Token__.sol lines 841-841: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "approve-src",
+  "says": "approve sets the caller's allowance with no signature",
+  "status": "ok",
+  "found": "__Token__.sol lines 1161-1165: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+ },
+ {
+  "id": "approve-call",
+  "says": "a holder's direct approve succeeds at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "permit-ok",
+  "says": "a permit correctly signed by a fresh EOA (0x6017...9f09) succeeds at the block: the signed path is open",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "permit-ok-code",
+  "says": "with code at the signer the pre-EIP-8151 node still accepts the permit: the contract itself has no code-dependent path, only ecrecover decides",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 path",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "permit-sel",
+  "says": "the runtime code at this address has permit",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "name",
+  "says": "the token's name",
+  "status": "ok",
+  "found": "namko"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol",
+  "status": "ok",
+  "found": "nam"
+ },
+ {
+  "id": "supply",
+  "says": "the token has a minted supply",
+  "status": "ok",
+  "found": "1000000000000000"
+ },
+ {
+  "id": "ownerbal",
+  "says": "the owner holds most of the supply; others hold the rest",
+  "status": "ok",
+  "found": "999896277037145"
+ },
+ {
+  "id": "eth0",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

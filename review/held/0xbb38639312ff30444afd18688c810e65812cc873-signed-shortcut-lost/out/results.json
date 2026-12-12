@@ -1,0 +1,152 @@
+[
+ {
+  "id": "ecrecover",
+  "says": "the recovery calls the ecrecover precompile (address 1) with all remaining gas",
+  "status": "ok",
+  "found": "present in 7,188 bytes"
+ },
+ {
+  "id": "ecdsa-revert",
+  "says": "OpenZeppelin ECDSA's revert 'ECDSA: invalid signature' for a recovery that returns no address is in the code",
+  "status": "ok",
+  "found": "present in 7,188 bytes"
+ },
+ {
+  "id": "recover-fn",
+  "says": "the dispatcher routes selector 0x9dcdf85b, the recovery function",
+  "status": "ok",
+  "found": "present in 7,188 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "nor through the legacy ERC-1271 interface",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "sim-recover",
+  "says": "with a test key stored for the user, its signed request moves the vault to the new owner and stores keys and hashes as said",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000030000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf21aa42a1c8972aa4a891fa0fc8ddadbdcbb8eb4f6cc924d9f4845bcf9d4d485200000000"
+ },
+ {
+  "id": "sim-wrong-key",
+  "says": "the same request signed by another key reverts: the recovered address must be the user's stored key",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ },
+ {
+  "id": "sim-wrong-secret",
+  "says": "a request whose two values do not hash to the stored recovery hash reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid recovery hash', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002)"
+ },
+ {
+  "id": "sim-registered",
+  "says": "an account that already has a key is not given another one: the request reverts when the new owner's stored key differs",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Security data mismatch', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "real-key-refuses",
+  "says": "at the block the vault owner's real stored key is checked: a request signed by the test key reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid signature', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000)"
+ },
+ {
+  "id": "key-stored",
+  "says": "the security store holds 0xefd7...caeb as the recovery key of vault owner 0xed95...483b",
+  "status": "ok",
+  "found": "0x000000000000000000000000efd7332c6e895ebf9c8c96a95338fde0c361caeb"
+ },
+ {
+  "id": "key-code",
+  "says": "the recovery key's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "key-nonce",
+  "says": "the recovery key has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "store-agent",
+  "says": "the security store names this contract as the one allowed to write it",
+  "status": "ok",
+  "found": "0x000000000000000000000000bb38639312ff30444afd18688c810e65812cc873"
+ },
+ {
+  "id": "store-guard",
+  "says": "the store's write function reverts 'Caller must be SecurityAgent' for any other caller",
+  "status": "ok",
+  "found": "present in 1,169 bytes"
+ },
+ {
+  "id": "fac-agent",
+  "says": "the vault factory points to this contract",
+  "status": "ok",
+  "found": "0x000000000000000000000000bb38639312ff30444afd18688c810e65812cc873"
+ },
+ {
+  "id": "vault-agent",
+  "says": "the vault stores this contract as its security agent",
+  "status": "ok",
+  "found": "0x000000000000000000000000bb38639312ff30444afd18688c810e65812cc873"
+ },
+ {
+  "id": "vault-owner",
+  "says": "the vault's owner is 0xed95...483b",
+  "status": "ok",
+  "found": "0xed95086d514abd463c573485966be36721a2483b"
+ },
+ {
+  "id": "vault-eth",
+  "says": "the vault holds 0.025 ETH",
+  "status": "ok",
+  "found": "25000000000000000"
+ },
+ {
+  "id": "vault-tx",
+  "says": "the vault was created through the factory",
+  "status": "ok",
+  "found": "block 17,655,245, to 0x6a1cc34099fa8f8fbc4b0b6f91179828e7fd3ee4, succeeded"
+ },
+ {
+  "id": "vault-log",
+  "says": "the factory's creation event names the vault",
+  "status": "ok",
+  "found": "1 logs in blocks 17,655,245 to 17,655,245, the last in block 17,655,245"
+ },
+ {
+  "id": "fac-nonce-start",
+  "says": "after its deployment block the factory's nonce is 3",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "fac-nonce-now",
+  "says": "at the block it is 4: the factory has created one contract since, the vault",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "vault-owner-guard",
+  "says": "the recovery reverts 'Vault owner does not match passed address' for a listed vault the user does not own",
+  "status": "ok",
+  "found": "present in 7,188 bytes"
+ },
+ {
+  "id": "vault-key",
+  "says": "the vault keeps the same key in its own state, beside a flag set to 1",
+  "status": "ok",
+  "found": "0x000000000000000000000001efd7332c6e895ebf9c8c96a95338fde0c361caeb"
+ }
+]

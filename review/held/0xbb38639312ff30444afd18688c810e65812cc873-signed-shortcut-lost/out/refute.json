@@ -1,0 +1,408 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The contract moves a user's vaults to a new owner only on an ECDSA signature by the user's stored recovery key; if that key's account takes real code, recovery refuses it.",
+  "how_bad": "Informational: nothing breaks unless the recovery key holder migrates to real code; then recovery (a liveness feature) stops.",
+  "whose_money": "The card says the factory's one vault holds 0.025 ETH; it belongs to the vault's owner, the recovery being for that owner's vaults.",
+  "what_can_the_team_do": "Before the recovery key takes real code, recover the vault to a new owner registered with another key; the card does not say who runs this (the key holder with the secret), but it is implied."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "agent 0x63c-0xcad: store.read(user) (a087a87e), ECDSA.recover(hash of the request) must equal the stored signer ('Invalid signature'), keccak of the two secret parts must equal the stored hash ('Invalid recovery hash'), each listed vault's getOwner must be the user, then vault.900bf1fc(newOwner,newSigner); my re-runs of the simulations agree",
+   "checks": [
+    "r-sim-recover",
+    "r-sim-wrong-key",
+    "r-sim-wrong-secret"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "the only signature check is OZ ECDSA over the ecrecover precompile; no ERC-1271 or code-size branch in the agent, so an empty recovery reverts; a 7702 delegation still recovers under EIP-8151",
+   "checks": [
+    "r-ecr",
+    "r-ecdsa",
+    "r-no1271",
+    "r-no1271-legacy"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "recovery reverts 'Invalid signature' for any key but the stored one, and with the real stored key (no override) it reaches exactly that revert",
+   "checks": [
+    "r-ecr",
+    "r-badsig",
+    "r-sim-wrong-key",
+    "r-real-key"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "factory nonce 3->4 since deployment (nonces 1,2 are the vault logic and this agent by CREATE address), the vault holds 0.025 ETH, owner 0xed95, stored key efd7 has no code and nonce 0",
+   "checks": [
+    "r-fac-nonce-start",
+    "r-fac-nonce-now",
+    "r-vault-eth",
+    "r-vault-owner",
+    "r-key-stored",
+    "r-key-code",
+    "r-key-nonce",
+    "r-vault-agent"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "recovery is this agent's ECDSA check against the stored recovery key; it fails once that account has real code",
+   "checks": [
+    "r-ecr",
+    "r-real-key"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "0xf7a writes (newSigner,newHash) for an unregistered new owner and the vault's signer is set by 900bf1fc(newOwner,newSigner), so a recovery before migrating installs another key; it only breaks if the key holder moves to code",
+   "checks": [
+    "r-sim-recover",
+    "r-sim-wrong-key"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "nothing breaks with nobody migrating: ecrecover gets all gas, no fixed gas amount; only a key holder moving to code breaks recovery: INFORMATIONAL per AGENTS.md",
+   "checks": [
+    "r-ecr"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "the recovered address is compared with a stored key (store.read(user).signer) and nobody can do the same act by a direct call (the vault refuses its owner on 900bf1fc): PQ-17, not PQ-19",
+   "checks": [
+    "r-key-stored",
+    "r-owner-direct"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "the store is written only by the agent; the agent rotates keys only through recovery (0xf7a for the new owner, then old owner's hash), so recovering to a new owner with a new signer is the way; a new owner already registered with another key is refused",
+   "checks": [
+    "r-sim-recover",
+    "r-sim-registered",
+    "r-store-agent"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "the agent holds nothing; the value at stake is the vault's 0.025 ETH, owned by 0xed95...483b (also the deployer of the factory)",
+   "checks": [
+    "r-vault-eth",
+    "r-vault-owner"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "7,188 bytes, no DELEGATECALL, not verified, $0 held at the address itself: matches the header",
+   "checks": [
+    "r-ecr"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no ERC-1271 selector (either form) in the agent; recovery path 0x63c-0xcad has only ECDSA.recover (0x1174) and an equality with the stored signer, no EXTCODESIZE on the signer",
+   "checks": [
+    "r-no1271",
+    "r-no1271-legacy",
+    "r-ecdsa"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "not a proxy logic: the factory and the live vault store this very address as their security agent, and the store names it as its writer",
+   "checks": [
+    "r-fac-agent",
+    "r-vault-agent",
+    "r-store-agent"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the owner's key efd7 is set, has no code, nonce 0; a request without overrides reaches 'Invalid signature', so this stored key is the one compared",
+   "checks": [
+    "r-key-stored",
+    "r-key-code",
+    "r-key-nonce",
+    "r-real-key"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "the action's step (recovery to a new owner with a new signer) works when signed by the stored key and stores (0x4, new hash) for the new owner; callable by anyone holding the signature",
+   "checks": [
+    "r-sim-recover",
+    "r-sim-registered"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "store and vault still point to this agent, the key is live, the full path succeeds with a test key and the real request reaches the signature check",
+   "checks": [
+    "r-store-agent",
+    "r-vault-agent",
+    "r-sim-recover",
+    "r-real-key"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "only the agent can call vault.900bf1fc (owner refused 'Caller must be SecurityAgent'); the agent calls it only in recovery (b16); its other functions mark compromised, enable/disable 2FA or are factory/admin-only",
+   "checks": [
+    "r-owner-direct"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "the signature is checked in the same call that uses it; no third party holds and relies on a signed recovery"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated PQ-15 finding; card is an INFORMATIONAL migration notice"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "all code checks read this address's own runtime bytecode (7,188 bytes); the selector 0x9dcdf85b recovery is dispatched here",
+   "checks": [
+    "r-ecr",
+    "r-badsig"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the agent holds $0 as the header says; the 0.025 ETH is the one vault's, owned by 0xed95; not summed across copies (dossier lists none)",
+   "checks": [
+    "r-vault-eth",
+    "r-vault-owner"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the signature check of the recovery is in this agent's own code; the vault it calls has its own 2FA ECDSA check of the same key, which is the vault's own row, not this card's claim",
+   "checks": [
+    "r-ecr",
+    "r-badsig"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; ecrecover is called with all remaining gas anyway"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no fixed gas: ecrecover STATICCALL with GAS, vault/store calls forward all gas; with the key without code nothing changes under EIP-8151 alone except +3,100 gas",
+   "checks": [
+    "r-ecr"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "r-ecr",
+   "bytecode": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "has": "60019060a0016020604051602081039080840390855afa",
+   "says": "the agent calls the ecrecover precompile (address 1) with GAS STATICCALL: all remaining gas, no fixed amount"
+  },
+  {
+   "id": "r-ecdsa",
+   "bytecode": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "has": "45434453413a20696e76616c6964207369676e6174757265",
+   "says": "OpenZeppelin ECDSA's 'ECDSA: invalid signature' revert for a recovery that returns no address is in the agent"
+  },
+  {
+   "id": "r-badsig",
+   "bytecode": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "has": "496e76616c6964207369676e6174757265",
+   "says": "the agent's 'Invalid signature' revert (recovered address must equal the stored signer) is in its code"
+  },
+  {
+   "id": "r-no1271",
+   "selector": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the agent never asks a signer through ERC-1271"
+  },
+  {
+   "id": "r-no1271-legacy",
+   "selector": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "nor through the legacy ERC-1271 interface"
+  },
+  {
+   "id": "r-key-stored",
+   "storage": "0x86269d05569c2acf21e8cad4e2a3bb67fa5c261d",
+   "slot": "0x070c3cf88ce2842ed66e7dabd24c159556a9431d624f2b72aff7fe0696349696",
+   "is": "0xefd7332c6e895ebf9c8c96a95338fde0c361caeb",
+   "says": "the store holds 0xefd7...caeb as the vault owner's recovery signer"
+  },
+  {
+   "id": "r-key-code",
+   "code": "0xefd7332c6e895ebf9c8c96a95338fde0c361caeb",
+   "is": "empty",
+   "says": "the recovery key has no code at the block"
+  },
+  {
+   "id": "r-key-nonce",
+   "nonce": "0xefd7332c6e895ebf9c8c96a95338fde0c361caeb",
+   "is": 0,
+   "says": "the recovery key has never sent a transaction (presumed live)"
+  },
+  {
+   "id": "r-store-agent",
+   "storage": "0x86269d05569c2acf21e8cad4e2a3bb67fa5c261d",
+   "slot": 0,
+   "is": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "says": "the store's only writer is this agent"
+  },
+  {
+   "id": "r-vault-agent",
+   "storage": "0x4bea17e1ebde0a304773f1e6fba572d80a8f1e2b",
+   "slot": 1,
+   "is": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "says": "the vault's security agent is this address"
+  },
+  {
+   "id": "r-fac-agent",
+   "storage": "0x6a1cc34099fa8f8fbc4b0b6f91179828e7fd3ee4",
+   "slot": 1,
+   "is": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "says": "the factory points to this agent"
+  },
+  {
+   "id": "r-vault-owner",
+   "call": "0x4bea17e1ebde0a304773f1e6fba572d80a8f1e2b",
+   "fn": "getOwner()(address)",
+   "is": "0xed95086d514abd463c573485966be36721a2483b",
+   "says": "the vault's owner is 0xed95...483b"
+  },
+  {
+   "id": "r-vault-eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x4bea17e1ebde0a304773f1e6fba572d80a8f1e2b"
+   ],
+   "is": "25000000000000000",
+   "says": "the vault holds 0.025 ETH"
+  },
+  {
+   "id": "r-fac-nonce-start",
+   "nonce": "0x6a1cc34099fa8f8fbc4b0b6f91179828e7fd3ee4",
+   "at": 17655189,
+   "is": 3,
+   "says": "factory nonce 3 after deploying the vault logic and this agent"
+  },
+  {
+   "id": "r-fac-nonce-now",
+   "nonce": "0x6a1cc34099fa8f8fbc4b0b6f91179828e7fd3ee4",
+   "is": 4,
+   "says": "one creation since: the vault"
+  },
+  {
+   "id": "r-owner-direct",
+   "call": "0x4bea17e1ebde0a304773f1e6fba572d80a8f1e2b",
+   "data": "0x900bf1fc00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000004",
+   "from": "0xed95086d514abd463c573485966be36721a2483b",
+   "reverts_with": "Caller must be SecurityAgent",
+   "says": "the vault owner cannot reassign the vault (owner, signer) itself: only the agent's recovery can"
+  },
+  {
+   "call": "0x00000000000000000000000000000000000c0ffe",
+   "data": "0x9dcdf85b00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000200000000000000000000000000ed95086d514abd463c573485966be36721a2483b00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000004157ae0edd3138915eacece0df6fd62c91ebf1494a19a1d88693295bc43c620bd21aa42a1c8972aa4a891fa0fc8ddadbdcbb8eb4f6cc924d9f4845bcf9d4d485200000000000000000000000000000000000000000000000000000000000000010000000000000000000000004bea17e1ebde0a304773f1e6fba572d80a8f1e2b00000000000000000000000000000000000000000000000000000000000000167265636f766572792d7365637265742d706172742d310000000000000000000000000000000000000000000000000000000000000000000000000000000000167265636f766572792d7365637265742d706172742d32000000000000000000000000000000000000000000000000000000000000000000000000000000000041555aa0b51c4ff186eb1b2aecee8cb4b02b1d37095744b3d12d1468d26c8092c37afbbd849ff847739bddfd33b3d42c35736bb48c81b8e891a891078bc5bcfaf11c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dead",
+   "override": {
+    "0x86269d05569c2acf21e8cad4e2a3bb67fa5c261d": {
+     "stateDiff": {
+      "0x070c3cf88ce2842ed66e7dabd24c159556a9431d624f2b72aff7fe0696349696": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "0x070c3cf88ce2842ed66e7dabd24c159556a9431d624f2b72aff7fe0696349697": "0xd6caa332953ef6c469075b5058fdfc44783995b1dc73cb3056940a73fd7aad64"
+     }
+    },
+    "0x00000000000000000000000000000000000c0ffe": {
+     "code": "0x36600060003760006000366000600073bb38639312ff30444afd18688c810e65812cc8735af1156100e75763893d20e860e01b6000526020600060046000734bea17e1ebde0a304773f1e6fba572d80a8f1e2b5afa5063a087a87e60e01b6101005273ed95086d514abd463c573485966be36721a2483b610104526040602060246101007386269d05569c2acf21e8cad4e2a3bb67fa5c261d5afa5063a087a87e60e01b61010052730000000000000000000000000000000000000003610104526040606060246101007386269d05569c2acf21e8cad4e2a3bb67fa5c261d5afa5060a06000f35b3d6000803e3d6000fd"
+    }
+   },
+   "is": "0x00000000000000000000000000000000000000000000000000000000000000030000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf21aa42a1c8972aa4a891fa0fc8ddadbdcbb8eb4f6cc924d9f4845bcf9d4d48520000000000000000000000000000000000000000000000000000000000000004157ae0edd3138915eacece0df6fd62c91ebf1494a19a1d88693295bc43c620bd",
+   "id": "r-sim-recover",
+   "says": "with a test key stored for the owner, a request signed by it moves the vault to 0x3 and stores (0x4, new hash) for 0x3 and a fresh hash for the old owner"
+  },
+  {
+   "call": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "data": "0x9dcdf85b00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000200000000000000000000000000ed95086d514abd463c573485966be36721a2483b00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000004157ae0edd3138915eacece0df6fd62c91ebf1494a19a1d88693295bc43c620bd21aa42a1c8972aa4a891fa0fc8ddadbdcbb8eb4f6cc924d9f4845bcf9d4d485200000000000000000000000000000000000000000000000000000000000000010000000000000000000000004bea17e1ebde0a304773f1e6fba572d80a8f1e2b00000000000000000000000000000000000000000000000000000000000000167265636f766572792d7365637265742d706172742d310000000000000000000000000000000000000000000000000000000000000000000000000000000000167265636f766572792d7365637265742d706172742d32000000000000000000000000000000000000000000000000000000000000000000000000000000000041825b1fd06cda44bf748db590f96a5e9c6a464ab8e7d0e967656e8fffc080284069c3ada18a814f2e22ea095293a022b71029539e27ac7ec956184f3f138ad2941b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dead",
+   "override": {
+    "0x86269d05569c2acf21e8cad4e2a3bb67fa5c261d": {
+     "stateDiff": {
+      "0x070c3cf88ce2842ed66e7dabd24c159556a9431d624f2b72aff7fe0696349696": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "0x070c3cf88ce2842ed66e7dabd24c159556a9431d624f2b72aff7fe0696349697": "0xd6caa332953ef6c469075b5058fdfc44783995b1dc73cb3056940a73fd7aad64"
+     }
+    }
+   },
+   "reverts_with": "Invalid signature",
+   "id": "r-sim-wrong-key",
+   "says": "the same request signed by another key reverts 'Invalid signature'"
+  },
+  {
+   "call": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "data": "0x9dcdf85b00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000200000000000000000000000000ed95086d514abd463c573485966be36721a2483b00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000004157ae0edd3138915eacece0df6fd62c91ebf1494a19a1d88693295bc43c620bd21aa42a1c8972aa4a891fa0fc8ddadbdcbb8eb4f6cc924d9f4845bcf9d4d485200000000000000000000000000000000000000000000000000000000000000010000000000000000000000004bea17e1ebde0a304773f1e6fba572d80a8f1e2b00000000000000000000000000000000000000000000000000000000000000167265636f766572792d7365637265742d706172742d310000000000000000000000000000000000000000000000000000000000000000000000000000000000167265636f766572792d7365637265742d706172742d32000000000000000000000000000000000000000000000000000000000000000000000000000000000041555aa0b51c4ff186eb1b2aecee8cb4b02b1d37095744b3d12d1468d26c8092c37afbbd849ff847739bddfd33b3d42c35736bb48c81b8e891a891078bc5bcfaf11c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dead",
+   "override": {
+    "0x86269d05569c2acf21e8cad4e2a3bb67fa5c261d": {
+     "stateDiff": {
+      "0x070c3cf88ce2842ed66e7dabd24c159556a9431d624f2b72aff7fe0696349696": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "0x070c3cf88ce2842ed66e7dabd24c159556a9431d624f2b72aff7fe0696349697": "0x26b60b6bee32c2d284da42d089b795640a977077a3c25b246fe0448f42ce4ec0"
+     }
+    }
+   },
+   "reverts_with": "Invalid recovery hash",
+   "id": "r-sim-wrong-secret",
+   "says": "secrets that do not hash to the stored hash revert 'Invalid recovery hash'"
+  },
+  {
+   "call": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "data": "0x9dcdf85b00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000200000000000000000000000000ed95086d514abd463c573485966be36721a2483b00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000004157ae0edd3138915eacece0df6fd62c91ebf1494a19a1d88693295bc43c620bd21aa42a1c8972aa4a891fa0fc8ddadbdcbb8eb4f6cc924d9f4845bcf9d4d485200000000000000000000000000000000000000000000000000000000000000010000000000000000000000004bea17e1ebde0a304773f1e6fba572d80a8f1e2b00000000000000000000000000000000000000000000000000000000000000167265636f766572792d7365637265742d706172742d310000000000000000000000000000000000000000000000000000000000000000000000000000000000167265636f766572792d7365637265742d706172742d32000000000000000000000000000000000000000000000000000000000000000000000000000000000041555aa0b51c4ff186eb1b2aecee8cb4b02b1d37095744b3d12d1468d26c8092c37afbbd849ff847739bddfd33b3d42c35736bb48c81b8e891a891078bc5bcfaf11c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dead",
+   "override": {
+    "0x86269d05569c2acf21e8cad4e2a3bb67fa5c261d": {
+     "stateDiff": {
+      "0x070c3cf88ce2842ed66e7dabd24c159556a9431d624f2b72aff7fe0696349696": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "0x070c3cf88ce2842ed66e7dabd24c159556a9431d624f2b72aff7fe0696349697": "0xd6caa332953ef6c469075b5058fdfc44783995b1dc73cb3056940a73fd7aad64",
+      "0x7dfe757ecd65cbd7922a9c0161e935dd7fdbcc0e999689c7d31633896b1fc60b": "0x0000000000000000000000000000000000000000000000000000000000000005",
+      "0x7dfe757ecd65cbd7922a9c0161e935dd7fdbcc0e999689c7d31633896b1fc60c": "0x157ae0edd3138915eacece0df6fd62c91ebf1494a19a1d88693295bc43c620bd"
+     }
+    }
+   },
+   "reverts_with": "Security data mismatch",
+   "id": "r-sim-registered",
+   "says": "a new owner already registered with a different key reverts 'Security data mismatch'"
+  },
+  {
+   "call": "0xbb38639312ff30444afd18688c810e65812cc873",
+   "data": "0x9dcdf85b00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000200000000000000000000000000ed95086d514abd463c573485966be36721a2483b00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000004157ae0edd3138915eacece0df6fd62c91ebf1494a19a1d88693295bc43c620bd21aa42a1c8972aa4a891fa0fc8ddadbdcbb8eb4f6cc924d9f4845bcf9d4d485200000000000000000000000000000000000000000000000000000000000000010000000000000000000000004bea17e1ebde0a304773f1e6fba572d80a8f1e2b00000000000000000000000000000000000000000000000000000000000000167265636f766572792d7365637265742d706172742d310000000000000000000000000000000000000000000000000000000000000000000000000000000000167265636f766572792d7365637265742d706172742d32000000000000000000000000000000000000000000000000000000000000000000000000000000000041555aa0b51c4ff186eb1b2aecee8cb4b02b1d37095744b3d12d1468d26c8092c37afbbd849ff847739bddfd33b3d42c35736bb48c81b8e891a891078bc5bcfaf11c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dead",
+   "reverts_with": "Invalid signature",
+   "id": "r-real-key",
+   "says": "against the real stored key (no override) the request passes the earlier gates and reverts only at 'Invalid signature': the real key is what is checked"
+  }
+ ]
+}
