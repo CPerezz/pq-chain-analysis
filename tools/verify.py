@@ -491,8 +491,15 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
     same("proxy_of", c.get("proxy_of"), f["proxy_of"])
     same("upgradeable", c.get("upgradeable"), f["upgradeable"])
     same("admin", c.get("admin"), f["admin"])
+    # a `not verified` that rests on Routescan alone (both Blockscout APIs down) settles a bytecode card, but cannot
+    # refute a `verified` one: some code only Blockscout has the source of (new_finding.SECOND_ONLY)
+    second = "could not run: Blockscout gave no answer and only Routescan says the code is not verified, which cannot refute a `verified` card"
+    claimed = c.get("code") == "verified"
     if names and outage:  # a site did not answer: not a FAIL on the facts, a read the gate tries again
         out += [(f"contract.{w}", FAIL, f"could not run: {outage}") for w in ("name", "code")]
+    elif names and claimed and not f["verified"] and str(
+            f["proxy_of"] or f.get("delegation") or c.get("address") or "").lower() in nf.SECOND_ONLY:  # the code that runs
+        out += [(f"contract.{w}", FAIL, second) for w in ("name", "code")]
     elif names:
         same("name", c.get("name"), f["name"])
         # the code that runs: at a proxy_of the tool does not read (a custom slot, #661) but the card backs with a check,
@@ -502,9 +509,11 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
             "proxy_of" in (k.get("for") or []) for k in head.get("checks") or []) else ""
         try:
             verified = nf.verification(at)[0] if at else bool(f["verified"])
-            claimed = c.get("code") == "verified"
-            out.append(("contract.code", OK if claimed == verified else FAIL,
-                        f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify or Blockscout{f' at {at}' if at else ''}"))
+            if claimed and not verified and at in nf.SECOND_ONLY:
+                out.append(("contract.code", FAIL, f"{second} (at {at})"))
+            else:
+                out.append(("contract.code", OK if claimed == verified else FAIL,
+                            f"file {c.get('code')}, {'verified' if verified else 'not verified'} on Sourcify or Blockscout{f' at {at}' if at else ''}"))
         except nf.VerificationOutage as e:
             out.append(("contract.code", FAIL, f"could not run: {e}"))
     usd = (head.get("value") or {}).get("usd")
@@ -675,10 +684,13 @@ def selftest_verification() -> list[str]:
     """The name and code facts with Sourcify, Blockscout and Routescan stubbed (#1861, #2036): both sites timing out
     once and then answering reads the code as verified, both answering that it is not verified fails a card that
     claims it, and sites that keep failing make the facts a read that could not run, not a FAIL on them. When
-    Blockscout 500s, Routescan's answer that it is not verified settles a `bytecode` card, its answer that it is
-    verified does not count, and all three sites failing leaves the facts could-not-run."""
+    Blockscout's API errs, its older Etherscan-compatible API showing the source reads the code as verified (the
+    2026-12-12 case: a `verified` proxy that only Blockscout has the source of). When both Blockscout APIs err,
+    Routescan's answer that it is not verified settles a `bytecode` card but cannot refute a `verified` one (the card
+    could be verified on Blockscout alone), its answer that it is verified does not count, and all three sites failing
+    leaves the facts could-not-run."""
     flaky, plain, down = "0x" + "b1" * 20, "0x" + "b2" * 20, "0x" + "b3" * 20
-    rno, ryes, rdown = "0x" + "b4" * 20, "0x" + "b5" * 20, "0x" + "b6" * 20
+    rno, ryes, rdown, v1yes = "0x" + "b4" * 20, "0x" + "b5" * 20, "0x" + "b6" * 20, "0x" + "b7" * 20
     asked: list[str] = []
 
     def http_get(url):
@@ -690,7 +702,13 @@ def selftest_verification() -> list[str]:
             return (404, {"match": None}) if site == "sourcify" else (200, {"is_verified": True, "name": "RubiToken"})
         if down in url:  # Sourcify and Blockscout down
             return (503, None)
-        if rno in url:  # the outage: Blockscout 500s, Routescan answers that it is not verified
+        if v1yes in url:  # Blockscout's v2 API 500s, its v1 API shows the source, Routescan has none
+            if site == "blockscout":
+                return (200, {"status": "1", "message": "OK", "result": [{"ContractName": "RubiToken", "SourceCode": "contract RubiToken {}"}]}) \
+                    if "module=contract" in url else (500, None)
+            return (404, {"match": None}) if site == "sourcify" else (
+                200, {"status": "1", "message": "OK", "result": [{"ContractName": "", "SourceCode": ""}]})
+        if rno in url:  # the outage: both Blockscout APIs 500, Routescan answers that it is not verified
             if site == "blockscout":
                 return (500, None)
             return (404, {"match": None}) if site == "sourcify" else (
@@ -732,8 +750,12 @@ def selftest_verification() -> list[str]:
         if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", OK)]:
             wrong.append(f"selftest: Blockscout 500 and Routescan not verified: {got}, expected the code fact ok on a bytecode card")
         got = facts(rno)
-        if [(w, s) for w, s, _ in got] != [("contract.name", FAIL), ("contract.code", FAIL)]:
-            wrong.append(f"selftest: Blockscout 500 and Routescan not verified: {got}, expected a verified card to FAIL")
+        if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
+            wrong.append(f"selftest: both Blockscout APIs 500 and Routescan not verified: {got}, expected a verified card's "
+                         "name and code that could not run (Routescan cannot refute what Blockscout alone may show)")
+        got = facts(v1yes)
+        if [s for _, s, _ in got] != [OK, OK]:
+            wrong.append(f"selftest: Blockscout's v2 API 500s and its v1 API shows the source: {got}, expected name and code ok")
         got = facts(ryes)
         if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
             wrong.append(f"selftest: Blockscout 500 and Routescan verified: {got}, expected name and code that could not run")
