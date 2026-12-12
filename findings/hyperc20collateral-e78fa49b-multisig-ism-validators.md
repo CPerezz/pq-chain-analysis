@@ -430,5 +430,5 @@ Mailbox.process checks version/destination/novelty, records deliveries[_id]={pro
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: judgment and checks written (parithosh:01a25f3a-cd7a).
-- 2026-12-12: #1973: fixed recover/evidence-2's wrong impl citation (0xd4dacca0 -> 0x5371942d, per module-impl/recover-live); reworded the relayer as a delivery dependency; added admin/owner/Safe checks. Replaced the chain name with "domain 1983" throughout; added a liveness Checks bullet from the enrollment/not-paused guards. Reviewer pass 2: added the relayer's own key as a third forgeable key (relayer-nonce: signed on chain); rewrote title/justification/what/evidence/action for all three keys; MEDIUM stands, since the owner's ISM swap alone doesn't cover the relayer leg. Reviewer pass 3: added mailbox-impl (storage: 0xc005dc82's EIP-1967 slot = 0x7b4d881c, backing the Mailbox evidence link) and safe-owners (getOwners(): 4 signers, confirming the 3-of-4 Safe).
+- 2026-12-12: #1973: second reader re-read the card against the node: corrected the message-id module's implementation (module-impl), made the relayer's key the third forgeable key (relayer-nonce), added mailbox-impl, safe-owners and the liveness bullet; MEDIUM stands.
 - 2026-12-12: #1973: confirmed after an independent reviewer pass (second reader; not the finder).
