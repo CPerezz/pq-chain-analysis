@@ -346,3 +346,18 @@ at	key	who	step	outcome	detail
 2026-12-12T02:02:31Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	reader-41	reopen		Released unsettled.
 2026-12-12T02:02:32Z	7702-own-key-only|0xcaceafffeeb1da7d3e60c5d236ab0f35e4079554	reader-41	reader	question	Not settled here; released unsettled.
 2026-12-12T02:05:28Z	signed-shortcut-lost|0x32d05ff2c94e961fcaafa38233be9b94493ec851	reader-41	file	kept	findings/dinodoodscontract-32d05ff2-signed-shortcut-lost.md
+2026-12-12T02:27:23Z	rotate-signer-before-migrating|0x58635162ed6a528078bd88537c74b4390cbd8321	reader-41	take		
+2026-12-12T02:27:23Z	rotate-signer-before-migrating|0x5e6c958359868774d86412ff1653f6a1cf419f34	reader-41	take		
+2026-12-12T02:27:23Z	signed-shortcut-lost|0x9d1b599397490c31b988cb1a057e5591367b8f9d	reader-41	take		
+2026-12-12T02:29:55Z	signed-shortcut-lost|0x9d1b599397490c31b988cb1a057e5591367b8f9d	a-9d1b5993	author	finding	confirmed INFORMATIONAL PQ-19 as hunter-9d1b5993-signed-shortcut-lost
+2026-12-12T02:31:00Z	rotate-signer-before-migrating|0x5e6c958359868774d86412ff1653f6a1cf419f34	a-5e6c9583	author	finding	confirmed INFORMATIONAL PQ-17 as gemshare-5e6c9583-rotate-signer-before-migrating
+2026-12-12T02:31:55Z	rotate-signer-before-migrating|0x58635162ed6a528078bd88537c74b4390cbd8321	a-58635162	author	finding	confirmed INFORMATIONAL PQ-17 as sales-58635162-fixed-signer
+2026-12-12T02:34:08Z	rotate-signer-before-migrating|0x58635162ed6a528078bd88537c74b4390cbd8321	r-58635162	refuter	agree	
+2026-12-12T02:34:34Z	signed-shortcut-lost|0x9d1b599397490c31b988cb1a057e5591367b8f9d	r-9d1b5993	refuter	agree	
+2026-12-12T02:36:57Z	rotate-signer-before-migrating|0x5e6c958359868774d86412ff1653f6a1cf419f34	r-5e6c9583	refuter	agree	
+2026-12-12T02:37:13Z	signed-shortcut-lost|0x9d1b599397490c31b988cb1a057e5591367b8f9d	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-19; relay live, direct twins via _msgSender, ETH is the operator's.
+2026-12-12T02:37:14Z	rotate-signer-before-migrating|0x58635162ed6a528078bd88537c74b4390cbd8321	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17 as fixed-signer; signer set only in constructor, signed mint open.
+2026-12-12T02:37:15Z	rotate-signer-before-migrating|0x5e6c958359868774d86412ff1653f6a1cf419f34	reader-41	reader	kept	Refuter agreed: INFORMATIONAL PQ-17; live, two admins can rotate the key; admins can move holdings out.
+2026-12-12T02:39:15Z	rotate-signer-before-migrating|0x58635162ed6a528078bd88537c74b4390cbd8321	reader-41	file	kept	findings/sales-58635162-fixed-signer.md
+2026-12-12T02:39:15Z	rotate-signer-before-migrating|0x5e6c958359868774d86412ff1653f6a1cf419f34	reader-41	file	kept	findings/gemshare-5e6c9583-rotate-signer-before-migrating.md
+2026-12-12T02:39:15Z	signed-shortcut-lost|0x9d1b599397490c31b988cb1a057e5591367b8f9d	reader-41	file	kept	findings/hunter-9d1b5993-signed-shortcut-lost.md
