@@ -1,0 +1,98 @@
+[
+ {
+  "id": "recover",
+  "says": "permit recovers the signer with ECDSA and reverts with ERC2612InvalidSigner unless it equals the owner argument",
+  "status": "ok",
+  "found": "__Token__.sol lines 1368-1371: address signer = ECDSA.recover(hash, v, r, s); if (signer != owner) { revert ERC2612InvalidSigner(signer, owner); }"
+ },
+ {
+  "id": "ecrec",
+  "says": "the recovery calls the ecrecover builtin",
+  "status": "ok",
+  "found": "__Token__.sol lines 841-841: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the allowance of msg.sender for a spender without a signature",
+  "status": "ok",
+  "found": "__Token__.sol lines 1161-1165: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+ },
+ {
+  "id": "approve-int",
+  "says": "_approve writes the allowance with no list or context check",
+  "status": "ok",
+  "found": "__Token__.sol lines 1295-1301: function _approve(address owner, address spender, uint256 amount) internal virtual { require(owner != address(0), \"ERC20"
+ },
+ {
+  "id": "no1271",
+  "says": "the runtime code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the code has no upgradeTo function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "live",
+  "says": "a permit with a wrong signature reverts at the signer comparison (ERC2612InvalidSigner), so the path is live",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x4b800e46000000000000000000000000525e2a33938b5cd3fb2e8e08b69186d89cc71fbb0000000000000000000000)"
+ },
+ {
+  "id": "nonce0",
+  "says": "the contract owner has never used permit: its permit nonce is 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "supply",
+  "says": "the total supply is 1000000000000000 raw units",
+  "status": "ok",
+  "found": "1000000000000000"
+ },
+ {
+  "id": "ownerbal",
+  "says": "the contract owner holds 999896277037145 raw units; other addresses hold the rest",
+  "status": "ok",
+  "found": "999896277037145"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is 0x3a0e...4d12",
+  "status": "ok",
+  "found": "0x3a0ef5bc012a6c7e30698367aa2f57a49ef44d12"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "dec",
+  "says": "the token has 6 decimals",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "name",
+  "says": "the token's name is namko",
+  "status": "ok",
+  "found": "namko"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is nam",
+  "status": "ok",
+  "found": "nam"
+ }
+]

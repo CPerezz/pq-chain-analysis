@@ -1,0 +1,406 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A relay module issues and redeems Set tokens for smart accounts on an ECDSA signature of one of the account's admins; an admin that moves its own account to real code stops counting.",
+  "how_bad": "Informational: only an admin that migrates unprepared is refused, and it can add a new admin key first.",
+  "whose_money": "The smart accounts' own; this address holds $0. The card does not say whose money the issues and redemptions move.",
+  "what_can_the_team_do": "The card leaves it empty; only the justification says the admin can add a new admin key first."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "selectors e5afe353 and 50d18c84 dispatch to signed issue and redeem; caller must be this contract's whitelist admin (relayer); the recovered personal-sign signer is checked with smartAccount.isWhitelistAdmin. I rebuilt the signed message, keccak(sma,setToken,reserve,nonce,this) with the prefix, and the 2021 signature recovers 0x4f8c1ebc",
+   "checks": [
+    "stranger",
+    "live-ica-nosig",
+    "redeem-sig",
+    "prefix",
+    "recover",
+    "admin-is"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "the only signer test is ecrecover then isWhitelistAdmin on the account; no ERC-1271 or code-size branch; a 7702 delegation still recovers",
+   "checks": [
+    "recover",
+    "no-1271",
+    "live-ica-nosig"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": false,
+   "why": "the Set token is a signed call parameter, not a property of this contract. At the block a relayer's signed issue of ICA - ETH SMARTHODLING, which still has the NAV module enabled, runs through this contract for the same smart account (succeeds with an admin key; the NAV module's minimum check fires when asked for too much). EmberBTCQuant leaving the module closes nothing; the path is live",
+   "checks": [
+    "live-ica",
+    "live-ica-min",
+    "live-ica-nosig",
+    "admin-slot",
+    "ica-mod",
+    "ica-name",
+    "nav"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "the 2021 tx is to this contract; a changed signature byte now fails with 'Signer is not the sma admin'",
+   "checks": [
+    "live-ica-nosig",
+    "admin-is"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "ecrecover precompile staticcall, personal-sign prefix, isWhitelistAdmin on the account, no 1271 selector",
+   "checks": [
+    "recover",
+    "prefix",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": false,
+   "why": "the fact is true (EmberBTCQuant no longer has the module), but it is offered as the reason the contract is dormant, and it is not: other Set tokens with the module can be issued here",
+   "checks": [
+    "emb-mod",
+    "live-ica",
+    "ica-mod"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "smart-account admins are the trusted signers and add keys by addWhitelistAdmin on the account",
+   "checks": [
+    "add-ok",
+    "add-stranger"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "an admin adds another admin key by a direct call, which keeps working when its own address has code",
+   "checks": [
+    "add-ok",
+    "add-stranger",
+    "admin-is"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "nothing breaks unless an admin migrates: the relayer is checked as msg.sender, and the recovery gets all remaining gas",
+   "checks": [
+    "recover",
+    "r2-eoa"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "a replaceable stored signer set (the account's admins) is the trusted key: PQ-17",
+   "checks": [
+    "add-ok",
+    "admin-is"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "left empty, which the rules allow when unsure; the step (add a new admin key first) is in the justification",
+   "checks": []
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "this address holds nothing; what moves is the smart accounts' own tokens",
+   "checks": [
+    "eth"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature selector; the only signer test is ecrecover then the account's isWhitelistAdmin",
+   "checks": [
+    "no-1271",
+    "live-ica-nosig"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "not a proxy or clone; the smart account lists this very address as its module",
+   "checks": [
+    "sma-module"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the signer the code checks is the account's admin 0x4f8c1ebc, a key without code that is set as admin at the block",
+   "checks": [
+    "admin-eoa",
+    "admin-is",
+    "admin-slot"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "addWhitelistAdmin on the smart account works from the admin and not from a stranger",
+   "checks": [
+    "add-ok",
+    "add-stranger"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the path is open, wider than the card says: a signed issue of another NAV-enabled Set token runs today; the finding stands, its dormancy sentence does not",
+   "checks": [
+    "live-ica",
+    "live-ica-min"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the admin cannot make the account call the module; only a module such as this one can",
+   "checks": [
+    "no-invoke"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "a signature acts at once (issue or redeem with a nonce); nothing holds it to check later"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated signature finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "every call above runs this address's own code",
+   "checks": [
+    "live-ica",
+    "stranger"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "$0 here; no ETH",
+   "checks": [
+    "eth"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the recovery is in this contract's code; the account only answers isWhitelistAdmin",
+   "checks": [
+    "recover",
+    "live-ica-nosig"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "ecrecover gets all remaining gas; the relayer is a caller check, not a recovery; only a migrating admin is refused",
+   "checks": [
+    "recover",
+    "stranger"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-3: not dormant and not tied to EmberBTCQuant: the Set token is a signed parameter, and a signed issue of ICA - ETH SMARTHODLING (NAV module enabled) runs here today; say the path stays live for any Set token with Set's NAV issuance module",
+  "evidence-3: true but supports the wrong claim; replace with the live issue of another Set token or drop it"
+ ],
+ "checks": [
+  {
+   "id": "live-ica",
+   "call": "0xcfcc4fc4ba326439a3248ae1eef0745106a4542c",
+   "data": "0xe5afe3530000000000000000000000005689ae0ad11c70b77fc78e12f1ec7abcaa4be89a0000000000000000000000006d98808e46f47164e644900bbbe5458046f570b4000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e5f4c8f3e300000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000041e19e73f6efbee169dea53819a8bc9de51b97e9b82d70fd43afc5aca7cf60130750f462619c1b76ce123f406a2b3390e1e1f78aa32bccd57b56b4ddb2adb3d3f11b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x90a8dc7885643c416050dcafe65a246736cb4029",
+   "override": {
+    "0x5689ae0ad11c70b77fc78e12f1ec7abcaa4be89a": {
+     "stateDiff": {
+      "0x81742da1a297637ed11ef7f4f87f1d886ccf976ec0da343a0325c557e8b715a9": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "is": "0x",
+   "says": "a relayer's signed issue of ICA - ETH SMARTHODLING (not EmberBTCQuant) for the smart account succeeds at the block once the signing key is one of the account's admins"
+  },
+  {
+   "id": "live-ica-min",
+   "call": "0xcfcc4fc4ba326439a3248ae1eef0745106a4542c",
+   "data": "0xe5afe3530000000000000000000000005689ae0ad11c70b77fc78e12f1ec7abcaa4be89a0000000000000000000000006d98808e46f47164e644900bbbe5458046f570b4000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000c9f2c9cd04674edea40000000000000000000000000000000000000000000000000000000000000e5f4c8f3e300000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000041529225a2a674be4fd45137549de41b57b75da0f988b0b25b381bcd116496b7b216446a4d4b3187e18261df6b1b661532bf92938f31c6004aaa0c70f8eb03247c1c00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x90a8dc7885643c416050dcafe65a246736cb4029",
+   "override": {
+    "0x5689ae0ad11c70b77fc78e12f1ec7abcaa4be89a": {
+     "stateDiff": {
+      "0x81742da1a297637ed11ef7f4f87f1d886ccf976ec0da343a0325c557e8b715a9": "0x0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   },
+   "reverts_with": "Low level function call failed to execute on the smart wallet",
+   "says": "the same issue asking for an impossible minimum fails inside the smart wallet's call: the NAV issuance module really runs the issue"
+  },
+  {
+   "id": "live-ica-nosig",
+   "call": "0xcfcc4fc4ba326439a3248ae1eef0745106a4542c",
+   "data": "0xe5afe3530000000000000000000000005689ae0ad11c70b77fc78e12f1ec7abcaa4be89a0000000000000000000000006d98808e46f47164e644900bbbe5458046f570b4000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e5f4c8f3e300000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000041e19e73f6efbee169dea53819a8bc9de51b97e9b82d70fd43afc5aca7cf60130750f462619c1b76ce123f406a2b3390e1e1f78aa32bccd57b56b4ddb2adb3d3f11b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x90a8dc7885643c416050dcafe65a246736cb4029",
+   "reverts_with": "Signer is not the sma admin",
+   "says": "without the admin entry the same call fails only on the signer check: the signature is what gates it"
+  },
+  {
+   "id": "admin-slot",
+   "storage": "0x5689ae0ad11c70b77fc78e12f1ec7abcaa4be89a",
+   "slot": "0xc80e4de454cecb9b3fa33f6831d2134ee02372d8b0a2184c0a3d5f2a8ccb8e84",
+   "is": 1,
+   "says": "slot 151 of the smart account holds its admin role mapping: the real admin 0x4f8c1ebc is set there, as the override sets the test key"
+  },
+  {
+   "id": "ica-mod",
+   "call": "0x6d98808e46f47164e644900bbbe5458046f570b4",
+   "fn": "isInitializedModule(address)(bool)",
+   "args": [
+    "0xcd34f1b92c6d0d03430ec4a410f758f7776a3504"
+   ],
+   "is": true,
+   "says": "ICA - ETH SMARTHODLING has Set's NAV issuance module enabled"
+  },
+  {
+   "id": "ica-name",
+   "call": "0x6d98808e46f47164e644900bbbe5458046f570b4",
+   "fn": "name()(string)",
+   "is": "ICA - ETH SMARTHODLING",
+   "says": "the other Set token's name"
+  },
+  {
+   "id": "nav",
+   "call": "0xcfcc4fc4ba326439a3248ae1eef0745106a4542c",
+   "fn": "navIssuanceModule()(address)",
+   "is": "0xcd34f1b92c6d0d03430ec4a410f758f7776a3504",
+   "says": "this contract issues through the NAV issuance module"
+  },
+  {
+   "id": "emb-mod",
+   "call": "0x430a35baa51ddeaccf89092a5edbda47aaae78e4",
+   "fn": "isInitializedModule(address)(bool)",
+   "args": [
+    "0xcd34f1b92c6d0d03430ec4a410f758f7776a3504"
+   ],
+   "is": false,
+   "says": "EmberBTCQuant no longer has the module enabled"
+  },
+  {
+   "id": "redeem-sig",
+   "call": "0xcfcc4fc4ba326439a3248ae1eef0745106a4542c",
+   "data": "0x50d18c840000000000000000000000005689ae0ad11c70b77fc78e12f1ec7abcaa4be89a0000000000000000000000006d98808e46f47164e644900bbbe5458046f570b4000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000005689ae0ad11c70b77fc78e12f1ec7abcaa4be89a000000000000000000000000000000000000000000000000000000e5f4c8f3e300000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000041018924db00c3539431e9f26bd8a7e34a031dab77ba2f1b3d5a1a8b759fd79b726bcc1ce8155e8a1e98aa8749b2f9094271e9c29557e0d1fc23e4f3c97528dc631b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x90a8dc7885643c416050dcafe65a246736cb4029",
+   "reverts_with": "Signer is not the sma admin",
+   "says": "the signed redeem also checks the recovered signer against the smart account's admins"
+  },
+  {
+   "id": "stranger",
+   "call": "0xcfcc4fc4ba326439a3248ae1eef0745106a4542c",
+   "data": "0xe5afe3530000000000000000000000005689ae0ad11c70b77fc78e12f1ec7abcaa4be89a0000000000000000000000006d98808e46f47164e644900bbbe5458046f570b4000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e5f4c8f3e300000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000041e19e73f6efbee169dea53819a8bc9de51b97e9b82d70fd43afc5aca7cf60130750f462619c1b76ce123f406a2b3390e1e1f78aa32bccd57b56b4ddb2adb3d3f11b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "WhitelistAdminRole: caller does not have the WhitelistAdmin role",
+   "says": "only a relayer of this contract can submit"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0xcfcc4fc4ba326439a3248ae1eef0745106a4542c",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 isValidSignature selector in the code"
+  },
+  {
+   "id": "recover",
+   "bytecode": "0xcfcc4fc4ba326439a3248ae1eef0745106a4542c",
+   "has": "60019260a080820193601f1981019281900390910190855afa",
+   "says": "the ecrecover precompile is called by staticcall with all remaining gas"
+  },
+  {
+   "id": "prefix",
+   "bytecode": "0xcfcc4fc4ba326439a3248ae1eef0745106a4542c",
+   "has": "19457468657265756d205369676e6564204d6573736167653a0a3332",
+   "says": "the hash carries the personal-sign prefix"
+  },
+  {
+   "id": "admin-eoa",
+   "code": "0x4f8c1ebc119b054ee323f3eb799fe06f39344d65",
+   "is": "empty",
+   "says": "the smart account's admin key has no code"
+  },
+  {
+   "id": "admin-is",
+   "call": "0x5689ae0ad11c70b77fc78e12f1ec7abcaa4be89a",
+   "fn": "isWhitelistAdmin(address)(bool)",
+   "args": [
+    "0x4f8c1ebc119b054ee323f3eb799fe06f39344d65"
+   ],
+   "is": true,
+   "says": "0x4f8c1ebc is an admin of the smart account"
+  },
+  {
+   "id": "add-ok",
+   "call": "0x5689ae0ad11c70b77fc78e12f1ec7abcaa4be89a",
+   "data": "0x7362d9c80000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x4f8c1ebc119b054ee323f3eb799fe06f39344d65",
+   "is": "0x",
+   "says": "the admin adds another admin key by a direct call"
+  },
+  {
+   "id": "add-stranger",
+   "call": "0x5689ae0ad11c70b77fc78e12f1ec7abcaa4be89a",
+   "data": "0x7362d9c80000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "WhitelistAdminRole: caller does not have the WhitelistAdmin role",
+   "says": "only an admin of the smart account adds one"
+  },
+  {
+   "id": "no-invoke",
+   "call": "0x5689ae0ad11c70b77fc78e12f1ec7abcaa4be89a",
+   "data": "0x8f6f03320000000000000000000000004f8c1ebc119b054ee323f3eb799fe06f39344d65000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x4f8c1ebc119b054ee323f3eb799fe06f39344d65",
+   "reverts_with": "Caller is not a valid module",
+   "says": "the admin cannot make the smart account call the module itself"
+  },
+  {
+   "id": "sma-module",
+   "call": "0x5689ae0ad11c70b77fc78e12f1ec7abcaa4be89a",
+   "fn": "modules(uint256)(address)",
+   "args": [
+    0
+   ],
+   "is": "0xcfcc4fc4ba326439a3248ae1eef0745106a4542c",
+   "says": "the smart account uses this contract as its module"
+  },
+  {
+   "id": "r2-eoa",
+   "code": "0x90a8dc7885643c416050dcafe65a246736cb4029",
+   "is": "empty",
+   "says": "the relayer that sent the 2021 issue is a key without code; it is checked as caller, not recovered"
+  },
+  {
+   "id": "eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xcfcc4fc4ba326439a3248ae1eef0745106a4542c"
+   ],
+   "is": 0,
+   "says": "this contract holds no ETH"
+  }
+ ]
+}
