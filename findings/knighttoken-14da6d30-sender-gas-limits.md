@@ -195,7 +195,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: tx 0x4a6b611d used 76,965 of 80,000 gas, 3,035 spare against 3,100 more for its cold signer; permit forwards all gas (one STATICCALL with GAS) and has no pause; candidate, replay asked for"
   claims: "47a0444fcdbb768ade45dd9ff14fc4682009b90d729a1c6e76f08fb371bcb173"
-related: []
+related: [knighttoken-14da6d30-signed-shortcut-lost]
 ---
 
 ## What happens

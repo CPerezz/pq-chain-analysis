@@ -224,7 +224,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: tx 0x7812b50a used 88,235 of 89,168 gas, 933 spare against 3,100 more for a cold recovery; submitQuote forwards all gas, no pause or owner gate; candidate, replay asked for"
   claims: "e77e211c395a6565554302ed480f88699bc363e2dc9082ecedfeabc4950a82c1"
-related: []
+related: [offchainquotedlinearfee-0bb40592-rotate-signer-before-migrating]
 ---
 
 ## What happens
