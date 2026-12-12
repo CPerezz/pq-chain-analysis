@@ -2,7 +2,7 @@
 id: thetwoboys-485fdcfe-rotate-signer-before-migrating
 format: 2
 title: TheTwoBoys mint key must be replaced before it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The mint is sold out; if an upgrade reopens it, it breaks only if its key takes real code, which the owner can replace.
 category: migration-notice
@@ -66,7 +66,7 @@ checks:
   file: contracts/TheTwoBoys.sol
   line: 26
   has: uint256 public constant TOTAL_MAX_SUPPLY = 4500 + 1;
-  says: the supply cap is a constant of 4,500
+  says: the supply cap constant is 4,501, so mints stop once 4,500 exist
   for:
   - evidence-2
   - justification
@@ -81,6 +81,14 @@ checks:
   - evidence-2
   - justification
   - what
+- id: owner-cap
+  source: '0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131'
+  file: contracts/TheTwoBoys.sol
+  line: 189
+  has: underMaxSupply(_numberToMint)
+  says: the owner's own mint function is under the same cap
+  for:
+  - notes
 - id: supply
   call: '0x485fdcfe14d4a62044dc7b772b6cf5092a87b85f'
   fn: totalSupply()(uint256)
@@ -88,7 +96,7 @@ checks:
   is: '4500'
   says: 4,500 tokens exist at the block, so at least 4,500 were minted
   for:
-  - evidence-2
+  - evidence-3
   - justification
   - what
 - id: upgrade
@@ -180,7 +188,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks read line 102 (recover != signatureVerifier), cap line 26/70 on every mint path, totalSupply 4500, saleState 0, setSignatureVerifier onlyOwner; state stated closed."
+  claims: "17e1b2b448efe5109ea61b1f022c5d292d7b443380a02d13a65194518ee27873"
 related:
 - thetwoboys-053172d4-rotate-signer-before-migrating
 ---
@@ -192,7 +206,8 @@ TheTwoBoys gives a free NFT mint only to callers whose request is signed with EC
 ## Evidence
 
 - [_froopyMint](https://etherscan.io/address/0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131#code) reverts unless the signature recovers to the stored signatureVerifier.
-- [underMaxSupply](https://etherscan.io/address/0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131#code) caps every mint at a constant 4,500 tokens, and [totalSupply](https://etherscan.io/address/0x485fdcfe14d4a62044dc7b772b6cf5092a87b85f#readProxyContract) is already 4,500.
+- [underMaxSupply](https://etherscan.io/address/0x053172d4e4d53e3b6f021cc3213bf1f0f24ed131#code) caps every mint at a constant 4,500 tokens.
+- [totalSupply](https://etherscan.io/address/0x485fdcfe14d4a62044dc7b772b6cf5092a87b85f#readProxyContract) is already 4,500 at the block.
 
 ## Reviewer notes
 
@@ -210,3 +225,5 @@ freeMint (TheTwoBoys.sol, lines 84-92) requires saleState PUBLIC_MINT, a direct 
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-11: judgment written from checks re-read at the proxy, modeled on the card of its implementation.
+- 2026-12-12: #1971: re-read at the proxy; added the check that the owner's mint is under the same cap; cap check worded as 4,501 constant.
+- 2026-12-12: #1971: second reader confirmed after an independent reviewer pass.

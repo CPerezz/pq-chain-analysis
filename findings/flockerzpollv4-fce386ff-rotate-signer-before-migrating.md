@@ -2,7 +2,7 @@
 id: flockerzpollv4-fce386ff-rotate-signer-before-migrating
 format: 2
 title: Flockerz poll signer must be replaced before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer's account takes real code; the admin can grant the role to a new key first.
 category: migration-notice
@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks at the block: all four poll calls recover by plain ecrecover against SIGNER_ROLE; not paused; the deploy-time signer still holds it; the admin can rotate; 510.88 FLOCK read"
   claims: "7ed596022f7cf8534a52a752913727c893bc480409517cbbfaf9cd724816925e"
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifySignature (FlockerzPollV4.sol:384-388) needs hasRole(SIGNER_ROLE) on a plain ecrecover (ECDSALib:33); signer held, not paused, admin can grantRole/revokeRole."
+  claims: "4038ed1a4c24368ebc9769427ff1fd7c8fe1b40dcbbb7e93ac48b412febb6484"
 related:
 - flockerzpollv4-6cdd0204-rotate-signer-before-migrating
 ---
@@ -252,14 +258,13 @@ Creating, publishing, ending and refunding a poll need an ECDSA signature from a
 
 ### Mechanism
 
-The proxy runs FlockerzPollV4 (EIP-1967 slot). Its implementation, 0x8c1384ee, is another deployment of the reviewed card's code, so the path is that card's (flockerzpollv4-6cdd0204-rotate-signer-before-migrating): initiatePoll, publishPolls, endPoll and refundPoll call _verifySignature (lines 380-389), which recovers keccak256(data) as an eth-signed message with ECDSALib.recover (plain ecrecover, ECDSALib line 33) and requires hasRole(SIGNER_ROLE, recovered); there is no ERC-1271 path. The SIGNER_ROLE admin is DEFAULT_ADMIN_ROLE (getRoleAdmin returns zero), so its holder can grantRole/revokeRole (AccessControlUpgradeable lines 143, 158). At the block, SIGNER_ROLE is held by 0xdc4606ad6095b39f422d6c614e2f21a5d3f78a50 (no code, granted in the deployment block), and DEFAULT_ADMIN_ROLE and ADMIN_ROLE by 0x6ef26485e94fa31b821d7bff97a767d1481ad332; withdraw (lines 359-368) lets an ADMIN_ROLE holder send the contract's FLOCK to the beneficiary. claimReward pays from a merkle root set at endPoll and needs no signature.
+The proxy's EIP-1967 implementation slot names 0x8c1384ee (impl-slot), whose verified source holds the signed path: initiatePoll, publishPolls, endPoll and refundPoll call _verifySignature (lines 380-389, check verify), which recovers the hash with plain ecrecover (ECDSALib line 33, check recover) and requires hasRole(SIGNER_ROLE, recovered); there is no ERC-1271 path. SIGNER_ROLE's admin is DEFAULT_ADMIN_ROLE (roleadmin), whose holder 0x6ef26485e94fa31b821d7bff97a767d1481ad332 (admin-default, admin-adminrole) can grantRole/revokeRole (AccessControlUpgradeable lines 143, 158, checks grant/revoke). At the block SIGNER_ROLE is held by 0xdc4606ad6095b39f422d6c614e2f21a5d3f78a50 (signer), which has no code (signer-code) and was granted the role in the deployment block (granted-at-deploy). The contract is not paused (paused) and holds 510.88 FLOCK (flock-held, flock-decimals, flock-symbol); claimReward needs a merkle proof, not a signature (claim), and ADMIN_ROLE can withdraw that FLOCK to the beneficiary (withdraw).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999 (tools/new_finding.py read the EIP-1967 implementation and admin slots, both source pages verified, 0.00 ETH and no priced token).
-- The source checks cite this pool's own implementation, 0x8c1384ee, at the same files and lines the reviewed card cites on 0xb32f3ccc: the two implementations' code keccak is the same, 0x32856fdc…dc3ce, the family's code in the study's code table.
-- The family's two in-use addresses at the block are this proxy and the reviewed card's: the study's runner table lists two proxies for the code and thirteen unused direct copies (data/runs.tsv.gz).
-- Roles: the RoleGranted logs of the deployment block name the signer and the admin; hasRole re-read both at the block.
+- The signed path and its ECDSA recovery are read from this implementation's own verified source, at the lines the checks cite.
+- Roles: the RoleGranted log of the deployment block names the signer; hasRole re-read the signer and both admin roles at the block.
 - Holdings: the explorer lists one token for this address, FLOCK; its balance, decimals and symbol are read at the block. It holds no ETH.
 - Ruled out: a paused path: paused() is false at the block.
 - Ruled out: funds locked by a dead signed path: claimReward needs no signature and ADMIN_ROLE can withdraw the FLOCK.
@@ -268,3 +273,5 @@ The proxy runs FlockerzPollV4 (EIP-1967 slot). Its implementation, 0x8c1384ee, i
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-11: judged from the reviewed card of the same code, task #1894; the parent card states the family and the two copies.
+- 2026-12-12: #1971: re-read at the block through the gateway; dropped the code-hash and family/runner-table claims from the notes (no check kind backs a hash), rewrote the Mechanism and Checks to this address's own checks only.
+- 2026-12-12: #1971: second reader confirmed after an independent reviewer pass.

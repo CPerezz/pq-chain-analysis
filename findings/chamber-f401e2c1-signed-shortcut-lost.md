@@ -2,7 +2,7 @@
 id: chamber-f401e2c1-signed-shortcut-lost
 format: 2
 title: Future WEB3 holders with real-code accounts would lose permit
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: No tokens exist yet; a future holder loses only the signed way, and only by moving its account to
   real code.
@@ -185,7 +185,13 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe, Claude"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a passed check: permit ecrecover==owner (ERC20.sol:130,154), no 1271 selector, supply 0 with the mint path stated open via IssuerWizard, so dormant."
+  claims: "b081cce19fa5500855918b19eda04ac0045606c70a093f788b5f3cc780c54a84"
 related:
 - chamber-d1ce69b4-signed-shortcut-lost
 ---
@@ -208,11 +214,13 @@ permit (lib/solmate/src/tokens/ERC20.sol, line 116) recovers the signer on line 
 ### Checks
 
 - totalSupply() is 0 at block 26,438,999: no holder exists, so nobody signs a permit here today.
-- Who can mint: mint is onlyWizard (Chamber.sol lines 97-98, 376). The wizards are an IssuerWizard, a RebalanceWizard and a StreamingFeeWizard; the one manager adds only wizards ChamberGod validates (lines 242-243).
+- Who can mint: mint is onlyWizard (Chamber.sol lines 97-98, 376). The one manager adds only wizards ChamberGod validates (lines 242-243).
 - The path to a supply is open: ChamberGod lists this chamber, its lock state is UNLOCKED, and the IssuerWizard's issue mints to any caller for a quantity above zero once it pays each constituent in (IssuerWizard.sol lines 136-148). The streaming fee wizard has no fee state for this chamber.
-- Ruled out: an ERC-1271 path for holders with code: neither selector is in the code. Its source is the same as the reviewed ACAI card's.
+- Ruled out: an ERC-1271 path for holders with code: neither selector is in the code.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-11: judgment written from the reviewed ACAI card, with every fact re-read at this address.
+- 2026-12-12: #1971: re-read every check at block 26,438,999 (all ok); removed a comparison sentence from the checks. Supply is 0 but anyone can mint through the issuer wizard, so the token is not closed.
+- 2026-12-12: #1971: second reader confirmed after an independent reviewer pass.
